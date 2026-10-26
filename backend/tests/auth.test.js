@@ -144,7 +144,10 @@ describe('POST /api/auth/send-otp', () => {
 });
 
 describe('POST /api/auth/verify-otp', () => {
-  it('auto-provisions a new student user and returns a token with college access', async () => {
+  // SEC-009: OTP sign-in must never mint accounts. Unknown numbers previously
+  // auto-provisioned a student assigned to `colleges.findOne({})` — an arbitrary
+  // tenant — letting anyone on the internet create users by guessing a number.
+  it('rejects an unknown phone number without creating an account', async () => {
     const sendRes = await request(app)
       .post('/api/auth/send-otp')
       .send({ phone: '9876543211' });
@@ -154,21 +157,14 @@ describe('POST /api/auth/verify-otp', () => {
     const verifyRes = await request(app)
       .post('/api/auth/verify-otp')
       .send({ phone: '9876543211', otp });
-    expect(verifyRes.status).toBe(200);
-    expect(verifyRes.body.token).toBeDefined();
-    expect(verifyRes.body.user.role).toBe('student');
-    expect(verifyRes.body.user.collegeId).toBeDefined();
+    expect(verifyRes.status).toBe(404);
+    expect(verifyRes.body.token).toBeUndefined();
+    expect(verifyRes.body.detail).toMatch(/administrator/i);
 
-    // Verify token grants access to authenticated routes and college-scoped routes
-    const meRes = await request(app)
-      .get('/api/auth/me')
-      .set('Authorization', `Bearer ${verifyRes.body.token}`);
-    expect(meRes.status).toBe(200);
-
-    const coursesRes = await request(app)
-      .get('/api/courses')
-      .set('Authorization', `Bearer ${verifyRes.body.token}`);
-    expect(coursesRes.status).toBe(200);
+    // No account was provisioned.
+    const db = getDB();
+    const createdUser = await db.collection('users').findOne({ phone: '+919876543211' });
+    expect(createdUser).toBeNull();
   });
 
   it('logs in an existing user without duplicating accounts', async () => {

@@ -80,6 +80,13 @@ function requireRole(...roles) {
   };
 }
 
+// Boolean form of the role check for use inside a handler.
+function isAdmin(req) {
+  const role = req?.user?.role;
+  const normalized = role === 'collegeAdmin' ? 'college_admin' : role === 'superadmin' ? 'super_admin' : role;
+  return normalized === 'college_admin' || normalized === 'super_admin';
+}
+
 function requireCollegeAccess(req, res, next) {
   if (req.isSuperAdmin) return next();
   if (!req.userCollegeId) return sendError(res, 'No college assigned to your account.', 403);
@@ -109,6 +116,7 @@ module.exports = {
   authMiddleware,
   authUser,
   requireRole,
+  isAdmin,
   requireCollegeAccess,
   collegeFilter,
   collegeIdOrThrow,

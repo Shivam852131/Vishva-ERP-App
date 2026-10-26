@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { oid } = require('./db');
 
 function nowIso() {
@@ -47,8 +48,15 @@ function isoDate(input) {
   return new Date(input || Date.now()).toISOString().slice(0, 10);
 }
 
-function makeCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+// Pseudo-random codes used for application numbers, gate-pass QR codes, etc.
+// Previously this was `Math.random()` and it ignored its argument, so
+// `makeCode(8)` silently produced 6 digits (SEC-008). Uses a CSPRNG now and
+// honours the requested length.
+function makeCode(length = 6) {
+  const digits = Math.max(1, Math.min(14, Math.floor(Number(length)) || 6));
+  const min = 10 ** (digits - 1);
+  const max = 10 ** digits;
+  return String(crypto.randomInt(min, max));
 }
 
 function roomForUser(userId) {
@@ -104,7 +112,50 @@ async function serializeUserWithCollege(db, user) {
   return serializeUser(user, college);
 }
 
+// Default human-readable text for a status when no message was supplied.
+const STATUS_TEXT = {
+  400: 'Bad request.',
+  401: 'Authentication required.',
+  403: 'You do not have permission to perform this action.',
+  404: 'Not found.',
+  409: 'Conflict.',
+  410: 'This resource is no longer available.',
+  413: 'Payload too large.',
+  422: 'Invalid request payload.',
+  429: 'Too many requests. Please try again later.',
+  500: 'Internal server error.',
+  502: 'Upstream service error.',
+  503: 'Service unavailable.',
+};
+
 function sendError(res, message, status = 400) {
+  let fromError = false;
+
+  // 1. A caught Error object as `message` means a server fault, not a client one.
+  //    (JSON.stringify(new Error('x')) === '{}', so it must never be serialised.)
+  //    This also fixes the 29 `sendError(res, err)` call sites in one place.
+  if (message instanceof Error) {
+    fromError = true;
+    status = 500;
+    message = message.message;
+  } else if (typeof message === 'number') {
+    // 2. Tolerate the reversed `(res, status, message)` call order used by
+    //    admission/canteen/gatepass — it previously threw
+    //    ERR_HTTP_INVALID_STATUS_CODE and turned every validation error into a 500.
+    const swapped = typeof status === 'number' ? undefined : status;
+    status = message;
+    message = swapped;
+  }
+
+  if (!Number.isInteger(status) || status < 100 || status > 599) status = 500;
+  if (typeof message !== 'string' || !message) message = STATUS_TEXT[status] || 'Request failed.';
+
+  // 3. Never leak internals (driver/stack details from a caught Error) to clients
+  //    in production. Deliberate messages such as `err.publicMessage` are kept.
+  if (fromError && status >= 500 && process.env.NODE_ENV === 'production') {
+    message = STATUS_TEXT[500];
+  }
+
   res.status(status).json({ detail: message });
 }
 

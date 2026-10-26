@@ -43,9 +43,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
     if (timerRef.current) clearTimeout(timerRef.current);
 
-    if (type === 'success') Haptics.notificationSuccess();
-    else if (type === 'error') Haptics.notificationError();
-    else Haptics.selection();
+    // `../native/haptics` exposes notificationAsync(type) — there are no
+    // notificationSuccess()/notificationError()/selection() helpers (FUNC-008).
+    Haptics.notificationAsync(type);
 
     setToast({ message, type });
 

@@ -1,19 +1,13 @@
-const crypto = require('crypto');
 const { getDB, oid } = require('../db');
 const { requireRole, collegeFilter, collegeIdOrThrow, requireCollegeAccess } = require('../auth');
 const { encrypt, decrypt } = require('../encryption');
 const { serializeUser, sendError, makeCode, nowIso, isoDate, paginationParams, sendPaginated, roomForUser } = require('../utils');
+const { verifyRazorpaySignature } = require('../razorpay');
 const { getCollegePaymentConfig, getCollegeId } = require('./payment-config');
 const { queueSheetSync } = require('../services/googleSheets');
 
 const PLATFORM_KEY_ID = process.env.PLATFORM_RAZORPAY_KEY_ID;
 const PLATFORM_KEY_SECRET = process.env.PLATFORM_RAZORPAY_KEY_SECRET;
-
-function verifyRazorpaySignature(orderId, paymentId, signature, secret) {
-  const body = `${orderId}|${paymentId}`;
-  const expected = crypto.createHmac('sha256', secret).update(body).digest('hex');
-  return expected === signature;
-}
 
 async function resolveCollegeId(user) {
   const db = getDB();

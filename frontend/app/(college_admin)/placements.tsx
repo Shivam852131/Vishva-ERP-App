@@ -9,7 +9,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, EmptyState, ChipBtn } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, EmptyState, ChipBtn, BackButton } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
   active: '#10B981', open: '#10B981', upcoming: '#3B82F6', closed: '#6B7280',
@@ -169,6 +169,7 @@ export default function PlacementsAdmin() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
+            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View>
                 <Text style={styles.h1}>Placements</Text>

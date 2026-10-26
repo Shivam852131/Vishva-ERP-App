@@ -7,6 +7,20 @@ const router = express.Router();
 
 const PRIVILEGED_ROLES = new Set(['college_admin', 'super_admin']);
 
+// SEC-011: accounts created without an explicit password used to fall back to a
+// publicly known string ('password123' / 'parent123'), so anyone could sign in to
+// them. A per-account random password is generated instead and returned to the
+// admin once so they can hand it over.
+const crypto = require('crypto');
+function generatePassword() {
+  return crypto.randomBytes(12).toString('base64url');
+}
+function resolvePassword(supplied) {
+  const value = String(supplied || '').trim();
+  if (value) return { password: value, temporary: false };
+  return { password: generatePassword(), temporary: true };
+}
+
 router.use(requireRole('college_admin', 'super_admin'));
 
 router.get('/', requireCollegeAccess, async (req, res) => {
@@ -42,10 +56,13 @@ router.post('/', requireCollegeAccess, async (req, res) => {
     ? oid(req.body.collegeId)
     : oid(req.userCollegeId);
 
+  const adminPassword = resolvePassword(req.body.password);
+
   const doc = {
     name: req.body.name,
     email: String(req.body.email).toLowerCase(),
-    passwordHash: await hashPassword(req.body.password || 'password123'),
+    passwordHash: await hashPassword(adminPassword.password),
+    mustChangePassword: adminPassword.temporary,
     role,
     phone: req.body.phone || null,
     department: req.body.department || null,
@@ -61,11 +78,14 @@ router.post('/', requireCollegeAccess, async (req, res) => {
   const result = await db.collection('users').insertOne(doc);
   doc._id = result.insertedId;
 
+  let parentCredentials = null;
   if (doc.role === 'student' && req.body.parent_email) {
+    const parentPassword = resolvePassword(req.body.parent_password);
     const parentDoc = {
       name: req.body.parent_name || `${doc.name} Parent`,
       email: String(req.body.parent_email).toLowerCase(),
-      passwordHash: await hashPassword(req.body.parent_password || 'parent123'),
+      passwordHash: await hashPassword(parentPassword.password),
+      mustChangePassword: parentPassword.temporary,
       role: 'parent',
       phone: req.body.parent_phone || null,
       collegeId: assignedCollegeId,
@@ -80,9 +100,18 @@ router.post('/', requireCollegeAccess, async (req, res) => {
     };
     const parentResult = await db.collection('users').insertOne(parentDoc);
     parentDoc._id = parentResult.insertedId;
+    parentCredentials = {
+      email: parentDoc.email,
+      ...(parentPassword.temporary && { temporaryPassword: parentPassword.password }),
+    };
   }
 
-  res.json(await serializeUserWithCollege(db, doc));
+  const created = await serializeUserWithCollege(db, doc);
+  res.json({
+    ...created,
+    ...(adminPassword.temporary && { temporaryPassword: adminPassword.password }),
+    ...(parentCredentials && { parent: parentCredentials }),
+  });
 });
 
 router.put('/:id', requireCollegeAccess, async (req, res) => {
@@ -165,6 +194,7 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
   let created = 0;
   let parentsCreated = 0;
   const skipped = [];
+  const temporaryPasswords = [];
   const existingEmailFilter = { ...collegeFilter(req) };
   const existingEmails = new Set(
     (await db.collection('users').find(existingEmailFilter, { projection: { email: 1 } }).toArray()).map(u => u.email.toLowerCase())
@@ -191,10 +221,12 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
       continue;
     }
     const now = new Date().toISOString();
+    const rowPassword = resolvePassword(row.password);
     const doc = {
       name: row.name,
       email: row.email.toLowerCase(),
-      passwordHash: await hashPassword(row.password || 'password123'),
+      passwordHash: await hashPassword(rowPassword.password),
+      mustChangePassword: rowPassword.temporary,
       role: row.role,
       phone: row.phone || null,
       department: row.department || null,
@@ -211,12 +243,15 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
     doc._id = result.insertedId;
     existingEmails.add(doc.email);
     created += 1;
+    if (rowPassword.temporary) temporaryPasswords.push({ email: doc.email, password: rowPassword.password });
 
     if (row.parent_email) {
+      const parentPassword = resolvePassword(row.parent_password);
       const parentDoc = {
         name: row.parent_name || `${row.name} Parent`,
         email: row.parent_email.toLowerCase(),
-        passwordHash: await hashPassword('parent123'),
+        passwordHash: await hashPassword(parentPassword.password),
+        mustChangePassword: parentPassword.temporary,
         role: 'parent',
         phone: row.parent_phone || null,
         collegeId: assignedCollegeId,
@@ -233,9 +268,12 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
       parentDoc._id = parentResult.insertedId;
       existingEmails.add(parentDoc.email);
       parentsCreated += 1;
+      if (parentPassword.temporary) {
+        temporaryPasswords.push({ email: parentDoc.email, password: parentPassword.password });
+      }
     }
   }
-  res.json({ created, parents_created: parentsCreated, skipped });
+  res.json({ created, parents_created: parentsCreated, skipped, temporary_passwords: temporaryPasswords });
 });
 
 module.exports = router;

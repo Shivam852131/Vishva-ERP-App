@@ -1,8 +1,9 @@
+const crypto = require('crypto');
 const express = require('express');
 const { z } = require('zod');
 const { sendError, serializeUserWithCollege } = require('../utils');
-const { getDB, oid } = require('../db');
-const { issueToken, collegeFilter } = require('../auth');
+const { getDB } = require('../db');
+const { issueToken, collegeFilter, requireRole, isAdmin } = require('../auth');
 
 const router = express.Router();
 
@@ -23,8 +24,16 @@ function getClient() {
 const OTP_TTL_MS = 5 * 60 * 1000;
 const OTP_LENGTH = 6;
 
+// CSPRNG OTP (was Math.random — SEC-008).
 function generateOTP() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(crypto.randomInt(10 ** (OTP_LENGTH - 1), 10 ** OTP_LENGTH));
+}
+
+// Reduces any phone formatting to the last 10 digits so `+919876543210`,
+// `919876543210` and `98765 43210` all compare equal.
+function normalizePhone(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
 }
 
 const otpStore = new Map();
@@ -115,47 +124,15 @@ router.post('/auth/verify-otp', async (req, res) => {
     ],
   });
   if (!user) {
-    let defaultCol = await db.collection('colleges').findOne({});
-    if (!defaultCol) {
-      const newCol = await db.collection('colleges').insertOne({
-        name: 'Vishva Institute of Technology',
-        code: 'VIT',
-        createdAt: new Date().toISOString(),
-      });
-      defaultCol = { _id: newCol.insertedId, name: 'Vishva Institute of Technology', code: 'VIT' };
-    }
-    const collegeId = defaultCol._id;
-    const bcrypt = require('bcrypt');
-    const crypto = require('crypto');
-    const result = await db.collection('users').insertOne({
-      name: `User ${phone.slice(-4)}`,
-      email: `phone_${phone}@campus.edu`,
-      passwordHash: await bcrypt.hash(crypto.randomBytes(16).toString('hex'), 10),
-      role: 'student',
-      phone: `+91${phone}`,
-      college: defaultCol?.name || 'Vishva Institute of Technology',
-      collegeId: oid(collegeId),
-      department: 'Computer Science',
-      studentCode: `VIT-P${phone.slice(-4)}`,
-      year: 1,
-      cgpa: null,
-      status: 'active',
-      isActive: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-    user = {
-      _id: result.insertedId,
-      name: `User ${phone.slice(-4)}`,
-      email: `phone_${phone}@campus.edu`,
-      role: 'student',
-      phone: `+91${phone}`,
-      collegeId: collegeId ? oid(collegeId) : null,
-      department: 'Computer Science',
-      studentCode: `VIT-P${phone.slice(-4)}`,
-      status: 'active',
-      isActive: true,
-    };
+    // SEC-009: OTP sign-in must not mint accounts. This previously created a
+    // student assigned to `colleges.findOne({})` — an arbitrary, non-deterministic
+    // tenant — which let anyone on the internet provision users by guessing a phone
+    // number. Unknown numbers must be registered by an administrator first.
+    return sendError(
+      res,
+      'No account is registered for this phone number. Please sign in with your email, or ask your administrator to add you.',
+      404,
+    );
   }
 
   const token = issueToken(user);
@@ -177,6 +154,15 @@ router.post('/twilio/whatsapp/send', async (req, res) => {
   if (!parsed.success) return sendError(res, 'Valid recipient phone and message body are required.');
 
   const { to, message } = parsed.data;
+
+  // SEC-001: only admins may message arbitrary numbers. Every other role may only
+  // message their own registered number (the self-notification flow the WhatsApp
+  // Integration screen uses). Without this check any account could spend the
+  // platform's Twilio balance messaging anyone on earth.
+  if (!isAdmin(req) && normalizePhone(to) !== normalizePhone(req.user?.phone)) {
+    return sendError(res, 'You can only send WhatsApp messages to your own registered number.', 403);
+  }
+
   const client = getClient();
   if (!client) return sendError(res, 'WhatsApp service not configured.', 503);
 
@@ -201,7 +187,9 @@ const broadcastSchema = z.object({
   title: z.string().optional(),
 });
 
-router.post('/twilio/whatsapp/broadcast', async (req, res) => {
+// SEC-002: a college-wide WhatsApp blast is admin-only. This previously had no
+// role check, so any authenticated student could message everyone in their college.
+router.post('/twilio/whatsapp/broadcast', requireRole('college_admin', 'super_admin'), async (req, res) => {
   const parsed = broadcastSchema.safeParse(req.body);
   if (!parsed.success) return sendError(res, 'Audience and message are required.');
 

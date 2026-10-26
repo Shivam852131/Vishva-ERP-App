@@ -13,6 +13,7 @@ import { Input, GradientButton } from '@/src/ui';
 import { api } from '@/src/api';
 import { uploadImage } from '@/src/upload';
 import { launchImageLibraryAsync } from '@/src/native/image-picker';
+import { useUnsavedChangesGuard } from '@/src/hooks/useUnsavedChangesGuard';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 
 export default function EditProfile() {
@@ -25,6 +26,14 @@ export default function EditProfile() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // FUNC-006: only guard when the form actually differs from the saved profile.
+  useUnsavedChangesGuard(
+    name !== (user?.name || '') ||
+      phone !== (user?.phone || '') ||
+      department !== (user?.department || '') ||
+      avatar !== (user?.avatar || ''),
+  );
 
   const pickImage = async () => {
     try {

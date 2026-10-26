@@ -15,6 +15,7 @@ import {
   ChevronDown, RefreshCw, Save, Eye, Trash2, Zap, AlertCircle,
 } from 'lucide-react-native';
 import { api } from '@/src/api';
+import { useUnsavedChangesGuardSignature } from '@/src/hooks/useUnsavedChangesGuard';
 import type { QuestionBankItem, QuestionDifficulty, EducationLevel, AIGeneratedQuestion } from '@/src/types';
 import { theme } from '@/src/theme';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
@@ -79,6 +80,9 @@ function ManualTab({ onSaved }: { onSaved: () => void }) {
     tags: '',
   });
   const [saving, setSaving] = useState(false);
+
+  // FUNC-006: guard the half-written question.
+  useUnsavedChangesGuardSignature(JSON.stringify(form));
 
   const update = (key: keyof typeof form, val: any) => setForm(f => ({ ...f, [key]: val }));
   const updateOption = (i: number, val: string) => {
@@ -210,6 +214,9 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
   // Held so /extract-image can hand the actual pixels to the vision LLM
   // instead of only the pasted transcription.
   const [pickedImage, setPickedImage] = useState<{ base64: string; mime: string } | null>(null);
+
+  // FUNC-006: guard the prompt / OCR text before leaving mid-generation.
+  useUnsavedChangesGuardSignature(JSON.stringify({ subject, topic, difficulty, level, count, mode, ocrText }));
 
   const generate = async () => {
     if (!subject.trim()) return Alert.alert('Error', 'Subject is required.');
@@ -435,6 +442,9 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
   const [level, setLevel] = useState<EducationLevel>('college');
   const [parsed, setParsed] = useState<any[]>([]);
   const [parseError, setParseError] = useState('');
+
+  // FUNC-006: guard pasted import data.
+  useUnsavedChangesGuardSignature(JSON.stringify({ jsonText, subject }));
   const [saving, setSaving] = useState(false);
 
   // File import state

@@ -1,0 +1,465 @@
+# Vishva ERP — Security & Data-Protection Audit
+
+> Phase 1 deliverable. Static review performed 2026-10-26.
+> **Scope:** read-only analysis of `backend/src/**` and `frontend/src/**`. No destructive or
+> production security testing was performed. No secret values appear in this document.
+> **Out of scope for this phase:** implementing fixes (Phase 7), dependency upgrades (Phase 7).
+> **Phase 2 (Stabilise)** has since remediated the P0/P1 findings — see **§2.1** below.
+
+---
+
+## 1. Method
+
+| Technique | Detail |
+|---|---|
+| Guard matrix | Every route file in `backend/src/routes/` counted for `requireRole`, `requireCollegeAccess`, `collegeFilter`, `collegeIdOrThrow` |
+| Endpoint inventory | All 365 registered Express routes enumerated from the live `createApp()` router stack (`app._router`), not from source pattern-matching |
+| Frontend↔backend cross-check | 129 static + 74 template-literal API calls from the client matched against the 365 routes |
+| Targeted code review | `auth.js`, `app.js`, `admin-users.js`, `admission.js`, `canteen.js`, `gatepass.js`, `upload.js`, `twilio.js`, `chat.js`, `reports.js`, `webhooks.js`, `fees.js`, `utils.js` |
+| Reproduction | Isolated Express harness proving `sendError` argument-order behaviour (`FUNC-001`) |
+| Dependency scan | `npm audit --omit=dev` for both packages, results attributed to their dependency trees |
+| Secret exposure | `.gitignore`, `git ls-files` for tracked `.env`, environment-variable **names** only |
+
+---
+
+## 2. Findings summary
+
+| ID | Severity | Title | Area |
+|---|---|---|---|
+| **SEC-001** | **P0** | Any authenticated user can send WhatsApp messages to arbitrary numbers | `twilio.js` |
+| **SEC-002** | **P0** | Any authenticated user can broadcast to the whole college | `twilio.js` |
+| **SEC-003** | **P0** | Canteen wallet top-up credits balance with no payment verification | `canteen.js` |
+| **SEC-004** | **P0** | Gate-pass approve/verify has no role check and no tenant filter | `gatepass.js` |
+| **SEC-005** | **P0** | Admission admin endpoints are not tenant-scoped (cross-tenant R/W) | `admission.js` |
+| **SEC-006** | **P1** | Canteen order uses a client-supplied amount and never checks balance | `canteen.js` |
+| **SEC-007** | **P1** | Unauthenticated OTP endpoint has no dedicated rate limit | `twilio.js`, `app.js` |
+| **SEC-008** | **P1** | OTP and application codes use `Math.random()`; 6-digit space regardless of requested length | `utils.js`, `twilio.js` |
+| **SEC-009** | **P1** | `/auth/verify-otp` auto-provisions users into an arbitrary default college | `twilio.js` |
+| **SEC-010** | **P1** | Cloudinary delete has no ownership or tenant check (IDOR) | `upload.js` |
+| **SEC-011** | **P1** | Default weak passwords (`password123`, `parent123`) when none supplied | `admin-users.js` |
+| **SEC-012** | **P1** | Rate limiting is mis-keyed behind a proxy: `trust proxy` is never configured | `app.js` |
+| **SEC-013** | **P2** | 10 of 31 route files declare no `requireRole` at all | route layer |
+| **SEC-014** | **P2** | `CORS_ORIGINS` unset ⇒ CORS allows every origin with credentials | `app.js` |
+| **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) | both packages |
+| **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage | `frontend/src/api.ts` |
+| **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production | `auth.js`, `render.yaml` |
+| **SEC-018** | **P2** | Upload accepts arbitrary base64 with no MIME allowlist or size cap beyond the 10 MB body limit | `upload.js` |
+| **SEC-019** | **P3** | Non-constant-time comparisons in webhook and OTP verification | `webhooks.js`, `twilio.js` |
+| **SEC-020** | **P3** | No security audit trail for sensitive operations | route layer |
+| **SEC-021** | **P3** | Debug route `/__screenshots` ships in production builds | `frontend/App.tsx` |
+
+---
+
+## 2.1 Phase 2 remediation status (Stabilise — P0/P1 security)
+
+> Phase 2 executed 2026-10-26. Approved scope: **every P0 and P1 security finding**, no UI
+> redesign. Nothing was deleted; every fix tightens an existing path.
+> Product decisions taken: gate-pass approve/list/verify is **admin-only** (`college_admin`,
+> `super_admin`), and `/auth/verify-otp` **no longer auto-provisions** unknown phone numbers.
+
+| ID | Status | What changed | Verification |
+|---|---|---|---|
+| **SEC-001** (P0) | ✅ Fixed | `POST /twilio/whatsapp/send` allows admins to message any number; every other role may only message its **own registered number** (normalised), which keeps the WhatsApp Integration self-notification flow working | route guard + `isAdmin()` in `auth.js`; backend 123/123 |
+| **SEC-002** (P0) | ✅ Fixed | `POST /twilio/whatsapp/broadcast` now requires `requireRole('college_admin','super_admin')` | backend 123/123 |
+| **SEC-003** (P0) | ✅ Fixed | Two-step wallet top-up: `POST /canteen/wallet/topup` creates a Razorpay order + `wallet_topup_orders` record (test env returns a demo order), `POST /canteen/wallet/topup/verify` checks the signature (constant-time) and credits. `payment.captured` webhooks credit too, via the shared idempotent `creditWallet` in `src/wallet.js`, so the mobile `openedExternal` flow still works | backend 123/123; client updated (`app/canteen.tsx`) |
+| **SEC-004** (P0) | ✅ Fixed | `/gatepass/all`, `/approve`, `/verify` require the admin roles **and** a `collegeFilter`; unmatched updates return 404 instead of a silent success | backend 123/123 |
+| **SEC-005** (P0) | ✅ Fixed + migration pending | `admission_applications` now stamped with `collegeId` + `applicantUserId` on `/apply`; `/admin/list` and `/admin/update-status` are role-gated and tenant-scoped; `/status` is tenant-scoped and ownership-checked. **Existing rows** need `backend/scripts/backfill-admissions.js` (dry-run by default; run `--apply` only after review) | backend 123/123; script not yet run against the live DB |
+| **SEC-006** (P1) | ✅ Fixed | `POST /canteen/order` recomputes every line from the menu server-side, rejects unknown items/quantities, and refuses orders that exceed the wallet balance | backend 123/123 |
+| **SEC-007** (P1) | ✅ Fixed | Dedicated limiters on `/auth/send-otp` (5 / 15 min keyed by phone, falling back to IP) and `/auth/verify-otp` (30 / 15 min) in `app.js` | `app.js` limiter wiring; suite green |
+| **SEC-008** (P1) | ✅ Fixed | `makeCode(length)` uses `crypto.randomInt` **and honours the requested length**; OTP generation in `twilio.js` uses the CSPRNG too | backend 123/123 |
+| **SEC-009** (P1) | ✅ Fixed | Unknown phone on `/auth/verify-otp` returns **404** with guidance; no account is created and no default-college fallback runs. Test rewritten to assert exactly that | `tests/auth.test.js`; backend 123/123 |
+| **SEC-010** (P1) | ✅ Fixed | `POST /upload/delete` only accepts `public_id` inside the caller's own `vishva-erp/<collegeId>/` prefix; super admins may delete anything | backend 123/123 |
+| **SEC-011** (P1) | ✅ Fixed | No shared default passwords: `admin-users.js` generates a random one-time password when none is supplied and returns `temporaryPassword` / `parent.temporaryPassword` / `temporary_passwords[]`; `mustChangePassword` is set. Client updated (`UserFormModal` requires a password, `BulkImportModal` shows the one-time list) | backend 123/123; `tsc` 0 |
+| **SEC-012** (P1) | ✅ Fixed | `app.set('trust proxy', TRUST_PROXY_HOPS)` with a hop count (default `1`, never `true`), applied **after** `proxy-addr` was upgraded | `app.js`; see `SEC-015` |
+| **SEC-015** (P2) | ⬆ Improved | `proxy-addr` upgraded to 2.0.8 (the **critical** advisory and its `SEC-015a` precondition are gone), then a non-breaking `npm audit fix` cleared `multer`, `engine.io`/`socket.io-parser`, `axios`, `follow-redirects`, `body-parser`, `js-yaml`, `brace-expansion`: backend **13 → 3** (0 critical). Remaining: `zod` 3→4 and `exceljs`/`uuid`, both **breaking** upgrades — deliberately not forced. Frontend is stuck at 31 because `npm audit fix` fails on a `@jitsi/react-native-sdk` peer conflict (`async-storage@1.23.1` vs `2.2.0`) | `npm audit --omit=dev`; backend 123/123 after the bumps |
+| **SEC-019** (P3) | ✅ Partly fixed | Razorpay signature comparison moved to `src/razorpay.js` using `crypto.timingSafeEqual` and is shared by `fees.js` and `canteen.js`; webhook/OTP comparisons still to be swept | backend 123/123 |
+| SEC-013, SEC-014, SEC-016, SEC-017, SEC-018, SEC-020, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ | — |
+
+**Phase 2 verification snapshot (re-run at the end of the phase):**
+
+| Check | Baseline (Phase 1) | After Phase 2 |
+|---|---|---|
+| Backend jest | 12/12 suites, 123/123 | 12/12 suites, **123/123** |
+| Frontend jest | 21/22 suites, 304/309 | 22/22 suites, **320/320** |
+| `tsc --noEmit` | 3 errors | **0 errors** |
+| Backend `npm audit --omit=dev` | 13 (1 critical, 8 high) | **3 (0 critical)** |
+| Frontend `npm audit --omit=dev` | 31 (1 critical, 16 high) | 31 (peer-conflict blocked) |
+
+**Open action for the reviewer:** run `node scripts/backfill-admissions.js` (dry run) from
+`backend/`, review the counts, then re-run with `--apply`. The script only fills fields that are
+absent and is safe to repeat.
+
+---
+
+## 3. Detailed findings
+
+### SEC-001 — Unauthenticated-privilege WhatsApp sending (P0)
+
+- **Affected area:** `backend/src/routes/twilio.js` → `POST /api/twilio/whatsapp/send`
+- **Description:** The endpoint has **no `requireRole`** (0 occurrences in the file) and no
+  ownership check. Any account that can log in — including a self-provisioned student account
+  created via `SEC-009` — can send an arbitrary message body to any phone number, charged to the
+  platform Twilio account.
+- **Evidence:** guard matrix shows `twilio.js`: 4 endpoints, `requireRole = 0`, `collegeFilter = 1`.
+  The handler validates only `to` and `message` shape with Zod before calling
+  `client.messages.create(...)`. Global limiter allows 300 requests/minute.
+- **Recommended fix:** `requireRole('college_admin', 'super_admin')` on `/twilio/whatsapp/send`
+  (or remove the endpoint if it is not a real product feature), plus a dedicated rate limiter
+  and a per-day message budget.
+- **Dependencies:** none.
+- **Verification:** test that a `student` JWT receives `403`; test that a `college_admin` JWT
+  receives `200`/`503`; add the case to `backend/tests/`.
+
+### SEC-002 — College-wide broadcast by any role (P0)
+
+- **Affected area:** `backend/src/routes/twilio.js` → `POST /api/twilio/whatsapp/broadcast`
+- **Description:** No `requireRole`. The handler does apply `collegeFilter(req)`, so a student can
+  only spam *their own* college — but that is still every student/faculty/parent with a phone
+  number, at the platform's expense, with a concurrency of 10 and no cap on recipient count.
+- **Evidence:** `const users = await db.collection('users').find({ ...collegeFilter(req), role: { $in: roles }, phone: { $ne: null } })` with no role gate on the route.
+- **Recommended fix:** `requireRole('college_admin', 'super_admin')`; add a confirmation token and
+  a daily send cap; log the broadcast to the audit trail (`SEC-020`).
+- **Dependencies:** none.
+- **Verification:** RBAC test — student/faculty/parent ⇒ `403`; college_admin ⇒ `200`.
+
+### SEC-003 — Wallet top-up without payment verification (P0)
+
+- **Affected area:** `backend/src/routes/canteen.js` → `POST /api/canteen/wallet/topup`
+- **Description:** The handler writes a `credit` transaction for any positive `amount` directly to
+  `wallet_transactions`. The description says *"Wallet Top-up via Razorpay"* but **no Razorpay
+  order is created and no signature is verified** — the balance is created from nothing.
+  `fees.js` and `college-payments.js` both perform proper HMAC verification (`createHmac('sha256', …)`),
+  so the correct pattern already exists elsewhere in the codebase.
+- **Evidence:** `canteen.js` contains `razorpay|signature|hmac|verify` matches only because of the
+  prose string in `description`; there is no `createHmac` call in the file. `canteen.js` has
+  `requireRole = 0`, `collegeFilter = 0`, `collegeId = 0`.
+- **Recommended fix:** create an order via the Razorpay SDK, verify the payment signature server-side
+  before crediting, and reject otherwise. Model on `fees.js` `/fees/verify`.
+- **Dependencies:** `payment-config.js` for key material; a migration to reconcile existing balances.
+- **Verification:** unit test — top-up without a valid signature ⇒ `400` and no balance change;
+  with a valid signature ⇒ balance increases by the paid amount.
+
+### SEC-004 — Gate-pass approval: no role check, no tenant filter (P0)
+
+- **Affected area:** `backend/src/routes/gatepass.js` — `POST /approve`, `POST /verify`, `GET /all`
+- **Description:** All three use only `requireCollegeAccess`, which is satisfied by **any user with
+  a `collegeId` — including students**. There is no role check, and no `collegeFilter` is applied
+  (`collegeFilter` references in `gatepass.js` = 0), even though documents *do* store `collegeId`
+  on write (line 22). Consequences:
+  - any student can approve or reject **any** gate pass, including their own (`POST /approve` by `passId`);
+  - any student can read the last 100 gate passes across **all colleges** (`GET /all`);
+  - any student can flip QR verification state (`POST /verify`).
+- **Evidence:** guard matrix row `gatepass.js`: 5 endpoints, `requireRole = 0`,
+  `requireCollegeAccess = 6`, `collegeFilter = 0`. Source shows `find({})` in `/all` and
+  `updateOne({ _id: oid(passId) })` in `/approve`.
+- **Recommended fix:** `requireRole('college_admin', 'super_admin')` (and a warden role if required)
+  on `/all` and `/approve`; add `...collegeFilter(req)` to every read and write; restrict `/verify`
+  to authorised scanners.
+- **Dependencies:** a decision on which roles may approve (business rule) — **confirm before implementing**.
+- **Verification:** tenant-isolation test — college A admin must not see or approve college B passes;
+  student JWT ⇒ `403` on `/approve` and `/all`.
+
+### SEC-005 — Admission module has no tenant concept (P0)
+
+- **Affected area:** `backend/src/routes/admission.js`
+- **Description:** `admission_applications` documents are created **without a `collegeId` field**
+  (the file contains **zero** references to `collegeId`). Therefore:
+  - `GET /api/admission/admin/list` (`requireCollegeAccess` only) runs `find({})` and returns
+    **every college's applications** to any college admin;
+  - `POST /api/admission/admin/update-status` updates by `applicationId` with no tenant check ⇒
+    **cross-tenant IDOR write**;
+  - `GET /api/admission/status` resolves an application by `applicationNo` **or `email`** for any
+    authenticated user with no tenant scope ⇒ cross-tenant personal-data disclosure.
+- **Evidence:** guard matrix row `admission.js`: 4 endpoints, `requireRole = 0`,
+  `collegeFilter = 0`, `collegeIdOrThrow = 0`; `grep collegeId admission.js` ⇒ 0 matches;
+  source of `/admin/list` shows `.find({})`.
+- **Recommended fix:** add `collegeId` to every application on write (backfill existing rows),
+  apply `collegeFilter(req)` on all three reads, and scope the status update by college.
+- **Dependencies:** **data migration** to stamp `collegeId` on existing `admission_applications` —
+  this is a schema-affecting change; see risk note §6.
+- **Verification:** tenant-isolation test with two seeded colleges; assert non-overlapping results
+  and `404` when updating another tenant's application.
+
+### SEC-006 — Canteen order: client-controlled price, no balance check (P1)
+
+- **Affected area:** `backend/src/routes/canteen.js` → `POST /order`
+- **Description:** `totalAmount` is taken from the request body and written as a `debit` without
+  verifying it against `canteen_items` prices and **without checking the wallet balance**, so the
+  balance can go arbitrarily negative and the order price is entirely attacker-chosen. `items` is
+  stored verbatim (unvalidated array contents).
+- **Evidence:** `const { items, totalAmount } = req.body;` → `amount: Number(totalAmount)` inserted
+  directly; no `balance` computation in the write path.
+- **Recommended fix:** recompute the total server-side from `canteen_items`; reject if
+  `balance < total`; validate `items` with Zod (`id`, `qty`, bounds).
+- **Dependencies:** `SEC-003` (a trustworthy balance source).
+- **Verification:** test that a client-supplied lower `totalAmount` is rejected; test that an
+  order exceeding the balance fails and leaves both collections unchanged.
+
+### SEC-007 — OTP endpoints lack a dedicated rate limit (P1)
+
+- **Affected area:** `backend/src/app.js`, `backend/src/routes/twilio.js` → `POST /api/auth/send-otp`
+- **Description:** `app.js` limits `/api/auth/login`, `/api/auth/register`, `/api/auth/google`,
+  AI, WhatsApp and localshare — but **not** `/api/auth/send-otp` or `/api/auth/verify-otp`.
+  Both are public (`PUBLIC_PATHS` in `auth.js`) and fall back to the global 300/min limiter,
+  which is an order of magnitude too permissive for an endpoint that sends paid WhatsApp/SMS
+  messages and mints sessions.
+- **Evidence:** `rateLimit(...)` declarations in `app.js` — no `send-otp` entry; `PUBLIC_PATHS`
+  contains `/auth/send-otp` and `/auth/verify-otp`.
+- **Recommended fix:** per-phone and per-IP limiters (e.g. 3/15min per phone, 20/15min per IP)
+  on `send-otp`; attempts are already capped at 5 in-memory per phone — keep that.
+- **Dependencies:** `SEC-012` (correct client IP resolution) so limits key on the real client.
+- **Verification:** integration test — 6th `send-otp` inside the window ⇒ `429`.
+
+### SEC-008 — Predictable OTP and application codes (P1)
+
+- **Affected area:** `backend/src/utils.js` (`makeCode`), `backend/src/routes/twilio.js` (`generateOTP`)
+- **Description:** both use `Math.floor(100000 + Math.random()*900000)` — a non-cryptographic PRNG
+  and a **fixed 6-digit space**. `makeCode` accepts **no parameters**, so the call sites
+  `makeCode(6)` (admission) and `makeCode(8)` (gate pass) silently produce 6 digits anyway.
+  Gate-pass QR codes are therefore `GP-` + 6 digits ⇒ 900,000 possibilities, enumerable against
+  `POST /api/gatepass/verify` at the global rate limit.
+- **Evidence:** `function makeCode() { return String(Math.floor(100000 + Math.random() * 900000)); }`
+  — signature takes no arguments; `grep makeCode\([^)]*\)` shows `makeCode(6)` and `makeCode(8)`.
+- **Recommended fix:** `crypto.randomInt()` (or `crypto.randomBytes`) with an explicit length
+  parameter; lengthen gate-pass codes to ≥128 bits of entropy or use an unguessable token plus a
+  server-side lookup; rate-limit `gatepass/verify` per IP.
+- **Dependencies:** migration for existing QR codes if the format changes — see §6.
+- **Verification:** unit test asserting the requested length is honoured and values are drawn from
+  `crypto`; rate-limit test on `gatepass/verify`.
+
+### SEC-009 — Unauthenticated account auto-provisioning (P1)
+
+- **Affected area:** `backend/src/routes/twilio.js` → `POST /api/auth/verify-otp`
+- **Description:** when the phone number is unknown, the endpoint creates a `student` user
+  assigned to `colleges.findOne({})` — **whichever college happens to be first in the collection**.
+  Combined with `SEC-007`/`SEC-008` this lets anyone mint accounts in an arbitrary tenant, and the
+  tenant assignment is non-deterministic rather than policy-driven.
+- **Evidence:** `let defaultCol = await db.collection('colleges').findOne({});` then `role: 'student'`.
+- **Recommended fix:** gate auto-provisioning behind an explicit product decision; if retained,
+  require an invitation/college code instead of `findOne({})`, and rate-limit account creation.
+- **Dependencies:** **business-rule confirmation required** before changing sign-in behaviour.
+- **Verification:** test that an unknown phone without an invitation cannot create a user.
+
+### SEC-010 — Cloudinary delete is an IDOR (P1)
+
+- **Affected area:** `backend/src/routes/upload.js` → `POST /api/upload/delete`
+- **Description:** `deleteFile(public_id)` is called for whatever `public_id` the caller supplies.
+  `requireRole` includes `student`, and `collegeIdOrThrow(req)` is used **only** for the folder on
+  upload — never to constrain deletion. Public IDs are exposed in upload responses and image URLs,
+  so one tenant can delete another tenant's assets.
+- **Evidence:** `const { public_id } = req.body;` → `await deleteFile(public_id);` with no lookup.
+- **Recommended fix:** store an ownership record on upload (`public_id → uploaderId, collegeId`)
+  and delete only where `collegeFilter(req)` and the uploader match; or sign deletions server-side.
+- **Dependencies:** a persistent mapping collection (new).
+- **Verification:** test that deleting another tenant's `public_id` returns `403`/`404`.
+
+### SEC-011 — Default weak passwords (P1)
+
+- **Affected area:** `backend/src/routes/admin-users.js` (`POST /`, `POST /bulk-import`)
+- **Description:** when no password is supplied the code uses `hashPassword(req.body.password || 'password123')`
+  and parents are created with `'parent123'`. Any account created without an explicit password is
+  therefore reachable with a publicly known credential, and neither flow forces a password reset.
+- **Evidence:** `admin-users.js` lines using `|| 'password123'` and `|| 'parent123'`.
+- **Recommended fix:** make `password` required (Zod), or generate a random one-time password and
+  force a reset on first login; never ship a shared default.
+- **Dependencies:** may affect the bulk-import UX (UI must prompt for a password policy).
+- **Verification:** test that `POST /admin/users` without `password` ⇒ `400`.
+
+### SEC-012 — `trust proxy` never configured ⇒ rate limiting mis-keyed (P1)
+
+- **Affected area:** `backend/src/app.js`
+- **Description:** `app.set('trust proxy', …)` appears **0 times**, so Express keeps the default
+  `false`. `express-rate-limit@7.5.1` explicitly detects this combination and reports
+  `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` whenever a proxy sets `X-Forwarded-For`
+  (verified in `node_modules/express-rate-limit/dist/index.cjs`). The failure is caught and only
+  written to `console.error`, so requests still succeed — but the limiter keys on the **proxy's**
+  address instead of the client's, meaning all users share one bucket (300/min globally, and
+  **10 login attempts per 15 minutes for the entire deployment**).
+- **Evidence:** `grep 'trust proxy' backend/src` ⇒ 0 matches; rate-limit source lines 174–190.
+  `render.yaml` confirms a proxied deployment.
+- **Recommended fix:** set a *narrow* trust proxy value (e.g. `app.set('trust proxy', 1)`), **not**
+  `true` — `express-rate-limit` warns that `true` allows trivial bypass. Then re-run the limiter
+  validation and confirm `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` no longer appears in logs.
+- **Dependencies:** **`SEC-015` first** — enabling trust proxy activates `proxy-addr`, which carries
+  a *critical* advisory (IP spoofing via IPv4-mapped IPv6). Upgrade `proxy-addr` before flipping.
+- **Verification:** send a request with a spoofed `X-Forwarded-For` and assert distinct buckets;
+  assert the validation error is absent from Render logs.
+
+### SEC-013 — 10 route files declare no `requireRole` (P2)
+
+- **Affected area:** route layer
+- **Description:** `requireRole` is absent from `admission`, `canteen`, `gatepass`, `chat`, `twilio`,
+  `reports`, `exam-prep`, `mentorship`, `notifications`, `ai`. Some compensate with
+  `requireCollegeAccess`/`collegeFilter` (tenant scoping ≠ role authorization), and three of them
+  (`admission`, `canteen`, `gatepass`) contain the P0/P1 issues above.
+- **Evidence:** guard matrix §1 (`requireRole` column = 0 for those ten files).
+- **Recommended fix:** per-route role declarations with a documented role matrix; treat
+  `requireCollegeAccess` as a *tenant* control only, never as a substitute for roles.
+- **Dependencies:** business decisions on which roles may access each endpoint.
+- **Verification:** extend `backend/tests/rbac.test.js` to cover every route in these ten files.
+
+### SEC-014 — `CORS_ORIGINS` unset ⇒ all origins allowed with credentials (P2)
+
+- **Affected area:** `backend/src/app.js`
+- **Description:** `cors({ origin: corsOrigins.length ? corsOrigins : true, credentials: true })`
+  falls back to `true` (reflect any origin) when `CORS_ORIGINS` is empty, and the code only logs a
+  warning. `render.yaml` declares `CORS_ORIGINS` with `sync: false`, so whether it is set in
+  production is **unverified from the repository**.
+- **Evidence:** runtime log observed during test runs:
+  `CORS_ORIGINS is not set — allowing all origins. Set CORS_ORIGINS in production.`
+- **Recommended fix:** fail fast in `NODE_ENV=production` when `CORS_ORIGINS` is empty; allow-list
+  the exact origins. (Mobile clients are not CORS-bound, so this affects browser surfaces only.)
+- **Dependencies:** none.
+- **Verification:** start with `NODE_ENV=production` and no `CORS_ORIGINS` ⇒ process refuses to start.
+
+### SEC-015 — Dependency vulnerabilities (P2)
+
+- **Affected area:** `backend/package.json`, `frontend/package.json`
+
+| Package tree | Total | Critical | High | Moderate |
+|---|---:|---:|---:|---:|
+| Backend, production only | 13 | 1 | 8 | 4 |
+| Frontend, production only | 31 | 1 | 16 | 14 |
+
+| ID | Package | Severity | Practical exposure |
+|---|---|---|---|
+| SEC-015a | `proxy-addr` (via Express 4.22.2) | **critical** | Not exploitable today (`trust proxy` unset) — but **becomes live when `SEC-012` is fixed** |
+| SEC-015b | `shell-quote` (via `@react-native-community/cli`, `react-devtools-core`) | **critical** | Build/dev tooling only; not shipped in the app bundle |
+| SEC-015c | `zod` < 4.6.6 | high | **Runs on request payloads** — memory exhaustion via oversized collections; fix is a major version bump |
+| SEC-015d | `multer` 2.0.0–2.4.0 | high | File upload path |
+| SEC-015e | `engine.io` / `socket.io-parser` | high | **Realtime channel** — DoS; `socket.io-parser` is also in the client bundle |
+| SEC-015f | `axios`, `follow-redirects`, `body-parser`, `js-yaml`, `brace-expansion` | high | Mixed direct/transitive |
+| SEC-015g | `@jitsi/react-native-sdk` + `@xmldom/xmldom`, Firebase/Firestore tree | high | Fix suggested by npm is a **downgrade** (`@react-native-firebase/app` → 20.1.0); treat as noise and verify manually |
+
+- **Recommended fix:** upgrade in dependency order — `proxy-addr` (enables `SEC-012`) →
+  `socket.io`/`engine.io` → `multer` → `zod` (evaluate v4 migration) → frontend trees.
+  **Do not run `npm audit fix --force` blindly**; several suggested "fixes" are downgrades.
+- **Dependencies:** regression run of the 12 backend + 21 frontend suites after each bump.
+- **Verification:** `npm audit --omit=dev` trend; full test suite green.
+
+### SEC-016 — Plaintext token in AsyncStorage (P2)
+
+- **Affected area:** `frontend/src/api.ts`
+- **Description:** `campus_erp_token` and `campus_erp_user` are stored in AsyncStorage. On a
+  rooted/jailbroken device or via a backup extraction this is readable. This is the common React
+  Native pattern and there is no evidence of leakage, but it should be documented as accepted risk
+  or moved to Keychain/Keystore (`react-native-keychain`).
+- **Evidence:** `AsyncStorage.setItem(TOKEN_KEY, token)`.
+- **Recommended fix:** adopt `react-native-keychain`; keep AsyncStorage for non-sensitive UI prefs
+  (including the future theme preference).
+- **Dependencies:** new native dependency; must not break existing sessions (dual-read migration).
+- **Verification:** existing auth tests + a manual login/logout cycle on Android.
+
+### SEC-017 — JWT lifetime and no revocation (P2)
+
+- **Affected area:** `backend/src/auth.js`, `backend/render.yaml`
+- **Description:** tokens are verified on every request and the user row is re-read (so suspension
+  **is** honoured — a genuine positive). However `render.yaml` sets `JWT_EXPIRES_IN=7d`, there is no
+  refresh rotation, no denylist, and a leaked token is valid for a week. `issueToken` stores
+  `sub`, `role`, `collegeId` — a role change does not invalidate already-issued tokens until expiry,
+  though the per-request DB read means `req.user.role` is always fresh (mitigated).
+- **Recommended fix:** shorten to ~2h for the access token with a refresh path, or add a `tokenVersion`
+  claim checked against the user record.
+- **Verification:** test that a token issued before a role change no longer grants the old role
+  (already true for `requireRole`; confirm for any cached path).
+
+### SEC-018 — Upload lacks a MIME allowlist and size cap (P2)
+
+- **Affected area:** `backend/src/routes/upload.js`, `backend/src/app.js`
+- **Description:** `express.json({ limit: '10mb' })` bounds the payload, and Cloudinary is asked to
+  treat it as an image, but the server never validates the declared media type, decodes no length
+  limit of its own, and `POST /upload/delete` is unconstrained (`SEC-010`). Base64 inflates size by
+  ~33 %, so a "10 MB" body is a smaller image than it appears.
+- **Recommended fix:** validate a base64 prefix against an allow-list (`image/jpeg|png|webp`),
+  cap decoded bytes, and reject anything else before calling Cloudinary.
+- **Verification:** test that a `text/javascript` payload ⇒ `400`.
+
+### SEC-019 — Non-constant-time comparisons (P3)
+
+- **Affected area:** `backend/src/routes/webhooks.js`, `backend/src/routes/twilio.js`
+- **Description:** `expected === signature` for the Razorpay HMAC and `record.otp !== otp` for OTPs.
+  Timing attacks against these over a network are impractical, but `crypto.timingSafeEqual` is a
+  one-line change and removes the class of issue.
+- **Verification:** existing webhook tests still pass.
+
+### SEC-020 — No security audit trail (P3)
+
+- **Affected area:** route layer
+- **Description:** `pino` logs requests, but sensitive state changes (gate-pass approval, admission
+  status change, user suspension, bulk import, WhatsApp broadcast, payment verification) are not
+  recorded as security events. The attendance module already has an immutable audit trail
+  (`GET /api/attendance/records/audit`), proving the pattern exists in the codebase.
+- **Recommended fix:** reuse the attendance audit-trail pattern for the operations listed above
+  (actor, action, target, tenant, timestamp — no credentials or personal data beyond identifiers).
+- **Verification:** assert an audit row is written for each sensitive mutation.
+
+### SEC-021 — Debug route shipped in production (P3)
+
+- **Affected area:** `frontend/App.tsx` → `/__screenshots`
+- **Description:** `ScreenshotTestScreen` is registered unconditionally in the root stack, so the
+  screenshot harness ships in release builds.
+- **Recommended fix:** register it only when `__DEV__` is true.
+- **Verification:** grep the release bundle for the route name.
+
+---
+
+## 4. Verified-good controls (no action needed)
+
+| Control | Evidence |
+|---|---|
+| Global authentication on `/api` | `app.use('/api', authMiddleware)` in `app.js`; `PUBLIC_PATHS` is an explicit allow-list |
+| Webhooks correctly exempted from auth but signature-verified | `app.use('/api', createWebhookRouter(io))` runs **before** `authMiddleware`; `x-razorpay-signature` checked with HMAC-SHA256 |
+| Razorpay payment verification | `fees.js` and `college-payments.js` both use `crypto.createHmac('sha256', …)` |
+| Privileged-role protection | `admin-users.js`: `router.use(requireRole('college_admin','super_admin'))` + per-route tenant checks + `PRIVILEGED_ROLES` gate on create/update/delete/toggle/bulk-import |
+| `collegeId` derived server-side for non-super-admins | `collegeIdOrThrow(req)` ignores client input unless `req.isSuperAdmin` |
+| Suspension honoured on every request | `authMiddleware` re-reads the user row and rejects `status === 'suspended'` |
+| Helmet security headers | Enabled; responses observed with CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, frame rules |
+| No secrets in source control | `.gitignore` covers `.env`; `git ls-files` shows only `.env.example` / `.env.test.example` / `ios/.xcode.env` tracked; `frontend/.env` holds only a backend URL and a **public** Razorpay key id |
+| Secrets never logged | `pino` request logs record headers, and the `authorization` header **is** logged (see note below) |
+| Password hashing | `bcrypt` with `SALT_ROUNDS = 10` |
+| Input validation on several public endpoints | Zod schemas in `twilio.js` (phone/OTP/message shape) |
+| CORS/Razorpay env names documented | `backend/.env.example` |
+
+> **Observation (not yet an issue):** `pino-http` logs full request headers, including
+> `authorization: Bearer <jwt>`. In a hosted log drain this persists live tokens.
+> Recommended to add a `redact` path for `req.headers.authorization` when Phase 7 is scheduled.
+
+---
+
+## 5. Explicit non-findings (checked, not a problem)
+
+| Checked | Result |
+|---|---|
+| Cross-tenant leaks in the *majority* of modules | Across 31 route files / 363 route definitions: `collegeFilter(` **421** refs, `requireCollegeAccess` **103**, `collegeIdOrThrow(` **9**, `requireRole(` **139**. Strongest scoping: `attendance` (76 `collegeFilter`), `academics` (48), `campus` (40), `exam-prep` (26), `mentorship` (29) |
+| Broken frontend→backend wiring | 129 static + 74 template API calls; only `/api/exam-prep/quizzes/` differs by a trailing slash, which Express accepts (non-strict routing) |
+| Client-supplied `collegeId` | Used in only `admin-users.js` (4) and `auth.js` (3); in `admin-users.js` it is honoured **only** when `req.isSuperAdmin` |
+| Mass-assignment on users | `admin-users.js` builds `doc` from an explicit field list, not `req.body` spread |
+| Secrets in reports | This document and all Phase 1 docs contain environment variable **names** only |
+| Destructive testing | None performed |
+
+---
+
+## 6. Risk notes for later phases
+
+1. **`SEC-005` requires a data migration** (backfill `collegeId` onto `admission_applications`).
+   Without it, tenant filtering would return nothing. Stop and confirm before writing it.
+2. **`SEC-008` changes the gate-pass QR format** if entropy is increased — existing printed QR
+   codes would need a compatibility window.
+3. **`SEC-012` activates `proxy-addr`** — upgrade `proxy-addr` **before** setting `trust proxy`,
+   otherwise the critical advisory becomes reachable.
+4. **`SEC-009` touches sign-in behaviour** — a product decision, not a purely technical one.
+5. **`SEC-014`** may be a non-issue if `CORS_ORIGINS` is already set in the Render dashboard;
+   verify in the environment before changing code.
+
+---
+
+## 7. Limitations
+
+- No dynamic or authenticated API testing was executed against a running instance with real data;
+  findings are from source review plus isolated reproduction (`FUNC-001` harness).
+- Production configuration (`CORS_ORIGINS`, `JWT_EXPIRES_IN` actual value, `NODE_ENV`) could not be
+  read from the repository and must be confirmed in Render.
+- Client-side security (root detection, certificate pinning, backup rules in `AndroidManifest.xml`)
+  was not audited in this phase.
+- Screen-level visual accessibility (contrast ratios) is deferred to Phase 6 — static analysis
+  cannot measure it reliably.

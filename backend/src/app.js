@@ -47,6 +47,15 @@ function createApp(io) {
   const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
   const app = express();
 
+  // Trust exactly one proxy hop so `req.ip` — and therefore every rate limiter —
+  // resolves to the real client instead of the proxy. Without this, Express keeps
+  // the default `false`, all users share one bucket (10 logins / 15 min for the
+  // whole deployment) and express-rate-limit logs ERR_ERL_UNEXPECTED_X_FORWARDED_FOR.
+  // NEVER set this to `true`: that lets anyone spoof X-Forwarded-For and bypass
+  // every IP-based limiter (ERR_ERL_PERMISSIVE_TRUST_PROXY).
+  const proxyHops = Number(process.env.TRUST_PROXY_HOPS);
+  app.set('trust proxy', Number.isFinite(proxyHops) && proxyHops >= 0 ? proxyHops : 1);
+
   const corsOrigins = String(process.env.CORS_ORIGINS || '')
     .split(',')
     .map(origin => origin.trim())
@@ -86,9 +95,31 @@ function createApp(io) {
   const whatsappLimiter = rateLimit({ windowMs: 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { detail: 'Too many WhatsApp requests. Please try again later.' } });
   const aiLimiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false, message: { detail: 'Too many AI requests. Please slow down.' } });
 
+  // OTP endpoints are public (they predate auth) and trigger paid WhatsApp/SMS,
+  // so they need their own tight limit. Previously they fell through to the
+  // 300/min global limiter (SEC-007). Keyed per phone number, falling back to IP.
+  const otpSendLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: req => `send-otp:${String(req.body?.phone || req.ip)}`,
+    message: { detail: 'Too many OTP requests for this number. Please try again later.' },
+  });
+  const otpVerifyLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: req => `verify-otp:${String(req.body?.phone || req.ip)}`,
+    message: { detail: 'Too many verification attempts. Please try again later.' },
+  });
+
   app.use('/api/auth/login', loginLimiter);
   app.use('/api/auth/register', registerLimiter);
   app.use('/api/auth/google', googleAuthLimiter);
+  app.use('/api/auth/send-otp', otpSendLimiter);
+  app.use('/api/auth/verify-otp', otpVerifyLimiter);
   app.post('/api/localshare/sessions', rateLimit({ windowMs: 60 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { detail: 'Too many sessions. Please try again later.' } }));
   app.use('/api', apiLimiter);
 

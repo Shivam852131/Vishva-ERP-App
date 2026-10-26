@@ -3,6 +3,7 @@ const express = require('express');
 const { getDB, oid } = require('../db');
 const { decrypt } = require('../encryption');
 const { nowIso, roomForUser } = require('../utils');
+const { creditWallet } = require('../wallet');
 const { queueSheetSync } = require('../services/googleSheets');
 
 const router = express.Router();
@@ -97,6 +98,30 @@ async function handlePaymentCaptured(db, payment, io, collegeId) {
   }
 
   const notes = payment.notes || {};
+
+  // Canteen wallet top-ups are confirmed here as well, so a payment completed in
+  // Razorpay credits the wallet even if the client never called /wallet/topup/verify
+  // (the mobile flow returns `openedExternal` and cannot supply a signature).
+  // creditWallet claims the order atomically, so the two paths never both credit.
+  if (notes.purpose === 'canteen_wallet_topup' && notes.userId) {
+    const credited = await creditWallet({
+      userId: String(notes.userId),
+      collegeId: collegeId || null,
+      amountRupees: Number(payment.amount) / 100,
+      description: `Wallet Top-up (${payment.id})`,
+      orderId: payment.order_id,
+      paymentId: payment.id,
+    });
+
+    if (credited.credited && io) {
+      io.to(roomForUser(String(notes.userId))).emit('wallet:update', { source: 'razorpay-webhook' });
+      console.log(`[Webhook] Credited ₹${credited.transaction.amount} to wallet of ${notes.userId}`);
+    } else if (!credited.credited) {
+      console.log(`[Webhook] Wallet top-up ${payment.order_id} skipped: ${credited.reason}`);
+    }
+    return;
+  }
+
   const feeId = notes.feeId;
 
   if (feeId) {

@@ -4,6 +4,7 @@ import { useRouter } from '@/src/navigation/router';
 import { Ionicons } from '@/src/components/Ionicons';
 import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
+import { useUnsavedChangesGuard } from '../../src/hooks/useUnsavedChangesGuard';
 
 type PaymentConfig = {
   configured: boolean;
@@ -26,6 +27,11 @@ export default function PaymentSettingsScreen() {
   const [mode, setMode] = useState<'test' | 'live'>('test');
   const [testing, setTesting] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
+
+  // FUNC-006: guard while credentials are being typed / mode flipped.
+  useUnsavedChangesGuard(
+    Boolean(keyId.trim() || keySecret.trim()) || mode !== (config?.mode || 'test'),
+  );
 
   const handleSave = async () => {
     if (!keyId.trim() || !keySecret.trim()) {

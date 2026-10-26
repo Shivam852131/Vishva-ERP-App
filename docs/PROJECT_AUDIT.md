@@ -1,0 +1,565 @@
+# Vishva ERP — Project Audit
+
+> Phase 1 deliverable. Read-only audit of the repository as it exists on 2026-10-26.
+> Companion documents: `TECH_STACK.md`, `SCREEN_INVENTORY.md`, `SECURITY_AUDIT.md`,
+> `IMPLEMENTATION_ROADMAP.md`.
+>
+> **No code was changed in this phase.** Every baseline failure recorded below is pre-existing.
+
+---
+
+## 1. How to read this document
+
+Each finding has a stable ID, a severity, and a verification method.
+
+| Severity | Meaning |
+|---|---|
+| **P0** | Data loss, cross-tenant exposure, financial loss, or an app-breaking defect in a core flow. Fix before anything else. |
+| **P1** | Broken or unsafe behaviour a real user will hit; security-relevant. Fix in the first working sprint after P0. |
+| **P2** | Consistency, maintainability, and quality debt that slows every future change. |
+| **P3** | Polish, nice-to-have, or low-probability. |
+
+**ID prefixes:** `FUNC-*` functional defects · `UI-*` interface/consistency ·
+`PERF-*` performance · `SEC-*` security (see `SECURITY_AUDIT.md`) ·
+`ARCH-*` structure/maintainability.
+
+Statuses used in §5: **Working** (verified to function) · **Broken** (exists but misbehaves) ·
+**Missing** (not present at all — distinct from broken).
+
+---
+
+## 2. Findings summary
+
+| ID | Sev | Title | Area |
+|---|---|---|---|
+| **FUNC-001** | **P0** | `sendError` called with reversed arguments in 23 sites — all validation errors return HTTP 500 | `admission.js`, `canteen.js`, `gatepass.js` |
+| **FUNC-002** | P1 | `sendError(res, err)` passes an `Error` as the message — 400 with an empty `detail` | `ai.js`, `chat.js`, `library.js`, `skills.js` |
+| **FUNC-003** | P1 | Super Admin's dashboard/users/reports tabs are re-exports of College Admin screens | `frontend/app/(super_admin)/*` |
+| **FUNC-004** | P1 | `router.back()` silently does nothing when there is no navigation history | `src/navigation/router.ts` |
+| **FUNC-005** | P1 | 14 pushed screens have no back affordance at all | 14 screens (see §4.3) |
+| **FUNC-006** | P1 | 0 of 110 screens guard against losing unsaved changes | all form screens |
+| **FUNC-007** | P1 | 5 frontend tests fail in the baseline | `tests/all-screens.test.tsx` |
+| **FUNC-008** | P1 | `tsc --noEmit` reports 3 errors — calls to non-existent haptics methods | `src/providers/ToastContext.tsx` |
+| **FUNC-009** | P2 | `/__screenshots` debug route ships in release builds | `App.tsx` |
+| **FUNC-010** | P2 | `id-card.tsx` (1,442 LOC) makes zero backend calls | `frontend/app/id-card.tsx` |
+| **FUNC-011** | P2 | 107 of 365 backend endpoints have no frontend caller | backend route layer |
+| **FUNC-012** | P2 | 12 screens are 1-line aliases — several roles share one implementation | `frontend/app/**` |
+| **FUNC-013** | P3 | Trailing-slash mismatch on `/api/exam-prep/quizzes/` | `exam-prep-dashboard.tsx` |
+| **UI-001** | P2 | 2,951 literal hex colours; only 9 of 97 standalone screens reference the theme | all screens |
+| **UI-002** | P2 | 84 hand-rolled headers vs 6 uses of the shared `PageHeader` | all screens |
+| **UI-003** | — | *(folded into FUNC-005)* | |
+| **UI-004** | P2 | 3 competing loading patterns; 38 screens have no loading state | all screens |
+| **UI-005** | P2 | Only 33 of 110 screens render an error state | all screens |
+| **UI-006** | P2 | Only 54 of 110 screens render an empty state | all screens |
+| **UI-007** | P2 | 49 standalone screens have zero `accessibilityLabel` | all screens |
+| **UI-008** | P3 | `theme.colors.dark` token exists but is referenced by 1 file (dark mode deferred) | `src/theme.ts` |
+| **UI-009** | P2 | 89 of 110 screens do not use any responsive helper | all screens |
+| **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings | frontend |
+| **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) | frontend |
+| **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt) | all screens |
+| **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
+| **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) | `chat.js` |
+| **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` | `gatepass.js` |
+| **PERF-003** | P2 | Six screens exceed 1,000 LOC with no memoisation boundaries | `attendance`, `library`, `hostel`, … |
+| **PERF-004** | P3 | TTL query cache (`utils.js`) has no invalidation on most write paths | `src/utils.js` |
+| **ARCH-001** | P2 | No backend migration tooling for a schemaless store — tenant-field backfills are manual | backend |
+| **ARCH-002** | P2 | Two lockfiles (`package-lock.json` + Yarn `packageManager`) in `frontend/` | frontend |
+| **ARCH-003** | P3 | `react-native` peer mismatch reported by `npm ls` (Jitsi SDK wants `~0.79.0`) | frontend |
+| **ARCH-004** | P3 | `app.json` declares an `expo` block though the runtime is React Native CLI | frontend |
+| **SEC-001…SEC-021** | P0–P3 | 21 security findings — see `SECURITY_AUDIT.md` | backend |
+
+---
+
+## 2.1 Phase 2 remediation status (Stabilise — P0/P1 functional)
+
+> Phase 2 executed 2026-10-26. Approved scope: **every P0/P1 functional finding**, with no UI
+> redesign. The security counterpart lives in `SECURITY_AUDIT.md` §2.1.
+> Product decisions taken during the phase: the Super Admin persona is deferred to Phase 6,
+> gate-pass approval stays admin-only, and OTP sign-in no longer auto-provisions accounts.
+
+| ID | Status | What changed | Verification |
+|---|---|---|---|
+| **FUNC-001** | ✅ Fixed | All 23 reversed `sendError(res, status, message)` sites corrected at source in `admission.js`, `canteen.js`, `gatepass.js`; `sendError` in `utils.js` also tolerates the reversed order so any straggler cannot 500 again | `grep "sendError(res, <digits>,"` → 0 hits; backend 123/123 |
+| **FUNC-002** | ✅ Fixed | `sendError` treats an `Error` argument as a 500 with a readable message (44 `sendError(res, err)` sites now behave), and masks `fromError` 5xx messages in production | backend 123/123; `{"detail":{}}` no longer produced |
+| **FUNC-003** | ⏸ Deferred | Super Admin duplicate tabs — product decision: build the persona properly in Phase 6 | — |
+| **FUNC-004** | ✅ Fixed | `router.back()` and `useRouter().back()` now fall back to the current group's dashboard → the signed-in user's role dashboard → `/login`, instead of doing nothing | `tsc --noEmit` 0; suites green |
+| **FUNC-005** | ✅ Fixed | New shared `BackButton` in `src/ui.tsx` added to the 6 pushed screens with genuinely custom headers (`assessments-admin`, `career-hub`, `mentorship-admin`, `payments`, `placements`, `skill-admin`). The 4 `PageHeader` screens and `faculty/question-paper` already rendered a back control (the inventory's static scan missed them) and the 3 `alias` rows are not pushed screens — inventory corrected | `SCREEN_INVENTORY.md` §4.3 |
+| **FUNC-006** | ✅ Fixed | New `src/hooks/useUnsavedChangesGuard.ts` (`dirty` form + `…Signature` variant for prefilled forms) wired into the real text-entry forms: `admission`, `edit-profile`, `(college_admin)/payment-settings`, `exam-prep-quiz-builder`, `(faculty)/question-paper`, and all three tabs of `exam-prep-question-manager` | guard is a no-op outside a navigator (screens still mount in tests); suite green |
+| **FUNC-007** | ✅ Fixed | Frontend suite is fully green: baseline 304/309 → **320/320, 22/22 suites**. Root cause of the residual `null-payload` timeouts was Jest's default budget vs. a 7–10 s cold `require()` of the dashboard module graph — that suite now declares a 60 s timeout with a comment | `npx jest --ci` |
+| **FUNC-008** | ✅ Fixed | `ToastContext` calls the haptics API that actually exists — `Haptics.notificationAsync(type)` instead of the non-existent `notificationSuccess/notificationError/selection` | `tsc --noEmit` → 0 errors (baseline 3) |
+| **UI-013** | ⏸ Deferred | One profile screen for five roles — bundled with the Super Admin decision into Phase 6 | — |
+| **PERF-001** | ⏸ Out of scope | `/chat/users` N+1 is a performance finding; Phase 2 covered security/functional P0-P1 only | — |
+
+**Phase 2 verification snapshot (re-run at the end of the phase):**
+
+| Check | Baseline (Phase 1) | After Phase 2 |
+|---|---|---|
+| Backend jest | 12/12 suites, 123/123 | 12/12 suites, **123/123** |
+| Frontend jest | 21/22 suites, 304/309 | 22/22 suites, **320/320** |
+| `tsc --noEmit` | 3 errors | **0 errors** |
+| `eslint .` | 7 errors, 3,686 warnings | 7 errors (all pre-existing), 3,689 warnings |
+| `npm audit --omit=dev` backend | 13 (1 critical, 8 high) | **3 (0 critical)** — `SEC-015` detail in `SECURITY_AUDIT.md` |
+| `npm audit --omit=dev` frontend | 31 (1 critical, 16 high) | 31 (unchanged — `npm audit fix` is blocked by a `@jitsi/react-native-sdk` peer conflict; see `SEC-015`) |
+
+---
+
+## 3. Functional defects
+
+### FUNC-001 — Reversed `sendError` arguments make every validation error a 500 (P0)
+
+- **Affected area:** `backend/src/routes/admission.js` (8 sites), `canteen.js` (7), `gatepass.js` (8) — **23 sites total**.
+- **Description:** `utils.sendError(res, message, status = 400)` expects the message second.
+  These three files call `sendError(res, 400, 'msg')` / `sendError(res, 500, err.message)`,
+  so the numeric status lands in the `message` parameter and the real message lands in `status`.
+  `res.status('Name, email…')` throws `ERR_HTTP_INVALID_STATUS_CODE`, which the surrounding
+  `try/catch` does not catch (the throw happens inside `sendError`'s own `catch`, after
+  `res.status(status)` — actually outside it), so the response becomes an **HTTP 500 with no body**.
+  Every client-side validation message in admissions, canteen and gate-pass is therefore lost and
+  reported to the user as a server failure.
+- **Evidence:** reproducible harness run 2026-10-26:
+  ```
+  /wrong  -> HTTP 500 | {"crashed":"RangeError [ERR_HTTP_INVALID_STATUS_CODE]: Invalid status code: Name, email, phone, and course are required"}
+  /right  -> HTTP 400 | {"detail":"Name, email, phone, and course are required"}
+  ```
+  Static count: `sendError(res, <digits>,` → admission.js 8, canteen.js 7, gatepass.js 8.
+- **Recommended fix:** reverse the arguments at all 23 sites, **or** (preferred, one change)
+  make `sendError` tolerant: accept `(res, a, b)` and coerce — if `typeof a === 'number'` swap
+  them. The tolerant form also protects future call sites. Add a unit test for both orders.
+- **Dependencies:** none. Touches only these three files (or `utils.js` if the tolerant fix is chosen).
+- **Verification:** new backend test per module asserting a validation failure returns `400` with
+  `{"detail": "…"}` rather than `500`; re-run `npx jest` (baseline 123/123 must stay green).
+
+---
+
+### FUNC-002 — `sendError(res, err)` returns 400 with an empty detail (P1)
+
+- **Affected area:** `backend/src/routes/ai.js` (13), `chat.js` (3), `library.js` (10), `skills.js` (3) — 29 sites.
+- **Description:** these sites pass the caught `Error` object as the `message`. `sendError` sets
+  status 400 (default) and serialises `detail: err`, which JSON-stringifies an `Error` to `{}`
+  because `Error`'s properties are non-enumerable. The client receives `400 {"detail":{}}` for
+  what was actually a server-side failure — wrong status *and* no information.
+- **Evidence:** harness output: `/err-obj -> HTTP 400 | {"detail":{}}`.
+- **Recommended fix:** `sendError(res, err.message || 'Something went wrong', 500)` in catch
+  blocks, keeping `400` only for genuine validation failures.
+- **Dependencies:** none.
+- **Verification:** assert a forced exception yields `500` with a non-empty `detail`; confirm no
+  internal message leaks to clients in production (map to a generic string when
+  `NODE_ENV === 'production'`).
+
+---
+
+### FUNC-003 — Super Admin tabs are College Admin screens (P1)
+
+- **Affected area:** `frontend/app/(super_admin)/dashboard.tsx`, `reports.tsx`, `users.tsx`.
+- **Description:** all three are one-line re-exports of their `(college_admin)` equivalents
+  (`export { default } from '../(college_admin)/dashboard'`, etc.). The College Admin dashboard
+  contains only two `super_admin` branches (a subscription bypass and a label), and it fetches
+  `/dashboard/admin` + `/analytics/admin` — i.e. tenant-scoped data. Super Admin therefore has
+  no platform-wide view: no cross-college user list, no platform revenue roll-up, no
+  college-management screen in the tab bar (colleges is a separate tab that does exist, but
+  dashboard/reports/users are tenant views).
+- **Evidence:** alias map in `SCREEN_INVENTORY.md` §4; grep of `(college_admin)/dashboard.tsx`
+  for `super_admin` returns 2 lines (51, 212).
+- **Recommended fix:** decide whether Super Admin is a supported persona. If yes, build dedicated
+  screens calling platform endpoints (`/colleges`, `/admin/users` without a tenant filter —
+  several already exist and have no frontend caller, see FUNC-011). If no, remove the role's tab
+  bar and document it as out of scope. **Product decision required before coding.**
+- **Dependencies:** product decision; existing unused endpoints likely cover most needs.
+- **Verification:** Super Admin login shows cross-tenant aggregates; user list contains users
+  from more than one college.
+
+---
+
+### FUNC-004 — `router.back()` has no fallback destination (P1)
+
+- **Affected area:** `frontend/src/navigation/router.ts`.
+- **Description:** `back()` calls `navigationRef.goBack()` only when `canGoBack()` is true.
+  When there is no history (deep link, cold start on a pushed screen, restored state) the call is
+  a **silent no-op** — the user taps Back and nothing happens. Android hardware back is registered
+  in only **3 files**, so there is no second mechanism.
+- **Evidence:** `router.ts` `if (navigationRef.isReady() && navigationRef.canGoBack()) …`;
+  `BackHandler` present in 3 files only.
+- **Recommended fix:** fall back to a route derived from the user's role (e.g. `/${role}/dashboard`),
+  and always offer a hardware-back listener for pushed screens.
+- **Dependencies:** `FUNC-005` (both concern back navigation — fix together).
+- **Verification:** open a pushed screen via deep link with empty history; tapping Back lands on
+  the role dashboard.
+
+---
+
+### FUNC-005 — 14 pushed screens have no back affordance (P1)
+
+- **Affected area:** the 14 screens listed in `SCREEN_INVENTORY.md` §3 with `Back = MISSING`
+  (all `CollegeAdmin` and `Faculty` pushed screens — e.g. `academic-enrollment`,
+  `academic-management`, `assessments-admin`, `career-hub`, `mentorship-admin`, `payments`,
+  `placements`, `skill-admin`, `question-paper`, …).
+- **Description:** these are `kind = stack` (pushed, not tab roots) yet contain no
+  `router.back(`, `goBack(`, `ArrowLeft`, `ChevronLeft` or `onBack`. Combined with
+  `headerShown: false` on every route, the user has **no way to leave the screen except the
+  Android hardware button** (which only 3 screens listen for) — on iOS there is no escape.
+- **Evidence:** inventory classification: `Back = MISSING` on 14 of 77 stack screens;
+  tab/auth screens correctly marked `n/a`.
+- **Recommended fix:** adopt the shared `PageHeader` with an `onBack` prop (see `UI-002`) as the
+  single header for all pushed screens; this resolves FUNC-005, UI-002 and most of UI-004 in one change.
+- **Dependencies:** `UI-002` (header standardisation) should land first or at the same time.
+- **Verification:** every screen with `kind = stack` renders a back control — add a static test
+  that fails when a stack screen lacks an `onBack`/back icon.
+
+---
+
+### FUNC-006 — No unsaved-changes guards anywhere (P1)
+
+- **Affected area:** all 110 screens; specifically every form screen (admission, users,
+  payment-settings, academic-management, question/quiz builders, profile editors).
+- **Description:** **0 screens** contain `beforeRemove`, `unsaved`, or an equivalent prompt.
+  A user who swipes back mid-edit loses all input with no warning. React Navigation supports
+  `beforeRemove` precisely for this and the app never subscribes to it.
+- **Evidence:** grep across `frontend/app/**` for `beforeRemove|unsaved|You have unsaved` → 0 files.
+- **Recommended fix:** a `useUnsavedChangesGuard(dirty)` hook wired into the shared form
+  components; apply to the ~20 screens that own a text form.
+- **Dependencies:** none; ideally delivered with `FUNC-005`/`UI-002`.
+- **Verification:** unit test that a dirty form emits a confirm on `beforeRemove` and does not
+  when clean.
+
+---
+
+### FUNC-007 — Five frontend tests failing in the baseline (P1)
+
+- **Affected area:** `frontend/tests/all-screens.test.tsx`.
+- **Description:** baseline run 2026-10-26 gives **20/21 suites, 304/309 tests**. The five
+  failures are in `landing`, `localshare-active`, `localshare-transfer` — 2 mount failures and
+  2 failed-fetch failures. These are pre-existing and are **not** caused by Phase 1 work.
+- **Evidence:** `npx jest --ci` output recorded in `TECH_STACK.md` §6.
+- **Recommended fix:** diagnose individually (likely missing async-observer teardown or an
+  unmocked `fetch`), then either fix or mark `.skip` with a comment — but decide deliberately.
+- **Decision needed (open question):** freeze as baseline or fix? **Recommendation: freeze the
+  count, fix the tests.** Freezing the *number* protects against regressions while the five
+  specific failures are addressed early in Phase 2, so the suite can go fully green.
+- **Verification:** `npx jest --ci` → 21/21, 309/309.
+
+---
+
+### FUNC-008 — TypeScript errors from non-existent haptics methods (P1)
+
+- **Affected area:** `frontend/src/providers/ToastContext.tsx`.
+- **Description:** the file calls `haptics.notificationSuccess()`, `haptics.notificationError()`
+  and `haptics.selection()` — none of which exist on the imported haptics module, producing
+  3 `tsc --noEmit` errors. At runtime these are `undefined is not a function` calls wrapped in
+  the toast path, so **toast feedback may throw** when triggered.
+- **Evidence:** `npx tsc --noEmit` → 3 errors, all in `ToastContext.tsx`.
+- **Recommended fix:** map to the methods that do exist (e.g. `impactAsync` / `selectionAsync`)
+  behind a small wrapper, or guard with `typeof haptics.x === 'function'`.
+- **Dependencies:** none.
+- **Verification:** `npx tsc --noEmit` → 0 errors; toast tests pass.
+
+---
+
+### FUNC-009 — Debug screenshot route ships in release builds (P2)
+
+- **Affected area:** `frontend/App.tsx` → `/__screenshots`.
+- **Description:** `ScreenshotTestScreen` is registered unconditionally in the root stack.
+- **Evidence:** route registration in `App.tsx`; screen file `app/screenshot-test.tsx`.
+- **Recommended fix:** register only when `__DEV__`.
+- **Verification:** grep the release bundle for `__screenshots`.
+
+---
+
+### FUNC-010 — `id-card.tsx` (1,442 LOC) makes no backend call (P2)
+
+- **Affected area:** `frontend/app/id-card.tsx`.
+- **Description:** the 8th-largest screen contains **zero** `api(` / `useFetch` / `mutate(` /
+  `fetch(` calls. It is entirely local, so any data it shows must be hard-coded or passed in —
+  meaning the ID-card feature does not reflect real records. *(Assessed from static evidence; a
+  manual device review should confirm what it actually renders before deciding the fix.)*
+- **Evidence:** grep count = 0; file is 1,442 LOC / 48 KB.
+- **Recommended fix:** wire it to the user/college endpoints, or if it is a template generator,
+  document it as such and reduce its size.
+- **Verification:** screen renders data from a seeded user; LOC drops below ~400 after extraction.
+
+---
+
+### FUNC-011 — 107 backend endpoints have no frontend caller (P2)
+
+- **Affected area:** backend route layer.
+- **Description:** of 365 registered endpoints, 129 static + 74 template-literal calls from the
+  client cover **258**; **107 have no caller** (counting dynamic prefixes). Examples:
+  `GET /api/admission/admin/list`, `GET /api/admission/status`, `GET /api/gatepass/all`,
+  `GET /api/exams/:id/hall-ticket`, `GET /api/attendance/export`, `GET /api/hostel/stats`,
+  all `DELETE /api/:entity/:id` for classrooms/colleges/hostels/notes/schedules/timetables,
+  `GET /api/auth/google/*`. Some are reached indirectly (dynamic strings, modals), so this is a
+  candidate list, not proof of dead code. It is also the **supply of missing features**: several
+  are the API half of screens that currently show hard-coded data.
+- **Evidence:** `backend/_audit_fecalls.js` cross-check (see §7 for method).
+- **Recommended fix:** triage into three buckets — (a) wire up, (b) delete, (c) keep for a future
+  phase. Do not delete anything in the same change as a fix.
+- **Dependencies:** the FUNC-003 product decision determines which endpoints Super Admin needs.
+- **Verification:** each endpoint ends up with either a caller or a documented decision.
+
+---
+
+### FUNC-012 — Thirteen screens are one-line aliases (P2)
+
+- **Affected area:** see alias map in `SCREEN_INVENTORY.md` §4.
+- **Description:** 13 files contain only `export { default } from …`. This is not broken, but it
+  means role-specific UI does not exist: five roles share **one** profile screen, and Super Admin
+  shares dashboard/reports/users with College Admin (`FUNC-003`, `UI-013`).
+- **Recommended fix:** keep aliases only where sharing is intentional (e.g. `attendance-live`);
+  replace the rest with thin wrappers that pass a `role` prop, or build dedicated screens.
+- **Verification:** each role's tab bar resolves to a screen whose header label matches the role.
+
+---
+
+### FUNC-013 — Trailing slash on one API path (P3)
+
+- **Affected area:** `frontend/app/exam-prep-dashboard.tsx` → `/api/exam-prep/quizzes/`.
+- **Description:** the only frontend↔backend path mismatch across 203 checked calls. Express
+  non-strict routing accepts it, so it works today.
+- **Recommended fix:** drop the trailing slash for consistency.
+- **Verification:** re-run the cross-check script; 0 mismatches.
+
+---
+
+## 4. UI / UX findings
+
+### UI-001 — 2,951 literal hex colours (P2)
+
+- **Affected area:** all 97 standalone screens.
+- **Description:** 2,951 hex literals plus 300+ `rgba()` values across the screens, while only
+  **9 of 97** standalone screens reference `theme.`/`COLORS.` at all (the other 13 zero-reference
+  files are the aliases). This is the root cause of inconsistent colour and the single biggest
+  obstacle to any future theming work.
+- **Evidence:** `SCREEN_INVENTORY.md` §1 and the `Hex`/`Theme` columns of §3.
+- **Recommended fix:** extract per-screen palettes into `src/theme.ts` tokens screen by screen
+  (Phase 3), starting with the highest-`Hex` screens. **Brand colour `#4F46E5` is retained**
+  (confirmed decision) — this is about *where* colours live, not changing them.
+- **Verification:** `theme.` reference count per screen > 0; literal-hex count trending down
+  (recorded per screen in the inventory table as the before-state).
+
+### UI-002 — 84 hand-rolled headers vs 6 shared `PageHeader` (P2)
+
+- **Affected area:** all screens (84 custom `SafeAreaView`, 6 `PageHeader`, 20 none).
+- **Description:** three different header implementations coexist, producing inconsistent
+  spacing, titles and back behaviour — and it is why `FUNC-005` was able to happen: there is no
+  single component that guarantees a back control.
+- **Recommended fix:** make `PageHeader` (already in `src/ui.tsx`) mandatory for pushed screens,
+  with `title`, `onBack`, optional `right` slot.
+- **Verification:** static test — every `kind = stack` screen renders `PageHeader`.
+
+### UI-004 — Three loading patterns, 38 screens with none (P2)
+
+- **Description:** 23 `AsyncView`, 49 inline `ActivityIndicator`, 38 screens with no loading
+  indicator at all (25 standalone + 13 aliases). Screens in the last group show stale content
+  or blank space while fetching.
+- **Recommended fix:** standardise on `AsyncView` (which already bundles error + empty states).
+
+### UI-005 / UI-006 — Missing error and empty states (P2)
+
+- **Description:** only **33/110** render an error state and **54/110** an empty state. A failed
+  request in 77 screens and an empty list in 56 screens both degrade to an unexplained blank view.
+- **Recommended fix:** `AsyncView` already provides both — adopting it (UI-004) closes these too.
+
+### UI-007 — Accessibility labels (P2)
+
+- **Description:** **49 standalone screens** have zero `accessibilityLabel` (62/110 including
+  aliases); totals across screens are 170 labels, 47 `accessibilityRole`, 73 `hitSlop`.
+  Screen-reader users cannot operate most of the app; several icon-only controls have no
+  `hitSlop`, hurting touch targets.
+- **Recommended fix:** label every interactive control; add `accessibilityRole` on
+  button/header/list; add `hitSlop` to icon buttons. Prioritise auth, dashboard and any flow
+  with icon-only buttons.
+- **Verification:** lint rule (`@react-native/native`) or a static test asserting no
+  `Pressable`/`TouchableOpacity` without `accessibilityLabel`.
+
+### UI-008 — Dark-mode token present but unused (P3)
+
+- **Description:** `theme.colors.dark` exists and is referenced by **1 file**. **Decision: dark
+  mode is deferred** — this phase documents the required work only: a `ThemeContext` with a
+  `mode` value, token indirection on every colour (depends on UI-001), a persisted preference,
+  and per-screen re-verification. Do **not** implement in Phase 2.
+- **Verification (when eventually built):** preference survives restart; every screen has a
+  light and dark variant.
+
+### UI-009 — 89 of 110 screens are not responsive (P2)
+
+- **Description:** only **21** screens use `useWindowDimensions`/`Dimensions.get`/theme screen
+  helpers; two screens hard-code widths ≥400px (`attendance`, `id-card`). On tablets and small
+  phones layouts will clip or waste space.
+- **Recommended fix:** introduce `theme.screen` helpers and adopt them during the Phase 3
+  per-screen pass.
+
+### UI-010 — Lint baseline: 7 errors, 3,686 warnings (P2)
+
+- **Description:** `npx eslint .` reports 7 errors and 3,686 warnings (2026-10-26). The errors
+  include the `ToastContext` haptics issue (`FUNC-008`).
+- **Recommended fix:** fix the 7 errors first, then ratchet warnings down with a documented
+  budget rather than attempting 3,686 fixes at once.
+
+### UI-011 — Two icon systems (P3)
+
+- **Description:** `lucide-react-native` 1.23.0 and a custom `src/components/Ionicons.tsx`
+  wrapper are both in use. Inconsistent iconography.
+- **Recommended fix:** pick one (recommend `lucide`, already a direct dependency) and migrate
+  incrementally when touching a screen anyway.
+
+### UI-012 — Inconsistent destructive-action confirmation (P3)
+
+- **Description:** only **25 of 110** screens reference a confirmation prompt, while
+  `Alert.alert` appears across the app. Delete/reject actions are inconsistently guarded.
+- **Recommended fix:** a shared `confirmDestructive()` helper used by every delete path.
+
+### UI-013 — One profile screen for five roles (P1)
+
+- **Description:** `(student)/profile` is re-exported by College Admin, Faculty, Parent and
+  Super Admin. A super admin and a student therefore see the identical screen, including any
+  role-inappropriate actions or fields it contains.
+- **Recommended fix:** split by role or pass a `role` prop and branch the sections.
+- **Dependencies:** ties into `FUNC-003`.
+
+---
+
+## 5. Performance findings
+
+### PERF-001 — `/chat/users` N+1 query (P1)
+
+- **Affected area:** `backend/src/routes/chat.js` → `GET /api/chat/users`.
+- **Description:** after fetching all users in the college it runs
+  `Promise.all(users.map(u => chat_messages.findOne(...)))` — **one database round-trip per
+  user**. A college with 1,000 users issues 1,001 queries on every chat-screen open.
+- **Evidence:** source lines in `chat.js`; the second `POST /messages` handler likewise performs
+  two extra `findOne`s (sender + receiver) per message.
+- **Recommended fix:** one aggregation (`$match` on college + either side → `$sort` →
+  `$group` by the other party, `last: $$FIRST`) or a single `find` with a `$or` on the set of
+  user ids, grouped in memory. Add an index on `{ senderId, receiverId, createdAt }`.
+- **Dependencies:** none.
+- **Verification:** query-count assertion in a test, or `explain()` before/after; the chat screen
+  loads in one round-trip per list.
+
+### PERF-002 — Unbounded / unpaginated list reads (P2)
+
+- **Affected area:** `gatepass.js` (`find({}).sort().limit(100)` — fixed limit, no `skip`),
+  `chat.js`, several dashboard endpoints.
+- **Description:** some endpoints hard-limit to 100 with no way to page; others have no limit.
+  The codebase already has `paginationParams`/`sendPaginated` in `utils.js` but it is not used
+  consistently.
+- **Recommended fix:** adopt `paginationParams` on every list endpoint; return `total`.
+- **Verification:** each list endpoint accepts `page`/`limit` and returns a total.
+
+### PERF-003 — Six screens exceed 1,000 LOC (P2)
+
+- **Affected area:** `(college_admin)/attendance` (2,113), `library` (1,491), `id-card` (1,442),
+  `face-enroll` (1,375), `hostel` (1,374), plus several ~1,100-line screens.
+- **Description:** large single-component screens re-render wholesale on any state change and are
+  the main source of UI-001/UI-004 inconsistency.
+- **Recommended fix:** extract section components and memoise during the Phase 3 pass; split
+  `attendance` first (it is also the highest hex-count screen).
+
+### PERF-004 — Query cache invalidation gaps (P3)
+
+- **Affected area:** `backend/src/utils.js` (`queryCache`, 30s TTL, 200 entries).
+- **Description:** `cacheInvalidate(prefix)` exists but write paths do not consistently call it,
+  so a 30-second stale window is possible after mutations.
+- **Recommended fix:** call `cacheInvalidate` from write handlers, or reduce the TTL for
+  user-specific keys.
+
+---
+
+## 6. Per-module status matrix
+
+Legend: **W** working · **B** broken · **M** missing · **—** not applicable.
+
+### 6.1 Backend modules
+
+| Module | Status | Notes |
+|---|---|---|
+| Auth (login/register/JWT) | **W** | Baseline tests green; `SEC-007`/`SEC-009`/`SEC-011` on OTP + defaults |
+| Google auth | **W/B** | Endpoints work; `GET /api/auth/google/start|callback` have no frontend caller (FUNC-011) — sign-in with Google is effectively **missing** in the client |
+| Dashboard | **W** | Tenant-scoped, guarded |
+| Academics / academic-structure | **W** | Strong `collegeFilter` usage (48 refs) |
+| Attendance (incl. analytics) | **W** | 26 `requireRole`, 76 `collegeFilter`, immutable audit trail |
+| Fees | **W** | Proper HMAC verification; `GET /fees` unused by client |
+| College payments | **W** | HMAC verified; history/stats endpoints unused |
+| Payment config | **W** | |
+| Notifications | **W** | Tenant-guarded |
+| Campus | **W** | |
+| Colleges | **W** | |
+| Upload (Cloudinary) | **B** | Works, but `SEC-010` delete is an IDOR; `SEC-018` no MIME allowlist |
+| Reports | **W** | Single endpoint, guarded |
+| Library | **B** | Works; 10 `sendError(res, err)` sites (FUNC-002) |
+| Skills | **B** | Works; 3 `sendError(res, err)` sites |
+| AI | **B** | Works; 13 `sendError(res, err)` sites; `aiLimiter` in place |
+| Chat | **B** | Works; FUNC-002 (3 sites) + PERF-001 N+1 |
+| Exam prep | **W** | 31 endpoints, 26 `collegeFilter`; client has 1 trailing slash (FUNC-013) |
+| Mentorship | **W** | 15 endpoints, 29 tenant refs |
+| Live classes | **W** | Jitsi/Meet integration |
+| Placement / career / assessments | **W** | |
+| Admin users | **W** | Best-guarded file; but `SEC-011` default passwords |
+| **Admission** | **B** | FUNC-001 (8 reversed call sites) + `SEC-005` no tenant field + `SEC-006`-adjacent |
+| **Canteen** | **B** | FUNC-001 (7 sites) + `SEC-003` unverified top-up + `SEC-006` client price |
+| **Gate pass** | **B** | FUNC-001 (8 sites) + `SEC-004` no role/tenant checks |
+| **Twilio** | **B** | `SEC-001`/`SEC-002`/`SEC-007`/`SEC-008`/`SEC-009` |
+| Webhooks | **W** | Correctly exempted from auth, HMAC verified |
+| Localshare | **W** | Dedicated rate limiter |
+| Hostel / transport / grievances | **W** | Backend present; some endpoints uncalled |
+| `/__screenshots` (frontend) | **B** | Debug route in release (FUNC-009) |
+
+### 6.2 Frontend roles
+
+| Role | Status | Notes |
+|---|---|---|
+| Student | **W** | 5 tabs; profile shared with all other roles (UI-013) |
+| Parent | **W** | 4 tabs; `fees` + `profile` are aliases |
+| Faculty | **W** | 5 tabs; `ai` and `profile` are aliases |
+| College Admin | **W** | 6 tabs; several pushed screens lack back (FUNC-005) |
+| **Super Admin** | **B/M** | dashboard/users/reports are College Admin screens (FUNC-003) — platform-wide views **missing** |
+| Auth / onboarding | **W** | landing + login + phone-login; 5 baseline test failures touch `landing` |
+
+### 6.3 Features present in the backend but **missing** in the client
+
+| Backend capability | Endpoint(s) with no caller |
+|---|---|
+| Google sign-in | `GET /api/auth/google/start`, `/callback` |
+| Admission status self-check | `GET /api/admission/status` |
+| Admission admin list | `GET /api/admission/admin/list` |
+| Gate-pass admin list | `GET /api/gatepass/all` |
+| Exam hall tickets | `GET /api/exams/:id/hall-ticket` |
+| Attendance export / heatmap / trends / certificate | 8 `GET /api/attendance/*` endpoints |
+| Hostel statistics | `GET /api/hostel/stats` |
+| Entity deletion (classrooms, colleges, hostels, notes, schedules, timetables, courses) | 12 `DELETE` endpoints |
+| Attendance live by session | `GET /api/admin/attendance/live/:sid` |
+| Bulk user email list | `GET /api/admin/users/emails` |
+| AI provider list, interview questions, performance insights | 3 `GET /api/ai/*` |
+
+These are recorded as **missing, not broken** — the API exists and is exercised by the backend
+test suite; only the client surface is absent.
+
+---
+
+## 7. Method and reproducibility
+
+| Check | How it was produced |
+|---|---|
+| Endpoint count (365) | Enumerated from the live Express router stack of `createApp()` (`app._router` / `app.router.stack`), not source grep |
+| Frontend API calls | Regex over `frontend/app/**` + `frontend/src/**` for `api|mutate|useFetch|apiUrl(` with static and template-literal handling (129 static, 74 dynamic) |
+| Guard matrix | Per-file counts of `requireRole`, `requireCollegeAccess`, `collegeFilter`, `collegeIdOrThrow` across 31 route files |
+| Screen metrics | PowerShell static analysis of 110 files: header pattern, back affordance, loading/empty/error state, a11y counts, hex/`rgba`/theme counts |
+| Route kinds | Cross-reference of `App.tsx` (90 routes), 5 navigators (25 tabs), and `export { default }` alias detection |
+| `sendError` bug | Isolated Express harness asserting live HTTP status + body for both argument orders |
+| Baselines | `npx jest` (both packages), `npx tsc --noEmit`, `npx eslint .`, `npm audit --omit=dev` |
+
+Scratch scripts used during the audit are listed in `IMPLEMENTATION_ROADMAP.md` §7 and are
+**not** part of the product; they are deleted after Phase 1 review.
+
+---
+
+## 8. Open questions for the reviewer
+
+1. **FUNC-007:** freeze the 5 failing tests as baseline, or fix them immediately? *(Recommendation: fix in Phase 2 sprint 1 so the suite is fully green.)*
+2. **FUNC-003 / UI-013:** is Super Admin a supported persona requiring platform-wide screens, or is College Admin the real ceiling of the product?
+3. **SEC-004:** which roles may approve a gate pass (admin only, or a warden role)?
+4. **SEC-009:** should OTP sign-in continue to auto-provision students into an arbitrary college?
+5. **FUNC-011:** who owns the triage of the 107 uncalled endpoints — wire up, or delete?
+6. **Dark mode:** confirm the deferral (documented only, UI-008).
+
+---
+
+*End of Phase 1 audit. No code changes have been made. Awaiting review before Phase 2.*

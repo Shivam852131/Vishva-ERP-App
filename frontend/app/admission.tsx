@@ -11,6 +11,7 @@ import {
   Clock, FileText, BookOpen, Award, Sparkles, Send, ShieldCheck
 } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
+import { useUnsavedChangesGuard } from '@/src/hooks/useUnsavedChangesGuard';
 
 export default function AdmissionScreen() {
   const [activeTab, setActiveTab] = useState<'apply' | 'track' | 'courses'>('apply');
@@ -24,6 +25,9 @@ export default function AdmissionScreen() {
   const [trackedApp, setTrackedApp] = useState<any>(null);
 
   const { mutate: submitApplication, loading: submitting } = useMutate('/admission/apply');
+
+  // FUNC-006: warn before wiping a half-filled application form.
+  useUnsavedChangesGuard(Boolean(applicantName.trim() || email.trim() || phone.trim() || previousMarks.trim()));
 
   const AVAILABLE_COURSES = [
     { title: 'B.Tech Computer Science & Eng.', duration: '4 Years', fee: '₹1,50,000/yr', seats: 120 },

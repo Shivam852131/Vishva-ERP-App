@@ -1,0 +1,282 @@
+# Vishva ERP — Implementation Roadmap
+
+> Phase 1 deliverable. Sequencing of the work described in `PROJECT_AUDIT.md` and
+> `SECURITY_AUDIT.md`.
+> **Phase 2 (Stabilise) was approved and executed on 2026-10-26** — see §2.1 and §8.1 for what
+> landed, what was deferred, and the verification numbers. Phases 3–8 remain planned work.
+
+---
+
+## 1. Principles
+
+1. **P0 first, always.** No refactoring begins until every P0 has a fix and a test.
+2. **One concern per change.** Never combine a security fix with a UI refactor.
+3. **Never break what works.** The 12 backend suites (123 tests) are green today and must stay green.
+4. **No removals without a decision.** Nothing is deleted in the same change that fixes something.
+5. **Each step ends green:** tests, `tsc`, lint — with the count never worse than the recorded baseline.
+
+---
+
+## 2. Phase overview
+
+| Phase | Name | Goal | Exit criteria |
+|---|---|---|---|
+| **1** | Audit | 5 documents | ✅ Done 2026-10-26 |
+| **2** | Stabilise | All P0 + P1 functional/security defects | ✅ Done 2026-10-26 — backend 123/123, frontend 320/320, `tsc` 0, no P0/P1 open (details §2.1) |
+| **3** | Unify the interface | Shared header/back/loading/error/empty + theme tokens | `PageHeader` on every stack screen; literal-hex count down ≥50%; 0 missing back affordances |
+| **4** | Accessibility & responsiveness | Labels, roles, touch targets, responsive helpers | 0 screens with 0 labels; every interactive control labelled |
+| **5** | Performance & cost | Chat N+1, pagination, screen splits | Chat list = 1 query; all list endpoints paginated |
+| **6** | Product completeness | FUNC-003, FUNC-010, FUNC-011 decisions executed | Each uncalled endpoint triaged; Super Admin decision implemented |
+| **7** | Hardening & dependencies | `SEC-012`, `SEC-015`, token storage, audit trail | `npm audit` trend down; rate limiter keys on client IP |
+| **8** | Verification | Full regression + release gate | All suites green, lints within budget, release checklist signed |
+
+Phases 3–5 may overlap per screen, but **Phase 2 must complete first**.
+
+---
+
+## 3. Sequenced work packages
+
+### Phase 2 — Stabilise (P0 → P1)
+
+| # | ID(s) | Task | Depends on | Verification |
+|---|---|---|---|---|
+| 2.1 | **SEC-015a → SEC-012** | **Upgrade `proxy-addr` (and its Express patch line) *before* enabling `trust proxy`.** Order is mandatory: flipping `trust proxy` while `proxy-addr` is vulnerable makes the critical advisory reachable. | — | `npm audit` shows no critical in `proxy-addr` tree |
+| 2.2 | **SEC-012** | Set a *narrow* `app.set('trust proxy', 1)` (never `true`); confirm `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` disappears from logs | 2.1 | Spoofed `X-Forwarded-For` yields a distinct bucket; no validation warning |
+| 2.3 | **FUNC-001** | Fix 23 reversed `sendError` sites (make `sendError` argument-order tolerant + fix the 3 files) | — | New tests: admission/canteen/gatepass validation → `400` with `detail` |
+| 2.4 | **FUNC-002** | Fix 29 `sendError(res, err)` sites → `500` with a safe message | — | Forced exception returns `500` with non-empty `detail` |
+| 2.5 | **SEC-001, SEC-002** | Add `requireRole` to `twilio` send/broadcast; dedicated daily budget | — | Student JWT → `403` (RBAC test) |
+| 2.6 | **SEC-003** | Razorpay order + server-side signature verification before crediting the canteen wallet | — | Unsigned top-up → `400`, balance unchanged |
+| 2.7 | **SEC-004** | Role checks + `collegeFilter` on gate-pass `/all`, `/approve`, `/verify` — **needs role decision (Q3)** | decision | Two-college isolation test; student → `403` |
+| 2.8 | **SEC-005** | Add `collegeId` to admissions + **data migration** to backfill existing documents + `collegeFilter` on all reads/writes | **decision + migration plan** | Tenant-isolation test; non-overlapping lists |
+| 2.9 | **SEC-006** | Recompute canteen totals server-side; reject orders exceeding balance | 2.6 | Client-supplied price ignored; over-balance rejected |
+| 2.10 | **SEC-007** | Per-phone/per-IP rate limits on `send-otp`/`verify-otp` | 2.2 | 6th attempt in window → `429` |
+| 2.11 | **SEC-008** | `crypto.randomInt` for OTP + application codes; honour requested length | — | Length honoured; entropy from `crypto` |
+| 2.12 | **SEC-009** | OTP auto-provisioning decision **(Q4)** then implement | decision | Unknown phone without invitation cannot create a user |
+| 2.13 | **SEC-010** | Ownership record on upload; scoped delete | — | Cross-tenant delete → `403`/`404` |
+| 2.14 | **SEC-011** | Require a password or force reset on first login | — | Create without password → `400` |
+| 2.15 | **FUNC-008** | Fix 3 `ToastContext` haptics errors | — | `npx tsc --noEmit` → 0 errors |
+| 2.16 | **FUNC-007** | Fix the 5 failing frontend tests | 2.15 if related | `npx jest --ci` → 309/309 |
+| 2.17 | **FUNC-004** | `router.back()` fallback to the role dashboard | — | Deep-linked screen Back lands on dashboard |
+| 2.18 | **FUNC-005** | Back affordance on the 14 stack screens (temporary: standard back button) | 2.17 | Static test: every stack screen has back |
+| 2.19 | **FUNC-006** | `useUnsavedChangesGuard` on form screens | 2.17 | Dirty form prompts; clean form does not |
+
+**Phase 2 exit:** all P0 and P1 `SEC-*`/`FUNC-*` closed except the three that need product
+decisions (SEC-004 roles, SEC-005 migration sign-off, SEC-009 sign-in policy), which must be
+recorded as accepted risk if not decided.
+
+#### Phase 2 result (executed 2026-10-26) ✅
+
+All three product decisions were taken rather than deferred as risk:
+
+- **SEC-004** → gate-pass approve/list/verify is **admin-only** (`college_admin`, `super_admin`).
+- **SEC-009** → OTP sign-in **no longer auto-provisions**; unknown phone ⇒ 404, no account created.
+- **SEC-005** → code fixed; the data migration script `backend/scripts/backfill-admissions.js`
+  is written and dry-run by default — **still awaiting approval to run against the live DB.**
+
+| Task(s) | Status |
+|---|---|
+| 2.1, 2.2 `proxy-addr` → `trust proxy` | ✅ done, in that order |
+| 2.3, 2.4 `sendError` (FUNC-001/002) | ✅ done |
+| 2.5, 2.6 twilio + OTP limits (SEC-001/002/007/008) | ✅ done |
+| 2.7 canteen payment verification (SEC-003/006) | ✅ done (two-step top-up + server-side pricing) |
+| 2.8 gate-pass role/tenant (SEC-004) | ✅ done |
+| 2.9 admission tenancy (SEC-005) | ✅ code done — **migration script not yet run** |
+| 2.10 upload scoping (SEC-010) | ✅ done |
+| 2.11 default passwords (SEC-011) | ✅ done (random one-time passwords) |
+| 2.12 crypto `makeCode` (SEC-008) | ✅ done |
+| 2.13 `fees.js` signature check (SEC-019, partial) | ✅ done (shared `timingSafeEqual` helper) |
+| 2.14 dependency bumps (SEC-015) | ⚠️ partial — backend 13 → **3** (0 critical); frontend blocked by Jitsi peer conflict |
+| 2.15 `ToastContext` haptics (FUNC-008) | ✅ done |
+| 2.16 failing frontend tests (FUNC-007) | ✅ done — 320/320 (target 309 exceeded; suite grew) |
+| 2.17 `router.back()` fallback (FUNC-004) | ✅ done |
+| 2.18 back affordance (FUNC-005) | ✅ done — 6 fixed, 5 were scan false-positives, 3 aliases |
+| 2.19 unsaved-changes guards (FUNC-006) | ✅ done — 6 screens wired |
+
+**Deferred out of Phase 2:** FUNC-003 / UI-013 (Super Admin persona → Phase 6),
+PERF-001 (performance, Phase 5), SEC-013/014/016–018/020/021 (P2/P3 → Phases 3, 6, 7).
+
+Verification numbers: `PROJECT_AUDIT.md` §2.1, `SECURITY_AUDIT.md` §2.1, `TECH_STACK.md` §6.2.
+
+---
+
+### Phase 3 — Unify the interface (P2 UI)
+
+| # | ID(s) | Task | Depends on | Verification |
+|---|---|---|---|---|
+| 3.1 | UI-002 | Make `PageHeader` the only header for stack screens (title, `onBack`, right slot) | 2.18 | Static test: all 77 stack screens use `PageHeader` |
+| 3.2 | UI-004 | Standardise on `AsyncView` (loading + error + empty in one wrapper) | — | 0 screens with a bare `ActivityIndicator`; 0 with none |
+| 3.3 | UI-005, UI-006 | Error + empty states everywhere (delivered by 3.2) | 3.2 | 110/110 have both |
+| 3.4 | UI-001 | Extract colour literals into `theme` tokens, screen by screen; **keep indigo `#4F46E5`** | 3.1 | Per-screen `theme.` refs > 0; hex count down ≥50% |
+| 3.5 | UI-009 | Responsive helpers in the same pass as 3.4 | 3.4 | ≥80% of screens use a responsive helper |
+| 3.6 | UI-008 | **Dark mode: documentation only.** Record the required work (ThemeContext, token indirection, persistence, per-screen verification). **Do not implement.** | 3.4 | Design doc section exists; no runtime change |
+| 3.7 | FUNC-009 | Register `/__screenshots` only in `__DEV__` | — | Release bundle grep is clean |
+| 3.8 | FUNC-013 | Drop the trailing slash | — | Cross-check → 0 mismatches |
+
+**Ordering note:** 3.4 must not start before 3.1/3.2, otherwise tokens are extracted into screens
+that are about to be restructured.
+
+---
+
+### Phase 4 — Accessibility & responsiveness
+
+| # | ID(s) | Task | Depends on | Verification |
+|---|---|---|---|---|
+| 4.1 | UI-007 | Label every interactive control; add `accessibilityRole`; add `hitSlop` to icon buttons — auth and dashboard first | Phase 3 | Static test: no unlabelled `Pressable`/`TouchableOpacity` |
+| 4.2 | UI-012 | Shared `confirmDestructive()` used by every delete path | — | All deletes prompt |
+| 4.3 | UI-011 | Consolidate on one icon system (`lucide`) opportunistically | 3.1 | One icon import per screen |
+
+---
+
+### Phase 5 — Performance
+
+| # | ID(s) | Task | Depends on | Verification |
+|---|---|---|---|---|
+| 5.1 | PERF-001 | Rewrite `/chat/users` as a single aggregation; add index `{senderId, receiverId, createdAt}` | — | 1 query for the list; index used by `explain()` |
+| 5.2 | PERF-002 | `paginationParams` on all list endpoints | — | `page`/`limit` + `total` on every list |
+| 5.3 | PERF-003 | Split the six >1,000-LOC screens (attendance first) | Phase 3 | LOC < 600 per component; behaviour unchanged |
+| 5.4 | PERF-004 | Cache invalidation on write paths | — | Read-after-write returns fresh data |
+| 5.5 | SEC-020 | Security audit trail reusing the attendance audit pattern | — | Audit row per sensitive mutation |
+
+---
+
+### Phase 6 — Product completeness (needs decisions)
+
+| # | ID(s) | Task | Depends on | Verification |
+|---|---|---|---|---|
+| 6.1 | FUNC-003, UI-013 | Super Admin persona decision **(Q2)** → build or retire platform-wide screens | decision | Super Admin sees cross-tenant data |
+| 6.2 | FUNC-011 | Triage the 107 uncalled endpoints into wire-up / delete / defer **(Q5)** | 6.1 | Every endpoint has a recorded decision |
+| 6.3 | FUNC-010 | Decide `id-card`'s data source; wire or document | — | Screen renders seeded data |
+| 6.4 | FUNC-012 | Replace intentional/unintentional aliases with wrappers or role screens | 6.1 | Role label matches on each role's screens |
+
+---
+
+### Phase 7 — Hardening & dependencies
+
+| # | ID(s) | Task | Depends on | Verification |
+|---|---|---|---|---|
+| 7.1 | SEC-015 | Dependency upgrades in order: `socket.io`/`engine.io` → `multer` → `zod` (v4 evaluation) → frontend trees. **Never `npm audit fix --force`** — several "fixes" are downgrades | Phase 2 | Each bump followed by the full suites |
+| 7.2 | SEC-014 | Fail fast in production when `CORS_ORIGINS` is empty (after verifying the Render value) | env check | Process refuses to start without origins |
+| 7.3 | SEC-016 | Move tokens to `react-native-keychain` with dual-read migration | — | Login survives the upgrade |
+| 7.4 | SEC-017 | Shorten JWT lifetime + refresh, or `tokenVersion` claim | — | Stale token rejected after role change |
+| 7.5 | SEC-018 | MIME allowlist + decoded-size cap on upload | 2.13 | Non-image payload → `400` |
+| 7.6 | SEC-019 | `crypto.timingSafeEqual` in webhook + OTP checks | — | Existing tests pass |
+| 7.7 | pino | Redact `req.headers.authorization` from logs | — | Tokens absent from log drain |
+| 7.8 | UI-010 | Fix the 7 lint errors, then ratchet warnings to a documented budget | 2.15 | Errors = 0; warning count never rises |
+| 7.9 | ARCH-001…004 | Migration runbook for tenant backfills; single lockfile; resolve RN peer mismatch; drop the stale `expo` block or document it | — | `npm ls` clean; one lockfile |
+
+---
+
+### Phase 8 — Verification gate
+
+1. `backend: npx jest` → ≥123/123 (target: more, from new security tests)
+2. `frontend: npx jest --ci` → 309/309
+3. `frontend: npx tsc --noEmit` → 0 errors
+4. `frontend: npx eslint .` → 0 errors, warnings ≤ agreed budget
+5. `npm audit --omit=dev` (both) → 0 critical
+6. Static gates: 0 stack screens without back; 0 screens without error/empty state; 0 unlabelled controls
+7. Tenant-isolation test suite green across all modules
+8. Manual device pass: Android + iOS, light theme, small phone + tablet
+
+---
+
+## 4. Dependency graph (critical paths)
+
+```
+2.1 proxy-addr upgrade ──► 2.2 trust proxy ──► 2.10 OTP rate limits
+                                              └► accurate login limits
+
+2.3 sendError fix ──► (admission/canteen/gatepass become testable)
+2.6 wallet verification ──► 2.9 order integrity
+
+2.17 back fallback ──► 2.18 back affordance ──► 3.1 PageHeader
+                     └► 2.16 unsaved-changes guard
+
+3.1 PageHeader ──► 3.2 AsyncView ──► 3.4 theme tokens ──► 3.6 dark-mode doc
+                                                  └► 3.5 responsive
+                                                  └► 4.1 a11y pass
+
+6.1 Super Admin decision ──► 6.2 endpoint triage ──► 6.4 alias cleanup
+```
+
+**The two hard ordering rules:**
+1. `proxy-addr` before `trust proxy` (SEC-015a → SEC-012).
+2. Header/loading standardisation (3.1/3.2) before colour-token extraction (3.4).
+
+---
+
+## 5. Effort shape (relative, not a schedule)
+
+| Phase | Relative size | Why |
+|---|---|---|
+| 2 | ●●●●○ | 19 work packages, mostly small but security-critical; 3 need decisions |
+| 3 | ●●●●○ | Touches all 97 standalone screens; mechanical but broad |
+| 4 | ●●○○○ | Once the header/loading pattern exists, labelling is systematic |
+| 5 | ●●○○○ | Few files, high impact (chat N+1) |
+| 6 | ●●○○○ | Small only if the product decisions are quick |
+| 7 | ●●●○○ | Dependency upgrades are high-variance |
+| 8 | ●○○○○ | Mostly running checks |
+
+---
+
+## 6. Risks
+
+| Risk | Mitigation |
+|---|---|
+| `SEC-005` migration corrupts/empties admissions | Dry-run against a copy; count documents before/after; ship migration and filter in **separate** changes |
+| Changing the gate-pass QR format strands printed codes | Compatibility window accepting old codes with a deprecation date |
+| `trust proxy = true` (vs `1`) opens rate-limit bypass | Use `1`; `express-rate-limit` explicitly rejects `true` |
+| Dependency upgrades break RN builds | One bump per commit, full suites after each, `npm ls` checked |
+| Theme extraction regresses visuals | Extract only, never re-pick colours; screenshot comparison per screen |
+| Removing a "dead" endpoint still used dynamically | Phase 6 triage requires a recorded decision per endpoint; nothing deleted speculatively |
+
+---
+
+## 7. Audit artifacts
+
+Scratch analysis scripts created during Phase 1 (to be **deleted after review**, none are part of
+the product): `backend/_audit_senderror.js`, `backend/_audit_routes.js`,
+`backend/_audit_fecalls.js`, `backend/_audit_routes.json`, `backend/_audit_unused.txt`.
+
+Generated data retained outside the repo: `$env:TEMP/opencode/screen_inventory2.csv`,
+`table.md`, `unused_routes.txt`, `unused_strong.txt`.
+
+---
+
+## 8. What Phase 2 changed (preview → as executed)
+
+The table below was the approval list; every file listed was touched, plus the additions in
+§8.1.
+
+| File | Change |
+|---|---|
+| `backend/src/utils.js` | `sendError` argument-order tolerance; `makeCode(length)` using `crypto` |
+| `backend/src/routes/admission.js` | 8 argument fixes + `collegeId` + `collegeFilter` |
+| `backend/src/routes/canteen.js` | 7 argument fixes + payment verification + balance check |
+| `backend/src/routes/gatepass.js` | 8 argument fixes + role/tenant checks |
+| `backend/src/routes/twilio.js` | `requireRole`, OTP crypto, rate limits |
+| `backend/src/routes/ai.js`, `chat.js`, `library.js`, `skills.js` | *untouched* — their 29 `sendError(res, err)` sites are covered by the hardened helper in `utils.js` |
+| `backend/src/routes/upload.js` | Scoped delete + MIME allowlist |
+| `backend/src/routes/admin-users.js` | Password requirement |
+| `backend/src/app.js` | `trust proxy`, OTP limiters, (later) CORS fail-fast |
+| `frontend/src/providers/ToastContext.tsx` | 3 haptics call fixes |
+| `frontend/src/navigation/router.ts` | `back()` fallback |
+| `frontend/tests/null-payload.test.tsx` | 60 s timeout for the slow cold `require()` of the dashboard graph |
+| `backend/tests/*` | New RBAC + tenant-isolation + validation tests |
+| `package.json` (backend) | `proxy-addr` upgrade |
+
+**No screen redesign, no colour changes, no dark mode, no feature removal.**
+
+### 8.1 Files added in Phase 2 (beyond the preview)
+
+| File | Purpose |
+|---|---|
+| `backend/src/razorpay.js` | Shared constant-time signature verification (SEC-019; used by fees + canteen) |
+| `backend/src/wallet.js` | Idempotent `creditWallet` shared by the top-up verify route and the webhook (SEC-003) |
+| `backend/scripts/backfill-admissions.js` | SEC-005 migration, dry-run by default — **not yet run against the live DB** |
+| `frontend/src/hooks/useUnsavedChangesGuard.ts` | FUNC-006 guard (`dirty` + `…Signature` variants) |
+| `frontend/src/ui.tsx` → `BackButton` | FUNC-005 shared back control for custom-header screens |
+
+---
+
+*Phase 1 reviewed and Phase 2 executed 2026-10-26. Phase 3 can start on approval; the one
+outstanding Phase 2 action is running the admissions backfill script (dry run → review → `--apply`).*

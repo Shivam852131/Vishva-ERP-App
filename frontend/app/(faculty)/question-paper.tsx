@@ -13,6 +13,7 @@ import {
 import RNFS from 'react-native-fs';
 import { api } from '@/src/api';
 import { useFetch } from '@/src/hooks/useFetch';
+import { useUnsavedChangesGuardSignature } from '@/src/hooks/useUnsavedChangesGuard';
 
 const DIFFICULTIES = ['Easy', 'Medium', 'Hard', 'Mixed'];
 const QUESTION_COUNTS = [10, 20, 30, 50];
@@ -43,6 +44,11 @@ export default function QuestionPaperGenerator() {
   const [history, setHistory] = useState<GeneratedPaper[]>([]);
   const [showSubjects, setShowSubjects] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  // FUNC-006: don't lose a configured-but-not-generated paper.
+  useUnsavedChangesGuardSignature(
+    JSON.stringify({ subject, difficulty, questionCount, totalMarks, types: [...selectedTypes].sort() }),
+  );
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }).start();

@@ -6,10 +6,12 @@ import { useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
 import { Button } from '@/src/ui';
 
-const SAMPLE = `name,email,role,password,department,parent_name,parent_email
-John Doe,john.doe@campus.edu,student,pass123,Computer Science,Mary Doe,mary.doe@mail.com
-Jane Roe,jane.roe@campus.edu,student,pass123,Mathematics,,
-Dr. Ada Lovelace,ada@campus.edu,faculty,pass123,Mathematics,,`;
+// No `password` column: the backend generates a random one-time password for
+// every row that omits it and returns them as `temporary_passwords` (SEC-011).
+const SAMPLE = `name,email,role,department,parent_name,parent_email
+John Doe,john.doe@campus.edu,student,Computer Science,Mary Doe,mary.doe@mail.com
+Jane Roe,jane.roe@campus.edu,student,Mathematics,,
+Dr. Ada Lovelace,ada@campus.edu,faculty,Mathematics,,`;
 
 interface BulkImportModalProps {
   visible: boolean;
@@ -64,6 +66,7 @@ export default function BulkImportModal({ visible, onClose, onDone }: BulkImport
                 <Text style={styles.hint}>
                   Required columns: <Text style={styles.mono}>name, email, role</Text>{'\n'}
                   Optional: <Text style={styles.mono}>password, phone, department, student_id, year, parent_name, parent_email, parent_phone</Text>{'\n'}
+                  Leave <Text style={styles.mono}>password</Text> out and a one-time password is generated for that account — shown once after the import.{'\n'}
                   Students with a parent_email get a linked parent account automatically.
                 </Text>
                 <Pressable
@@ -131,6 +134,17 @@ export default function BulkImportModal({ visible, onClose, onDone }: BulkImport
                     </View>
                     {result.skipped.map((s: any, i: number) => (
                       <Text key={i} style={styles.skipRow}>Line {s.line} ({s.email}): {s.reason}</Text>
+                    ))}
+                  </View>
+                )}
+                {result.temporary_passwords?.length > 0 && (
+                  <View style={styles.skipBox}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                      <CheckCircle color={theme.colors.success} size={14} />
+                      <Text style={styles.skipTitle}>One-time passwords (shown only now)</Text>
+                    </View>
+                    {result.temporary_passwords.map((t: any, i: number) => (
+                      <Text key={i} style={styles.skipRow} selectable>{t.email}: {t.password}</Text>
                     ))}
                   </View>
                 )}

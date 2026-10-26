@@ -15,6 +15,7 @@ import {
   CheckSquare, Square, Filter, Search,
 } from 'lucide-react-native';
 import { useFetch } from '@/src/hooks/useFetch';
+import { useUnsavedChangesGuardSignature } from '@/src/hooks/useUnsavedChangesGuard';
 import { api } from '@/src/api';
 import type { QuestionBankItem, ExamPrepQuiz, QuizAnalytics, EducationLevel, QuizStatus } from '@/src/types';
 import { theme } from '@/src/theme';
@@ -180,6 +181,17 @@ export default function ExamPrepQuizBuilderScreen() {
     setStartDate(s.date); setStartTime(s.time);
     setEndDate(e.date); setEndTime(e.time);
   }, [existingQuiz]);
+
+  // FUNC-006: baseline is taken once the prefill above has run, so merely
+  // opening an existing quiz is not counted as an edit.
+  useUnsavedChangesGuardSignature(
+    JSON.stringify({
+      title, description, subject, duration, passScore, maxAttempts,
+      isPractice, shuffleQ, shuffleOpts, startDate, startTime, endDate, endTime, status,
+      ids: Array.from(selectedIds).sort(),
+    }),
+    !editQuizId || prefilledRef.current,
+  );
 
   const filteredQuestions = useMemo(() => {
     return (questions || []).filter(q => {

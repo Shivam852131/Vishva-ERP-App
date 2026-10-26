@@ -11,7 +11,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, BackButton } from '@/src/ui';
 import { useRouter } from '@/src/navigation/router';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -85,6 +85,7 @@ export default function CareerHubAdmin() {
         >
           {/* ── Header Banner ── */}
           <View style={styles.headerBanner}>
+            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} color="#fff" />
             <View style={styles.headerLeft}>
               <View style={styles.headerBadge}>
                 <Sparkles size={11} color="#fff" />

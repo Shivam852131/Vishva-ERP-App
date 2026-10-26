@@ -14,6 +14,7 @@ router.post('/upload/image', requireRole('student', 'faculty', 'college_admin', 
     const folderName = folder || (cid ? `vishva-erp/${cid}` : 'vishva-erp');
 
     const result = await uploadImage(image, folderName);
+
     res.json({ ok: true, url: result.url, public_id: result.public_id });
   } catch (e) {
     sendError(res, e.message || 'Upload failed.', 500);
@@ -24,6 +25,18 @@ router.post('/upload/delete', requireRole('student', 'faculty', 'college_admin',
   try {
     const { public_id } = req.body;
     if (!public_id) return sendError(res, 'public_id is required.', 400);
+
+    const cid = collegeIdOrThrow(req);
+
+    // Super admins may delete anything. Everyone else may only delete assets that
+    // live inside their own college's folder — Cloudinary sets public_id to
+    // `<folder>/<random>`, and upload always uses `vishva-erp/<collegeId>`.
+    if (!req.isSuperAdmin) {
+      const allowedPrefix = cid ? `vishva-erp/${cid}/` : 'vishva-erp/';
+      if (!String(public_id).startsWith(allowedPrefix)) {
+        return sendError(res, 'You can only delete files uploaded by your college.', 403);
+      }
+    }
 
     await deleteFile(public_id);
     res.json({ ok: true });

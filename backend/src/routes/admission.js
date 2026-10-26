@@ -1,9 +1,16 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { requireCollegeAccess } = require('../auth');
+const { requireRole, requireCollegeAccess, collegeFilter, isAdmin } = require('../auth');
 const { sendError, nowIso, makeCode } = require('../utils');
 
 const router = express.Router();
+
+const ADMIN_ROLES = ['college_admin', 'super_admin'];
+
+// SEC-005: `admission_applications` previously carried no `collegeId` at all, so
+// every read returned every college's applications and every write was an
+// cross-tenant IDOR. Documents are now stamped on write and filtered on read.
+// Existing rows need the one-off backfill in backend/scripts/backfill-admissions.js.
 
 // POST /api/admission/apply
 router.post('/apply', async (req, res) => {
@@ -12,8 +19,12 @@ router.post('/apply', async (req, res) => {
     const { applicantName, email, phone, course, previousMarks, address } = req.body;
 
     if (!applicantName || !email || !phone || !course) {
-      return sendError(res, 400, 'Name, email, phone, and course are required');
+      return sendError(res, 'Name, email, phone, and course are required', 400);
     }
+
+    const collegeId = req.isSuperAdmin && req.body.collegeId
+      ? oid(req.body.collegeId)
+      : (req.user.collegeId ? oid(req.user.collegeId) : null);
 
     const applicationNo = `ADM-${makeCode(6)}`;
     const application = {
@@ -25,6 +36,9 @@ router.post('/apply', async (req, res) => {
       course,
       previousMarks: previousMarks || '85%',
       address: address || '',
+      // Tenant + ownership: lets a non-admin find their own application safely.
+      collegeId,
+      applicantUserId: String(req.user._id),
       status: 'submitted',
       createdAt: nowIso(),
     };
@@ -32,68 +46,84 @@ router.post('/apply', async (req, res) => {
     await db.collection('admission_applications').insertOne(application);
     res.status(201).json({ success: true, applicationNo, application });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 
 // GET /api/admission/status
-router.get('/status', async (req, res) => {
+router.get('/status', requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const { applicationNo, email } = req.query;
 
     if (!applicationNo && !email) {
-      return sendError(res, 400, 'Application number or email required');
+      return sendError(res, 'Application number or email required', 400);
     }
 
-    const query = {};
+    // Tenant scope for everyone (super admins get no filter).
+    const query = { ...collegeFilter(req) };
     if (applicationNo) query.applicationNo = String(applicationNo);
     if (email) query.email = String(email);
 
+    // SEC-005: a non-admin may only read their own application. Previously any
+    // authenticated user could look up any application — and therefore anyone's
+    // name, email, phone and address — by guessing an email address.
+    if (!isAdmin(req)) {
+      const ownership = [{ applicantUserId: String(req.user._id) }];
+      const ownEmail = String(req.user.email || '').toLowerCase();
+      if (ownEmail) ownership.push({ email: ownEmail });
+      delete query.email; // a caller-supplied email is not proof of ownership
+      query.$and = [{ $or: ownership }];
+    }
+
     const application = await db.collection('admission_applications').findOne(query);
     if (!application) {
-      return sendError(res, 404, 'Application not found');
+      return sendError(res, 'Application not found', 404);
     }
 
     res.json({ success: true, application });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 
-// GET /api/admission/admin/list
-router.get('/admin/list', requireCollegeAccess, async (req, res) => {
+// GET /api/admission/admin/list (Admin only)
+router.get('/admin/list', requireRole(...ADMIN_ROLES), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const applications = await db.collection('admission_applications')
-      .find({})
+      .find({ ...collegeFilter(req) })
       .sort({ createdAt: -1 })
       .toArray();
 
     res.json({ success: true, applications });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 
-// POST /api/admission/admin/update-status
-router.post('/admin/update-status', requireCollegeAccess, async (req, res) => {
+// POST /api/admission/admin/update-status (Admin only)
+router.post('/admin/update-status', requireRole(...ADMIN_ROLES), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const { applicationId, status } = req.body;
 
     if (!applicationId || !status) {
-      return sendError(res, 400, 'applicationId and status are required');
+      return sendError(res, 'applicationId and status are required', 400);
     }
 
     const result = await db.collection('admission_applications').updateOne(
-      { _id: oid(applicationId) },
+      { _id: oid(applicationId), ...collegeFilter(req) },
       { $set: { status, updatedAt: nowIso() } }
     );
 
+    if (result.matchedCount === 0) {
+      return sendError(res, 'Application not found.', 404);
+    }
+
     res.json({ success: true, updated: result.modifiedCount > 0 });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 

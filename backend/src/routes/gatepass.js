@@ -1,9 +1,11 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { requireCollegeAccess } = require('../auth');
+const { requireRole, requireCollegeAccess, collegeFilter } = require('../auth');
 const { sendError, nowIso, makeCode } = require('../utils');
 
 const router = express.Router();
+
+const APPROVER_ROLES = ['college_admin', 'super_admin'];
 
 // POST /api/gatepass/request
 router.post('/request', requireCollegeAccess, async (req, res) => {
@@ -12,7 +14,7 @@ router.post('/request', requireCollegeAccess, async (req, res) => {
     const { reason, outTime, inTime } = req.body;
 
     if (!reason || !outTime || !inTime) {
-      return sendError(res, 400, 'Reason, outTime, and inTime are required');
+      return sendError(res, 'Reason, outTime, and inTime are required', 400);
     }
 
     const gatePass = {
@@ -32,7 +34,7 @@ router.post('/request', requireCollegeAccess, async (req, res) => {
     await db.collection('gate_passes').insertOne(gatePass);
     res.status(201).json({ success: true, gatePass });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 
@@ -48,38 +50,42 @@ router.get('/my-passes', requireCollegeAccess, async (req, res) => {
 
     res.json({ success: true, passes });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 
-// GET /api/gatepass/all (Admin/Warden)
-router.get('/all', requireCollegeAccess, async (req, res) => {
+// GET /api/gatepass/all (Admin only)
+// SEC-004: was reachable by any user with a collegeId — including students, who
+// could read the last 100 passes across every college (`find({})`, no tenant filter).
+router.get('/all', requireRole(...APPROVER_ROLES), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const passes = await db.collection('gate_passes')
-      .find({})
+      .find({ ...collegeFilter(req) })
       .sort({ createdAt: -1 })
       .limit(100)
       .toArray();
 
     res.json({ success: true, passes });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 
-// POST /api/gatepass/approve
-router.post('/approve', requireCollegeAccess, async (req, res) => {
+// POST /api/gatepass/approve (Admin only)
+// SEC-004: previously any student could approve/reject any pass by id — including
+// their own — because there was no role check and the update ignored collegeId.
+router.post('/approve', requireRole(...APPROVER_ROLES), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const { passId, status } = req.body;
 
     if (!passId || !['approved', 'rejected'].includes(status)) {
-      return sendError(res, 400, 'passId and valid status (approved/rejected) are required');
+      return sendError(res, 'passId and valid status (approved/rejected) are required', 400);
     }
 
     const result = await db.collection('gate_passes').updateOne(
-      { _id: oid(passId) },
+      { _id: oid(passId), ...collegeFilter(req) },
       {
         $set: {
           status,
@@ -89,21 +95,26 @@ router.post('/approve', requireCollegeAccess, async (req, res) => {
       }
     );
 
+    if (result.matchedCount === 0) {
+      return sendError(res, 'Gate pass not found.', 404);
+    }
+
     res.json({ success: true, updated: result.modifiedCount > 0 });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 
-// POST /api/gatepass/verify
-router.post('/verify', requireCollegeAccess, async (req, res) => {
+// POST /api/gatepass/verify (Admin only — the scanning side of the gate-pass flow)
+// SEC-004: previously any student could read and flip the status of any pass by QR.
+router.post('/verify', requireRole(...APPROVER_ROLES), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const { qrCode } = req.body;
 
-    const pass = await db.collection('gate_passes').findOne({ qrCode });
+    const pass = await db.collection('gate_passes').findOne({ qrCode, ...collegeFilter(req) });
     if (!pass) {
-      return sendError(res, 404, 'Invalid Gate Pass QR Code');
+      return sendError(res, 'Invalid Gate Pass QR Code', 404);
     }
 
     if (pass.status !== 'approved' && pass.status !== 'active') {
@@ -118,7 +129,7 @@ router.post('/verify', requireCollegeAccess, async (req, res) => {
 
     res.json({ success: true, valid: true, pass, newStatus });
   } catch (err) {
-    sendError(res, 500, err.message);
+    sendError(res, err);
   }
 });
 

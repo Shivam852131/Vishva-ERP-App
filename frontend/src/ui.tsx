@@ -577,6 +577,34 @@ export function PageHeader({ title, subtitle, onBack, rightAction, badge, style 
   );
 }
 
+// ─── Back Button ──────────────────────────────────
+// FUNC-005: pushed screens whose custom headers shipped with no way back.
+// Same target as PageHeader's chevron, usable on its own above a custom title.
+export function BackButton({ color, size = 20, style, onPress }: any) {
+  return (
+    <Pressable
+      onPress={onPress || (() => router.back())}
+      hitSlop={12}
+      accessibilityRole="button"
+      accessibilityLabel="Go back"
+      style={[backButtonStyles.btn, style]}
+    >
+      <ArrowLeft size={size} color={color || theme.colors.onSurface} />
+    </Pressable>
+  );
+}
+
+const backButtonStyles = StyleSheet.create({
+  btn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: theme.colors.brandTertiary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
 const pageHeaderStyles = StyleSheet.create({
   container: {
     flexDirection: 'row',

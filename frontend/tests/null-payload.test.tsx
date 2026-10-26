@@ -62,19 +62,26 @@ const SCREENS: [string, () => any][] = [
 ];
 
 describe('a null API payload lands while the screen is mounted', () => {
-  it.each(SCREENS)('%s renders it without crashing', async (_name, load) => {
-    const Screen = load();
-    const tree = render(<Screen />);
-    await waitFor(() => expect(tree.toJSON()).toBeTruthy());
+  // These screens pull a large module graph (lucide + @/src/ui + theme), and
+  // evaluating it under Jest takes ~8-10s per screen — on a loaded machine the
+  // default 30s budget was blown before the assertions ever ran. 60s covers it.
+  it.each(SCREENS)(
+    '%s renders it without crashing',
+    async (_name, load) => {
+      const Screen = load();
+      const tree = render(<Screen />);
+      await waitFor(() => expect(tree.toJSON()).toBeTruthy());
 
-    // Flush the mocked api's resolved `null` so useFetch stores it and
-    // re-renders while this screen is still alive - the state all-screens
-    // unmounts before reaching.
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    });
+      // Flush the mocked api's resolved `null` so useFetch stores it and
+      // re-renders while this screen is still alive - the state all-screens
+      // unmounts before reaching.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
 
-    expect(tree.toJSON()).toBeTruthy();
-    tree.unmount();
-  });
+      expect(tree.toJSON()).toBeTruthy();
+      tree.unmount();
+    },
+    60000,
+  );
 });

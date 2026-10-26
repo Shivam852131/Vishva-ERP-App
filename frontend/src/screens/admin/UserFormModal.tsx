@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Modal, ScrollView, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Modal, ScrollView, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { X, UserPlus, Save } from 'lucide-react-native';
 import type { UserRole, College } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
@@ -49,7 +49,9 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
           college: editUser.college || '',
         }
       : {
-          name: '', email: '', password: 'password123', phone: '',
+          // SEC-011: never pre-fill a shared default password — the field is
+          // required on create, so it starts empty.
+          name: '', email: '', password: '', phone: '',
           department: '', student_id: '', year: '', college: '',
           parent_name: '', parent_email: '', parent_phone: '',
         });
@@ -60,6 +62,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
   const save = async () => {
     if (!f.name?.trim()) { setErr('Name is required'); return; }
     if (!isEdit && !f.email?.trim()) { setErr('Email is required'); return; }
+    if (!isEdit && !f.password?.trim()) { setErr('Password is required'); return; }
     setErr('');
     try {
       if (isEdit) {
@@ -78,7 +81,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
         const body: any = {
           name: f.name.trim(),
           email: f.email.trim(),
-          password: f.password || 'password123',
+          password: f.password,
           role,
           phone: f.phone || null,
           department: f.department || null,
@@ -90,10 +93,18 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
           if (f.parent_email?.trim()) {
             body.parent_email = f.parent_email.trim();
             body.parent_name = f.parent_name || null;
-            body.parent_password = 'parent123';
+            // No password sent → the backend generates a one-time one and
+            // returns it as `parent.temporaryPassword` (SEC-011).
           }
         }
-        await saveUser('/admin/users', { method: 'POST', body: JSON.stringify(body) });
+        const created: any = await saveUser('/admin/users', { method: 'POST', body: JSON.stringify(body) });
+        const parentTemp = created?.parent?.temporaryPassword;
+        if (parentTemp) {
+          Alert.alert(
+            'Parent account created',
+            `Share this one-time password with the parent, then have them change it at first sign-in:\n\n${parentTemp}`,
+          );
+        }
       }
       onSaved();
       onClose();
@@ -142,7 +153,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
               <Field label="Email" testID="form-email" value={f.email} onChangeText={(v: string) => set('email', v)} placeholder="jane@campus.edu" autoCapitalize="none" keyboardType="email-address" />
             )}
             {!isEdit && (
-              <Field label="Password" testID="form-password" value={f.password} onChangeText={(v: string) => set('password', v)} placeholder="password123" autoCapitalize="none" />
+              <Field label="Password" testID="form-password" value={f.password} onChangeText={(v: string) => set('password', v)} placeholder="At least 8 characters" autoCapitalize="none" />
             )}
             <Field label="Phone" testID="form-phone" value={f.phone} onChangeText={(v: string) => set('phone', v)} placeholder="+1 555 0100" keyboardType="phone-pad" />
             {role !== 'parent' && (
@@ -182,7 +193,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
                   <View style={styles.parentBox}>
                     <Text style={styles.parentTitle}>Linked Parent (optional)</Text>
                     <Text style={styles.parentHint}>
-                      A parent account is auto-created and linked to this student. Default password: parent123
+                      A parent account is auto-created and linked to this student. Its one-time password is shown after saving.
                     </Text>
                     <Field label="Parent Name" testID="form-parent-name" value={f.parent_name} onChangeText={(v: string) => set('parent_name', v)} placeholder="Robert Doe" />
                     <Field label="Parent Email" testID="form-parent-email" value={f.parent_email} onChangeText={(v: string) => set('parent_email', v)} placeholder="parent@mail.com" autoCapitalize="none" keyboardType="email-address" />

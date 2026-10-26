@@ -11,8 +11,11 @@ import {
   CheckCircle, Coffee, Sparkles, Check, ChevronRight
 } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
+import { useAuth } from '@/src/providers/AuthContext';
+import { getRazorpayOrderId, openRazorpayCheckout, type RazorpayOrderResponse } from '@/src/razorpay';
 
 export default function CanteenScreen() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'menu' | 'orders' | 'wallet'>('menu');
   const [category, setCategory] = useState<string>('All');
   const [cart, setCart] = useState<{ [key: string]: { item: any; count: number } }>({});
@@ -24,7 +27,10 @@ export default function CanteenScreen() {
   const { data: ordersData, refresh: refreshOrders } = useFetch<{ orders: any[] }>('/canteen/orders');
 
   const { mutate: placeOrder, loading: ordering } = useMutate('/canteen/order');
-  const { mutate: topupWallet, loading: toppingUp } = useMutate('/canteen/wallet/topup');
+  // Two-step top-up (SEC-003): `/wallet/topup` only creates a Razorpay order —
+  // the balance is credited by `/wallet/topup/verify` once the signature checks out.
+  const { mutate: createTopupOrder, loading: toppingUp } = useMutate('/canteen/wallet/topup');
+  const { mutate: verifyTopup } = useMutate('/canteen/wallet/topup/verify');
 
   const menuItems = menuData?.items || [];
   const balance = walletData?.balance ?? 500;
@@ -95,7 +101,37 @@ export default function CanteenScreen() {
     const amt = Number(topupAmount);
     if (!amt || amt <= 0) return Alert.alert('Error', 'Enter a valid top-up amount.');
     try {
-      await topupWallet({ amount: amt });
+      // Step 1 — create the order (no money moves yet).
+      const order = await createTopupOrder({ amount: amt }) as RazorpayOrderResponse;
+
+      // Step 2 — take the payment in Razorpay.
+      const payment = await openRazorpayCheckout({
+        order,
+        name: 'Vishva ERP Canteen Wallet',
+        description: `Wallet top-up of ₹${amt}`,
+        prefill: { name: user?.name, email: user?.email, contact: user?.phone },
+      });
+
+      if (payment.openedExternal) {
+        // Payment finished in the external Razorpay page: the backend credits the
+        // wallet from the `payment.captured` webhook, so just refresh and close.
+        Alert.alert(
+          'Razorpay opened',
+          'Complete the payment in the secure Razorpay page. Your wallet balance will update after backend confirmation.',
+        );
+        setTopupAmount('');
+        setShowTopupModal(false);
+        refreshWallet();
+        return;
+      }
+
+      // Step 3 — verify the signature; this is what actually credits the wallet.
+      await verifyTopup({
+        razorpayOrderId: getRazorpayOrderId(order),
+        razorpayPaymentId: payment.razorpay_payment_id,
+        razorpaySignature: payment.razorpay_signature,
+      });
+
       Alert.alert('Wallet Recharged!', `₹${amt} added to your campus canteen wallet.`);
       setTopupAmount('');
       setShowTopupModal(false);

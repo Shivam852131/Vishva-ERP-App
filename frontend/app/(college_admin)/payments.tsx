@@ -11,7 +11,7 @@ import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { theme } from '@/src/theme';
-import { StatCard, Card, SectionTitle, ProgressBar, EmptyState, BadgePill } from '@/src/ui';
+import { StatCard, Card, SectionTitle, ProgressBar, EmptyState, BadgePill, BackButton } from '@/src/ui';
 
 type Receipt = {
   id: string; type: string; amount: number; currency: string;
@@ -147,6 +147,7 @@ export default function PaymentsScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
+          <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
           <View>
             <Text style={styles.h1}>Payments & Fees</Text>
             <Text style={styles.sub}>Manage fees, receipts and payments</Text>

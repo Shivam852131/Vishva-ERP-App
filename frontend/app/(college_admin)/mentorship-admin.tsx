@@ -9,7 +9,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, BackButton } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
   pending: '#F59E0B', active: '#10B981', completed: '#3B82F6', cancelled: '#EF4444',
@@ -118,6 +118,7 @@ export default function MentorshipAdmin() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
+            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
             <View>
               <Text style={styles.h1}>Mentorship</Text>
               <Text style={styles.sub}>Manage mentors, connections & sessions</Text>
