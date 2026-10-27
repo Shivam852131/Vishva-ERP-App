@@ -1,16 +1,16 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, RefreshControl, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Download } from 'lucide-react-native';
 import { useFetch } from '@/src/hooks/useFetch';
 import type { ExamResult } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { StatCard, EmptyState, Card, ChipBtn, PageHeader } from '@/src/ui';
+import { StatCard, Card, ChipBtn, PageHeader, AsyncView } from '@/src/ui';
 import RNFS from 'react-native-fs';
 
 export default function Results() {
-  const { data: items, loading, refresh } = useFetch<ExamResult[]>('/results/me');
+  const { data: items, loading, error, refresh } = useFetch<ExamResult[]>('/results/me');
   const [selectedSem, setSelectedSem] = useState<string | null>(null);
   const itemsSafe = items || [];
 
@@ -87,14 +87,18 @@ export default function Results() {
           </ScrollView>
         )}
 
-        {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brandPrimary} />
-        ) : (
-          <ScrollView
-            contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 100 }}
-            refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
+        <ScrollView
+          contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 100 }}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
+        >
+          <AsyncView
+            loading={loading && !items}
+            error={error}
+            onRetry={refresh}
+            empty={!loading && !error && filtered.length === 0}
+            emptyTitle="No results yet"
+            emptySub="Exam results will appear here once published"
           >
-            {filtered.length === 0 && <EmptyState title="No results yet" sub="Exam results will appear here once published" />}
             {filtered.map((r, i) => (
               <Card key={r.id || i} style={{ marginBottom: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -110,8 +114,8 @@ export default function Results() {
                 </View>
               </Card>
             ))}
-          </ScrollView>
-        )}
+          </AsyncView>
+        </ScrollView>
       </SafeAreaView>
     </ErrorBoundary>
   );

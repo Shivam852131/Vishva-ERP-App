@@ -16,7 +16,7 @@ import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import type { Bookmark as BookmarkType } from '@/src/types';
 import { theme } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
 function diffColor(d: string) {
@@ -86,7 +86,7 @@ function BookmarkCard({ item, index, onRemove }: {
 }
 
 export default function ExamPrepBookmarksScreen() {
-  const { data, loading, refresh } = useFetch<BookmarkType[]>('/exam-prep/bookmarks');
+  const { data, loading, error, refresh } = useFetch<BookmarkType[]>('/exam-prep/bookmarks');
   const [removing, setRemoving] = useState<string | null>(null);
 
   const handleRemove = async (questionId: string) => {
@@ -117,11 +117,30 @@ export default function ExamPrepBookmarksScreen() {
         rightAction={data ? <Text style={styles.headerCount}>{data.length}</Text> : undefined}
       />
 
-      {loading ? (
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" color={theme.colors.brand} />
-        </View>
-      ) : (
+      <AsyncView
+        loading={loading && !data}
+        error={error}
+        onRetry={refresh}
+        empty={!loading && !error && (data?.length ?? 0) === 0}
+        loadingNode={
+          <View style={styles.loading}>
+            <ActivityIndicator size="large" color={theme.colors.brand} />
+          </View>
+        }
+        emptyNode={
+          <View style={styles.empty}>
+            <Bookmark size={48} color={theme.colors.textSecondary} />
+            <Text style={styles.emptyTitle}>No bookmarks yet</Text>
+            <Text style={styles.emptyBody}>
+              While practicing or browsing the Question Bank, tap the Bookmark icon to save questions here.
+            </Text>
+            <Pressable style={styles.emptyBtn} onPress={() => router.push('/exam-prep-question-bank' as any)}>
+              <BookOpen size={14} color="#fff" />
+              <Text style={styles.emptyBtnText}>Browse Question Bank</Text>
+            </Pressable>
+          </View>
+        }
+      >
         <FlatList
           data={data || []}
           keyExtractor={item => item.id}
@@ -129,21 +148,8 @@ export default function ExamPrepBookmarksScreen() {
           renderItem={({ item, index }) => (
             <BookmarkCard item={item} index={index} onRemove={handleRemove} />
           )}
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <Bookmark size={48} color={theme.colors.textSecondary} />
-              <Text style={styles.emptyTitle}>No bookmarks yet</Text>
-              <Text style={styles.emptyBody}>
-                While practicing or browsing the Question Bank, tap the Bookmark icon to save questions here.
-              </Text>
-              <Pressable style={styles.emptyBtn} onPress={() => router.push('/exam-prep-question-bank' as any)}>
-                <BookOpen size={14} color="#fff" />
-                <Text style={styles.emptyBtnText}>Browse Question Bank</Text>
-              </Pressable>
-            </View>
-          }
         />
-      )}
+      </AsyncView>
     </SafeAreaView>
   );
 }

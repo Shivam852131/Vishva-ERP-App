@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Animated, TextInput, Switch, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Animated, TextInput, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, GradientButton, PageHeader, AsyncView } from '@/src/ui';
 import { api } from '@/src/api';
 import { useFetch } from '@/src/hooks/useFetch';
 import { useAuth } from '@/src/providers/AuthContext';
@@ -32,7 +32,7 @@ const WHATSAPP_FEATURES = [
 
 export default function WhatsAppIntegration() {
   const { user } = useAuth();
-  const { data: fetchedMessages, loading } = useFetch<any[]>('/notifications');
+  const { data: fetchedMessages, loading, error, refresh } = useFetch<any[]>('/notifications');
   const messages = fetchedMessages || [];
   const [linked, setLinked] = useState(true);
   const [chatInput, setChatInput] = useState('');
@@ -112,23 +112,27 @@ export default function WhatsAppIntegration() {
           {activeTab === 'chat' ? (
             <>
               <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }} style={{ flex: 1 }}>
-                {loading ? (
-                  <ActivityIndicator size="small" color={theme.colors.brand} style={{ marginTop: 40 }} />
-                ) : allMessages.length === 0 ? (
-                  <View style={{ alignItems: 'center', marginTop: 40, gap: 8 }}>
-                    <MessageCircle size={32} color={theme.colors.muted} />
-                    <Text style={{ fontSize: 14, color: theme.colors.muted, fontWeight: '600' }}>No messages yet</Text>
-                  </View>
-                ) : (
-                  allMessages.map(msg => (
+                <AsyncView
+                  loading={loading && !fetchedMessages}
+                  error={error}
+                  onRetry={refresh}
+                  empty={!loading && !error && allMessages.length === 0}
+                  emptyNode={
+                    <View style={{ alignItems: 'center', marginTop: 40, gap: 8 }}>
+                      <MessageCircle size={32} color={theme.colors.muted} />
+                      <Text style={{ fontSize: 14, color: theme.colors.muted, fontWeight: '600' }}>No messages yet</Text>
+                    </View>
+                  }
+                >
+                  {allMessages.map(msg => (
                   <View key={msg.id} style={[styles.msgBubble, msg.type === 'sent' ? styles.msgSent : msg.type === 'system' ? styles.msgSystem : styles.msgReceived]}>
                     {msg.priority && <View style={styles.priorityBadge}><Text style={{ color: '#fff', fontSize: 8, fontWeight: '700' }}>ALERT</Text></View>}
                     <Text style={[styles.msgText, msg.type === 'sent' ? { color: '#fff' } : { color: theme.colors.text }]}>{msg.text}</Text>
                     <Text style={[styles.msgTime, msg.type === 'sent' && { color: 'rgba(255,255,255,0.7)' }]}>{msg.time}</Text>
                     {msg.type === 'sent' && <CheckCheck size={14} color="rgba(255,255,255,0.7)" style={{ alignSelf: 'flex-end', marginTop: 2 }} />}
                     </View>
-                  ))
-                )}
+                  ))}
+                </AsyncView>
               </ScrollView>
 
               <View style={styles.quickReplyRow}>

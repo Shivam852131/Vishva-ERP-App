@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
+import { AsyncView } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import ChatTab from '@/src/screens/ai/ChatTab';
@@ -82,13 +83,25 @@ function StatBadge({ icon: Icon, value, label, color }: { icon: any; value: stri
 
 function HomeView({
   aiStats,
+  statsLoading,
+  statsError,
+  onRetryStats,
   conversations,
+  conversationsLoading,
+  conversationsError,
+  onRetryConversations,
   onNavigate,
   onStartChat,
   onSelectPersona,
 }: {
   aiStats: any;
-  conversations: any[];
+  statsLoading: boolean;
+  statsError: string | null;
+  onRetryStats: () => void;
+  conversations?: any[];
+  conversationsLoading: boolean;
+  conversationsError: string | null;
+  onRetryConversations: () => void;
   onNavigate: (r: string) => void;
   onStartChat: (p: string) => void;
   onSelectPersona: (key: string) => void;
@@ -107,12 +120,14 @@ function HomeView({
       </Pressable>
 
       {/* Stats Summary */}
-      <View style={styles.statRow}>
-        <StatBadge icon={MessageCircle} value={String(aiStats?.questions || 0)} label="Questions" color="#4F46E5" />
-        <StatBadge icon={Clock} value={aiStats?.studyHours || '0h'} label="Study" color="#059669" />
-        <StatBadge icon={Zap} value={String(aiStats?.tasksDone || 0)} label="Tasks" color="#7C3AED" />
-        <StatBadge icon={Star} value={aiStats?.streak || '0d'} label="Streak" color="#F59E0B" />
-      </View>
+      <AsyncView loading={statsLoading && !aiStats} error={statsError} onRetry={onRetryStats}>
+        <View style={styles.statRow}>
+          <StatBadge icon={MessageCircle} value={String(aiStats?.questions || 0)} label="Questions" color="#4F46E5" />
+          <StatBadge icon={Clock} value={aiStats?.studyHours || '0h'} label="Study" color="#059669" />
+          <StatBadge icon={Zap} value={String(aiStats?.tasksDone || 0)} label="Tasks" color="#7C3AED" />
+          <StatBadge icon={Star} value={aiStats?.streak || '0d'} label="Streak" color="#F59E0B" />
+        </View>
+      </AsyncView>
 
       {/* AI Persona Selector */}
       <View style={styles.sectionWrap}>
@@ -170,13 +185,20 @@ function HomeView({
       </View>
 
       {/* Recent Sessions */}
-      {conversations && conversations.length > 0 && (
-        <View style={styles.sectionWrap}>
-          <View style={styles.sectionRow}>
-            <Text style={styles.sectionHeading}>Recent Discussions</Text>
-            <Pressable onPress={() => onStartChat('')}><Text style={styles.sectionAction}>Open Chat</Text></Pressable>
-          </View>
-          {conversations.slice(0, 3).map((conv: any) => (
+      <View style={styles.sectionWrap}>
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionHeading}>Recent Discussions</Text>
+          <Pressable onPress={() => onStartChat('')}><Text style={styles.sectionAction}>Open Chat</Text></Pressable>
+        </View>
+        <AsyncView
+          loading={conversationsLoading && !conversations}
+          error={conversationsError}
+          onRetry={onRetryConversations}
+          empty={!conversationsLoading && !conversationsError && (!conversations || conversations.length === 0)}
+          emptyTitle="No discussions yet"
+          emptySub="Start a chat and your recent conversations will appear here"
+        >
+          {(conversations || []).slice(0, 3).map((conv: any) => (
             <Pressable key={conv.id} style={styles.convCard} onPress={() => onStartChat('')}>
               <View style={[styles.convDot, { backgroundColor: theme.colors.brandPrimary }]} />
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -186,8 +208,8 @@ function HomeView({
               <Text style={styles.convTime}>{conv.time || 'Today'}</Text>
             </Pressable>
           ))}
-        </View>
-      )}
+        </AsyncView>
+      </View>
 
       {/* AI Tip of the Day */}
       <View style={styles.tipSection}>
@@ -251,8 +273,8 @@ function ChatView({ onBack, persona }: { onBack: () => void; persona: string }) 
 }
 
 export default function AIHub() {
-  const { data: aiStats } = useFetch<any>('/ai/stats');
-  const { data: conversations } = useFetch<any[]>('/ai/sessions');
+  const { data: aiStats, loading: statsLoading, error: statsError, refresh: refreshStats } = useFetch<any>('/ai/stats');
+  const { data: conversations, loading: conversationsLoading, error: conversationsError, refresh: refreshConversations } = useFetch<any[]>('/ai/sessions');
   const [tab, setTab] = useState<'home' | 'chat' | 'tools'>('home');
   const [selectedPersona, setSelectedPersona] = useState('doubt');
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -329,7 +351,13 @@ export default function AIHub() {
           {tab === 'home' && (
             <HomeView
               aiStats={aiStats}
-              conversations={conversations || []}
+              statsLoading={statsLoading}
+              statsError={statsError}
+              onRetryStats={refreshStats}
+              conversations={conversations}
+              conversationsLoading={conversationsLoading}
+              conversationsError={conversationsError}
+              onRetryConversations={refreshConversations}
               onNavigate={handleNavigate}
               onStartChat={handleStartChat}
               onSelectPersona={setSelectedPersona}

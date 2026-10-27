@@ -11,13 +11,13 @@ import {
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card } from '@/src/ui';
+import { Card, AsyncView } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 
 export default function Profile() {
   const { user: u, logout: doLogout } = useAuth();
   const [tapCount, setTapCount] = useState(0);
-  const { data: faceProfile } = useFetch<{ enrolled: boolean }>('/face/profile');
+  const { data: faceProfile, loading: faceLoading, error: faceError, refresh: refreshFace } = useFetch<{ enrolled: boolean }>('/face/profile');
 
   const logout = async () => {
     await doLogout();
@@ -172,25 +172,27 @@ export default function Profile() {
             </View>
 
             <Text style={styles.sectionTitle}>Quick Links</Text>
-            {links.map(l => (
-              <Pressable
-                testID={`link-${l.label.toLowerCase()}`}
-                accessibilityLabel={`Navigate to ${l.label}`}
-                accessibilityRole="button"
-                key={l.label}
-                style={styles.link}
-                onPress={() => router.push(l.to as any)}
-              >
-                <View style={styles.linkIcon}>{l.icon}</View>
-                <Text style={styles.linkTxt}>{l.label}</Text>
-                {l.badge ? (
-                  <View style={styles.badgePill}>
-                    <Text style={styles.badgeTxt}>{l.badge}</Text>
-                  </View>
-                ) : null}
-                <ChevronRight color={theme.colors.muted} size={16} />
-              </Pressable>
-            ))}
+            <AsyncView loading={faceLoading && !faceProfile} error={faceError} onRetry={refreshFace}>
+              {links.map(l => (
+                <Pressable
+                  testID={`link-${l.label.toLowerCase()}`}
+                  accessibilityLabel={`Navigate to ${l.label}`}
+                  accessibilityRole="button"
+                  key={l.label}
+                  style={styles.link}
+                  onPress={() => router.push(l.to as any)}
+                >
+                  <View style={styles.linkIcon}>{l.icon}</View>
+                  <Text style={styles.linkTxt}>{l.label}</Text>
+                  {l.badge ? (
+                    <View style={styles.badgePill}>
+                      <Text style={styles.badgeTxt}>{l.badge}</Text>
+                    </View>
+                  ) : null}
+                  <ChevronRight color={theme.colors.muted} size={16} />
+                </Pressable>
+              ))}
+            </AsyncView>
 
             <Pressable
               testID="logout-btn"

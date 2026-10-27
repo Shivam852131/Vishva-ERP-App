@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { AsyncView, Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { api } from '@/src/api';
 import {
@@ -28,6 +28,7 @@ export default function InterviewPractice() {
   const [completedQs, setCompletedQs] = useState<number[]>([]);
   const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -46,11 +47,13 @@ export default function InterviewPractice() {
 
   const loadQuestions = async (type: string) => {
     setLoading(true);
+    setError(null);
     try {
       const data = await api(`/ai/interview-questions?type=${type}`);
       setQuestions(data.questions || []);
-    } catch {
+    } catch (e: any) {
       setQuestions([]);
+      setError(e?.message || 'Could not load questions. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -70,13 +73,18 @@ export default function InterviewPractice() {
   };
 
   if (selectedType) {
-    if (loading) {
+    // Loading, failed load, and genuinely-empty all flow through ONE AsyncView
+    // below: the bespoke "fetching" markup is its loading node, the bespoke
+    // "No questions available" screen is its empty node, and a failed fetch —
+    // which previously fell through to the empty screen — now surfaces as an
+    // error with a Retry that re-runs the same request.
+    if (loading || error || questions.length === 0) {
       return (
         <ErrorBoundary>
           <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
             <SafeAreaView edges={['top']} style={{ flex: 1 }}>
               <PageHeader
-                title="Loading Questions..."
+                title={loading ? 'Loading Questions...' : 'No Questions Available'}
                 subtitle={INTERVIEW_TYPES.find(t => t.id === selectedType)?.title}
                 tone="dark"
                 gradient={['#4F46E5', '#7C3AED']}
@@ -84,36 +92,26 @@ export default function InterviewPractice() {
                 badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
                 style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
               />
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 }}>
-                <ActivityIndicator size="large" color={theme.colors.brand} />
-                <Text style={{ color: theme.colors.muted, fontSize: 14 }}>Fetching AI-generated questions...</Text>
-              </View>
-            </SafeAreaView>
-          </Animated.View>
-        </ErrorBoundary>
-      );
-    }
-
-    if (questions.length === 0) {
-      return (
-        <ErrorBoundary>
-          <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
-            <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-              <PageHeader
-                title="No Questions Available"
-                subtitle={INTERVIEW_TYPES.find(t => t.id === selectedType)?.title}
-                tone="dark"
-                gradient={['#4F46E5', '#7C3AED']}
-                onBack={() => { setSelectedType(null); setCurrentQ(0); setShowAnswer(false); setTimerRunning(false); setTimer(0); }}
-                badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
-                style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+              <AsyncView
+                loading={loading}
+                error={error}
+                onRetry={() => loadQuestions(selectedType)}
+                loadingNode={
+                  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 }}>
+                    <ActivityIndicator size="large" color={theme.colors.brand} />
+                    <Text style={{ color: theme.colors.muted, fontSize: 14 }}>Fetching AI-generated questions...</Text>
+                  </View>
+                }
+                empty={!loading && !error && questions.length === 0}
+                emptyNode={
+                  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 32 }}>
+                    <AlertTriangle size={40} color={theme.colors.muted} />
+                    <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: '700', textAlign: 'center' }}>No questions available</Text>
+                    <Text style={{ color: theme.colors.muted, fontSize: 13, textAlign: 'center' }}>Could not load questions for this interview type. Please try again later.</Text>
+                    <GradientButton label="Go Back" onPress={() => setSelectedType(null)} />
+                  </View>
+                }
               />
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 32 }}>
-                <AlertTriangle size={40} color={theme.colors.muted} />
-                <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: '700', textAlign: 'center' }}>No questions available</Text>
-                <Text style={{ color: theme.colors.muted, fontSize: 13, textAlign: 'center' }}>Could not load questions for this interview type. Please try again later.</Text>
-                <GradientButton label="Go Back" onPress={() => setSelectedType(null)} />
-              </View>
             </SafeAreaView>
           </Animated.View>
         </ErrorBoundary>

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { AsyncView, Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
@@ -25,7 +25,7 @@ export default function AssignmentChecker() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scoreAnim = useRef(new Animated.Value(0)).current;
   const [displayScore, setDisplayScore] = useState(0);
-  const { data: submissions } = useFetch<any[]>('/ai/submissions');
+  const { data: submissions, loading: loadingSubmissions, error: errorSubmissions, refresh: refreshSubmissions } = useFetch<any[]>('/ai/submissions');
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }).start();
@@ -167,8 +167,23 @@ export default function AssignmentChecker() {
             )}
 
             <SectionTitle>Recent Submissions</SectionTitle>
-            {submissions && submissions.length > 0 ? (
-              submissions.map((s: any) => (
+            <AsyncView
+              loading={loadingSubmissions && !submissions}
+              error={errorSubmissions}
+              onRetry={refreshSubmissions}
+              empty={
+                !loadingSubmissions &&
+                !errorSubmissions &&
+                (!submissions || submissions.length === 0)
+              }
+              emptyNode={
+                <Card style={{ padding: 20, alignItems: 'center', gap: 8 }}>
+                  <FileText size={28} color={theme.colors.muted} />
+                  <Text style={{ color: theme.colors.muted, fontSize: 13 }}>No submissions yet</Text>
+                </Card>
+              }
+            >
+              {(submissions || []).map((s: any) => (
                 <Card key={s.id} style={{ padding: 14, gap: 6 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <View style={{ flex: 1 }}>
@@ -180,13 +195,8 @@ export default function AssignmentChecker() {
                     </View>
                   </View>
                 </Card>
-              ))
-            ) : (
-              <Card style={{ padding: 20, alignItems: 'center', gap: 8 }}>
-                <FileText size={28} color={theme.colors.muted} />
-                <Text style={{ color: theme.colors.muted, fontSize: 13 }}>No submissions yet</Text>
-              </Card>
-            )}
+              ))}
+            </AsyncView>
           </ScrollView>
         </SafeAreaView>
       </Animated.View>

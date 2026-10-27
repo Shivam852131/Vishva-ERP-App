@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, Alert, Modal, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, AsyncView, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Utensils, Wallet, Plus, ShoppingBag, Clock,
@@ -20,9 +20,9 @@ export default function CanteenScreen() {
   const [topupAmount, setTopupAmount] = useState('');
   const [showTopupModal, setShowTopupModal] = useState(false);
 
-  const { data: menuData, loading: loadingMenu } = useFetch<{ items: any[] }>('/canteen/menu');
-  const { data: walletData, refresh: refreshWallet } = useFetch<{ balance: number; transactions: any[] }>('/canteen/wallet');
-  const { data: ordersData, refresh: refreshOrders } = useFetch<{ orders: any[] }>('/canteen/orders');
+  const { data: menuData, loading: loadingMenu, error: errorMenu, refresh: refreshMenu } = useFetch<{ items: any[] }>('/canteen/menu');
+  const { data: walletData, loading: loadingWallet, error: errorWallet, refresh: refreshWallet } = useFetch<{ balance: number; transactions: any[] }>('/canteen/wallet');
+  const { data: ordersData, loading: loadingOrders, error: errorOrders, refresh: refreshOrders } = useFetch<{ orders: any[] }>('/canteen/orders');
 
   const { mutate: placeOrder, loading: ordering } = useMutate('/canteen/order');
   // Two-step top-up (SEC-003): `/wallet/topup` only creates a Razorpay order —
@@ -196,6 +196,11 @@ export default function CanteenScreen() {
 
               {/* Menu List */}
               <SectionTitle title="Available Food Items" icon={Coffee} />
+              <AsyncView
+                loading={loadingMenu && !menuData}
+                error={errorMenu}
+                onRetry={refreshMenu}
+              >
               {filteredItems.map(item => {
                 const inCartCount = cart[item.id]?.count || 0;
                 return (
@@ -227,6 +232,7 @@ export default function CanteenScreen() {
                   </Card>
                 );
               })}
+              </AsyncView>
 
               {/* Cart Footer Bar */}
               {totalCartAmount > 0 ? (
@@ -246,14 +252,20 @@ export default function CanteenScreen() {
           ) : activeTab === 'orders' ? (
             <View>
               <SectionTitle title="Order History & Live Tokens" icon={ShoppingBag} />
-              {orders.length === 0 ? (
-                <EmptyState
-                  icon={ShoppingBag}
-                  title="No Orders Yet"
-                  subtitle="Your canteen food orders will appear here."
-                />
-              ) : (
-                orders.map((ord: any) => (
+              <AsyncView
+                loading={loadingOrders && !ordersData}
+                error={errorOrders}
+                onRetry={refreshOrders}
+                empty={!loadingOrders && !errorOrders && orders.length === 0}
+                emptyNode={
+                  <EmptyState
+                    icon={ShoppingBag}
+                    title="No Orders Yet"
+                    subtitle="Your canteen food orders will appear here."
+                  />
+                }
+              >
+                {orders.map((ord: any) => (
                   <Card key={ord._id || ord.id} style={styles.orderCard}>
                     <View style={styles.orderHeader}>
                       <Text style={styles.tokenText}>Token #{ord.tokenNumber || '101'}</Text>
@@ -268,16 +280,22 @@ export default function CanteenScreen() {
                     ))}
                     <Text style={styles.orderTotal}>Paid: ₹{ord.totalAmount}</Text>
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           ) : (
             <View>
               <SectionTitle title="Wallet Transactions" icon={Wallet} />
-              {transactions.length === 0 ? (
-                <Text style={styles.emptyTxText}>No transaction history available.</Text>
-              ) : (
-                transactions.map((tx: any) => (
+              <AsyncView
+                loading={loadingWallet && !walletData}
+                error={errorWallet}
+                onRetry={refreshWallet}
+                empty={!loadingWallet && !errorWallet && transactions.length === 0}
+                emptyNode={
+                  <Text style={styles.emptyTxText}>No transaction history available.</Text>
+                }
+              >
+                {transactions.map((tx: any) => (
                   <Card key={tx._id || tx.id} style={styles.txCard}>
                     <View style={styles.txRow}>
                       <View>
@@ -289,8 +307,8 @@ export default function CanteenScreen() {
                       </Text>
                     </View>
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
         </ScrollView>

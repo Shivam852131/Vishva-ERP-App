@@ -20,7 +20,7 @@ import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import type { ExamPrepDashboard, ExamPrepQuiz, TopicMastery, ExamPrepAttemptSummary } from '@/src/types';
 import { theme } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeInDown, SlideInRight } from 'react-native-reanimated';
 
 function scoreColor(pct: number) {
@@ -131,7 +131,7 @@ export default function ExamPrepDashboardScreen() {
   const { data, loading, error, refresh } = useFetch<ExamPrepDashboard>('/exam-prep/dashboard');
   // Full history incl. expired attempts. Declared unconditionally (before the
   // early return below) so the hook order never changes between renders.
-  const { data: history, loading: historyLoading, refresh: refreshHistory } =
+  const { data: history, loading: historyLoading, error: historyError, refresh: refreshHistory } =
     useFetch<ExamPrepAttemptSummary[]>('/exam-prep/my-attempts');
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'quizzes' | 'mastery' | 'history' | 'recs'>('overview');
@@ -142,11 +142,23 @@ export default function ExamPrepDashboardScreen() {
     setRefreshing(false);
   }, [refresh, refreshHistory]);
 
-  if (loading && !data) {
+  // ── Loading or failed load ──
+  // The dashboard fetch error used to be ignored — it now surfaces through
+  // AsyncView with a retry that re-fetches both the dashboard and history.
+  if ((loading || error) && !data) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.colors.brand} />
-        <Text style={styles.loadingText}>Loading your exam prep dashboard…</Text>
+        <AsyncView
+          loading={loading}
+          error={error}
+          onRetry={refresh}
+          loadingNode={
+            <>
+              <ActivityIndicator size="large" color={theme.colors.brand} />
+              <Text style={styles.loadingText}>Loading your exam prep dashboard…</Text>
+            </>
+          }
+        />
       </SafeAreaView>
     );
   }
@@ -348,10 +360,25 @@ export default function ExamPrepDashboardScreen() {
           <>
             <Text style={styles.sectionTitle}>Attempt History</Text>
 
-            {historyLoading && !history ? (
-              <ActivityIndicator style={{ marginTop: 30 }} color={theme.colors.brand} />
-            ) : history && history.length > 0 ? (
-              history.map((a, i) => (
+            {/* History is its own fetch, so it gets its own AsyncView — the
+                section spinner, its error, and its empty state all live here. */}
+            <AsyncView
+              loading={historyLoading && !history}
+              error={historyError}
+              onRetry={refreshHistory}
+              empty={!historyLoading && !historyError && (history?.length ?? 0) === 0}
+              loadingNode={
+                <ActivityIndicator style={{ marginTop: 30 }} color={theme.colors.brand} />
+              }
+              emptyNode={
+                <View style={styles.emptyState}>
+                  <Play size={48} color={theme.colors.textSecondary} />
+                  <Text style={styles.emptyTitle}>No attempts yet</Text>
+                  <Text style={styles.emptyBody}>Your submitted quizzes — including any that timed out — will appear here.</Text>
+                </View>
+              }
+            >
+              {history && history.map((a, i) => (
                 <Animated.View key={a.id} entering={FadeInDown.delay(Math.min(i, 8) * 50)} style={styles.attemptRow}>
                   <View style={styles.attemptLeft}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -383,14 +410,8 @@ export default function ExamPrepDashboardScreen() {
                     </View>
                   </View>
                 </Animated.View>
-              ))
-            ) : (
-              <View style={styles.emptyState}>
-                <Play size={48} color={theme.colors.textSecondary} />
-                <Text style={styles.emptyTitle}>No attempts yet</Text>
-                <Text style={styles.emptyBody}>Your submitted quizzes — including any that timed out — will appear here.</Text>
-              </View>
-            )}
+              ))}
+            </AsyncView>
           </>
         )}
 

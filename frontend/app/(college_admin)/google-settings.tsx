@@ -7,7 +7,7 @@ import { Sheet } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { theme } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 
 type GoogleStatus = {
   sign_in: { configured: boolean };
@@ -151,18 +151,7 @@ export default function GoogleSettingsScreen() {
           }}
         />
 
-      {loading && !status ? (
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#2563EB" />
-        </View>
-      ) : error && !status ? (
-        <View style={styles.centered}>
-          <Text style={styles.errorTxt}>Could not load status.</Text>
-          <TouchableOpacity onPress={refresh} style={styles.retryBtn}>
-            <Text style={styles.retryTxt}>Retry</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
+      <AsyncView loading={loading && !status} error={error && !status ? error : null} onRetry={refresh}>
         <>
           {/* ── Overview ── */}
           <Section title="Services" subtitle="What the server has configured">
@@ -305,7 +294,7 @@ export default function GoogleSettingsScreen() {
 
           <View style={{ height: 40 }} />
         </>
-      )}
+      </AsyncView>
       </ScrollView>
     </SafeAreaView>
   );
@@ -316,10 +305,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
   content: { padding: 16, paddingBottom: 40 },
   headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
-  centered: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
-  errorTxt: { color: '#DC2626', fontSize: 14, fontWeight: '600' },
-  retryBtn: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, backgroundColor: '#2563EB' },
-  retryTxt: { color: '#fff', fontWeight: '700' },
   section: { backgroundColor: '#fff', borderRadius: 16, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: '#E2E8F0', ...theme.shadow.xs },
   sectionTitle: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
   sectionSub: { fontSize: 12, color: '#64748B', marginTop: 2, marginBottom: 12 },

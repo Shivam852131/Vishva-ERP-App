@@ -37,7 +37,7 @@ import {
   StatCard,
   SectionTitle,
   DashboardSkeleton,
-  EmptyState,
+  AsyncView,
   Card,
 } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
@@ -45,7 +45,7 @@ import { subscribeRealtime } from '@/src/realtime/socket';
 
 export default function FacultyDashboard() {
   const { user } = useAuth();
-  const { data: dashboard, loading, refresh: refreshDashboard } =
+  const { data: dashboard, loading, error, refresh: refreshDashboard } =
     useFetch<FacultyDashboardData>('/dashboard/faculty');
   const { data: analytics, refresh: refreshAnalytics } =
     useFetch<any>('/analytics/faculty');
@@ -93,14 +93,6 @@ export default function FacultyDashboard() {
     return () => { unsub1(); unsub2(); unsub3(); unsub4(); };
   }, [refreshDashboard, refreshAnalytics]);
 
-  if (loading && !dashboard) {
-    return (
-      <View style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-        <DashboardSkeleton />
-      </View>
-    );
-  }
-
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',
@@ -109,6 +101,16 @@ export default function FacultyDashboard() {
 
   return (
     <ErrorBoundary>
+      <AsyncView
+        loading={loading && !dashboard}
+        error={error}
+        onRetry={onRefresh}
+        loadingNode={
+          <View style={{ flex: 1, backgroundColor: theme.colors.surface }}>
+            <DashboardSkeleton />
+          </View>
+        }
+      >
       <View style={styles.container}>
         <Animated.ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -229,6 +231,16 @@ export default function FacultyDashboard() {
             </View>
           </View>
 
+          <AsyncView
+            empty={
+              !loading &&
+              !error &&
+              (!dashboard?.courses || dashboard.courses.length === 0)
+            }
+            emptyTitle="No courses assigned"
+            emptySub="You don't have any courses assigned yet."
+            emptyIcon="📚"
+          >
           {dashboard?.courses && dashboard.courses.length > 0 && (
             <>
               <SectionTitle title="Your Courses" />
@@ -253,14 +265,7 @@ export default function FacultyDashboard() {
               </View>
             </>
           )}
-
-          {!dashboard?.courses || dashboard.courses.length === 0 ? (
-            <EmptyState
-              title="No courses assigned"
-              sub="You don't have any courses assigned yet."
-              icon="📚"
-            />
-          ) : null}
+          </AsyncView>
 
           <SectionTitle title="Quick Actions" />
           <View style={styles.actionsGrid}>
@@ -383,6 +388,7 @@ export default function FacultyDashboard() {
           </View>
         </Animated.ScrollView>
       </View>
+      </AsyncView>
     </ErrorBoundary>
   );
 }

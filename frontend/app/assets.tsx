@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, GradientButton, PageHeader, AsyncView } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Package, Search, Wrench, CheckCircle, AlertTriangle, Clock,
@@ -20,8 +20,13 @@ export default function AssetManagement() {
   const [selectedAsset, setSelectedAsset] = useState<string | null>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
-  const { data: assets, loading } = useFetch<any[]>('/assets');
-  const { data: maintenanceLog } = useFetch<any[]>('/maintenance');
+  const { data: assets, loading, error, refresh } = useFetch<any[]>('/assets');
+  const {
+    data: maintenanceLog,
+    loading: maintLoading,
+    error: maintError,
+    refresh: refreshMaintenance,
+  } = useFetch<any[]>('/maintenance');
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }).start();
@@ -100,13 +105,19 @@ export default function AssetManagement() {
                   ))}
                 </ScrollView>
 
-                {filteredAssets.length === 0 ? (
-                  <Card style={{ padding: 40, alignItems: 'center' }}>
-                    <Package size={32} color={theme.colors.muted} />
-                    <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No assets registered yet</Text>
-                  </Card>
-                ) : (
-                  filteredAssets.map((asset: any) => (
+                <AsyncView
+                  loading={loading && !assets}
+                  error={error}
+                  onRetry={refresh}
+                  empty={!loading && !error && filteredAssets.length === 0}
+                  emptyNode={
+                    <Card style={{ padding: 40, alignItems: 'center' }}>
+                      <Package size={32} color={theme.colors.muted} />
+                      <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No assets registered yet</Text>
+                    </Card>
+                  }
+                >
+                  {filteredAssets.map((asset: any) => (
                     <Pressable key={asset.id} onPress={() => setSelectedAsset(selectedAsset === asset.id ? null : asset.id)}>
                       <Card style={{ padding: 14, gap: 8 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -142,21 +153,27 @@ export default function AssetManagement() {
                         )}
                       </Card>
                     </Pressable>
-                  ))
-                )}
+                  ))}
+                </AsyncView>
               </>
             )}
 
             {activeTab === 'maintenance' && (
               <>
                 <SectionTitle>Maintenance Requests</SectionTitle>
-                {(maintenanceLog || []).length === 0 ? (
-                  <Card style={{ padding: 40, alignItems: 'center' }}>
-                    <Wrench size={32} color={theme.colors.muted} />
-                    <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No maintenance records</Text>
-                  </Card>
-                ) : (
-                  (maintenanceLog || []).map((m: any) => (
+                <AsyncView
+                  loading={maintLoading && !maintenanceLog}
+                  error={maintError}
+                  onRetry={refreshMaintenance}
+                  empty={!maintLoading && !maintError && (maintenanceLog || []).length === 0}
+                  emptyNode={
+                    <Card style={{ padding: 40, alignItems: 'center' }}>
+                      <Wrench size={32} color={theme.colors.muted} />
+                      <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No maintenance records</Text>
+                    </Card>
+                  }
+                >
+                  {(maintenanceLog || []).map((m: any) => (
                     <Card key={m.id} style={{ padding: 14, gap: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ fontWeight: '700', color: theme.colors.text }}>{m.asset}</Text>
@@ -170,13 +187,13 @@ export default function AssetManagement() {
                         <Text style={{ fontSize: 11, color: theme.colors.muted }}>👤 {m.technician}</Text>
                       </View>
                     </Card>
-                  ))
-                )}
+                  ))}
+                </AsyncView>
               </>
             )}
 
             {activeTab === 'report' && (
-              <>
+              <AsyncView loading={loading && !assets} error={error} onRetry={refresh}>
                 <Card style={{ padding: 16, gap: 12 }}>
                   <Text style={{ fontWeight: '800', fontSize: 16, color: theme.colors.text }}>Asset Summary</Text>
                   <View style={{ gap: 8 }}>
@@ -204,7 +221,7 @@ export default function AssetManagement() {
                     );
                   })}
                 </Card>
-              </>
+              </AsyncView>
             )}
           </ScrollView>
         </SafeAreaView>

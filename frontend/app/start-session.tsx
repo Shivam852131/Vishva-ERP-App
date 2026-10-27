@@ -9,7 +9,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Course } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { PageHeader, GradientButton, Card } from '@/src/ui';
+import { PageHeader, GradientButton, Card, AsyncView } from '@/src/ui';
 
 const METHODS = [
   { key: 'qr', label: 'QR Code', desc: 'Rotating security QR code on your screen', icon: QrCode },
@@ -21,7 +21,7 @@ const DURATIONS = [5, 10, 15, 30];
 
 export default function StartSession() {
   const { user } = useAuth();
-  const { data: allCourses, loading } = useFetch<Course[]>('/courses');
+  const { data: allCourses, loading, error: coursesError, refresh: refreshCourses } = useFetch<Course[]>('/courses');
   const { mutate: createSession, loading: busy } = useMutate<any>();
 
   const [courseId, setCourseId] = useState('');
@@ -77,11 +77,21 @@ export default function StartSession() {
           onBack={() => router.back()}
         />
 
-        {loading ? (
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <ActivityIndicator size="large" color={theme.colors.brandPrimary} />
-          </View>
-        ) : (
+        {/* AsyncView owns the load state: spinner while the course list is
+            fetching, and — for the first time — the /courses fetch error with
+            a Retry. The inline `err` box below stays inside the form: it holds
+            validation / location / session-creation copy that belongs next to
+            the field, not in a full-screen error. */}
+        <AsyncView
+          loading={loading && !allCourses}
+          error={coursesError}
+          onRetry={refreshCourses}
+          loadingNode={
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <ActivityIndicator size="large" color={theme.colors.brandPrimary} />
+            </View>
+          }
+        >
           <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 120 }}>
             {/* Step 1: Course Picker */}
             <View style={styles.sectionHead}>
@@ -197,7 +207,7 @@ export default function StartSession() {
               />
             </View>
           </ScrollView>
-        )}
+        </AsyncView>
       </SafeAreaView>
     </ErrorBoundary>
   );

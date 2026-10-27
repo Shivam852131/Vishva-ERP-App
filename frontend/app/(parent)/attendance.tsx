@@ -41,7 +41,7 @@ import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { ParentDashboardData, AttendanceData, AttendanceByCourse } from '@/src/types';
 import { theme } from '@/src/theme';
-import { Card, StatCard, EmptyState, AsyncView } from '@/src/ui';
+import { Card, StatCard, AsyncView } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
@@ -63,6 +63,7 @@ export default function ParentAttendanceScreen() {
   const {
     data: parentData,
     loading: parentLoading,
+    error: parentError,
     refresh: refreshParent,
   } = useFetch<ParentDashboardData>('/dashboard/parent');
 
@@ -70,6 +71,7 @@ export default function ParentAttendanceScreen() {
   const {
     data: attData,
     loading: attLoading,
+    error: attError,
     refresh: refreshAtt,
   } = useFetch<AttendanceData>('/attendance/me');
 
@@ -77,6 +79,7 @@ export default function ParentAttendanceScreen() {
   const {
     data: leaveRequests,
     loading: leavesLoading,
+    error: leavesError,
     refresh: refreshLeaves,
   } = useFetch<LeaveRequestItem[]>('/attendance/leave-requests');
 
@@ -198,6 +201,7 @@ export default function ParentAttendanceScreen() {
           }
         >
           {/* Ward Identification Banner */}
+          <AsyncView loading={parentLoading && !parentData} error={parentError} onRetry={refreshParent}>
           <LinearGradient
             colors={isEligible ? ['#065F46', '#047857', '#10B981'] : ['#991B1B', '#B91C1C', '#EF4444']}
             start={{ x: 0, y: 0 }}
@@ -272,6 +276,7 @@ export default function ParentAttendanceScreen() {
               )}
             </View>
           </LinearGradient>
+          </AsyncView>
 
           {/* Quick Tabs */}
           <View style={styles.tabContainer}>
@@ -327,16 +332,22 @@ export default function ParentAttendanceScreen() {
                 </Text>
               </View>
 
-              {todayRecords.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Calendar size={28} color={theme.colors.muted} />
-                  <Text style={styles.emptyCardTitle}>No Attendance Records Today</Text>
-                  <Text style={styles.emptyCardSub}>
-                    Classes in session will automatically log presence here in real-time.
-                  </Text>
-                </View>
-              ) : (
-                todayRecords.map((r, i) => {
+              <AsyncView
+                loading={attLoading && !attData}
+                error={attError}
+                onRetry={refreshAtt}
+                empty={!attLoading && !attError && todayRecords.length === 0}
+                emptyNode={
+                  <View style={styles.emptyCard}>
+                    <Calendar size={28} color={theme.colors.muted} />
+                    <Text style={styles.emptyCardTitle}>No Attendance Records Today</Text>
+                    <Text style={styles.emptyCardSub}>
+                      Classes in session will automatically log presence here in real-time.
+                    </Text>
+                  </View>
+                }
+              >
+                {todayRecords.map((r, i) => {
                   const isPresent = r.status === 'present' || r.status === 'late';
                   return (
                     <View key={r.id || i} style={styles.timelineItem}>
@@ -362,8 +373,8 @@ export default function ParentAttendanceScreen() {
                       </View>
                     </View>
                   );
-                })
-              )}
+                })}
+              </AsyncView>
 
               {/* Faculty Advisor Connect */}
               <View style={styles.advisorCard}>
@@ -404,14 +415,20 @@ export default function ParentAttendanceScreen() {
           {activeTab === 'courses' && (
             <View style={styles.tabContent}>
               <Text style={styles.sectionTitle}>Course-by-Course Attendance</Text>
-              {byCourse.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <BookOpen size={28} color={theme.colors.muted} />
-                  <Text style={styles.emptyCardTitle}>No Enrolled Courses Found</Text>
-                  <Text style={styles.emptyCardSub}>Course statistics will appear once attendance is logged.</Text>
-                </View>
-              ) : (
-                byCourse.map((c, i) => {
+              <AsyncView
+                loading={attLoading && !attData}
+                error={attError}
+                onRetry={refreshAtt}
+                empty={!attLoading && !attError && byCourse.length === 0}
+                emptyNode={
+                  <View style={styles.emptyCard}>
+                    <BookOpen size={28} color={theme.colors.muted} />
+                    <Text style={styles.emptyCardTitle}>No Enrolled Courses Found</Text>
+                    <Text style={styles.emptyCardSub}>Course statistics will appear once attendance is logged.</Text>
+                  </View>
+                }
+              >
+                {byCourse.map((c, i) => {
                   const safe = c.percentage >= 75;
                   return (
                     <View key={c.course_id || i} style={styles.courseItemCard}>
@@ -468,8 +485,8 @@ export default function ParentAttendanceScreen() {
                       </View>
                     </View>
                   );
-                })
-              )}
+                })}
+              </AsyncView>
             </View>
           )}
 
@@ -477,14 +494,20 @@ export default function ParentAttendanceScreen() {
           {activeTab === 'timeline' && (
             <View style={styles.tabContent}>
               <Text style={styles.sectionTitle}>Historical Class Attendance Log</Text>
-              {records.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Clock size={28} color={theme.colors.muted} />
-                  <Text style={styles.emptyCardTitle}>No Attendance Records</Text>
-                  <Text style={styles.emptyCardSub}>Past attendance sessions will appear here.</Text>
-                </View>
-              ) : (
-                records.slice(0, 30).map((r, i) => {
+              <AsyncView
+                loading={attLoading && !attData}
+                error={attError}
+                onRetry={refreshAtt}
+                empty={!attLoading && !attError && records.length === 0}
+                emptyNode={
+                  <View style={styles.emptyCard}>
+                    <Clock size={28} color={theme.colors.muted} />
+                    <Text style={styles.emptyCardTitle}>No Attendance Records</Text>
+                    <Text style={styles.emptyCardSub}>Past attendance sessions will appear here.</Text>
+                  </View>
+                }
+              >
+                {records.slice(0, 30).map((r, i) => {
                   const isPresent = r.status === 'present' || r.status === 'late';
                   return (
                     <View key={r.id || i} style={styles.recordRow}>
@@ -521,8 +544,8 @@ export default function ParentAttendanceScreen() {
                       </View>
                     </View>
                   );
-                })
-              )}
+                })}
+              </AsyncView>
             </View>
           )}
 
@@ -540,16 +563,22 @@ export default function ParentAttendanceScreen() {
                 </Pressable>
               </View>
 
-              {(!leaveRequests || leaveRequests.length === 0) ? (
-                <View style={styles.emptyCard}>
-                  <FileText size={28} color={theme.colors.muted} />
-                  <Text style={styles.emptyCardTitle}>No Leave Requests</Text>
-                  <Text style={styles.emptyCardSub}>
-                    Submit a formal medical or personal leave request for your ward to notify faculty.
-                  </Text>
-                </View>
-              ) : (
-                leaveRequests.map((l, i) => (
+              <AsyncView
+                loading={leavesLoading && !leaveRequests}
+                error={leavesError}
+                onRetry={refreshLeaves}
+                empty={!leavesLoading && !leavesError && (!leaveRequests || leaveRequests.length === 0)}
+                emptyNode={
+                  <View style={styles.emptyCard}>
+                    <FileText size={28} color={theme.colors.muted} />
+                    <Text style={styles.emptyCardTitle}>No Leave Requests</Text>
+                    <Text style={styles.emptyCardSub}>
+                      Submit a formal medical or personal leave request for your ward to notify faculty.
+                    </Text>
+                  </View>
+                }
+              >
+                {(leaveRequests || []).map((l, i) => (
                   <View key={l.id || i} style={styles.leaveCard}>
                     <View style={styles.leaveCardTop}>
                       <Text style={styles.leaveDate}>For Date: {l.date}</Text>
@@ -588,8 +617,8 @@ export default function ParentAttendanceScreen() {
                       <Text style={styles.leaveCourseMeta}>Course: {l.course_name}</Text>
                     ) : null}
                   </View>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
         </ScrollView>

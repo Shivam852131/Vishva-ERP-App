@@ -16,7 +16,7 @@ import { api } from '@/src/api';
 import type { LiveSession } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { AsyncView, ChipBtn, Button, EmptyState, PageHeader } from '@/src/ui';
+import { AsyncView, ChipBtn, Button, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -492,30 +492,33 @@ export default function LiveClasses() {
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
           >
-            {loading && !data ? (
-              <View style={styles.loadingWrap}>
-                <View style={styles.skeletonCard} />
-                <View style={styles.skeletonCard} />
-                <View style={styles.skeletonCard} />
-              </View>
-            ) : sessions.length === 0 ? (
-              <EmptyState
-                title={filter === 'all' && !searchQuery ? 'No classes yet' : 'No classes found'}
-                sub={filter === 'all' && !searchQuery
-                  ? 'Live sessions your faculty schedules will appear here.'
-                  : 'Try adjusting your search or filter.'}
-                icon={<Video size={48} color={theme.colors.muted} />}
-              />
-            ) : (
-              sessions.map(session => (
+            <AsyncView
+              loading={loading && !data}
+              error={error}
+              onRetry={refresh}
+              loadingNode={
+                <View style={styles.loadingWrap}>
+                  <View style={styles.skeletonCard} />
+                  <View style={styles.skeletonCard} />
+                  <View style={styles.skeletonCard} />
+                </View>
+              }
+              empty={!loading && !error && sessions.length === 0}
+              emptyTitle={filter === 'all' && !searchQuery ? 'No classes yet' : 'No classes found'}
+              emptySub={filter === 'all' && !searchQuery
+                ? 'Live sessions your faculty schedules will appear here.'
+                : 'Try adjusting your search or filter.'}
+              emptyIcon={<Video size={48} color={theme.colors.muted} />}
+            >
+              {sessions.map(session => (
                 <SessionCard
                   key={session.id}
                   session={session}
                   onDelete={handleDelete}
                   onHost={canHost}
                 />
-              ))
-            )}
+              ))}
+            </AsyncView>
 
             <View style={{ height: 40 }} />
           </ScrollView>

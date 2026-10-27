@@ -380,8 +380,28 @@ const emptyStyles = StyleSheet.create({
 });
 
 // ─── Async View ────────────────────────────────────
-export function AsyncView({ loading, error, empty, onRetry, emptyTitle, emptySub, emptyIcon, emptyActionLabel, onEmptyAction, children }: any) {
+// UI-004 (Phase 3): ONE wrapper for loading + error + empty on every screen.
+//
+//   loadingNode  custom loading UI (a Skeleton block, a full-screen shimmer) —
+//                screens keep their existing skeleton instead of a bare spinner
+//   emptyNode    custom empty UI — screens keep rich EmptyState markup/actions
+// so migrating a screen is a structural no-op, not a visual redesign.
+export function AsyncView({
+  loading,
+  error,
+  empty,
+  onRetry,
+  emptyTitle,
+  emptySub,
+  emptyIcon,
+  emptyActionLabel,
+  onEmptyAction,
+  loadingNode,
+  emptyNode,
+  children,
+}: any) {
   if (loading) {
+    if (loadingNode) return loadingNode;
     return (
       <View style={asyncViewStyles.center}>
         <ActivityIndicator color={theme.colors.brandPrimary} size="large" />
@@ -391,7 +411,7 @@ export function AsyncView({ loading, error, empty, onRetry, emptyTitle, emptySub
   if (error) {
     return (
       <View style={asyncViewStyles.center}>
-        <Text style={asyncViewStyles.errorText}>{error}</Text>
+        <Text style={asyncViewStyles.errorText}>{String(error)}</Text>
         {onRetry && (
           <Pressable
             onPress={onRetry}
@@ -406,6 +426,7 @@ export function AsyncView({ loading, error, empty, onRetry, emptyTitle, emptySub
     );
   }
   if (empty) {
+    if (emptyNode) return emptyNode;
     return <EmptyState title={emptyTitle || 'Nothing here yet'} sub={emptySub} icon={emptyIcon} actionLabel={emptyActionLabel} onAction={onEmptyAction} />;
   }
   return children;

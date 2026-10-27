@@ -29,7 +29,7 @@ import { theme } from '@/src/theme';
 import {
   Card,
   SectionTitle,
-  EmptyState,
+  AsyncView,
   ChipBtn,
   StatCard,
   GradientButton,
@@ -56,11 +56,16 @@ const METHODS = [
 ];
 
 export default function FacultyClasses() {
-  const { data: courses, loading: loadingCourses, refresh: refreshCourses } =
-    useFetch<Course[]>('/courses');
+  const {
+    data: courses,
+    loading: loadingCourses,
+    error: errorCourses,
+    refresh: refreshCourses,
+  } = useFetch<Course[]>('/courses');
   const {
     data: sessions,
     loading: loadingSessions,
+    error: errorSessions,
     refresh: refreshSessions,
   } = useFetch<AttendanceSession[]>('/attendance/sessions/mine');
   const { mutate: startSession, loading: starting } = useMutate();
@@ -143,23 +148,29 @@ export default function FacultyClasses() {
           </Pressable>
         </View>
 
-        {loadingCourses && !courses ? (
-          <ActivityIndicator
-            style={{ marginTop: 40 }}
-            color={theme.colors.brandPrimary}
-          />
-        ) : (
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                tintColor={theme.colors.brandPrimary}
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.colors.brandPrimary}
+            />
+          }
+        >
+          <AsyncView
+            loading={loadingCourses && !courses}
+            error={errorCourses}
+            onRetry={onRefresh}
+            loadingNode={
+              <ActivityIndicator
+                style={{ marginTop: 40 }}
+                color={theme.colors.brandPrimary}
               />
             }
           >
-            {activeSessions.length > 0 && (
+            <AsyncView error={errorSessions} onRetry={refreshSessions}>
+              {activeSessions.length > 0 && (
               <>
                 <SectionTitle title="Active Sessions" />
                 <View style={styles.sessionsContainer}>
@@ -256,15 +267,19 @@ export default function FacultyClasses() {
                 </View>
               </>
             )}
+            </AsyncView>
 
             <SectionTitle title="Your Courses" />
-            {(courses || []).length === 0 ? (
-              <EmptyState
-                title="No courses"
-                sub="No courses are assigned to you yet."
-                icon="📚"
-              />
-            ) : (
+            <AsyncView
+              empty={
+                !loadingCourses &&
+                !errorCourses &&
+                (courses || []).length === 0
+              }
+              emptyTitle="No courses"
+              emptySub="No courses are assigned to you yet."
+              emptyIcon="📚"
+            >
               <View style={styles.coursesContainer}>
                 {(courses || []).map((c) => (
                   <Card key={c.id} style={styles.courseCard}>
@@ -291,9 +306,9 @@ export default function FacultyClasses() {
                   </Card>
                 ))}
               </View>
-            )}
-          </ScrollView>
-        )}
+            </AsyncView>
+          </AsyncView>
+        </ScrollView>
 
         <Modal
           visible={modalVisible}

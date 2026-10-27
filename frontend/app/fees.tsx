@@ -1,12 +1,12 @@
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator,
+  View, Text, StyleSheet, ScrollView, Pressable,
   Modal, RefreshControl, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import {
-  CheckCircle2, X, CreditCard, AlertTriangle,
+  CheckCircle2, X, CreditCard,
   ShieldCheck, Receipt, Wallet, Clock,
 } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
@@ -14,7 +14,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Fee } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { GradientButton, EmptyState, Card, SectionTitle, Skeleton, PageHeader } from '@/src/ui';
+import { GradientButton, EmptyState, Card, SectionTitle, Skeleton, PageHeader, AsyncView } from '@/src/ui';
 import { getRazorpayOrderId, openRazorpayCheckout, type RazorpayOrderResponse } from '@/src/razorpay';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
@@ -33,7 +33,7 @@ const fmt = (paise: number) => `\u20B9${(paise / 100).toLocaleString('en-IN')}`;
 export default function Fees() {
   const { user } = useAuth();
   const { data: fees, loading, error, refresh } = useFetch<Fee[]>('/fees/me');
-  const { data: receipts, loading: receiptsLoading, refresh: refreshReceipts } = useFetch<Receipt[]>('/fees/receipts');
+  const { data: receipts, loading: receiptsLoading, error: receiptsError, refresh: refreshReceipts } = useFetch<Receipt[]>('/fees/receipts');
   const { mutate: doPay, loading: processing } = useMutate<any>();
   const [pay, setPay] = useState<Fee | null>(null);
   const [paymentError, setPaymentError] = useState('');
@@ -107,26 +107,23 @@ export default function Fees() {
       <SafeAreaView edges={['top']} style={styles.safe}>
         <PageHeader title="Fees & Payments" testID="back-btn" />
 
-        {loading ? (
-          <View style={styles.loadingWrap}>
-            <Skeleton height={180} radius={theme.radius.lg} />
-            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-              <Skeleton height={70} width="48%" radius={theme.radius.md} />
-              <Skeleton height={70} width="48%" radius={theme.radius.md} />
+        <AsyncView
+          loading={loading && !fees}
+          error={error}
+          onRetry={refresh}
+          loadingNode={
+            <View style={styles.loadingWrap}>
+              <Skeleton height={180} radius={theme.radius.lg} />
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+                <Skeleton height={70} width="48%" radius={theme.radius.md} />
+                <Skeleton height={70} width="48%" radius={theme.radius.md} />
+              </View>
+              <Skeleton height={90} radius={theme.radius.lg} style={{ marginTop: 16 }} />
+              <Skeleton height={90} radius={theme.radius.lg} style={{ marginTop: 12 }} />
+              <Skeleton height={90} radius={theme.radius.lg} style={{ marginTop: 12 }} />
             </View>
-            <Skeleton height={90} radius={theme.radius.lg} style={{ marginTop: 16 }} />
-            <Skeleton height={90} radius={theme.radius.lg} style={{ marginTop: 12 }} />
-            <Skeleton height={90} radius={theme.radius.lg} style={{ marginTop: 12 }} />
-          </View>
-        ) : error ? (
-          <View style={styles.errorWrap}>
-            <AlertTriangle color={theme.colors.error} size={32} />
-            <Text style={styles.errorText}>{error}</Text>
-            <Pressable onPress={refresh} style={styles.retryBtn}>
-              <Text style={styles.retryText}>Retry</Text>
-            </Pressable>
-          </View>
-        ) : (
+          }
+        >
           <ScrollView
             contentContainerStyle={styles.scroll}
             refreshControl={
@@ -227,16 +224,16 @@ export default function Fees() {
 
             <SectionTitle title="Payment History" />
 
-            {receiptsLoading ? (
-              <ActivityIndicator style={{ marginTop: 20 }} color={theme.colors.brandPrimary} />
-            ) : receiptsSafe.length === 0 ? (
-              <EmptyState
-                title="No payments yet"
-                sub="Your payment receipts will appear here"
-                icon={<Receipt size={48} color={theme.colors.muted} />}
-              />
-            ) : (
-              receiptsSafe.map(r => (
+            <AsyncView
+              loading={receiptsLoading && !receipts}
+              error={receiptsError}
+              onRetry={refreshReceipts}
+              empty={!receiptsLoading && receiptsSafe.length === 0}
+              emptyTitle="No payments yet"
+              emptySub="Your payment receipts will appear here"
+              emptyIcon={<Receipt size={48} color={theme.colors.muted} />}
+            >
+              {receiptsSafe.map(r => (
                 <Card key={r._id} style={styles.receiptCard}>
                   <View style={styles.receiptRow}>
                     <View style={[styles.receiptDot, { backgroundColor: theme.colors.success }]} />
@@ -259,10 +256,10 @@ export default function Fees() {
                     </View>
                   ) : null}
                 </Card>
-              ))
-            )}
+              ))}
+            </AsyncView>
           </ScrollView>
-        )}
+        </AsyncView>
 
         <Modal visible={!!pay} transparent animationType="slide" onRequestClose={() => setPay(null)}>
           <View style={styles.backdrop}>
@@ -309,13 +306,6 @@ const styles = StyleSheet.create({
   scroll: { padding: theme.spacing.lg, gap: 0, paddingBottom: 100 },
 
   loadingWrap: { padding: theme.spacing.lg },
-  errorWrap: { padding: 40, alignItems: 'center', gap: 12 },
-  errorText: { color: theme.colors.error, fontSize: 14, textAlign: 'center', fontWeight: '600' },
-  retryBtn: {
-    paddingHorizontal: 24, paddingVertical: 12, borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.brandPrimary, ...theme.shadow.sm,
-  },
-  retryText: { color: theme.colors.onBrandPrimary, fontWeight: '700', fontSize: 14 },
 
   summaryCard: {
     padding: theme.spacing.xl, borderRadius: theme.radius.lg, ...theme.shadow.lg,

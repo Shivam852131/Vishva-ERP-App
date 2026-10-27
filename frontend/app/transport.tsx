@@ -51,7 +51,7 @@ import {
 } from 'lucide-react-native';
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
 import { subscribeRealtime } from '@/src/realtime/socket';
-import { EmptyState, PageHeader } from '@/src/ui';
+import { AsyncView, EmptyState, PageHeader } from '@/src/ui';
 
 export default function TransportScreen() {
   const { user } = useAuth();
@@ -93,10 +93,10 @@ export default function TransportScreen() {
 
   // API Data
   const { data: stats, refresh: refreshStats } = useFetch<TransportStats>(isAdmin ? '/transport/stats' : null);
-  const { data: routes, loading: routesLoading, refresh: refreshRoutes } = useFetch<TransportRoute[]>('/transport/routes');
+  const { data: routes, loading: routesLoading, error: routesError, refresh: refreshRoutes } = useFetch<TransportRoute[]>('/transport/routes');
   const { data: myRoute, loading: myRouteLoading, refresh: refreshMyRoute } = useFetch<TransportEnrollment>('/transport/my-route');
   const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/parent/dashboard' : null);
-  const { data: passengers, loading: passLoading, refresh: refreshPassengers } = useFetch<TransportStudentPassenger[]>(
+  const { data: passengers, loading: passLoading, error: passError, refresh: refreshPassengers } = useFetch<TransportStudentPassenger[]>(
     isAdmin && selectedRouteId ? `/transport/routes/${selectedRouteId}/students` : null
   );
 
@@ -491,11 +491,15 @@ export default function TransportScreen() {
                 />
               </View>
 
-              {routesLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : filteredRoutes.length === 0 ? (
-                <EmptyState icon={<Bus size={48} color={theme.colors.muted} />} title="No Routes Found" sub="Campus transit routes will be configured here." />
-              ) : (
+              <AsyncView
+                loading={routesLoading && !routes}
+                error={routesError}
+                onRetry={refreshRoutes}
+                empty={!routesLoading && !routesError && filteredRoutes.length === 0}
+                emptyTitle="No Routes Found"
+                emptySub="Campus transit routes will be configured here."
+                emptyIcon={<Bus size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.cardList}>
                   {filteredRoutes.map((r) => {
                     const isMyCurrentRoute = myRoute?.route_id === r.id;
@@ -580,7 +584,7 @@ export default function TransportScreen() {
                     );
                   })}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 
@@ -681,11 +685,15 @@ export default function TransportScreen() {
                 ))}
               </ScrollView>
 
-              {passLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : passengersSafe.length === 0 ? (
-                <EmptyState icon={<Users size={48} color={theme.colors.muted} />} title="No Enrolled Commuters" sub="No students currently assigned to this route." />
-              ) : (
+              <AsyncView
+                loading={passLoading && !passengers}
+                error={passError}
+                onRetry={refreshPassengers}
+                empty={!passLoading && !passError && passengersSafe.length === 0}
+                emptyTitle="No Enrolled Commuters"
+                emptySub="No students currently assigned to this route."
+                emptyIcon={<Users size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.cardList}>
                   {passengersSafe.map((p) => (
                     <View key={p.id} style={styles.passengerCard}>
@@ -705,7 +713,7 @@ export default function TransportScreen() {
                     </View>
                   ))}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 

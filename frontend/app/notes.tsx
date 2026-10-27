@@ -33,7 +33,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Note } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, EmptyState, PageHeader } from '@/src/ui';
+import { Card, PageHeader, AsyncView } from '@/src/ui';
 import { downloadFile, openFile, type DownloadProgress } from '@/src/download';
 
 type SharedNote = Note & {
@@ -85,7 +85,7 @@ function createEmptyForm(userYear?: number): UploadForm {
 
 export default function Notes() {
   const { user } = useAuth();
-  const { data: items, loading, refresh, setData } = useFetch<SharedNote[]>('/notes');
+  const { data: items, loading, error, refresh, setData } = useFetch<SharedNote[]>('/notes');
   const { mutate: uploadNote, loading: uploading } = useMutate<SharedNote>();
   const [query, setQuery] = useState('');
   const [selectedClass, setSelectedClass] = useState('All Classes');
@@ -316,11 +316,14 @@ export default function Notes() {
             <Text style={styles.sectionCount}>{filteredNotes.length} found</Text>
           </View>
 
-          {loading && itemsSafe.length === 0 ? (
-            <ActivityIndicator style={{ marginTop: 20 }} color={theme.colors.brandPrimary} />
-          ) : filteredNotes.length === 0 ? (
-            <EmptyState title="No notes found" sub="Try another class or subject, or upload the first resource for your community." />
-          ) : (
+          <AsyncView
+            loading={loading && !items}
+            error={error}
+            onRetry={refresh}
+            empty={!loading && !error && filteredNotes.length === 0}
+            emptyTitle="No notes found"
+            emptySub="Try another class or subject, or upload the first resource for your community."
+          >
             <View style={styles.notesList}>
               {filteredNotes.map((note, index) => {
                 const type = TYPE_ICONS[note.type] || TYPE_ICONS.notes;
@@ -382,7 +385,7 @@ export default function Notes() {
                 );
               })}
             </View>
-          )}
+          </AsyncView>
         </ScrollView>
 
         <Modal visible={uploadOpen} transparent animationType="slide" onRequestClose={() => setUploadOpen(false)}>

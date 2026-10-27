@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, AsyncView, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Users, UserPlus, Clock, CheckCircle, AlertTriangle, Phone,
@@ -23,7 +23,7 @@ export default function VisitorManagement() {
   const [newVisitor, setNewVisitor] = useState({ name: '', purpose: '', who: '', phone: '' });
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
-  const { data: visitors, loading, refresh } = useFetch<any[]>('/visitors');
+  const { data: visitors, loading, error, refresh } = useFetch<any[]>('/visitors');
   const { mutate: registerVisitor, loading: registering } = useMutate('/visitors');
 
   const visitorList = useMemo(() => (Array.isArray(visitors) ? visitors : []), [visitors]);
@@ -125,14 +125,16 @@ export default function VisitorManagement() {
           >
             {activeTab === 'log' && (
               <>
-                {visitorLog.length === 0 ? (
-                  <EmptyState
-                    title="No Visitors Logged"
-                    sub="Active visitors entering campus will be recorded here"
-                    icon={<Users size={32} color={theme.colors.muted} />}
-                  />
-                ) : (
-                  visitorLog.map((v: any) => {
+                <AsyncView
+                  loading={loading && !visitors}
+                  error={error}
+                  onRetry={refresh}
+                  empty={!loading && !error && visitorLog.length === 0}
+                  emptyTitle="No Visitors Logged"
+                  emptySub="Active visitors entering campus will be recorded here"
+                  emptyIcon={<Users size={32} color={theme.colors.muted} />}
+                >
+                  {visitorLog.map((v: any) => {
                     const isIn = v.status === 'in_campus';
                     return (
                       <Card key={v.id} variant="elevated" style={styles.visitorCard}>
@@ -175,21 +177,23 @@ export default function VisitorManagement() {
                         </View>
                       </Card>
                     );
-                  })
-                )}
+                  })}
+                </AsyncView>
               </>
             )}
 
             {activeTab === 'pending' && (
               <>
-                {pendingApproval.length === 0 ? (
-                  <EmptyState
-                    title="All Approvals Cleared"
-                    sub="No visitor entry passes currently awaiting clearance"
-                    icon={<CheckCircle size={32} color={theme.colors.success} />}
-                  />
-                ) : (
-                  pendingApproval.map((p: any) => (
+                <AsyncView
+                  loading={loading && !visitors}
+                  error={error}
+                  onRetry={refresh}
+                  empty={!loading && !error && pendingApproval.length === 0}
+                  emptyTitle="All Approvals Cleared"
+                  emptySub="No visitor entry passes currently awaiting clearance"
+                  emptyIcon={<CheckCircle size={32} color={theme.colors.success} />}
+                >
+                  {pendingApproval.map((p: any) => (
                     <Card key={p.id} variant="elevated" style={styles.pendingCard}>
                       <View style={styles.cardTopRow}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
@@ -230,8 +234,8 @@ export default function VisitorManagement() {
                         </Pressable>
                       </View>
                     </Card>
-                  ))
-                )}
+                  ))}
+                </AsyncView>
               </>
             )}
 

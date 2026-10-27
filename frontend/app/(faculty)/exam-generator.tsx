@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, TextInput, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@/src/components/Ionicons';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import * as ImagePicker from '@/src/native/image-picker';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 
@@ -33,9 +33,9 @@ function EmptyBlock({ icon, title, sub, hint }: { icon: string; title: string; s
 
 export default function ExamGeneratorScreen() {
   const [tab, setTab] = useState<'bank' | 'generate' | 'generated'>('bank');
-  const { data: subjects } = useFetch<string[]>('/question-bank/subjects');
-  const { data: questions, refresh: refreshQ } = useFetch<Question[]>('/question-bank');
-  const { data: exams, refresh: refreshE } = useFetch<GeneratedExam[]>('/generated-exams');
+  const { data: subjects, loading: loadingSubjects, error: errorSubjects, refresh: refreshSubjects } = useFetch<string[]>('/question-bank/subjects');
+  const { data: questions, loading: loadingQuestions, error: errorQuestions, refresh: refreshQ } = useFetch<Question[]>('/question-bank');
+  const { data: exams, loading: loadingExams, error: errorExams, refresh: refreshE } = useFetch<GeneratedExam[]>('/generated-exams');
   const { data: stats } = useFetch<any>('/question-bank/stats');
   const { mutate } = useMutate<any>();
 
@@ -173,6 +173,20 @@ export default function ExamGeneratorScreen() {
             </TouchableOpacity>
           </View>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
+            <AsyncView
+              loading={loadingQuestions && !questions}
+              error={errorQuestions}
+              onRetry={refreshQ}
+              empty={!loadingQuestions && !errorQuestions && filteredQuestions.length === 0}
+              emptyNode={
+                <EmptyBlock
+                  icon="document-text-outline"
+                  title="No questions yet"
+                  sub={filterSubject ? `Your bank has no ${filterSubject} questions.` : 'Start building your question bank.'}
+                  hint="Tap the + button to add your first question."
+                />
+              }
+            >
             {filteredQuestions.map((q) => (
               <View key={q.id} style={styles.qCard}>
                 <View style={styles.qHeader}>
@@ -202,15 +216,8 @@ export default function ExamGeneratorScreen() {
                   </View>
                 )}
               </View>
-            ))}
-            {filteredQuestions.length === 0 && (
-              <EmptyBlock
-                icon="document-text-outline"
-                title="No questions yet"
-                sub={filterSubject ? `Your bank has no ${filterSubject} questions.` : 'Start building your question bank.'}
-                hint="Tap the + button to add your first question."
-              />
-            )}
+              ))}
+            </AsyncView>
           </ScrollView>
         </View>
       )}
@@ -222,11 +229,17 @@ export default function ExamGeneratorScreen() {
 
           <Text style={styles.label}>Subject *</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+            <AsyncView
+              loading={loadingSubjects && !subjects}
+              error={errorSubjects}
+              onRetry={refreshSubjects}
+            >
             {(subjects || []).map((s) => (
               <TouchableOpacity key={s} style={[styles.chip, genForm.subject === s && styles.chipActive]} onPress={() => setGenForm({ ...genForm, subject: s })}>
                 <Text style={[styles.chipText, genForm.subject === s && styles.chipTextActive]}>{s}</Text>
               </TouchableOpacity>
             ))}
+            </AsyncView>
           </ScrollView>
 
           <Text style={styles.label}>Difficulty</Text>
@@ -273,6 +286,20 @@ export default function ExamGeneratorScreen() {
 
       {tab === 'generated' && (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
+          <AsyncView
+            loading={loadingExams && !exams}
+            error={errorExams}
+            onRetry={refreshE}
+            empty={!loadingExams && !errorExams && (!exams || exams.length === 0)}
+            emptyNode={
+              <EmptyBlock
+                icon="documents-outline"
+                title="No exams generated yet"
+                sub="Generate a paper from your question bank."
+                hint="Open the Generate tab to create one."
+              />
+            }
+          >
           {(exams || []).map((exam) => (
             <View key={exam.id} style={styles.examCard}>
               <View style={styles.examHeader}>
@@ -288,14 +315,7 @@ export default function ExamGeneratorScreen() {
               </View>
             </View>
           ))}
-          {(!exams || exams.length === 0) && (
-            <EmptyBlock
-              icon="documents-outline"
-              title="No exams generated yet"
-              sub="Generate a paper from your question bank."
-              hint="Open the Generate tab to create one."
-            />
-          )}
+          </AsyncView>
         </ScrollView>
       )}
 

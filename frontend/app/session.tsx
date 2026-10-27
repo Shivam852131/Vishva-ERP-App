@@ -10,12 +10,12 @@ import { Users, CheckCircle2, StopCircle, MapPin, ScanFace, Radar } from 'lucide
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme, bg } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
 export default function LiveSession() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, loading, refresh } = useFetch<any>(`/attendance/sessions/${id}`);
+  const { data, loading, error, refresh } = useFetch<any>(`/attendance/sessions/${id}`);
   const { mutate: closeSessionApi, loading: closing } = useMutate();
   const pollRef = useRef<any>(null);
   const scale = useSharedValue(1);
@@ -63,9 +63,15 @@ export default function LiveSession() {
             rightAction={<View style={{ width: 22 }} />}
           />
 
-          {loading || !s ? (
-            <ActivityIndicator style={{ marginTop: 60 }} color={theme.colors.brandSecondary} />
-          ) : (
+          <AsyncView
+            loading={(loading && !data) || (!s && !error)}
+            error={error}
+            onRetry={refresh}
+            loadingNode={
+              <ActivityIndicator style={{ marginTop: 60 }} color={theme.colors.brandSecondary} />
+            }
+          >
+            {s && (
             <>
               <View style={styles.top}>
                 <Text style={styles.course}>{s.course_name}</Text>
@@ -98,7 +104,10 @@ export default function LiveSession() {
                   <Text testID="roll-count" style={styles.count}>{(data?.roll || []).length} / {data?.enrolled}</Text>
                 </View>
                 <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
-                  {(data?.roll || []).length === 0 && <Text style={styles.emptyTxt}>No students have checked in yet…</Text>}
+                  <AsyncView
+                    empty={!loading && !error && (data?.roll || []).length === 0}
+                    emptyNode={<Text style={styles.emptyTxt}>No students have checked in yet…</Text>}
+                  >
                   {(data?.roll || []).map((r: any, i: number) => (
                     <View key={i} style={styles.rollRow}>
                       <CheckCircle2 color={theme.colors.success} size={16} />
@@ -108,6 +117,7 @@ export default function LiveSession() {
                       </View>
                     </View>
                   ))}
+                  </AsyncView>
                 </ScrollView>
                 {active ? (
                   <Pressable testID="close-session" onPress={closeSession} disabled={closing} style={styles.closeBtn} accessibilityLabel="End session">
@@ -125,7 +135,8 @@ export default function LiveSession() {
                 )}
               </View>
             </>
-          )}
+            )}
+          </AsyncView>
         </SafeAreaView>
       </View>
     </ErrorBoundary>

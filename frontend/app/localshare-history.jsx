@@ -10,7 +10,7 @@ import {
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { EmptyState, PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import { useFetch } from '@/src/hooks/useFetch';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
 
@@ -38,20 +38,23 @@ export default function LocalShareHistory() {
 
         <View style={styles.content}>
           <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-            {loading && !data ? (
-              <View style={styles.skeletons}>
-                {[1, 2, 3].map(i => (
-                  <View key={i} style={styles.skeletonCard} />
-                ))}
-              </View>
-            ) : sessions.length === 0 ? (
-              <EmptyState
-                title="No history yet"
-                sub="Past sharing sessions will appear here"
-                icon={<History size={48} color={theme.colors.muted} />}
-              />
-            ) : (
-              sessions.map(s => (
+            <AsyncView
+              loading={loading && !data}
+              error={error}
+              onRetry={refresh}
+              empty={!loading && !error && sessions.length === 0}
+              emptyTitle="No history yet"
+              emptySub="Past sharing sessions will appear here"
+              emptyIcon={<History size={48} color={theme.colors.muted} />}
+              loadingNode={
+                <View style={styles.skeletons}>
+                  {[1, 2, 3].map(i => (
+                    <View key={i} style={styles.skeletonCard} />
+                  ))}
+                </View>
+              }
+            >
+              {sessions.map(s => (
                 <Pressable
                   key={s.id}
                   style={styles.card}
@@ -91,8 +94,8 @@ export default function LocalShareHistory() {
                     <Text style={styles.shareCode}>{s.share_code}</Text>
                   </View>
                 </Pressable>
-              ))
-            )}
+              ))}
+            </AsyncView>
           </ScrollView>
         </View>
       </SafeAreaView>

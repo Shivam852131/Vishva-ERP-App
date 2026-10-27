@@ -45,7 +45,7 @@ import {
   Calendar,
 } from 'lucide-react-native';
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
-import { EmptyState, PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 
 const MESS_MENU: Record<string, { label: string; time: string; items: string[]; icon: string }> = {
   breakfast: { label: 'Breakfast', time: '7:30 - 9:00 AM', items: ['Poha & Hot Tea', 'Bread Butter Jam', 'Cornflakes & Milk', 'Idli Sambar', 'Boiled Eggs / Toast'], icon: '🌅' },
@@ -104,10 +104,10 @@ export default function HostelManagementScreen() {
   const [assignBed, setAssignBed] = useState('Bed A');
 
   // API Data
-  const { data: hostels, loading: hostelsLoading, refresh: refreshHostels } = useFetch<Hostel[]>('/hostels');
-  const { data: allocations, loading: allocsLoading, refresh: refreshAllocs } = useFetch<HostelAllocation[]>('/hostel/allocations');
-  const { data: gatePasses, loading: gateLoading, refresh: refreshGatePasses } = useFetch<GatePass[]>('/gate-passes');
-  const { data: grievances, loading: grievLoading, refresh: refreshGrievances } = useFetch<Grievance[]>('/grievances');
+  const { data: hostels, loading: hostelsLoading, error: hostelsError, refresh: refreshHostels } = useFetch<Hostel[]>('/hostels');
+  const { data: allocations, loading: allocsLoading, error: allocsError, refresh: refreshAllocs } = useFetch<HostelAllocation[]>('/hostel/allocations');
+  const { data: gatePasses, loading: gateLoading, error: gateError, refresh: refreshGatePasses } = useFetch<GatePass[]>('/gate-passes');
+  const { data: grievances, loading: grievLoading, error: grievError, refresh: refreshGrievances } = useFetch<Grievance[]>('/grievances');
   const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/parent/dashboard' : null);
 
   const { mutate: createHostelApi, loading: savingHostel } = useMutate();
@@ -550,11 +550,15 @@ export default function HostelManagementScreen() {
                 />
               </View>
 
-              {hostelsLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : filteredHostels.length === 0 ? (
-                <EmptyState icon={<Building2 size={48} color={theme.colors.muted} />} title="No Hostels Configured" sub="Tap Add Hostel to create residential blocks." />
-              ) : (
+              <AsyncView
+                loading={hostelsLoading && !hostels}
+                error={hostelsError}
+                onRetry={refreshHostels}
+                empty={!hostelsLoading && !hostelsError && filteredHostels.length === 0}
+                emptyTitle="No Hostels Configured"
+                emptySub="Tap Add Hostel to create residential blocks."
+                emptyIcon={<Building2 size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.cardList}>
                   {filteredHostels.map((h) => {
                     const isExpanded = expandedHostel === h.id;
@@ -620,7 +624,7 @@ export default function HostelManagementScreen() {
                     );
                   })}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 
@@ -651,11 +655,15 @@ export default function HostelManagementScreen() {
                 </Pressable>
               </View>
 
-              {allocsLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : allocsSafe.length === 0 ? (
-                <EmptyState icon={<Bed size={48} color={theme.colors.muted} />} title="No Active Allocations" sub="Assign students to rooms using the Assign Bed button." />
-              ) : (
+              <AsyncView
+                loading={allocsLoading && !allocations}
+                error={allocsError}
+                onRetry={refreshAllocs}
+                empty={!allocsLoading && !allocsError && allocsSafe.length === 0}
+                emptyTitle="No Active Allocations"
+                emptySub="Assign students to rooms using the Assign Bed button."
+                emptyIcon={<Bed size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.cardList}>
                   {allocsSafe.map((alloc) => (
                     <View key={alloc.id} style={styles.allocCard}>
@@ -677,7 +685,7 @@ export default function HostelManagementScreen() {
                     </View>
                   ))}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 
@@ -710,11 +718,15 @@ export default function HostelManagementScreen() {
                 )}
               </View>
 
-              {gateLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : gatePassesSafe.length === 0 ? (
-                <EmptyState icon={<DoorOpen size={48} color={theme.colors.muted} />} title="No Gate Passes Found" sub="Submitted gate pass requests will be tracked here." />
-              ) : (
+              <AsyncView
+                loading={gateLoading && !gatePasses}
+                error={gateError}
+                onRetry={refreshGatePasses}
+                empty={!gateLoading && !gateError && gatePassesSafe.length === 0}
+                emptyTitle="No Gate Passes Found"
+                emptySub="Submitted gate pass requests will be tracked here."
+                emptyIcon={<DoorOpen size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.cardList}>
                   {gatePassesSafe.map((gp) => {
                     const isPending = gp.status === 'pending';
@@ -790,7 +802,7 @@ export default function HostelManagementScreen() {
                     );
                   })}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 
@@ -819,11 +831,15 @@ export default function HostelManagementScreen() {
                 )}
               </View>
 
-              {grievLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : grievancesSafe.length === 0 ? (
-                <EmptyState icon={<Wrench size={48} color={theme.colors.muted} />} title="No Maintenance Tickets" sub="All facilities in clean working order." />
-              ) : (
+              <AsyncView
+                loading={grievLoading && !grievances}
+                error={grievError}
+                onRetry={refreshGrievances}
+                empty={!grievLoading && !grievError && grievancesSafe.length === 0}
+                emptyTitle="No Maintenance Tickets"
+                emptySub="All facilities in clean working order."
+                emptyIcon={<Wrench size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.cardList}>
                   {grievancesSafe.map((g) => {
                     const isResolved = g.status === 'resolved' || g.status === 'closed';
@@ -859,7 +875,7 @@ export default function HostelManagementScreen() {
                     );
                   })}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 

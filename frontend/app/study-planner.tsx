@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { AsyncView, Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Sparkles, CalendarCheck, Check, Clock, Target, BookOpen,
@@ -26,7 +26,7 @@ export default function StudyPlanner() {
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [plan, setPlan] = useState<StudyPlan>(EMPTY_PLAN);
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const { data: plans, loading } = useFetch<StudyPlan[]>('/ai/study-plans');
+  const { data: plans, loading, error, refresh } = useFetch<StudyPlan[]>('/ai/study-plans');
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }).start();
@@ -81,23 +81,27 @@ export default function StudyPlanner() {
             </PageHeader>
 
             <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-              {loading && (
-                <Card style={{ padding: 24, alignItems: 'center', gap: 8 }}>
-                  <Text style={{ color: theme.colors.muted }}>Loading study plans...</Text>
-                </Card>
-              )}
-
-              {!loading && plan.days.length === 0 && (
-                <Card style={{ padding: 24, alignItems: 'center', gap: 12 }}>
-                  <BookOpen size={40} color={theme.colors.brand} />
-                  <Text style={{ fontWeight: '700', fontSize: 16, color: theme.colors.text }}>No plan generated yet</Text>
-                  <Text style={{ fontSize: 13, color: theme.colors.muted, textAlign: 'center' }}>
-                    Use AI to create your study plan. Select a plan type and let AI build a personalized schedule for you.
-                  </Text>
-                </Card>
-              )}
-
-              {!loading && plan.days.length > 0 && plan.days.map((day, di) => (
+              <AsyncView
+                loading={loading && !plans}
+                error={error}
+                onRetry={refresh}
+                loadingNode={
+                  <Card style={{ padding: 24, alignItems: 'center', gap: 8 }}>
+                    <Text style={{ color: theme.colors.muted }}>Loading study plans...</Text>
+                  </Card>
+                }
+                empty={!loading && !error && plan.days.length === 0}
+                emptyNode={
+                  <Card style={{ padding: 24, alignItems: 'center', gap: 12 }}>
+                    <BookOpen size={40} color={theme.colors.brand} />
+                    <Text style={{ fontWeight: '700', fontSize: 16, color: theme.colors.text }}>No plan generated yet</Text>
+                    <Text style={{ fontSize: 13, color: theme.colors.muted, textAlign: 'center' }}>
+                      Use AI to create your study plan. Select a plan type and let AI build a personalized schedule for you.
+                    </Text>
+                  </Card>
+                }
+              >
+                {plan.days.map((day, di) => (
                 <Card key={di} style={{ padding: 16, gap: 10 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <View>
@@ -127,7 +131,7 @@ export default function StudyPlanner() {
                 </Card>
               ))}
 
-              {!loading && plan.tips.length > 0 && (
+              {plan.tips.length > 0 && (
                 <Card style={{ padding: 16, gap: 8, backgroundColor: theme.colors.brandTertiary }}>
                   <Text style={{ fontWeight: '700', color: theme.colors.brand }}>AI Study Tips</Text>
                   {plan.tips.map((tip, i) => (
@@ -138,6 +142,7 @@ export default function StudyPlanner() {
                   ))}
                 </Card>
               )}
+              </AsyncView>
             </ScrollView>
           </SafeAreaView>
         </Animated.View>

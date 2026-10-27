@@ -10,7 +10,7 @@ import type { AdminDashboardData } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, StatCard, SectionTitle, ProgressBar, ProgressRing, EmptyState } from '@/src/ui';
+import { Card, StatCard, SectionTitle, ProgressBar, ProgressRing, AsyncView } from '@/src/ui';
 
 const DATE_RANGES = [
   { label: 'Today', value: 'today' },
@@ -21,7 +21,7 @@ const DATE_RANGES = [
 ];
 
 export default function Reports() {
-  const { data: dash, loading: dashLoading, refresh: refreshDash } = useFetch<AdminDashboardData>('/dashboard/admin');
+  const { data: dash, loading: dashLoading, error, refresh: refreshDash } = useFetch<AdminDashboardData>('/dashboard/admin');
   const { data: analyticsRaw, loading: anaLoading, refresh: refreshAna } = useFetch<any>('/analytics/admin');
   const { data: attendanceReportRaw, loading: attLoading, refresh: refreshAtt } = useFetch<any>('/attendance/reports?days=30');
   const { data: fees } = useFetch<any[]>('/fees/all');
@@ -83,11 +83,18 @@ export default function Reports() {
     return { total, byDay };
   }, [schedules]);
 
-  if (loading || !dash) {
+  if (loading || !dash || error) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surface }}>
-        <ActivityIndicator color={theme.colors.brandPrimary} />
-      </View>
+      <AsyncView
+        loading={!error && (loading || !dash)}
+        error={error}
+        onRetry={onRefresh}
+        loadingNode={
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surface }}>
+            <ActivityIndicator color={theme.colors.brandPrimary} />
+          </View>
+        }
+      />
     );
   }
 

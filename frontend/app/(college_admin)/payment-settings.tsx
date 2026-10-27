@@ -4,7 +4,7 @@ import { Ionicons } from '@/src/components/Ionicons';
 import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { useUnsavedChangesGuard } from '../../src/hooks/useUnsavedChangesGuard';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 
 type PaymentConfig = {
   configured: boolean;
@@ -18,7 +18,7 @@ type PaymentConfig = {
 
 export default function PaymentSettingsScreen() {
   const { user } = useAuth();
-  const { data: config, loading: configLoading, refresh } = useFetch<PaymentConfig>('/payment-config');
+  const { data: config, loading: configLoading, error, refresh } = useFetch<PaymentConfig>('/payment-config');
   const { mutate, loading: saving } = useMutate();
 
   const [keyId, setKeyId] = useState('');
@@ -103,9 +103,12 @@ export default function PaymentSettingsScreen() {
       />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scroll}>
-        {configLoading ? (
-          <ActivityIndicator size="large" color="#6366f1" style={{ marginTop: 40 }} />
-        ) : (
+        <AsyncView
+          loading={configLoading && !config}
+          error={error}
+          onRetry={refresh}
+          loadingNode={<ActivityIndicator size="large" color="#6366f1" style={{ marginTop: 40 }} />}
+        >
           <>
             {config?.configured && (
               <View style={[styles.statusCard, { borderColor: config.status === 'active' ? '#10b981' : '#f59e0b' }]}>
@@ -259,7 +262,7 @@ export default function PaymentSettingsScreen() {
               </Text>
             </View>
           </>
-        )}
+        </AsyncView>
       </ScrollView>
     </View>
   );

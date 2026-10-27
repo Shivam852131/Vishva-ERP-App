@@ -21,7 +21,7 @@ import { api } from '@/src/api';
 import type { AttendanceData, AttendanceByCourse } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme, bg } from '@/src/theme';
-import { EmptyState, Card, StatCard, Skeleton, PageHeader } from '@/src/ui';
+import { EmptyState, Card, StatCard, Skeleton, PageHeader, AsyncView } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming,
@@ -363,7 +363,7 @@ export default function AdvancedAttendance() {
   const { data: analyticsData, loading: analyticsLoading } = useFetch<any>(
     user?.role === 'student' ? '/attendance/analytics' : null
   );
-  const { data: sessionData, loading: sessionsLoading, refresh: refreshSessions } = useFetch<{ sessions: any[]; face_enrolled: boolean }>(
+  const { data: sessionData, loading: sessionsLoading, error: sessionsError, refresh: refreshSessions } = useFetch<{ sessions: any[]; face_enrolled: boolean }>(
     user?.role === 'student' ? '/attendance/sessions/active' : null
   );
   const { mutate: checkin, loading: checkinLoading } = useMutate<any>();
@@ -627,6 +627,7 @@ export default function AdvancedAttendance() {
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
+          <AsyncView loading={loading && !data} error={error} onRetry={refresh}>
           {msg && (
             <Animated.View entering={FadeInDown} style={[styles.toast, { backgroundColor: msg.ok ? '#DCFCE7' : '#FEE2E2' }]}>
               <Text style={{ color: msg.ok ? theme.colors.brand : theme.colors.error, fontWeight: '700', fontSize: 13, flex: 1 }} numberOfLines={3} ellipsizeMode="tail">
@@ -682,16 +683,21 @@ export default function AdvancedAttendance() {
 
               {/* Active Sessions */}
               <Text style={styles.sectionTitle}>Live Sessions</Text>
-              {sessionsLoading ? (
-                <Skeleton height={100} radius={theme.radius.lg} />
-              ) : sessions.length === 0 ? (
-                <View style={styles.emptySession}>
-                  <Satellite color={theme.colors.muted} size={24} />
-                  <Text style={styles.emptySessionText}>No active sessions right now</Text>
-                  <Text style={styles.emptySessionSubtext}>Your faculty starts one when class begins</Text>
-                </View>
-              ) : (
-                sessions.map((s: any) => {
+              <AsyncView
+                loading={sessionsLoading && !sessionData}
+                error={sessionsError}
+                onRetry={refreshSessions}
+                empty={!sessionsLoading && !sessionsError && sessions.length === 0}
+                loadingNode={<Skeleton height={100} radius={theme.radius.lg} />}
+                emptyNode={
+                  <View style={styles.emptySession}>
+                    <Satellite color={theme.colors.muted} size={24} />
+                    <Text style={styles.emptySessionText}>No active sessions right now</Text>
+                    <Text style={styles.emptySessionSubtext}>Your faculty starts one when class begins</Text>
+                  </View>
+                }
+              >
+                {sessions.map((s: any) => {
                   const M = METHOD_META[s.method] || METHOD_META.qr;
                   const Icon = M.icon;
                   return (
@@ -753,8 +759,8 @@ export default function AdvancedAttendance() {
                       </View>
                     </Animated.View>
                   );
-                })
-              )}
+                })}
+              </AsyncView>
 
               {autoArmed && autoStatus && (
                 <Animated.View entering={FadeIn} style={styles.autoStatusBanner}>
@@ -929,6 +935,7 @@ export default function AdvancedAttendance() {
               </Pressable>
             </Card>
           )}
+          </AsyncView>
         </ScrollView>
 
         {/* Leave Request Modal */}

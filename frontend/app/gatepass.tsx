@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, AsyncView, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   ShieldCheck, FileText, Clock, CheckCircle2, AlertCircle,
@@ -16,7 +16,7 @@ export default function GatePassScreen() {
   const [outTime, setOutTime] = useState('');
   const [inTime, setInTime] = useState('');
 
-  const { data, loading, refresh } = useFetch<{ passes: any[] }>('/gatepass/my-passes');
+  const { data, loading, error, refresh } = useFetch<{ passes: any[] }>('/gatepass/my-passes');
   const { mutate: requestPass, loading: submitting } = useMutate('/gatepass/request');
 
   const passes = data?.passes || [];
@@ -86,16 +86,16 @@ export default function GatePassScreen() {
           {activeTab === 'passes' ? (
             <View>
               <SectionTitle title="Active & Recent Gate Passes" icon={FileText} />
-              {loading ? (
-                <Text style={styles.loadingText}>Loading gate passes...</Text>
-              ) : passes.length === 0 ? (
-                <EmptyState
-                  icon={Shield}
-                  title="No Out-Passes Found"
-                  subtitle="Submit a new request when leaving campus."
-                />
-              ) : (
-                passes.map((pass: any) => (
+              <AsyncView
+                loading={loading && !data}
+                error={error}
+                onRetry={refresh}
+                empty={!loading && !error && passes.length === 0}
+                emptyTitle="No Out-Passes Found"
+                emptySub="Submit a new request when leaving campus."
+                emptyIcon={<Shield size={48} color={theme.colors.muted} />}
+              >
+                {passes.map((pass: any) => (
                   <Card key={pass._id || pass.id} style={styles.passCard}>
                     <View style={styles.passHeader}>
                       <View style={styles.passInfo}>
@@ -138,8 +138,8 @@ export default function GatePassScreen() {
                       <Text style={styles.approvedByText}>Approved by: {pass.approvedBy}</Text>
                     ) : null}
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           ) : (
             <Card style={styles.formCard}>
@@ -202,11 +202,6 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     padding: 16,
-  },
-  loadingText: {
-    textAlign: 'center',
-    color: '#6B7280',
-    marginVertical: 20,
   },
   passCard: {
     marginBottom: 14,

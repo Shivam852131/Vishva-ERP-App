@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, EmptyState, PageHeader } from '@/src/ui';
+import { AsyncView, Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
@@ -22,8 +22,8 @@ export default function CareerAdvisor() {
   const [overallReadiness, setOverallReadiness] = useState(0);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
-  const { data: profile } = useFetch<any>('/skills/profile');
-  const { data: careerMatches = [] } = useFetch<any[]>('/skills/career-matches');
+  const { data: profile, loading: loadingProfile, error: errorProfile, refresh: refreshProfile } = useFetch<any>('/skills/profile');
+  const { data: careerMatches = [], loading: loadingMatches, error: errorMatches, refresh: refreshMatches } = useFetch<any[]>('/skills/career-matches');
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }).start();
@@ -80,6 +80,11 @@ export default function CareerAdvisor() {
             {step === 'assess' ? (
               <>
                 <SectionTitle>Skills Snapshot</SectionTitle>
+                <AsyncView
+                  loading={loadingProfile && !profile}
+                  error={errorProfile}
+                  onRetry={refreshProfile}
+                >
                 {skillSnapshot.map((s: any, i: number) => (
                   <Card key={i} style={{ padding: 12, gap: 6 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -91,6 +96,7 @@ export default function CareerAdvisor() {
                     </View>
                   </Card>
                 ))}
+                </AsyncView>
 
                 <SectionTitle>Quick Assessment</SectionTitle>
                 {QUESTIONS.map((q) => (
@@ -121,10 +127,23 @@ export default function CareerAdvisor() {
                   )}
                 </Card>
 
-                {careerResults.length === 0 ? (
-                  <EmptyState title="No recommendations yet" sub="Complete your skill profile to get personalized career recommendations" />
-                ) : (
-                  careerResults.map((career: any, i: number) => {
+                <AsyncView
+                  loading={
+                    loadingMatches &&
+                    careerMatches.length === 0 &&
+                    recommendations.length === 0
+                  }
+                  error={recommendations.length === 0 ? errorMatches : null}
+                  onRetry={refreshMatches}
+                  empty={
+                    !loadingMatches &&
+                    !errorMatches &&
+                    careerResults.length === 0
+                  }
+                  emptyTitle="No recommendations yet"
+                  emptySub="Complete your skill profile to get personalized career recommendations"
+                >
+                  {careerResults.map((career: any, i: number) => {
                     const matchPct = career.matchScore || career.match || career.match_percentage || Math.max(90 - i * 8, 50);
                     const title = career.title || career.name || career.career || `Career ${i + 1}`;
                     const salary = career.salaryRange || career.salary || career.salary_range || '';
@@ -184,8 +203,8 @@ export default function CareerAdvisor() {
                         </Card>
                       </Pressable>
                     );
-                  })
-                )}
+                  })}
+                </AsyncView>
 
                 {skillRecs.length > 0 && (
                   <>

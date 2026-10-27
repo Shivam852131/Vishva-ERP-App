@@ -9,7 +9,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, EmptyState, ChipBtn, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, AsyncView, ChipBtn, PageHeader } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
   active: '#10B981', open: '#10B981', upcoming: '#3B82F6', closed: '#6B7280',
@@ -19,8 +19,8 @@ const STATUS_COLORS: Record<string, string> = {
 const JOB_TYPES = ['Full-time', 'Internship', 'Part-time', 'Contract'];
 
 export default function PlacementsAdmin() {
-  const { data: drives = [], loading: drivesLoading, refresh: refreshDrives } = useFetch<any[]>('/placement/drives');
-  const { data: applications = [], refresh: refreshApps } = useFetch<any[]>('/placement/applications');
+  const { data: drives = [], loading: drivesLoading, error: drivesError, refresh: refreshDrives } = useFetch<any[]>('/placement/drives');
+  const { data: applications = [], loading: appsLoading, error: appsError, refresh: refreshApps } = useFetch<any[]>('/placement/applications');
   const { data: stats, refresh: refreshStats } = useFetch<any>('/placement/stats');
   const { mutate: createDrive } = useMutate();
   const { mutate: updateDrive } = useMutate();
@@ -239,12 +239,16 @@ export default function PlacementsAdmin() {
                   <ChipBtn key={f} label={f.charAt(0).toUpperCase() + f.slice(1)} active={filter === f} onPress={() => setFilter(f)} />
                 ))}
               </ScrollView>
-              {drivesLoading ? (
-                <ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />
-              ) : filteredDrives.length === 0 ? (
-                <EmptyState title="No drives found" sub="Create a placement drive to get started" />
-              ) : (
-                filteredDrives.map((d: any) => (
+              <AsyncView
+                loading={drivesLoading && filteredDrives.length === 0}
+                error={drivesError}
+                onRetry={refreshDrives}
+                empty={!drivesLoading && !drivesError && filteredDrives.length === 0}
+                emptyTitle="No drives found"
+                emptySub="Create a placement drive to get started"
+                loadingNode={<ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />}
+              >
+                {filteredDrives.map((d: any) => (
                   <Pressable key={d.id} onPress={() => openEdit(d)}>
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -281,8 +285,8 @@ export default function PlacementsAdmin() {
                       )}
                     </Card>
                   </Pressable>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -294,10 +298,15 @@ export default function PlacementsAdmin() {
                   <ChipBtn key={f} label={f.replace(/_/g, ' ')} active={filter === f} onPress={() => setFilter(f)} />
                 ))}
               </ScrollView>
-              {filteredApps.length === 0 ? (
-                <EmptyState title="No applications" sub="Applications will appear here" />
-              ) : (
-                filteredApps.map((a: any) => (
+              <AsyncView
+                loading={appsLoading && filteredApps.length === 0}
+                error={appsError}
+                onRetry={refreshApps}
+                empty={!appsLoading && !appsError && filteredApps.length === 0}
+                emptyTitle="No applications"
+                emptySub="Applications will appear here"
+              >
+                {filteredApps.map((a: any) => (
                   <Pressable key={a.id} onPress={() => setSelectedApp(a)}>
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -312,8 +321,8 @@ export default function PlacementsAdmin() {
                       <Text style={styles.appDate}>Applied: {new Date(a.applied_at).toLocaleDateString()}</Text>
                     </Card>
                   </Pressable>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 

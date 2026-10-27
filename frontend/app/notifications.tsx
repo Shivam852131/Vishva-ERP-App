@@ -18,7 +18,7 @@ import {
   Award, Home,
 } from 'lucide-react-native';
 import Animated, { FadeInDown, FadeInUp, SlideInRight } from 'react-native-reanimated';
-import { PageHeader } from '@/src/ui';
+import { PageHeader, AsyncView } from '@/src/ui';
 
 interface EnrichedNotification extends Notification {
   _isRead: boolean;
@@ -103,7 +103,7 @@ function formatTime(dateStr: string): string {
 
 export default function NotificationsScreen() {
   const { user } = useAuth();
-  const { data: rawNotifications, loading, refresh } = useFetch<Notification[]>('/notifications');
+  const { data: rawNotifications, loading, error, refresh } = useFetch<Notification[]>('/notifications');
   const { mutate: markReadMutate } = useMutate<any>();
   const { mutate: markAllReadMutate } = useMutate<any>();
   const [refreshing, setRefreshing] = useState(false);
@@ -279,22 +279,29 @@ export default function NotificationsScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
           showsVerticalScrollIndicator={false}
         >
-          {loading && !refreshing ? (
-            <View style={styles.loadingWrap}>
-              <Text style={styles.loadingTxt}>Loading notifications...</Text>
-            </View>
-          ) : grouped.length === 0 ? (
-            <View style={styles.emptyWrap}>
-              <View style={styles.emptyIconWrap}>
-                <BellOff size={40} color={theme.colors.muted} />
+          <AsyncView
+            loading={loading && !rawNotifications}
+            error={error}
+            onRetry={refresh}
+            empty={!loading && !error && grouped.length === 0}
+            loadingNode={
+              <View style={styles.loadingWrap}>
+                <Text style={styles.loadingTxt}>Loading notifications...</Text>
               </View>
-              <Text style={styles.emptyTitle}>{search ? 'No results' : 'All caught up!'}</Text>
-              <Text style={styles.emptySub}>
-                {search ? 'Try a different search term' : 'No notifications to show'}
-              </Text>
-            </View>
-          ) : (
-            grouped.map(group => (
+            }
+            emptyNode={
+              <View style={styles.emptyWrap}>
+                <View style={styles.emptyIconWrap}>
+                  <BellOff size={40} color={theme.colors.muted} />
+                </View>
+                <Text style={styles.emptyTitle}>{search ? 'No results' : 'All caught up!'}</Text>
+                <Text style={styles.emptySub}>
+                  {search ? 'Try a different search term' : 'No notifications to show'}
+                </Text>
+              </View>
+            }
+          >
+            {grouped.map(group => (
               <View key={group.title} style={styles.groupSection}>
                 <View style={styles.groupHeader}>
                   <Text style={styles.groupTitle}>{group.title}</Text>
@@ -357,8 +364,8 @@ export default function NotificationsScreen() {
                   );
                 })}
               </View>
-            ))
-          )}
+            ))}
+          </AsyncView>
         </ScrollView>
 
         <Modal visible={showPrefs} transparent animationType="slide">

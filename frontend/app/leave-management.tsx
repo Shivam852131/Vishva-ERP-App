@@ -11,7 +11,7 @@ import {
   MessageSquare, X, Ban,
 } from 'lucide-react-native';
 import { theme } from '@/src/theme';
-import { EmptyState, PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import Animated, { FadeInUp, SlideInRight, FadeIn } from 'react-native-reanimated';
@@ -321,50 +321,42 @@ export default function LeaveManagement() {
     setCommentText('');
   }, []);
 
-  if (loading) {
+  // ── Loading or failed load ──
+  // One AsyncView covers both full-screen states: the three-card skeleton
+  // while the requests fetch runs (passed through verbatim as loadingNode),
+  // and the fetch error with AsyncView's Retry — the screen previously
+  // swallowed the message behind a bespoke error panel.
+  if (loading || (error && (!requests || requests.length === 0))) {
     return (
       <SafeAreaView style={styles.container}>
         <PageHeader
           title="Leave Management"
-          subtitle="Loading..."
+          subtitle={loading ? 'Loading...' : undefined}
           backgroundColor={theme.colors.bg}
           style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
         />
-        <View style={styles.skeletonContainer}>
-          {[1, 2, 3].map(i => (
-            <View key={i} style={styles.skeletonCard}>
-              <View style={styles.skeletonTop}>
-                <View style={styles.skeletonDot} />
-                <View style={styles.skeletonLines}>
-                  <View style={[styles.skeletonLine, { width: '60%' }]} />
-                  <View style={[styles.skeletonLine, { width: '40%', height: 8 }]} />
+        <AsyncView
+          loading={loading}
+          error={loading ? null : error}
+          onRetry={refetchRequests}
+          loadingNode={
+            <View style={styles.skeletonContainer}>
+              {[1, 2, 3].map(i => (
+                <View key={i} style={styles.skeletonCard}>
+                  <View style={styles.skeletonTop}>
+                    <View style={styles.skeletonDot} />
+                    <View style={styles.skeletonLines}>
+                      <View style={[styles.skeletonLine, { width: '60%' }]} />
+                      <View style={[styles.skeletonLine, { width: '40%', height: 8 }]} />
+                    </View>
+                  </View>
+                  <View style={[styles.skeletonLine, { width: '80%', marginTop: 12 }]} />
+                  <View style={[styles.skeletonLine, { width: '50%', marginTop: 6, height: 8 }]} />
                 </View>
-              </View>
-              <View style={[styles.skeletonLine, { width: '80%', marginTop: 12 }]} />
-              <View style={[styles.skeletonLine, { width: '50%', marginTop: 6, height: 8 }]} />
+              ))}
             </View>
-          ))}
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (error && (!requests || requests.length === 0)) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <PageHeader
-          title="Leave Management"
-          backgroundColor={theme.colors.bg}
-          style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+          }
         />
-        <View style={styles.errorContainer}>
-          <AlertTriangle size={48} color={theme.colors.error} />
-          <Text style={styles.errorTitle}>Something went wrong</Text>
-          <Text style={styles.errorSub}>{error}</Text>
-          <Pressable onPress={() => refetchRequests()} style={styles.retryBtn}>
-            <Text style={styles.retryTxt}>Retry</Text>
-          </Pressable>
-        </View>
       </SafeAreaView>
     );
   }
@@ -453,14 +445,16 @@ export default function LeaveManagement() {
         refreshControl={<RefreshControl refreshing={false} onRefresh={refetchRequests} tintColor={theme.colors.brandPrimary} />}
         contentContainerStyle={{ paddingBottom: 32 }}
       >
-        {!filteredRequests || filteredRequests.length === 0 ? (
-          <EmptyState
-            title="No leave requests"
-            sub={search ? 'Try a different search' : filter !== 'all' ? `No ${filter} requests` : 'Submit your first leave request'}
-            icon={<FileText size={48} color={theme.colors.muted} />}
-          />
-        ) : (
-          filteredRequests.map((request, index) => {
+        {/* AsyncView renders the same EmptyState the list used to build
+            inline — title/sub/icon are passed through unchanged, and the
+            refresh control above keeps working while it shows. */}
+        <AsyncView
+          empty={!loading && !error && filteredRequests.length === 0}
+          emptyTitle="No leave requests"
+          emptySub={search ? 'Try a different search' : filter !== 'all' ? `No ${filter} requests` : 'Submit your first leave request'}
+          emptyIcon={<FileText size={48} color={theme.colors.muted} />}
+        >
+          {filteredRequests.map((request, index) => {
             const typeInfo = extractLeaveType(request.reason);
             const cleanedReason = cleanReason(request.reason);
             const isMultiDay = request.date.includes(' to ');
@@ -563,8 +557,8 @@ export default function LeaveManagement() {
                 </Pressable>
               </Animated.View>
             );
-          })
-        )}
+          })}
+        </AsyncView>
       </ScrollView>
 
       <Modal visible={showCreateModal} transparent animationType="slide" onRequestClose={handleCloseCreateModal}>
@@ -876,12 +870,6 @@ const styles = StyleSheet.create({
   skeletonDot: { width: 4, height: 36, borderRadius: 2, backgroundColor: theme.colors.surfaceTertiary },
   skeletonLines: { flex: 1, gap: 6 },
   skeletonLine: { height: 12, borderRadius: 6, backgroundColor: theme.colors.surfaceTertiary },
-
-  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 32 },
-  errorTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.text },
-  errorSub: { fontSize: 13, color: theme.colors.muted, textAlign: 'center' },
-  retryBtn: { marginTop: 8, paddingHorizontal: 24, paddingVertical: 10, backgroundColor: theme.colors.brandPrimary, borderRadius: 8 },
-  retryTxt: { color: '#FFF', fontWeight: '700', fontSize: 14 },
 
   balanceScroll: { flexGrow: 0, maxHeight: 110 },
   balanceContent: { paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center' },

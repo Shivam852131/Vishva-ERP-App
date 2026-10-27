@@ -11,7 +11,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, PageHeader } from '@/src/ui';
 import { useRouter } from '@/src/navigation/router';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -42,7 +42,7 @@ const ACTIONS = [
 
 export default function CareerHubAdmin() {
   const router = useRouter();
-  const { data: dash, loading: dashLoading, refresh: refreshDash } = useFetch<any>('/career/dashboard');
+  const { data: dash, loading: dashLoading, error: dashError, refresh: refreshDash } = useFetch<any>('/career/dashboard');
   const { data: users = [], refresh: refreshUsers } = useFetch<any[]>('/admin/users?role=student');
   const { data: drives = [] } = useFetch<any[]>('/placement/drives');
   const { data: skillProfile } = useFetch<any>('/skills/profile');
@@ -150,12 +150,17 @@ export default function CareerHubAdmin() {
           </View>
 
           {/* ── Content ── */}
-          {dashLoading ? (
-            <View style={styles.loaderWrap}>
-              <ActivityIndicator size="large" color={theme.colors.brandPrimary} />
-              <Text style={styles.loaderText}>Loading career data…</Text>
-            </View>
-          ) : (
+          <AsyncView
+            loading={dashLoading && !dash}
+            error={dashError}
+            onRetry={refreshDash}
+            loadingNode={
+              <View style={styles.loaderWrap}>
+                <ActivityIndicator size="large" color={theme.colors.brandPrimary} />
+                <Text style={styles.loaderText}>Loading career data…</Text>
+              </View>
+            }
+          >
             <View style={styles.tabContent}>
 
               {/* ──────── Overview ──────── */}
@@ -236,8 +241,16 @@ export default function CareerHubAdmin() {
               {tab === 'readiness' && (
                 <>
                   <SectionTitle title="Recommendations" />
-                  {dash?.recommendations?.length > 0
-                    ? dash.recommendations.map((r: any) => {
+                  <AsyncView
+                    loading={dashLoading && !(dash?.recommendations?.length > 0)}
+                    error={dashError}
+                    onRetry={refreshDash}
+                    empty={!dashLoading && !dashError && !(dash?.recommendations?.length > 0)}
+                    emptyTitle="No recommendations"
+                    emptySub="All students are on track"
+                  >
+                    {dash?.recommendations?.length > 0 &&
+                      dash.recommendations.map((r: any) => {
                         const pc =
                           r.priority === 'high' ? '#EF4444' :
                           r.priority === 'medium' ? '#F59E0B' : '#10B981';
@@ -259,13 +272,19 @@ export default function CareerHubAdmin() {
                             </View>
                           </View>
                         );
-                      })
-                    : <EmptyState title="No recommendations" sub="All students are on track" />
-                  }
+                      })}
+                  </AsyncView>
 
                   <SectionTitle title="Recent Activity" />
-                  {dash?.recent_activity?.length > 0
-                    ? (
+                  <AsyncView
+                    loading={dashLoading && !(dash?.recent_activity?.length > 0)}
+                    error={dashError}
+                    onRetry={refreshDash}
+                    empty={!dashLoading && !dashError && !(dash?.recent_activity?.length > 0)}
+                    emptyTitle="No recent activity"
+                    emptySub="Nothing to show yet"
+                  >
+                    {dash?.recent_activity?.length > 0 && (
                       <Card style={{ marginBottom: 12 }}>
                         {dash.recent_activity.map((a: any, i: number) => {
                           const dc =
@@ -293,9 +312,8 @@ export default function CareerHubAdmin() {
                           );
                         })}
                       </Card>
-                    )
-                    : <EmptyState title="No recent activity" sub="Nothing to show yet" />
-                  }
+                    )}
+                  </AsyncView>
                 </>
               )}
 
@@ -303,8 +321,16 @@ export default function CareerHubAdmin() {
               {tab === 'skills' && (
                 <>
                   <SectionTitle title="Skill Gaps" />
-                  {dash?.skill_gaps?.length > 0
-                    ? dash.skill_gaps.map((g: any) => (
+                  <AsyncView
+                    loading={dashLoading && !(dash?.skill_gaps?.length > 0)}
+                    error={dashError}
+                    onRetry={refreshDash}
+                    empty={!dashLoading && !dashError && !(dash?.skill_gaps?.length > 0)}
+                    emptyTitle="No skill gaps identified"
+                    emptySub="All skills are above threshold"
+                  >
+                    {dash?.skill_gaps?.length > 0 &&
+                      dash.skill_gaps.map((g: any) => (
                         <Card key={g.skill_key} style={styles.gapCard}>
                           <View style={styles.gapRow}>
                             <Text style={styles.gapName} numberOfLines={1}>{g.name}</Text>
@@ -315,9 +341,8 @@ export default function CareerHubAdmin() {
                           <ProgressBar value={g.score} max={100} height={8} color="#F59E0B" style={{ marginTop: 8 }} />
                           <Text style={styles.gapScore}>Proficiency: {g.score}%</Text>
                         </Card>
-                      ))
-                    : <EmptyState title="No skill gaps identified" sub="All skills are above threshold" />
-                  }
+                      ))}
+                  </AsyncView>
 
                   {skillProfile?.summary && (
                     <>
@@ -382,7 +407,7 @@ export default function CareerHubAdmin() {
               )}
 
             </View>
-          )}
+          </AsyncView>
         </ScrollView>
       </SafeAreaView>
     </ErrorBoundary>

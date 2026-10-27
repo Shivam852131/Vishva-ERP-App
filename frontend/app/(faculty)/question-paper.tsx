@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { AsyncView, Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Sparkles, FileText, Download, Check, Clock, BookOpen,
@@ -37,7 +37,7 @@ export default function QuestionPaperGenerator() {
   const [selectedTypes, setSelectedTypes] = useState(['mcq', 'short', 'long']);
   const [generating, setGenerating] = useState(false);
   const [generatedPaper, setGeneratedPaper] = useState<GeneratedPaper | null>(null);
-  const { data: subjects } = useFetch<string[]>('/question-bank/subjects');
+  const { data: subjects, loading: loadingSubjects, error: errorSubjects, refresh: refreshSubjects } = useFetch<string[]>('/question-bank/subjects');
   const [history, setHistory] = useState<GeneratedPaper[]>([]);
   const [showSubjects, setShowSubjects] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -137,6 +137,14 @@ ${qsHTML}</body></html>`;
                 </Pressable>
                 {showSubjects && (
                   <Card style={{ padding: 0 }}>
+                    <AsyncView
+                      loading={loadingSubjects && !subjects}
+                      error={errorSubjects}
+                      onRetry={refreshSubjects}
+                      empty={!loadingSubjects && !errorSubjects && (subjects || []).length === 0}
+                      emptyTitle="No subjects yet"
+                      emptySub="Add questions to the question bank to get started."
+                    >
                     {(subjects || []).map(s => (
                       <Pressable key={s} onPress={() => { setSubject(s); setShowSubjects(false); }}
                         style={[styles.subjectItem, subject === s && styles.subjectActive]}>
@@ -144,6 +152,7 @@ ${qsHTML}</body></html>`;
                         {subject === s && <Check size={16} color="#fff" />}
                       </Pressable>
                     ))}
+                    </AsyncView>
                   </Card>
                 )}
 
@@ -222,13 +231,16 @@ ${qsHTML}</body></html>`;
                 )}
               </>
             ) : (
-              <>
-                {history.length === 0 ? (
+              <AsyncView
+                empty={history.length === 0}
+                emptyNode={
                   <Card style={{ padding: 40, alignItems: 'center', gap: 8 }}>
                     <FileText size={40} color={theme.colors.muted} />
                     <Text style={{ color: theme.colors.muted }}>No papers generated yet</Text>
                   </Card>
-                ) : history.map(p => (
+                }
+              >
+                {history.map(p => (
                   <Card key={p.id} style={{ padding: 16, gap: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ fontWeight: '700', color: theme.colors.text }}>{p.subject}</Text>
@@ -241,7 +253,7 @@ ${qsHTML}</body></html>`;
                     </View>
                   </Card>
                 ))}
-              </>
+              </AsyncView>
             )}
           </ScrollView>
         </SafeAreaView>

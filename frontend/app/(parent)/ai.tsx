@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Key
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle } from '@/src/ui';
+import { Card, SectionTitle, AsyncView } from '@/src/ui';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { router } from '@/src/navigation/router';
@@ -24,8 +24,8 @@ const FEATURE_CARDS = [
 
 export default function ParentAI() {
   const { user } = useAuth();
-  const { data: childData } = useFetch<any>('/dashboard/parent');
-  const { data: alerts } = useFetch<any[]>('/notifications');
+  const { data: childData, loading: childLoading, error: childError, refresh: refreshChild } = useFetch<any>('/dashboard/parent');
+  const { data: alerts, loading: alertsLoading, error: alertsError, refresh: refreshAlerts } = useFetch<any[]>('/notifications');
   const [activeFeature, setActiveFeature] = useState<string | null>(null);
   const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState<{ role: string; text: string }[]>([]);
@@ -135,16 +135,18 @@ export default function ParentAI() {
           </View>
 
           <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-            <View style={styles.statsRow}>
-              {quickStats.map((s, i) => {
-                return (
-                  <Card key={i} style={styles.statCard}>
-                    <Text style={styles.statValue}>{s.value}</Text>
-                    <Text style={styles.statLabel}>{s.label}</Text>
-                  </Card>
-                );
-              })}
-            </View>
+            <AsyncView loading={childLoading && !childData} error={childError} onRetry={refreshChild}>
+              <View style={styles.statsRow}>
+                {quickStats.map((s, i) => {
+                  return (
+                    <Card key={i} style={styles.statCard}>
+                      <Text style={styles.statValue}>{s.value}</Text>
+                      <Text style={styles.statLabel}>{s.label}</Text>
+                    </Card>
+                  );
+                })}
+              </View>
+            </AsyncView>
 
             <SectionTitle>Quick Actions</SectionTitle>
             <View style={styles.featureGrid}>
@@ -164,23 +166,31 @@ export default function ParentAI() {
             </View>
 
             <SectionTitle>Recent Alerts</SectionTitle>
-            {alerts && alerts.length > 0 ? alerts.map((a: any) => (
-              <Card key={a.id} style={styles.alertCard}>
-                <View style={styles.alertHeader}>
-                  <View style={[styles.alertBadge, a.priority === 'high' ? styles.badgeHigh : a.priority === 'medium' ? styles.badgeMed : styles.badgeLow]}>
-                    {a.priority === 'high' ? <AlertTriangle size={12} color="#fff" /> : <Clock size={12} color="#fff" />}
-                    <Text style={styles.badgeText}>{a.priority === 'high' ? 'Urgent' : a.priority === 'medium' ? 'Soon' : 'Info'}</Text>
+            <AsyncView
+              loading={alertsLoading && !alerts}
+              error={alertsError}
+              onRetry={refreshAlerts}
+              empty={!alertsLoading && !alertsError && (!alerts || alerts.length === 0)}
+              emptyNode={
+                <Card style={styles.alertCard}>
+                  <Text style={{ color: theme.colors.muted, textAlign: 'center' }}>No alerts at this time</Text>
+                </Card>
+              }
+            >
+              {(alerts || []).map((a: any) => (
+                <Card key={a.id} style={styles.alertCard}>
+                  <View style={styles.alertHeader}>
+                    <View style={[styles.alertBadge, a.priority === 'high' ? styles.badgeHigh : a.priority === 'medium' ? styles.badgeMed : styles.badgeLow]}>
+                      {a.priority === 'high' ? <AlertTriangle size={12} color="#fff" /> : <Clock size={12} color="#fff" />}
+                      <Text style={styles.badgeText}>{a.priority === 'high' ? 'Urgent' : a.priority === 'medium' ? 'Soon' : 'Info'}</Text>
+                    </View>
+                    <Text style={styles.alertTime}>{a.time}</Text>
                   </View>
-                  <Text style={styles.alertTime}>{a.time}</Text>
-                </View>
-                <Text style={styles.alertTitle}>{a.title}</Text>
-                <Text style={styles.alertBody}>{a.body}</Text>
-              </Card>
-            )) : (
-              <Card style={styles.alertCard}>
-                <Text style={{ color: theme.colors.muted, textAlign: 'center' }}>No alerts at this time</Text>
-              </Card>
-            )}
+                  <Text style={styles.alertTitle}>{a.title}</Text>
+                  <Text style={styles.alertBody}>{a.body}</Text>
+                </Card>
+              ))}
+            </AsyncView>
           </ScrollView>
         </SafeAreaView>
       </Animated.View>

@@ -19,7 +19,7 @@ import { useUnsavedChangesGuardSignature } from '@/src/hooks/useUnsavedChangesGu
 import { api } from '@/src/api';
 import type { QuestionBankItem, ExamPrepQuiz, QuizAnalytics, EducationLevel, QuizStatus } from '@/src/types';
 import { theme } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 const TABS = ['Questions', 'Configure', 'Schedule', 'Analytics'] as const;
@@ -127,9 +127,11 @@ export default function ExamPrepQuizBuilderScreen() {
   const params = useLocalSearchParams<{ quizId?: string }>();
   const editQuizId = params?.quizId;
 
-  const { data: questions, loading: qLoading } = useFetch<QuestionBankItem[]>('/exam-prep/questions?limit=200');
+  const { data: questions, loading: qLoading, error: qError, refresh: refreshQuestions } =
+    useFetch<QuestionBankItem[]>('/exam-prep/questions?limit=200');
   const { data: existingQuiz } = useFetch<ExamPrepQuiz>(editQuizId ? `/exam-prep/quizzes/${editQuizId}` : null);
-  const { data: analytics } = useFetch<QuizAnalytics>(editQuizId ? `/exam-prep/quizzes/${editQuizId}/analytics` : null);
+  const { data: analytics, error: analyticsError, refresh: refreshAnalytics } =
+    useFetch<QuizAnalytics>(editQuizId ? `/exam-prep/quizzes/${editQuizId}/analytics` : null);
 
   const [activeTab, setActiveTab] = useState<Tab>('Questions');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -342,9 +344,30 @@ export default function ExamPrepQuizBuilderScreen() {
             ))}
           </ScrollView>
 
-          {qLoading ? (
-            <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brand} />
-          ) : (
+          <AsyncView
+            loading={qLoading && !questions}
+            error={qError}
+            onRetry={refreshQuestions}
+            empty={!qLoading && !qError && filteredQuestions.length === 0}
+            loadingNode={
+              <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brand} />
+            }
+            emptyNode={
+              <View style={styles.emptyList}>
+                <View style={styles.emptyListIcon}>
+                  <Filter size={26} color={theme.colors.brand} />
+                </View>
+                <Text style={styles.emptyListTitle}>
+                  {searchQ || subjectFilter ? 'No matching questions' : 'Your question bank is empty'}
+                </Text>
+                <Text style={styles.emptyListSub}>
+                  {searchQ || subjectFilter
+                    ? 'Try a different search or clear the subject filter.'
+                    : 'Add questions in the Question Bank, then pick them here.'}
+                </Text>
+              </View>
+            }
+          >
             <FlatList
               data={filteredQuestions}
               keyExtractor={item => item.id}
@@ -356,23 +379,8 @@ export default function ExamPrepQuizBuilderScreen() {
                   onToggle={() => toggleQuestion(item.id)}
                 />
               )}
-              ListEmptyComponent={
-                <View style={styles.emptyList}>
-                  <View style={styles.emptyListIcon}>
-                    <Filter size={26} color={theme.colors.brand} />
-                  </View>
-                  <Text style={styles.emptyListTitle}>
-                    {searchQ || subjectFilter ? 'No matching questions' : 'Your question bank is empty'}
-                  </Text>
-                  <Text style={styles.emptyListSub}>
-                    {searchQ || subjectFilter
-                      ? 'Try a different search or clear the subject filter.'
-                      : 'Add questions in the Question Bank, then pick them here.'}
-                  </Text>
-                </View>
-              }
             />
-          )}
+          </AsyncView>
         </View>
       )}
 
@@ -497,11 +505,18 @@ export default function ExamPrepQuizBuilderScreen() {
             <Text style={{ color: theme.colors.textSecondary, textAlign: 'center', marginTop: 40 }}>
               Save the quiz first to see analytics.
             </Text>
-          ) : !analytics ? (
-            <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brand} />
           ) : (
-            <>
-              <Text style={styles.analyticsTitle}>{analytics.quiz.title}</Text>
+            <AsyncView
+              loading={!analytics && !analyticsError}
+              error={analyticsError}
+              onRetry={refreshAnalytics}
+              loadingNode={
+                <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brand} />
+              }
+            >
+              {analytics && (
+                <>
+                  <Text style={styles.analyticsTitle}>{analytics.quiz.title}</Text>
               <View style={styles.analyticsGrid}>
                 {[
                   { label: 'Total Attempts', value: analytics.stats.total_attempts, color: '#4F46E5' },
@@ -567,7 +582,9 @@ export default function ExamPrepQuizBuilderScreen() {
                   ))}
                 </>
               )}
-            </>
+                </>
+              )}
+            </AsyncView>
           )}
         </ScrollView>
       )}

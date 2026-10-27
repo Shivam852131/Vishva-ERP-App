@@ -5,7 +5,7 @@ import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { useAuth } from '../../src/providers/AuthContext';
 import { getRazorpayOrderId, openRazorpayCheckout, type RazorpayOrderResponse } from '../../src/razorpay';
 import { subscribeRealtime } from '@/src/realtime/socket';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 
 const PLANS = [
   { id: 'basic', name: 'Basic', price: 999, duration: '1 Month', features: ['Up to 200 students', 'Basic analytics', 'Attendance tracking', 'Fee management', 'Notifications'] },
@@ -16,7 +16,7 @@ const PLANS = [
 export default function SubscriptionScreen() {
   const { user } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  const { data: subData, refresh } = useFetch<any>('/subscription/current');
+  const { data: subData, loading: subLoading, error: subError, refresh } = useFetch<any>('/subscription/current');
   const { mutate, loading } = useMutate<any>();
 
   React.useEffect(() => subscribeRealtime('subscription:update', () => refresh()), [refresh]);
@@ -84,6 +84,8 @@ export default function SubscriptionScreen() {
         style={{ paddingTop: 50 }}
       />
 
+      <AsyncView loading={subLoading && !subData} error={subError} onRetry={refresh}>
+        <>
       {isActive && (
         <View style={styles.activeBanner}>
           <Ionicons name="checkmark-circle" size={24} color="#10b981" />
@@ -159,6 +161,8 @@ export default function SubscriptionScreen() {
           All plans include a 7-day free trial. Payments are processed securely via Razorpay. Cancel anytime from your dashboard.
         </Text>
       </View>
+        </>
+      </AsyncView>
     </ScrollView>
   );
 }

@@ -1,18 +1,18 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, Pressable, Alert, RefreshControl,
+  View, Text, StyleSheet, ScrollView, Alert, RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import {
-  Users, Clock, Square, Send, AlertTriangle,
-  RefreshCw, BarChart3, TrendingUp,
+  Users, Square, Send,
+  BarChart3, TrendingUp,
 } from 'lucide-react-native';
 import { launchImageLibraryAsync } from '@/src/native/image-picker';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Button, GradientButton, EmptyState, PageHeader } from '@/src/ui';
+import { AsyncView, Button, GradientButton, PageHeader } from '@/src/ui';
 import { useLocalShare, useLocalShareRTC } from '@/src/localshare/hooks/useLocalShare';
 import { QRCodeDisplay } from '@/src/localshare/components/QRCodeDisplay';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
@@ -24,7 +24,7 @@ import { api } from '@/src/api';
 export default function LocalShareActive() {
   const { id } = useLocalSearchParams();
   const { user } = useAuth();
-  const { session, fetchSession, endSession } = useLocalShare();
+  const { session, fetchSession, endSession, error } = useLocalShare();
   const [students, setStudents] = useState([]);
   const [monitor, setMonitor] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -134,7 +134,15 @@ export default function LocalShareActive() {
     router.back();
   };
 
-  if (!session) return null;
+  // AsyncView's Retry: an RTC failure re-inits the peer connection, a session
+  // fetch failure refetches it (the same affordances the old banner had).
+  const handleRetry = () => {
+    if (rtc.error) {
+      if (typeof rtc.init === 'function') rtc.init();
+    } else if (id) {
+      fetchSession(id);
+    }
+  };
 
   const activeTransfers = Object.entries(rtc.transfers || {}).filter(
     ([, t]) => t.status === 'sending' || t.status === 'receiving'
@@ -150,18 +158,12 @@ export default function LocalShareActive() {
           rightAction={<ConnectionStatus state={rtc.connectionState} />}
         />
 
-        {rtc.error && (
-          <View style={styles.errorBanner}>
-            <AlertTriangle size={16} color={theme.colors.error} />
-            <Text style={styles.errorText}>{rtc.error}</Text>
-            {rtc.retryCount > 0 && rtc.retryCount < 3 && (
-              <Pressable onPress={rtc.init}>
-                <RefreshCw size={14} color={theme.colors.brandPrimary} />
-              </Pressable>
-            )}
-          </View>
-        )}
-
+        <AsyncView
+          loading={!session && !error && !rtc.error}
+          error={rtc.error || (session ? null : error)}
+          onRetry={handleRetry}
+        >
+        {session && (
         <ScrollView
           style={styles.content}
           contentContainerStyle={styles.contentContainer}
@@ -237,6 +239,8 @@ export default function LocalShareActive() {
             </View>
           )}
         </ScrollView>
+        )}
+        </AsyncView>
 
         <View style={styles.footer}>
           <GradientButton
@@ -261,15 +265,6 @@ export default function LocalShareActive() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    backgroundColor: '#FEF2F2',
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-  },
-  errorText: { flex: 1, fontSize: theme.font.size.sm, color: theme.colors.error },
   content: { flex: 1, backgroundColor: theme.colors.surface },
   contentContainer: { padding: theme.spacing.lg, paddingBottom: 100 },
   statsRow: {

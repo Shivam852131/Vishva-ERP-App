@@ -48,7 +48,7 @@ import { theme } from '@/src/theme';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Classroom, ClassSchedule, AttendanceReport } from '@/src/types';
 import { subscribeRealtime } from '@/src/realtime/socket';
-import { Card } from '@/src/ui';
+import { Card, AsyncView } from '@/src/ui';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -63,11 +63,11 @@ export default function CollegeAdminAttendanceScreen() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [selectedDay, setSelectedDay] = useState(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
 
-  const { data: classrooms, loading: classroomsLoading, refresh: refreshClassrooms } = useFetch<Classroom[]>('/classrooms');
-  const { data: schedules, loading: schedulesLoading, refresh: refreshSchedules } = useFetch<ClassSchedule[]>('/schedules');
-  const { data: liveData, loading: liveLoading, refresh: refreshLive } = useFetch<any>('/attendance/live');
+  const { data: classrooms, loading: classroomsLoading, error: classroomsError, refresh: refreshClassrooms } = useFetch<Classroom[]>('/classrooms');
+  const { data: schedules, loading: schedulesLoading, error: schedulesError, refresh: refreshSchedules } = useFetch<ClassSchedule[]>('/schedules');
+  const { data: liveData, loading: liveLoading, error: liveError, refresh: refreshLive } = useFetch<any>('/attendance/live');
   const { data: dailyReport, refresh: refreshDaily } = useFetch<any>('/attendance/daily');
-  const { data: reports, loading: reportsLoading, refresh: refreshReports } = useFetch<AttendanceReport>('/attendance/reports?days=30');
+  const { data: reports, loading: reportsLoading, error: reportsError, refresh: refreshReports } = useFetch<AttendanceReport>('/attendance/reports?days=30');
   const { data: courses } = useFetch<any[]>('/courses');
   const { data: facultyList } = useFetch<any[]>('/admin/users?role=faculty');
   const { mutate: _createClassroom } = useMutate('/classrooms');
@@ -187,6 +187,9 @@ export default function CollegeAdminAttendanceScreen() {
         {tab === 'overview' && (
           <OverviewTab
             liveData={liveData}
+            liveLoading={liveLoading}
+            liveError={liveError}
+            refreshLive={refreshLive}
             dailyReport={dailyReport}
             reports={reports}
             classrooms={classrooms}
@@ -199,12 +202,18 @@ export default function CollegeAdminAttendanceScreen() {
         {tab === 'classrooms' && (
           <ClassroomsTab
             classrooms={classrooms}
+            loading={classroomsLoading}
+            error={classroomsError}
+            onRetry={refreshClassrooms}
             onAdd={() => setShowClassroomModal(true)}
           />
         )}
         {tab === 'schedules' && (
           <SchedulesTab
             schedules={schedules}
+            loading={schedulesLoading}
+            error={schedulesError}
+            onRetry={refreshSchedules}
             days={DAYS}
             dayLabels={DAY_LABELS}
             selectedDay={selectedDay}
@@ -215,6 +224,8 @@ export default function CollegeAdminAttendanceScreen() {
         {tab === 'live' && (
           <LiveTab
             liveData={liveData}
+            loading={liveLoading}
+            error={liveError}
             router={router}
             onRefresh={refreshLive}
           />
@@ -222,6 +233,9 @@ export default function CollegeAdminAttendanceScreen() {
         {tab === 'reports' && (
           <ReportsTab
             reports={reports}
+            loading={reportsLoading}
+            error={reportsError}
+            onRetry={refreshReports}
           />
         )}
       </ScrollView>
@@ -246,7 +260,7 @@ export default function CollegeAdminAttendanceScreen() {
 }
 
 // ======================== OVERVIEW ========================
-function OverviewTab({ liveData, dailyReport, reports, classrooms, schedules, router, setTab, onOpenNotify }: any) {
+function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyReport, reports, classrooms, schedules, router, setTab, onOpenNotify }: any) {
   const liveClasses = useMemo(() => (Array.isArray(liveData?.active_classes) ? liveData.active_classes : []), [liveData?.active_classes]);
   const totalEnrolled = liveData?.total_enrolled || dailyReport?.total_enrolled || 0;
   const totalPresent = liveData?.total_present || dailyReport?.total_present || 0;
@@ -347,14 +361,20 @@ function OverviewTab({ liveData, dailyReport, reports, classrooms, schedules, ro
         </TouchableOpacity>
       </View>
 
-      {liveClasses.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Clock size={32} color={theme.colors.muted} />
-          <Text style={styles.emptyText}>No classes currently in session</Text>
-          <Text style={styles.emptySubtext}>Active sessions with real-time check-in counts appear here.</Text>
-        </View>
-      ) : (
-        liveClasses.map((cls: any, i: number) => {
+      <AsyncView
+        loading={liveLoading && !liveData}
+        error={liveError}
+        onRetry={refreshLive}
+        empty={!liveLoading && !liveError && liveClasses.length === 0}
+        emptyNode={
+          <View style={styles.emptyCard}>
+            <Clock size={32} color={theme.colors.muted} />
+            <Text style={styles.emptyText}>No classes currently in session</Text>
+            <Text style={styles.emptySubtext}>Active sessions with real-time check-in counts appear here.</Text>
+          </View>
+        }
+      >
+        {liveClasses.map((cls: any, i: number) => {
           const pct = cls.percentage || 0;
           return (
             <TouchableOpacity
@@ -392,8 +412,8 @@ function OverviewTab({ liveData, dailyReport, reports, classrooms, schedules, ro
               </View>
             </TouchableOpacity>
           );
-        })
-      )}
+        })}
+      </AsyncView>
 
       {/* Department-Wise Comparative Breakdown */}
       <View style={styles.sectionHeaderRow}>
@@ -480,7 +500,7 @@ function OverviewTab({ liveData, dailyReport, reports, classrooms, schedules, ro
 }
 
 // ======================== CLASSROOMS ========================
-function ClassroomsTab({ classrooms, onAdd }: any) {
+function ClassroomsTab({ classrooms, loading, error, onRetry, onAdd }: any) {
   const list = useMemo(() => (Array.isArray(classrooms) ? classrooms : []), [classrooms]);
 
   return (
@@ -496,14 +516,20 @@ function ClassroomsTab({ classrooms, onAdd }: any) {
         </TouchableOpacity>
       </View>
 
-      {list.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <MapPin size={32} color={theme.colors.muted} />
-          <Text style={styles.emptyText}>No classrooms registered</Text>
-          <Text style={styles.emptySubtext}>Add smart classrooms with geofencing coordinates to enable auto attendance.</Text>
-        </View>
-      ) : (
-        list.map((room: Classroom) => (
+      <AsyncView
+        loading={loading && !classrooms}
+        error={error}
+        onRetry={onRetry}
+        empty={!loading && !error && list.length === 0}
+        emptyNode={
+          <View style={styles.emptyCard}>
+            <MapPin size={32} color={theme.colors.muted} />
+            <Text style={styles.emptyText}>No classrooms registered</Text>
+            <Text style={styles.emptySubtext}>Add smart classrooms with geofencing coordinates to enable auto attendance.</Text>
+          </View>
+        }
+      >
+        {list.map((room: Classroom) => (
           <View key={room.id} style={styles.roomCard}>
             <View style={styles.roomHeader}>
               <View style={styles.roomIcon}>
@@ -542,14 +568,14 @@ function ClassroomsTab({ classrooms, onAdd }: any) {
               </Text>
             </View>
           </View>
-        ))
-      )}
+        ))}
+      </AsyncView>
     </View>
   );
 }
 
 // ======================== SCHEDULES ========================
-function SchedulesTab({ schedules, days, dayLabels, selectedDay, onSelectDay, onAdd }: any) {
+function SchedulesTab({ schedules, loading, error, onRetry, days, dayLabels, selectedDay, onSelectDay, onAdd }: any) {
   const list = useMemo(() => (Array.isArray(schedules) ? schedules : []), [schedules]);
   const filtered = list.filter((s: ClassSchedule) => s.day === days[selectedDay]);
 
@@ -581,14 +607,20 @@ function SchedulesTab({ schedules, days, dayLabels, selectedDay, onSelectDay, on
         })}
       </ScrollView>
 
-      {filtered.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Calendar size={32} color={theme.colors.muted} />
-          <Text style={styles.emptyText}>No classes scheduled for {dayLabels[selectedDay]}</Text>
-          <Text style={styles.emptySubtext}>Use the Add Slot button to create automated class schedules.</Text>
-        </View>
-      ) : (
-        filtered.map((sched: ClassSchedule) => (
+      <AsyncView
+        loading={loading && !list.length}
+        error={error}
+        onRetry={onRetry}
+        empty={!loading && !error && filtered.length === 0}
+        emptyNode={
+          <View style={styles.emptyCard}>
+            <Calendar size={32} color={theme.colors.muted} />
+            <Text style={styles.emptyText}>No classes scheduled for {dayLabels[selectedDay]}</Text>
+            <Text style={styles.emptySubtext}>Use the Add Slot button to create automated class schedules.</Text>
+          </View>
+        }
+      >
+        {filtered.map((sched: ClassSchedule) => (
           <View key={sched.id} style={styles.scheduleCard}>
             <View style={styles.scheduleTime}>
               <Text style={styles.timeText}>{sched.start_time}</Text>
@@ -613,14 +645,14 @@ function SchedulesTab({ schedules, days, dayLabels, selectedDay, onSelectDay, on
               </View>
             </View>
           </View>
-        ))
-      )}
+        ))}
+      </AsyncView>
     </View>
   );
 }
 
 // ======================== LIVE TRACKING ========================
-function LiveTab({ liveData, router, onRefresh }: any) {
+function LiveTab({ liveData, loading, error, router, onRefresh }: any) {
   const liveClasses = useMemo(() => (Array.isArray(liveData?.active_classes) ? liveData.active_classes : []), [liveData?.active_classes]);
 
   return (
@@ -635,14 +667,20 @@ function LiveTab({ liveData, router, onRefresh }: any) {
         </TouchableOpacity>
       </View>
 
-      {liveClasses.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Radio size={32} color={theme.colors.muted} />
-          <Text style={styles.emptyText}>No live classes right now</Text>
-          <Text style={styles.emptySubtext}>Live telemetry activates during ongoing classes.</Text>
-        </View>
-      ) : (
-        liveClasses.map((cls: any, i: number) => {
+      <AsyncView
+        loading={loading && !liveClasses.length}
+        error={error}
+        onRetry={onRefresh}
+        empty={!loading && !error && liveClasses.length === 0}
+        emptyNode={
+          <View style={styles.emptyCard}>
+            <Radio size={32} color={theme.colors.muted} />
+            <Text style={styles.emptyText}>No live classes right now</Text>
+            <Text style={styles.emptySubtext}>Live telemetry activates during ongoing classes.</Text>
+          </View>
+        }
+      >
+        {liveClasses.map((cls: any, i: number) => {
           const pct = cls.percentage || 0;
           return (
             <TouchableOpacity
@@ -684,100 +722,96 @@ function LiveTab({ liveData, router, onRefresh }: any) {
               </View>
             </TouchableOpacity>
           );
-        })
-      )}
+        })}
+      </AsyncView>
     </View>
   );
 }
 
 // ======================== REPORTS ========================
-function ReportsTab({ reports }: any) {
-  if (!reports) {
-    return (
-      <View style={styles.loadingBox}>
-        <ActivityIndicator size="large" color={theme.colors.brandPrimary} />
-      </View>
-    );
-  }
-
-  const lowAtt = useMemo(() => (Array.isArray(reports.low_attendance) ? reports.low_attendance : []), [reports.low_attendance]);
-  const courses = useMemo(() => (Array.isArray(reports.by_course) ? reports.by_course : []), [reports.by_course]);
-  const patterns = useMemo(() => (Array.isArray(reports.patterns) ? reports.patterns : []), [reports.patterns]);
+function ReportsTab({ reports, loading, error, onRetry }: any) {
+  const lowAtt = useMemo(() => (Array.isArray(reports?.low_attendance) ? reports.low_attendance : []), [reports?.low_attendance]);
+  const courses = useMemo(() => (Array.isArray(reports?.by_course) ? reports.by_course : []), [reports?.by_course]);
+  const patterns = useMemo(() => (Array.isArray(reports?.patterns) ? reports.patterns : []), [reports?.patterns]);
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Attendance Analytics (Last {reports.period_days || 30} Days)</Text>
+    <AsyncView loading={loading && !reports} error={error} onRetry={onRetry}>
+      {reports && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Attendance Analytics (Last {reports.period_days || 30} Days)</Text>
 
-      <View style={styles.analyticsCard}>
-        <Text style={styles.analyticsBigNumber}>{reports.overall_percentage || 0}%</Text>
-        <Text style={styles.analyticsSubtext}>Campus-wide Attendance Average</Text>
-        <Text style={styles.analyticsDetail}>
-          {reports.total_sessions || 0} total sessions logged • {reports.total_students || 0} students monitored
-        </Text>
-      </View>
+          <View style={styles.analyticsCard}>
+            <Text style={styles.analyticsBigNumber}>{reports.overall_percentage || 0}%</Text>
+            <Text style={styles.analyticsSubtext}>Campus-wide Attendance Average</Text>
+            <Text style={styles.analyticsDetail}>
+              {reports.total_sessions || 0} total sessions logged • {reports.total_students || 0} students monitored
+            </Text>
+          </View>
 
-      {lowAtt.length > 0 && (
-        <View style={styles.lowAttCard}>
-          <Text style={styles.lowAttTitle}>
-            ⚠️ Regulatory Defaulter List ({lowAtt.length} students &lt; 75%)
-          </Text>
-          {lowAtt.slice(0, 6).map((s: any, i: number) => (
-            <View key={i} style={styles.lowAttRow}>
-              <Text style={styles.lowAttName}>{s.student_name || 'Student'}</Text>
-              <Text style={styles.lowAttPct}>{s.percentage}%</Text>
+          {lowAtt.length > 0 && (
+            <View style={styles.lowAttCard}>
+              <Text style={styles.lowAttTitle}>
+                ⚠️ Regulatory Defaulter List ({lowAtt.length} students &lt; 75%)
+              </Text>
+              {lowAtt.slice(0, 6).map((s: any, i: number) => (
+                <View key={i} style={styles.lowAttRow}>
+                  <Text style={styles.lowAttName}>{s.student_name || 'Student'}</Text>
+                  <Text style={styles.lowAttPct}>{s.percentage}%</Text>
+                </View>
+              ))}
+              {lowAtt.length > 6 && (
+                <Text style={styles.lowAttMore}>+{lowAtt.length - 6} more students in defaulter list</Text>
+              )}
             </View>
-          ))}
-          {lowAtt.length > 6 && (
-            <Text style={styles.lowAttMore}>+{lowAtt.length - 6} more students in defaulter list</Text>
+          )}
+
+          {courses.length > 0 && (
+            <View style={styles.courseReportCard}>
+              <Text style={styles.courseReportTitle}>Course-wise Attendance Breakdown</Text>
+              {courses.map((c: any, i: number) => (
+                <View key={i} style={styles.courseReportRow}>
+                  <View style={styles.courseReportInfo}>
+                    <View style={[styles.courseDot, { backgroundColor: c.color || theme.colors.brandPrimary }]} />
+                    <Text style={styles.courseReportName} numberOfLines={1}>{c.course_code || c.course_name}</Text>
+                  </View>
+                  <View style={styles.courseReportBar}>
+                    <View
+                      style={[
+                        styles.courseReportFill,
+                        { width: `${c.percentage}%`, backgroundColor: c.color || theme.colors.brandPrimary },
+                      ]}
+                    />
+                  </View>
+                  <Text style={styles.courseReportPct}>{c.percentage}%</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {patterns.length > 0 && (
+            <View style={styles.patternCard}>
+              <Text style={styles.patternTitle}>AI Attendance Anomaly Detection</Text>
+              {patterns.map((p: any, i: number) => (
+                <View key={i} style={styles.patternItem}>
+                  <Text
+                    style={[
+                      styles.patternBadge,
+                      {
+                        backgroundColor: p.severity === 'high' ? '#FEE2E2' : '#FEF3C7',
+                        color: p.severity === 'high' ? '#DC2626' : '#D97706',
+                      },
+                    ]}
+                  >
+                    {(p.severity || 'INFO').toUpperCase()}
+                  </Text>
+                  <Text style={styles.patternDesc}>{p.description}</Text>
+                </View>
+              ))}
+            </View>
           )}
         </View>
       )}
-
-      {courses.length > 0 && (
-        <View style={styles.courseReportCard}>
-          <Text style={styles.courseReportTitle}>Course-wise Attendance Breakdown</Text>
-          {courses.map((c: any, i: number) => (
-            <View key={i} style={styles.courseReportRow}>
-              <View style={styles.courseReportInfo}>
-                <View style={[styles.courseDot, { backgroundColor: c.color || theme.colors.brandPrimary }]} />
-                <Text style={styles.courseReportName} numberOfLines={1}>{c.course_code || c.course_name}</Text>
-              </View>
-              <View style={styles.courseReportBar}>
-                <View
-                  style={[
-                    styles.courseReportFill,
-                    { width: `${c.percentage}%`, backgroundColor: c.color || theme.colors.brandPrimary },
-                  ]}
-                />
-              </View>
-              <Text style={styles.courseReportPct}>{c.percentage}%</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {patterns.length > 0 && (
-        <View style={styles.patternCard}>
-          <Text style={styles.patternTitle}>AI Attendance Anomaly Detection</Text>
-          {patterns.map((p: any, i: number) => (
-            <View key={i} style={styles.patternItem}>
-              <Text
-                style={[
-                  styles.patternBadge,
-                  {
-                    backgroundColor: p.severity === 'high' ? '#FEE2E2' : '#FEF3C7',
-                    color: p.severity === 'high' ? '#DC2626' : '#D97706',
-                  },
-                ]}
-              >
-                {(p.severity || 'INFO').toUpperCase()}
-              </Text>
-              <Text style={styles.patternDesc}>{p.description}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </View>
+    </AsyncView>
   );
 }
 
@@ -1781,10 +1815,6 @@ const styles = StyleSheet.create({
     color: theme.colors.brandPrimary,
     fontSize: 12,
     fontWeight: '700',
-  },
-  loadingBox: {
-    marginTop: 40,
-    alignItems: 'center',
   },
   analyticsCard: {
     backgroundColor: theme.colors.surfaceSecondary,

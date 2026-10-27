@@ -8,14 +8,14 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, ChipBtn, PageHeader } from '@/src/ui';
 
 const DIFF_COLORS: Record<string, string> = { easy: '#10B981', medium: '#F59E0B', hard: '#EF4444' };
 
 export default function AssessmentsAdmin() {
-  const { data: assessments = [], loading, refresh } = useFetch<any[]>('/assessments');
-  const { data: history = [] } = useFetch<any[]>('/assessments/history');
-  const { data: leaderboard = [] } = useFetch<any[]>('/assessments/leaderboard');
+  const { data: assessments = [], loading, error, refresh } = useFetch<any[]>('/assessments');
+  const { data: history = [], loading: historyLoading, error: historyError, refresh: refreshHistory } = useFetch<any[]>('/assessments/history');
+  const { data: leaderboard = [], loading: leaderboardLoading, error: leaderboardError, refresh: refreshLeaderboard } = useFetch<any[]>('/assessments/leaderboard');
   const { data: catalog = [] } = useFetch<any[]>('/skills/catalog');
   const { mutate: createAssessment } = useMutate();
   const { mutate: deleteAssessment } = useMutate();
@@ -167,12 +167,15 @@ export default function AssessmentsAdmin() {
                   <ChipBtn key={f} label={f.charAt(0).toUpperCase() + f.slice(1)} active={filter === f} onPress={() => setFilter(f)} />
                 ))}
               </ScrollView>
-              {loading ? (
-                <ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />
-              ) : filtered.length === 0 ? (
-                <EmptyState title="No assessments" sub="Create an assessment to get started" />
-              ) : (
-                filtered.map((a: any) => (
+              <AsyncView
+                loading={loading && assessments.length === 0}
+                error={error}
+                onRetry={refresh}
+                empty={!loading && !error && filtered.length === 0}
+                emptyTitle="No assessments"
+                emptySub="Create an assessment to get started"
+              >
+                {filtered.map((a: any) => (
                   <Pressable key={a.id} onPress={() => setSelected(a)}>
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -207,8 +210,8 @@ export default function AssessmentsAdmin() {
                       </View>
                     </Card>
                   </Pressable>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -216,10 +219,15 @@ export default function AssessmentsAdmin() {
           {tab === 'results' && (
             <View style={{ padding: theme.spacing.lg }}>
               <SectionTitle title="Recent Results" />
-              {history.length === 0 ? (
-                <EmptyState title="No results yet" sub="Students haven't attempted any assessments" />
-              ) : (
-                history.map((h: any) => (
+              <AsyncView
+                loading={historyLoading && history.length === 0}
+                error={historyError}
+                onRetry={refreshHistory}
+                empty={!historyLoading && !historyError && history.length === 0}
+                emptyTitle="No results yet"
+                emptySub="Students haven't attempted any assessments"
+              >
+                {history.map((h: any) => (
                   <Card key={h.id} style={{ marginBottom: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <View style={{ flex: 1 }}>
@@ -232,8 +240,8 @@ export default function AssessmentsAdmin() {
                       </View>
                     </View>
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -241,10 +249,15 @@ export default function AssessmentsAdmin() {
           {tab === 'leaderboard' && (
             <View style={{ padding: theme.spacing.lg }}>
               <SectionTitle title="Top Performers" />
-              {leaderboard.length === 0 ? (
-                <EmptyState title="No leaderboard data" sub="Complete assessments to appear here" />
-              ) : (
-                leaderboard.map((l: any) => (
+              <AsyncView
+                loading={leaderboardLoading && leaderboard.length === 0}
+                error={leaderboardError}
+                onRetry={refreshLeaderboard}
+                empty={!leaderboardLoading && !leaderboardError && leaderboard.length === 0}
+                emptyTitle="No leaderboard data"
+                emptySub="Complete assessments to appear here"
+              >
+                {leaderboard.map((l: any) => (
                   <Card key={l.student_id} style={{ marginBottom: 8 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                       <View style={[styles.rankBadge, { backgroundColor: l.rank <= 3 ? '#F59E0B' : theme.colors.surfaceTertiary }]}>
@@ -260,8 +273,8 @@ export default function AssessmentsAdmin() {
                       </View>
                     </View>
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 

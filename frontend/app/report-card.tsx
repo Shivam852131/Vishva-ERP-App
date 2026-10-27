@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable, Animated, Alert } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, PageHeader } from '@/src/ui';
+import { AsyncView, Card, SectionTitle, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react-native';
 
 export default function ReportCardAnalysis() {
-  const { data: results, loading } = useFetch<any[]>('/results/me');
+  const { data: results, loading, error: resultsError, refresh: refreshResults } = useFetch<any[]>('/results/me');
   const { data: insights } = useFetch<any[]>('/ai/insights');
   const [selectedSem, setSelectedSem] = useState(0);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -47,35 +47,42 @@ export default function ReportCardAnalysis() {
     Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }).start();
   }, []);
 
-  if (loading) {
+  // ── Loading / error / empty ──
+  // One AsyncView owns all three states of the results fetch: the bespoke
+  // "Loading results..." text, the bespoke "No results published yet" screen,
+  // and — newly surfaced — the fetch error, which used to be swallowed.
+  if (loading || resultsError || !results || semesters.length === 0) {
     return (
       <ErrorBoundary>
-        <View style={{ flex: 1, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: theme.colors.muted }}>Loading results...</Text>
-        </View>
-      </ErrorBoundary>
-    );
-  }
-
-  if (!results || semesters.length === 0) {
-    return (
-      <ErrorBoundary>
-        <View style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-          <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-            <PageHeader
-              title="AI Report Card Analysis"
-              subtitle="Deep insights into academic performance"
-              tone="dark"
-              gradient={['#4F46E5', '#7C3AED']}
-              badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
-              style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
-            />
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.text }}>No results published yet</Text>
-              <Text style={{ fontSize: 13, color: theme.colors.muted, marginTop: 8, textAlign: 'center' }}>Your results will appear here once published by your institution.</Text>
+        <AsyncView
+          loading={loading}
+          error={resultsError}
+          onRetry={refreshResults}
+          loadingNode={
+            <View style={{ flex: 1, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: theme.colors.muted }}>Loading results...</Text>
             </View>
-          </SafeAreaView>
-        </View>
+          }
+          empty={!loading && !resultsError && (!results || semesters.length === 0)}
+          emptyNode={
+            <View style={{ flex: 1, backgroundColor: theme.colors.surface }}>
+              <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+                <PageHeader
+                  title="AI Report Card Analysis"
+                  subtitle="Deep insights into academic performance"
+                  tone="dark"
+                  gradient={['#4F46E5', '#7C3AED']}
+                  badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+                  style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+                />
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                  <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.text }}>No results published yet</Text>
+                  <Text style={{ fontSize: 13, color: theme.colors.muted, marginTop: 8, textAlign: 'center' }}>Your results will appear here once published by your institution.</Text>
+                </View>
+              </SafeAreaView>
+            </View>
+          }
+        />
       </ErrorBoundary>
     );
   }

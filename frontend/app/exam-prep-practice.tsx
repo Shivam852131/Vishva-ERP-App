@@ -18,7 +18,7 @@ import {
 import { api } from '@/src/api';
 import type { PracticeSession, PracticeAnswerResult, QuestionDifficulty, EducationLevel } from '@/src/types';
 import { theme } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 type SessionState = 'config' | 'active' | 'complete';
@@ -224,6 +224,9 @@ export default function ExamPrepPracticeScreen() {
   const allAnswered = answers.every(a => a.selected !== null);
 
   // ── Resuming an existing session ──────────────────────────────
+  // AsyncView owns the state: while the saved session is being fetched the
+  // bespoke "resuming" markup is passed through as its loading node, so the
+  // wording stays byte-for-byte.
   if (resuming) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
@@ -233,10 +236,15 @@ export default function ExamPrepPracticeScreen() {
           tone="dark"
           gradient={['#059669', '#065F46']}
         />
-        <View style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color={theme.colors.brand} />
-          <Text style={styles.loadingText}>Loading your saved answers…</Text>
-        </View>
+        <AsyncView
+          loading
+          loadingNode={
+            <View style={styles.loadingWrap}>
+              <ActivityIndicator size="large" color={theme.colors.brand} />
+              <Text style={styles.loadingText}>Loading your saved answers…</Text>
+            </View>
+          }
+        />
       </SafeAreaView>
     );
   }
@@ -437,17 +445,19 @@ export default function ExamPrepPracticeScreen() {
         rightAction={
           answered ? (
             <Pressable onPress={() => {
-              Alert.prompt
-                ? Alert.prompt('Add Bookmark Note', 'Optional note:', (note) => {
-                    api('/exam-prep/bookmarks', {
-                      method: 'POST',
-                      body: JSON.stringify({ question_id: q.question_id, note }),
-                    }).catch(() => {});
-                  })
-                : api('/exam-prep/bookmarks', {
+              if (Alert.prompt) {
+                Alert.prompt('Add Bookmark Note', 'Optional note:', (note) => {
+                  api('/exam-prep/bookmarks', {
                     method: 'POST',
-                    body: JSON.stringify({ question_id: q.question_id }),
-                  }).then(() => Alert.alert('Bookmarked!')).catch(() => {});
+                    body: JSON.stringify({ question_id: q.question_id, note }),
+                  }).catch(() => {});
+                });
+              } else {
+                api('/exam-prep/bookmarks', {
+                  method: 'POST',
+                  body: JSON.stringify({ question_id: q.question_id }),
+                }).then(() => Alert.alert('Bookmarked!')).catch(() => {});
+              }
             }}>
               <Bookmark size={20} color={theme.colors.brand} />
             </Pressable>

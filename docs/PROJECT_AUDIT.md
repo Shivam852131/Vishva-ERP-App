@@ -429,19 +429,26 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **FUNC-009** | ✅ Fixed | `App.tsx` registers `/__screenshots` only when `__DEV__` (and the `(student)/profile` five-tap easter egg only navigates there in dev), so the debug capture screen cannot ship in a release bundle | `tsc` 0; route registration is conditional |
 | **FUNC-013** | ✅ Fixed | The single trailing-slash path was a static-scan false positive (string concatenation `'/exam-prep/quizzes/' + id`); rewritten as `` `/exam-prep/quizzes/${id}/start` `` | grep for `quizzes/"` → 0; suites green |
 | **UI-002** | ✅ Fixed | `PageHeader` extended with `tone`, `gradient`, `backgroundColor`, `badge`, `rightAction`, `testID`, `onBack` and a `children` hero slot so it can reproduce every hand-rolled header; **71 screens migrated in place** (68 custom + 3 header-less). Exact titles, subtitles, `testID`s, gradients and back handlers preserved — visual no-op | `frontend/tests/page-header.test.ts` parses `SCREEN_INVENTORY.md` §3 and asserts all 77 `stack` rows render `PageHeader` (allowlist empty); `tsc` 0; 23/23 suites, 399/399 |
-| **UI-004/005/006** | ⏳ Pending | 3.2/3.3 — standardise `AsyncView`, then error + empty states everywhere | — |
+| **UI-004/005/006** | ✅ Fixed | `AsyncView` gained `loadingNode`/`emptyNode` slots so screens keep bespoke Skeletons and custom empty markup while moving under one wrapper. **All 81 data screens** now render loading + error + empty through it (was 23); 16 screens are documented exemptions (auth, forms with no mount fetch, camera capture, dev harness, P2P hook flows) listed with reasons in the gate test. Tab/section loaders were wrapped in place, never lifted | `frontend/tests/async-view.test.ts` (allowlist empty); `Load`/`Empty`/`Err` columns regenerated in `SCREEN_INVENTORY.md` §3: AsyncView 81, empty 71, error 86 |
 | **UI-001** | ⏳ Pending | 3.4 — extract hex literals into `theme` tokens (indigo kept) | — |
 | **UI-009** | ⏳ Pending | 3.5 — responsive helpers in the same pass | — |
 | **UI-008** | ⏳ Pending | 3.6 — dark mode documented, not implemented | — |
 
-**Phase 3 verification snapshot (after 3.1):**
+**Phase 3 verification snapshot (after 3.1 + 3.2/3.3):**
 
-| Check | After Phase 2 | After 3.1 |
-|---|---|---|
-| Frontend jest | 22/22 suites, 320/320 | **23/23 suites, 399/399** (gate test added) |
-| `tsc --noEmit` | 0 errors | **0 errors** |
-| `eslint .` | 7 errors (pre-existing), 3,689 warnings | **7 errors (same pre-existing set), 3,586 warnings** |
-| Stack screens on `PageHeader` | 6/77 | **77/77** |
+| Check | After Phase 2 | After 3.1 | After 3.2/3.3 |
+|---|---|---|---|
+| Frontend jest | 22/22 suites, 320/320 | 23/23 suites, 399/399 | **24/24 suites, 499/499** |
+| `tsc --noEmit` | 0 errors | 0 errors | **0 errors** |
+| `eslint .` | 7 errors (pre-existing), 3,689 warnings | 7 errors, 3,586 warnings | **3 errors (all in `tests/` or pre-existing), 3,548 warnings** |
+| Stack screens on `PageHeader` | 6/77 | 77/77 | 77/77 |
+| Screens on `AsyncView` | 23/81 data screens | 23/81 | **81/81** |
+
+Four of the seven pre-existing eslint errors were fixed as a side effect of 3.2: the three
+conditional `useMemo` calls in `(college_admin)/attendance.tsx` (the early-return that guarded
+them is gone) and the ternary expression statement in `exam-prep-practice.tsx`. The three that
+remain are unrelated to this work (one in `exam-prep-question-manager.tsx`, two `display-name`
+in role tests).
 
 ---
 

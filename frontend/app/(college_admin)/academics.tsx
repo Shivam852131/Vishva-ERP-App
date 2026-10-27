@@ -11,7 +11,7 @@ import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useRouter } from '@/src/navigation/router';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { ChipBtn, EmptyState, AsyncView, StatCard, Card, ProgressBar } from '@/src/ui';
+import { ChipBtn, AsyncView, StatCard, Card, ProgressBar } from '@/src/ui';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -35,7 +35,7 @@ export default function Academics() {
 
   const { data: coursesData, loading: coursesLoading, error: coursesError, refresh: refreshCourses } = useFetch<Course[]>('/courses');
   const { data: slotsData, loading: slotsLoading, error: slotsError, refresh: refreshSlots } = useFetch<TimetableSlot[]>('/timetable');
-  const { data: facultyData, loading: facultyLoading, refresh: refreshFaculty } = useFetch<any[]>('/admin/users?role=faculty');
+  const { data: facultyData, loading: facultyLoading, error: facultyError, refresh: refreshFaculty } = useFetch<any[]>('/admin/users?role=faculty');
   // `data` can legitimately be null (empty API body). Destructuring defaults only
   // cover undefined, so coerce before anything touches .length/.map.
   const courses: Course[] = useMemo(() => coursesData || [], [coursesData]);
@@ -313,9 +313,12 @@ export default function Academics() {
           </View>
         </View>
 
-        {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brandPrimary} />
-        ) : tab === 'courses' ? (
+        <AsyncView
+          loading={loading && (!coursesData || !slotsData || !facultyData)}
+          error={coursesError || slotsError || facultyError}
+          onRetry={reloadAll}
+        >
+          {tab === 'courses' ? (
           <>
             {/* Search */}
             <View style={styles.searchBox}>
@@ -333,7 +336,11 @@ export default function Academics() {
               contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 120 }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
             >
-              {filteredCourses.length === 0 && <EmptyState title="No courses" sub="Tap + to add your first course" />}
+              <AsyncView
+                empty={!loading && !coursesError && filteredCourses.length === 0}
+                emptyTitle="No courses"
+                emptySub="Tap + to add your first course"
+              >
               {filteredCourses.map(c => (
                 <Pressable
                   key={c.id}
@@ -359,6 +366,7 @@ export default function Academics() {
                   <ChevronRight color={theme.colors.muted} size={16} />
                 </Pressable>
               ))}
+              </AsyncView>
             </ScrollView>
           </>
         ) : tab === 'timetable' ? (
@@ -383,7 +391,11 @@ export default function Academics() {
               contentContainerStyle={{ padding: theme.spacing.lg, gap: 8, paddingBottom: 120 }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
             >
-              {daySlots.length === 0 && <EmptyState title={`No classes on ${day}`} sub="Tap + to schedule a class" />}
+              <AsyncView
+                empty={!loading && !slotsError && daySlots.length === 0}
+                emptyTitle={`No classes on ${day}`}
+                emptySub="Tap + to schedule a class"
+              >
               {daySlots.map(s => {
                 const course = courses.find(c => c.id === s.course_id);
                 const color = course?.color || COURSE_COLORS[0];
@@ -411,6 +423,7 @@ export default function Academics() {
                   </Pressable>
                 );
               })}
+              </AsyncView>
             </ScrollView>
           </>
         ) : (
@@ -420,6 +433,11 @@ export default function Academics() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
           >
             <SectionTitle title="Course Analytics" />
+            <AsyncView
+              empty={!loading && !coursesError && courseStats.length === 0}
+              emptyTitle="No course data"
+              emptySub="Add courses to see analytics"
+            >
             {courseStats.map(c => (
               <Card key={c.id} style={{ marginBottom: 8 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -441,7 +459,7 @@ export default function Academics() {
                 />
               </Card>
             ))}
-            {courseStats.length === 0 && <EmptyState title="No course data" sub="Add courses to see analytics" />}
+            </AsyncView>
 
             <SectionTitle title="Weekly Overview" />
             <Card>
@@ -461,7 +479,8 @@ export default function Academics() {
               ))}
             </Card>
           </ScrollView>
-        )}
+          )}
+        </AsyncView>
 
         <Pressable
           testID="academics-fab"

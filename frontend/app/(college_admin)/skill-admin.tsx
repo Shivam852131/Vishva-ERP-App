@@ -8,17 +8,17 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, BadgePill, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, ChipBtn, BadgePill, PageHeader } from '@/src/ui';
 
 const LEVEL_COLORS: Record<string, string> = {
   beginner: '#6B7280', intermediate: '#3B82F6', advanced: '#8B5CF6', expert: '#10B981',
 };
 
 export default function SkillAdmin() {
-  const { data: catalog = [], loading: catLoading, refresh: refreshCatalog } = useFetch<any[]>('/skills/catalog');
+  const { data: catalog = [], loading: catLoading, error: catalogError, refresh: refreshCatalog } = useFetch<any[]>('/skills/catalog');
   const [selectedStudentId, setSelectedStudentId] = useState('');
-  const { data: profile, refresh: refreshProfile } = useFetch<any>(selectedStudentId ? `/skills/profile?studentId=${selectedStudentId}` : '/skills/profile');
-  const { data: careerMatches = [] } = useFetch<any[]>('/skills/career-matches');
+  const { data: profile, loading: profileLoading, error: profileError, refresh: refreshProfile } = useFetch<any>(selectedStudentId ? `/skills/profile?studentId=${selectedStudentId}` : '/skills/profile');
+  const { data: careerMatches = [], loading: matchesLoading, error: matchesError, refresh: refreshMatches } = useFetch<any[]>('/skills/career-matches');
   const { data: users = [] } = useFetch<any[]>('/admin/users?role=student');
   const { mutate: endorseSkill } = useMutate();
   const { mutate: addCert } = useMutate();
@@ -199,12 +199,16 @@ export default function SkillAdmin() {
                 <Search size={16} color={theme.colors.muted} />
                 <TextInput value={searchQ} onChangeText={setSearchQ} placeholder="Search skills..." placeholderTextColor={theme.colors.muted} style={styles.searchInput} />
               </View>
-              {catLoading ? (
-                <ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />
-              ) : filteredCatalog.length === 0 ? (
-                <EmptyState title="No skills found" sub="Skills catalog is empty" />
-              ) : (
-                (filteredCatalog as any[]).map((c: any) => (
+              <AsyncView
+                loading={catLoading && filteredCatalog.length === 0}
+                error={catalogError}
+                onRetry={refreshCatalog}
+                empty={!catLoading && !catalogError && filteredCatalog.length === 0}
+                emptyTitle="No skills found"
+                emptySub="Skills catalog is empty"
+                loadingNode={<ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />}
+              >
+                {(filteredCatalog as any[]).map((c: any) => (
                   <Pressable key={c.skill_key} onPress={() => setSelected(c)}>
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -216,8 +220,8 @@ export default function SkillAdmin() {
                       </View>
                     </Card>
                   </Pressable>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -225,10 +229,15 @@ export default function SkillAdmin() {
           {tab === 'skills' && (
             <View style={{ padding: theme.spacing.lg }}>
               <SectionTitle title="Skill Entries" />
-              {skills.length === 0 ? (
-                <EmptyState title="No skills added" sub="Students add skills to their profiles" />
-              ) : (
-                skills.map((s: any) => {
+              <AsyncView
+                loading={profileLoading && skills.length === 0}
+                error={profileError}
+                onRetry={refreshProfile}
+                empty={!profileLoading && !profileError && skills.length === 0}
+                emptyTitle="No skills added"
+                emptySub="Students add skills to their profiles"
+              >
+                {skills.map((s: any) => {
                   const levelVariant = s.level === 'expert' ? 'success' : s.level === 'advanced' ? 'accent' : s.level === 'intermediate' ? 'info' : 'neutral';
                   return (
                     <Card key={s.skill_key} variant="elevated" style={{ marginBottom: 10 }}>
@@ -264,14 +273,19 @@ export default function SkillAdmin() {
                       <ProgressBar value={s.score} max={100} height={4} color={LEVEL_COLORS[s.level] || '#6B7280'} style={{ marginTop: 8 }} />
                     </Card>
                   );
-                })
-              )}
+                })}
+              </AsyncView>
 
               <SectionTitle title="Career Matches" />
-              {careerMatches.length === 0 ? (
-                <EmptyState title="No career matches" sub="Complete skill profiles to see matches" />
-              ) : (
-                (careerMatches as any[]).slice(0, 5).map((m: any) => (
+              <AsyncView
+                loading={matchesLoading && careerMatches.length === 0}
+                error={matchesError}
+                onRetry={refreshMatches}
+                empty={!matchesLoading && !matchesError && careerMatches.length === 0}
+                emptyTitle="No career matches"
+                emptySub="Complete skill profiles to see matches"
+              >
+                {(careerMatches as any[]).slice(0, 5).map((m: any) => (
                   <Card key={m.key} variant="elevated" style={{ marginBottom: 10 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <View style={{ flex: 1 }}>
@@ -287,8 +301,8 @@ export default function SkillAdmin() {
                     </View>
                     <ProgressBar value={m.match} max={100} height={4} color="#10B981" style={{ marginTop: 8 }} />
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -299,17 +313,22 @@ export default function SkillAdmin() {
                 <Plus size={16} color="#fff" />
                 <Text style={styles.addBtnTxt}>Add Certification</Text>
               </Pressable>
-              {certifications.length === 0 ? (
-                <EmptyState title="No certifications" sub="Add certifications to showcase achievements" />
-              ) : (
-                certifications.map((c: any) => (
+              <AsyncView
+                loading={profileLoading && certifications.length === 0}
+                error={profileError}
+                onRetry={refreshProfile}
+                empty={!profileLoading && !profileError && certifications.length === 0}
+                emptyTitle="No certifications"
+                emptySub="Add certifications to showcase achievements"
+              >
+                {certifications.map((c: any) => (
                   <Card key={c.id} style={{ marginBottom: 8 }}>
                     <Text style={styles.certTitle}>{c.title}</Text>
                     <Text style={styles.certMeta}>{c.issuer} · {new Date(c.issued_at).toLocaleDateString()}</Text>
                     {c.credential_id && <Text style={styles.certId}>ID: {c.credential_id}</Text>}
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -320,10 +339,15 @@ export default function SkillAdmin() {
                 <Plus size={16} color="#fff" />
                 <Text style={styles.addBtnTxt}>Add Project</Text>
               </Pressable>
-              {projects.length === 0 ? (
-                <EmptyState title="No projects" sub="Add projects to build your portfolio" />
-              ) : (
-                projects.map((p: any) => (
+              <AsyncView
+                loading={profileLoading && projects.length === 0}
+                error={profileError}
+                onRetry={refreshProfile}
+                empty={!profileLoading && !profileError && projects.length === 0}
+                emptyTitle="No projects"
+                emptySub="Add projects to build your portfolio"
+              >
+                {projects.map((p: any) => (
                   <Card key={p.id} style={{ marginBottom: 8 }}>
                     <Text style={styles.projectTitle}>{p.title}</Text>
                     <Text style={styles.projectDesc} numberOfLines={2}>{p.description}</Text>
@@ -335,8 +359,8 @@ export default function SkillAdmin() {
                       ))}
                     </View>
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -347,10 +371,15 @@ export default function SkillAdmin() {
                 <Award size={16} color="#fff" />
                 <Text style={styles.addBtnTxt}>Endorse Skill</Text>
               </Pressable>
-              {endorsements.length === 0 ? (
-                <EmptyState title="No endorsements" sub="Faculty endorsements appear here" />
-              ) : (
-                endorsements.map((e: any) => (
+              <AsyncView
+                loading={profileLoading && endorsements.length === 0}
+                error={profileError}
+                onRetry={refreshProfile}
+                empty={!profileLoading && !profileError && endorsements.length === 0}
+                emptyTitle="No endorsements"
+                emptySub="Faculty endorsements appear here"
+              >
+                {endorsements.map((e: any) => (
                   <Card key={e.id} style={{ marginBottom: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <View>
@@ -363,8 +392,8 @@ export default function SkillAdmin() {
                     </View>
                     {e.note && <Text style={styles.endorseNote}>{e.note}</Text>}
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
         </ScrollView>

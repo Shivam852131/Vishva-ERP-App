@@ -18,7 +18,7 @@ import {
 import { api } from '@/src/api';
 import type { ExamPrepAttemptPayload, ExamPrepResult } from '@/src/types';
 import { theme } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 function formatTime(seconds: number): string {
@@ -222,13 +222,34 @@ export default function ExamPrepAttemptScreen() {
     return () => sub?.remove?.();
   }, [attempt, result]);
 
-  // ── Loading ──
-  if (loading) {
+  // ── Loading / failed load ──
+  // One AsyncView covers both states: the bespoke spinner while the attempt
+  // loads, and the bespoke "could not be loaded" escape hatch when it never
+  // arrives — bad id, deleted quiz, or a fetch that failed (that fetch error
+  // is surfaced by the Alert in the loader above). AsyncView's `error` slot
+  // renders fixed copy, so the custom screen rides the loading slot to keep
+  // its exact wording and its "Go back" action.
+  if (loading || (!attempt && !result)) {
     return (
-      <SafeAreaView style={styles.loading}>
-        <ActivityIndicator size="large" color={theme.colors.brand} />
-        <Text style={styles.loadingText}>Loading quiz…</Text>
-      </SafeAreaView>
+      <AsyncView
+        loading
+        loadingNode={
+          loading ? (
+            <SafeAreaView style={styles.loading}>
+              <ActivityIndicator size="large" color={theme.colors.brand} />
+              <Text style={styles.loadingText}>Loading quiz…</Text>
+            </SafeAreaView>
+          ) : (
+            <SafeAreaView style={styles.loading} edges={['top']}>
+              <AlertTriangle size={40} color={theme.colors.textSecondary} />
+              <Text style={styles.loadingText}>This quiz could not be loaded.</Text>
+              <Pressable style={styles.retryBtn} onPress={() => router.back()}>
+                <Text style={styles.retryBtnText}>Go back</Text>
+              </Pressable>
+            </SafeAreaView>
+          )
+        }
+      />
     );
   }
 
@@ -320,21 +341,10 @@ export default function ExamPrepAttemptScreen() {
     );
   }
 
-  // Reached when the attempt could not be loaded — bad id, quiz deleted, or
-  // the fetch failed. A bare `return null` leaves a blank screen with no
-  // escape on platforms where the error Alert is unavailable.
-  if (!attempt) {
-    return (
-      <SafeAreaView style={styles.loading} edges={['top']}>
-        <AlertTriangle size={40} color={theme.colors.textSecondary} />
-        <Text style={styles.loadingText}>This quiz could not be loaded.</Text>
-        <Pressable style={styles.retryBtn} onPress={() => router.back()}>
-          <Text style={styles.retryBtnText}>Go back</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
-
+  // Reached when the attempt could not be loaded — handled by the AsyncView
+  // above (bad id, quiz deleted, or the fetch failed). The guard is unreachable
+  // at runtime; it only narrows `attempt` for TypeScript past the result screen.
+  if (!attempt) return null;
   const q = attempt.questions[currentIndex];
   const answeredCount = Object.keys(answers).length;
   const total = attempt.questions.length;

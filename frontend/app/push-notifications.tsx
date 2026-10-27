@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Animated, Switch, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Animated, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, PageHeader, AsyncView } from '@/src/ui';
 import { useFetch } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
@@ -30,7 +30,7 @@ const QUICK_SETTINGS = [
 ];
 
 export default function PushNotifications() {
-  const { data: pushHistory, loading } = useFetch<any[]>('/notifications');
+  const { data: pushHistory, loading, error, refresh } = useFetch<any[]>('/notifications');
   const [categories, setCategories] = useState(PUSH_CATEGORIES);
   const [globalEnabled, setGlobalEnabled] = useState(true);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -132,15 +132,19 @@ export default function PushNotifications() {
             })}
 
             <SectionTitle>Recent Push Notifications</SectionTitle>
-            {loading ? (
-              <ActivityIndicator size="small" color={theme.colors.brand} style={{ marginTop: 20 }} />
-            ) : !pushHistory || pushHistory.length === 0 ? (
-              <View style={{ alignItems: 'center', marginTop: 20, gap: 8 }}>
-                <Bell size={32} color={theme.colors.muted} />
-                <Text style={{ fontSize: 14, color: theme.colors.muted, fontWeight: '600' }}>No push notifications sent yet</Text>
-              </View>
-            ) : (
-              pushHistory.map((p: any) => (
+            <AsyncView
+              loading={loading && !pushHistory}
+              error={error}
+              onRetry={refresh}
+              empty={!loading && !error && (!pushHistory || pushHistory.length === 0)}
+              emptyNode={
+                <View style={{ alignItems: 'center', marginTop: 20, gap: 8 }}>
+                  <Bell size={32} color={theme.colors.muted} />
+                  <Text style={{ fontSize: 14, color: theme.colors.muted, fontWeight: '600' }}>No push notifications sent yet</Text>
+                </View>
+              }
+            >
+              {(pushHistory || []).map((p: any) => (
                 <Card key={p.id} style={{ padding: 12, gap: 6 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={[styles.notifDot, p.read && { backgroundColor: theme.colors.muted }]} />
@@ -150,8 +154,8 @@ export default function PushNotifications() {
                     </View>
                   </View>
                 </Card>
-              ))
-            )}
+              ))}
+            </AsyncView>
           </ScrollView>
         </SafeAreaView>
       </Animated.View>

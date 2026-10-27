@@ -11,7 +11,7 @@ import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { theme } from '@/src/theme';
-import { StatCard, Card, SectionTitle, ProgressBar, EmptyState, BadgePill, PageHeader } from '@/src/ui';
+import { StatCard, Card, SectionTitle, ProgressBar, AsyncView, BadgePill, PageHeader } from '@/src/ui';
 
 type Receipt = {
   id: string; type: string; amount: number; currency: string;
@@ -31,8 +31,8 @@ export default function PaymentsScreen() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'college_admin' || user?.role === 'super_admin';
   const [tab, setTab] = useState<'overview' | 'receipts' | 'fees' | 'settings'>('overview');
-  const { data: receipts, refresh: refreshReceipts } = useFetch<Receipt[]>('/fees/receipts');
-  const { data: fees, refresh: refreshF } = useFetch<Fee[]>(isAdmin ? '/fees/all' : null);
+  const { data: receipts, loading: receiptsLoading, error: receiptsError, refresh: refreshReceipts } = useFetch<Receipt[]>('/fees/receipts');
+  const { data: fees, loading: feesLoading, error: feesError, refresh: refreshF } = useFetch<Fee[]>(isAdmin ? '/fees/all' : null);
   const { data: dash } = useFetch<any>('/dashboard/admin');
   const { data: users = [] } = useFetch<any[]>('/admin/users');
   const { mutate } = useMutate();
@@ -189,6 +189,12 @@ export default function PaymentsScreen() {
           })}
         </View>
 
+        <AsyncView
+          loading={(receiptsLoading && !receipts) || (feesLoading && !fees)}
+          error={receiptsError || feesError}
+          onRetry={onRefresh}
+        >
+        <>
         {/* Overview Tab */}
         {tab === 'overview' && (
           <View style={{ padding: theme.spacing.lg }}>
@@ -244,6 +250,11 @@ export default function PaymentsScreen() {
             </View>
 
             <SectionTitle title="Recent Transactions" />
+            <AsyncView
+              empty={!receiptsLoading && !receiptsError && (!receipts || receipts.length === 0)}
+              emptyTitle="No transactions"
+              emptySub="Payment history will appear here"
+            >
             {(receipts || []).slice(0, 5).map((r) => (
               <Card key={r.id} style={{ marginBottom: 8 }}>
                 <View style={styles.receiptRow}>
@@ -256,13 +267,18 @@ export default function PaymentsScreen() {
                 </View>
               </Card>
             ))}
-            {(!receipts || receipts.length === 0) && <EmptyState title="No transactions" sub="Payment history will appear here" />}
+            </AsyncView>
           </View>
         )}
 
         {/* Receipts Tab */}
         {tab === 'receipts' && (
           <View style={{ padding: theme.spacing.lg }}>
+            <AsyncView
+              empty={!receiptsLoading && !receiptsError && (!receipts || receipts.length === 0)}
+              emptyTitle="No receipts"
+              emptySub="Payment receipts will appear here"
+            >
             {(receipts || []).map((r) => {
               const isPaid = r.status === 'paid';
               return (
@@ -290,7 +306,7 @@ export default function PaymentsScreen() {
                 </Card>
               );
             })}
-            {(!receipts || receipts.length === 0) && <EmptyState title="No receipts" sub="Payment receipts will appear here" />}
+            </AsyncView>
           </View>
         )}
 
@@ -333,6 +349,11 @@ export default function PaymentsScreen() {
               ))}
             </View>
 
+            <AsyncView
+              empty={!feesLoading && !feesError && filteredFees.length === 0}
+              emptyTitle="No fee records"
+              emptySub="Create fee records for students"
+            >
             {filteredFees.map((f: any) => {
               const isPaid = f.status === 'paid';
               return (
@@ -369,9 +390,11 @@ export default function PaymentsScreen() {
                 </Card>
               );
             })}
-            {filteredFees.length === 0 && <EmptyState title="No fee records" sub="Create fee records for students" />}
+            </AsyncView>
           </View>
         )}
+        </>
+        </AsyncView>
       </ScrollView>
 
       {/* Create Fee Modal */}

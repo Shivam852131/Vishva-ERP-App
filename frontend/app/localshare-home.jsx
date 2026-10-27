@@ -12,7 +12,7 @@ import {
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { EmptyState, Button, GradientButton, PageHeader } from '@/src/ui';
+import { AsyncView, Button, GradientButton, PageHeader } from '@/src/ui';
 import { useLocalShare } from '@/src/localshare/hooks/useLocalShare';
 import { formatFileSize } from '@/src/localshare/utils/fileChunker';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
@@ -20,7 +20,7 @@ import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
 export default function LocalShareHome() {
   const { user } = useAuth();
   const isTeacher = ['faculty', 'college_admin', 'super_admin'].includes(user?.role);
-  const { sessions, loading, fetchSessions, deleteSession } = useLocalShare();
+  const { sessions, loading, error, fetchSessions, deleteSession } = useLocalShare();
   const [filter, setFilter] = useState('all');
   const [showJoin, setShowJoin] = useState(false);
   const [joinCode, setJoinCode] = useState('');
@@ -54,6 +54,10 @@ export default function LocalShareHome() {
     if (filter === 'ended') return s.status === 'ended';
     return true;
   }) || [];
+
+  // useLocalShare's `error` is sticky (fetchSessions never clears it), so only
+  // surface it when there is no session list to show alongside it.
+  const listError = !sessions || sessions.length === 0 ? error : null;
 
   return (
     <ErrorBoundary>
@@ -114,20 +118,23 @@ export default function LocalShareHome() {
             contentContainerStyle={styles.scrollContent}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
           >
-            {loading && !sessions ? (
-              <View style={styles.skeletons}>
-                {[1, 2, 3].map(i => (
-                  <View key={i} style={styles.skeletonCard} />
-                ))}
-              </View>
-            ) : filtered.length === 0 ? (
-              <EmptyState
-                title="No sessions"
-                sub="Create a session to share files with students"
-                icon={<Share size={48} color={theme.colors.muted} />}
-              />
-            ) : (
-              filtered.map(s => (
+            <AsyncView
+              loading={loading && (!sessions || sessions.length === 0)}
+              error={listError}
+              onRetry={refresh}
+              empty={!loading && !listError && filtered.length === 0}
+              emptyTitle="No sessions"
+              emptySub="Create a session to share files with students"
+              emptyIcon={<Share size={48} color={theme.colors.muted} />}
+              loadingNode={
+                <View style={styles.skeletons}>
+                  {[1, 2, 3].map(i => (
+                    <View key={i} style={styles.skeletonCard} />
+                  ))}
+                </View>
+              }
+            >
+              {filtered.map(s => (
                 <Pressable
                   key={s.id}
                   style={styles.card}
@@ -158,8 +165,8 @@ export default function LocalShareHome() {
                     </Pressable>
                   )}
                 </Pressable>
-              ))
-            )}
+              ))}
+            </AsyncView>
           </ScrollView>
         </View>
 

@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput, RefreshControl } from 'react-native';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from '@/src/navigation/router';
@@ -15,15 +15,15 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { AdminDashboardData, Announcement } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { StatCard, Card, SectionTitle, GradientButton, EmptyState, DashboardSkeleton, ProgressBar, ProgressRing } from '@/src/ui';
+import { StatCard, Card, SectionTitle, GradientButton, EmptyState, DashboardSkeleton, ProgressBar, ProgressRing, AsyncView } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
 export default function AdminDashboard() {
   const router = useRouter();
   const { user } = useAuth();
-  const { data: dash, loading: dashLoading, refresh: refreshDash } = useFetch<AdminDashboardData>('/dashboard/admin');
-  const { data: analyticsRaw, loading: anaLoading, refresh: refreshAna } = useFetch<any>('/analytics/admin');
-  const { data: announcementsRaw, loading: annLoading, refresh: refreshAnn } = useFetch<Announcement[]>('/announcements');
+  const { data: dash, loading: dashLoading, error: dashError, refresh: refreshDash } = useFetch<AdminDashboardData>('/dashboard/admin');
+  const { data: analyticsRaw, loading: anaLoading, error: anaError, refresh: refreshAna } = useFetch<any>('/analytics/admin');
+  const { data: announcementsRaw, loading: annLoading, error: annError, refresh: refreshAnn } = useFetch<Announcement[]>('/announcements');
   const { data: subscription, loading: subLoading, refresh: refreshSub } = useFetch<any>('/subscription/current');
   const { data: notificationsRaw } = useFetch<any[]>('/notifications');
   const { data: attendanceDataRaw } = useFetch<any>('/attendance/daily');
@@ -108,11 +108,24 @@ export default function AdminDashboard() {
     }
   };
 
-  if (loading) {
+  const fullScreenError = dashError || anaError;
+  const retryAll = () => {
+    refreshDash();
+    refreshAna();
+  };
+
+  if ((loading && !dash) || fullScreenError) {
     return (
-      <View style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-        <DashboardSkeleton />
-      </View>
+      <AsyncView
+        loading={loading && !dash}
+        error={fullScreenError}
+        onRetry={retryAll}
+        loadingNode={
+          <View style={{ flex: 1, backgroundColor: theme.colors.surface }}>
+            <DashboardSkeleton />
+          </View>
+        }
+      />
     );
   }
 
@@ -349,12 +362,15 @@ export default function AdminDashboard() {
           {/* Recent Announcements */}
           <SectionTitle title="Recent Announcements" actionLabel="View all" action={() => {}} />
           <View style={{ paddingHorizontal: theme.spacing.lg }}>
-            {annLoading ? (
-              <ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />
-            ) : announcements.length === 0 ? (
-              <EmptyState title="No announcements" sub="Create one to notify everyone on campus" />
-            ) : (
-              announcements.slice(0, 3).map(a => (
+            <AsyncView
+              loading={annLoading && !announcementsRaw}
+              error={annError}
+              onRetry={refreshAnn}
+              empty={!annLoading && !annError && announcements.length === 0}
+              emptyTitle="No announcements"
+              emptySub="Create one to notify everyone on campus"
+            >
+              {announcements.slice(0, 3).map(a => (
                 <Card key={a.id} style={{ marginBottom: 10 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <View style={{ flex: 1 }}>
@@ -372,8 +388,8 @@ export default function AdminDashboard() {
                     </Pressable>
                   </View>
                 </Card>
-              ))
-            )}
+              ))}
+            </AsyncView>
           </View>
 
           {/* System Health */}

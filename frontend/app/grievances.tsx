@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, ActivityIndicator, Modal, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Modal, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Plus, X, CheckCircle2, Clock, AlertTriangle } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Grievance } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, EmptyState, Badge, GradientButton, PageHeader } from '@/src/ui';
+import { Card, AsyncView, Badge, GradientButton, PageHeader } from '@/src/ui';
 
 const CATEGORIES = ['academic', 'hostel', 'transport', 'library', 'other'];
 
 export default function Grievances() {
-  const { data: grievances, loading, refresh } = useFetch<Grievance[]>('/grievances');
+  const { data: grievances, loading, error, refresh } = useFetch<Grievance[]>('/grievances');
   const { mutate: submitGrievance, loading: submitting } = useMutate();
   const [showForm, setShowForm] = useState(false);
   const [category, setCategory] = useState('academic');
@@ -81,14 +81,18 @@ export default function Grievances() {
           }
         />
 
-        {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brandPrimary} />
-        ) : (
+        <AsyncView
+          loading={loading && !grievances}
+          error={error}
+          onRetry={refresh}
+          empty={!loading && !error && itemsSafe.length === 0}
+          emptyTitle="No grievances"
+          emptySub="Raise a complaint or request — it will be handled by the admin"
+        >
           <ScrollView
             contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 100 }}
             refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
           >
-            {itemsSafe.length === 0 && <EmptyState title="No grievances" sub="Raise a complaint or request — it will be handled by the admin" />}
             {itemsSafe.map(g => (
               <Card key={g.id} style={{ marginBottom: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -113,7 +117,7 @@ export default function Grievances() {
               </Card>
             ))}
           </ScrollView>
-        )}
+        </AsyncView>
 
         <Modal visible={showForm} transparent animationType="slide" onRequestClose={() => setShowForm(false)}>
           <View style={styles.backdrop}>

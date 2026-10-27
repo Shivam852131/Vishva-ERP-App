@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, GradientButton, PageHeader, AsyncView } from '@/src/ui';
 import { router } from '@/src/navigation/router';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
@@ -27,7 +27,7 @@ export default function ComplaintManagement() {
   const [newComplaint, setNewComplaint] = useState({ title: '', category: 'maintenance', priority: 'medium', description: '' });
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
-  const { data: complaints, loading, refresh, setData } = useFetch<any[]>('/grievances');
+  const { data: complaints, loading, error, refresh, setData } = useFetch<any[]>('/grievances');
   const { mutate } = useMutate('/grievances');
 
   const stats = useMemo(() => {
@@ -112,13 +112,19 @@ export default function ComplaintManagement() {
                   ))}
                 </ScrollView>
 
-                {filteredComplaints.length === 0 ? (
-                  <Card style={{ padding: 40, alignItems: 'center' }}>
-                    <AlertTriangle size={32} color={theme.colors.muted} />
-                    <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No complaints filed yet</Text>
-                  </Card>
-                ) : (
-                  filteredComplaints.map((c: any) => {
+                <AsyncView
+                  loading={loading && !complaints}
+                  error={error}
+                  onRetry={refresh}
+                  empty={!loading && !error && filteredComplaints.length === 0}
+                  emptyNode={
+                    <Card style={{ padding: 40, alignItems: 'center' }}>
+                      <AlertTriangle size={32} color={theme.colors.muted} />
+                      <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No complaints filed yet</Text>
+                    </Card>
+                  }
+                >
+                  {filteredComplaints.map((c: any) => {
                     const cat = CATEGORIES.find(ct => ct.key === c.category);
                     const Icon = cat?.icon || AlertTriangle;
                     return (
@@ -145,8 +151,8 @@ export default function ComplaintManagement() {
                         </Card>
                       </Pressable>
                     );
-                  })
-                )}
+                  })}
+                </AsyncView>
               </>
             )}
 

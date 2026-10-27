@@ -104,8 +104,8 @@ Verification numbers: `PROJECT_AUDIT.md` §2.1, `SECURITY_AUDIT.md` §2.1, `TECH
 | # | ID(s) | Task | Depends on | Verification |
 |---|---|---|---|---|
 | 3.1 | UI-002 | Make `PageHeader` the only header for stack screens (title, `onBack`, right slot) | 2.18 | **✅ done (Phase 3)** — static test: all 77 stack screens use `PageHeader` |
-| 3.2 | UI-004 | Standardise on `AsyncView` (loading + error + empty in one wrapper) | — | 0 screens with a bare `ActivityIndicator`; 0 with none |
-| 3.3 | UI-005, UI-006 | Error + empty states everywhere (delivered by 3.2) | 3.2 | 110/110 have both |
+| 3.2 | UI-004 | Standardise on `AsyncView` (loading + error + empty in one wrapper) | — | **✅ done (Phase 3)** — 0 screens with a bare fetch spinner; 0 with none (16 documented exemptions) |
+| 3.3 | UI-005, UI-006 | Error + empty states everywhere (delivered by 3.2) | 3.2 | **✅ done (Phase 3)** — error 86/97, empty 71/97; the rest are single-object payloads / non-fetch screens (documented) |
 | 3.4 | UI-001 | Extract colour literals into `theme` tokens, screen by screen; **keep indigo `#4F46E5`** | 3.1 | Per-screen `theme.` refs > 0; hex count down ≥50% |
 | 3.5 | UI-009 | Responsive helpers in the same pass as 3.4 | 3.4 | ≥80% of screens use a responsive helper |
 | 3.6 | UI-008 | **Dark mode: documentation only.** Record the required work (ThemeContext, token indirection, persistence, per-screen verification). **Do not implement.** | 3.4 | Design doc section exists; no runtime change |
@@ -122,8 +122,8 @@ that are about to be restructured.
 | 3.7 `FUNC-009` | ✅ | `App.tsx` registers `/__screenshots` only when `__DEV__`; the profile tap-through is gated the same way, so the debug route never ships in a release bundle. |
 | 3.8 `FUNC-013` | ✅ | The one trailing-slash path was a static-scan false positive (`'/exam-prep/quizzes/' + id`); rewritten as `` `/exam-prep/quizzes/${id}/start` `` so no literal ends in `/`. |
 | 3.1 `UI-002` | ✅ | `PageHeader` extended (`tone`, `gradient`, `backgroundColor`, `badge`, `rightAction`, `testID`, `onBack`, `children` hero slot) so it can reproduce every hand-rolled header; **71 screens migrated in place** (68 custom + 3 header-less). Titles, subtitles, `testID`s, gradients and back handlers preserved character-for-character. Gate: `frontend/tests/page-header.test.ts` (PENDING allowlist now empty). |
-| 3.2 / 3.3 | ⏳ next | `AsyncView` + error/empty states |
-| 3.4 / 3.5 | ⏳ | theme tokens + responsive helpers |
+| 3.2 / 3.3 | ✅ | `AsyncView` extended with `loadingNode`/`emptyNode` so screens keep bespoke skeletons and custom empty markup; **58 screens migrated** (81 of 81 data screens now use it, was 23). Tab/section loaders wrapped in place, never lifted; previously ignored fetch errors now surface with Retry. 16 screens are documented exemptions (auth, no-mount-fetch forms, camera capture, dev harness, P2P hook flows) in `frontend/tests/async-view.test.ts`. |
+| 3.4 / 3.5 | ⏳ next | theme tokens + responsive helpers |
 | 3.6 | ⏳ | dark-mode doc only |
 
 ---

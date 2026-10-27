@@ -40,7 +40,7 @@ import {
   Bookmark,
 } from 'lucide-react-native';
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
-import { EmptyState, Card, PageHeader } from '@/src/ui';
+import { AsyncView, EmptyState, Card, PageHeader } from '@/src/ui';
 
 const DEPARTMENTS = [
   'All',
@@ -108,9 +108,9 @@ export default function LibraryScreen() {
 
   // API Data
   const { data: stats, refresh: refreshStats } = useFetch<LibraryStats>(isAdmin ? '/library/stats' : null);
-  const { data: books, loading: booksLoading, refresh: refreshBooks } = useFetch<LibraryBook[]>('/library/books');
-  const { data: myIssues, loading: myIssuesLoading, refresh: refreshMyIssues } = useFetch<BookIssue[]>('/library/my-issues');
-  const { data: allIssues, loading: allIssuesLoading, refresh: refreshAllIssues } = useFetch<BookIssue[]>(isAdmin ? '/library/all-issues' : null);
+  const { data: books, loading: booksLoading, error: booksError, refresh: refreshBooks } = useFetch<LibraryBook[]>('/library/books');
+  const { data: myIssues, loading: myIssuesLoading, error: myIssuesError, refresh: refreshMyIssues } = useFetch<BookIssue[]>('/library/my-issues');
+  const { data: allIssues, loading: allIssuesLoading, error: allIssuesError, refresh: refreshAllIssues } = useFetch<BookIssue[]>(isAdmin ? '/library/all-issues' : null);
   const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/parent/dashboard' : null);
 
   const { mutate: saveBookApi, loading: savingBook } = useMutate<any>();
@@ -618,15 +618,15 @@ export default function LibraryScreen() {
               )}
 
               {/* Catalog Book List */}
-              {booksLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : filteredBooks.length === 0 ? (
-                <EmptyState
-                  icon={<BookOpen size={48} color={theme.colors.muted} />}
-                  title={search ? 'No Matching Books' : 'Catalog Empty'}
-                  sub="Try adjusting your department filter or search keywords."
-                />
-              ) : (
+              <AsyncView
+                loading={booksLoading && !books}
+                error={booksError}
+                onRetry={refreshBooks}
+                empty={!booksLoading && !booksError && filteredBooks.length === 0}
+                emptyTitle={search ? 'No Matching Books' : 'Catalog Empty'}
+                emptySub="Try adjusting your department filter or search keywords."
+                emptyIcon={<BookOpen size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.bookList}>
                   {filteredBooks.map((book, idx) => {
                     const isAvailable = (book.available || 0) > 0;
@@ -731,7 +731,7 @@ export default function LibraryScreen() {
                     );
                   })}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 
@@ -760,15 +760,15 @@ export default function LibraryScreen() {
                 </Pressable>
               </View>
 
-              {allIssuesLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : activeAllIssues.length === 0 ? (
-                <EmptyState
-                  icon={<CheckCircle2 size={48} color={theme.colors.muted} />}
-                  title="All Books Accounted For"
-                  sub="There are no books currently on loan."
-                />
-              ) : (
+              <AsyncView
+                loading={allIssuesLoading && !allIssues}
+                error={allIssuesError}
+                onRetry={refreshAllIssues}
+                empty={!allIssuesLoading && !allIssuesError && activeAllIssues.length === 0}
+                emptyTitle="All Books Accounted For"
+                emptySub="There are no books currently on loan."
+                emptyIcon={<CheckCircle2 size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.issueList}>
                   {activeAllIssues.map((issue) => {
                     const days = daysUntil(issue.dueDate);
@@ -816,7 +816,7 @@ export default function LibraryScreen() {
                     );
                   })}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 
@@ -906,15 +906,15 @@ export default function LibraryScreen() {
                 </Text>
               </View>
 
-              {myIssuesLoading ? (
-                <ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginVertical: 32 }} />
-              ) : activeMyIssues.length === 0 ? (
-                <EmptyState
-                  icon={<BookOpen size={48} color={theme.colors.muted} />}
-                  title="No Active Loans"
-                  sub="Explore the book catalog and reserve titles for your coursework."
-                />
-              ) : (
+              <AsyncView
+                loading={myIssuesLoading && !myIssues}
+                error={myIssuesError}
+                onRetry={refreshMyIssues}
+                empty={!myIssuesLoading && !myIssuesError && activeMyIssues.length === 0}
+                emptyTitle="No Active Loans"
+                emptySub="Explore the book catalog and reserve titles for your coursework."
+                emptyIcon={<BookOpen size={48} color={theme.colors.muted} />}
+              >
                 <View style={styles.issueList}>
                   {activeMyIssues.map((issue) => {
                     const dDate = issue.dueDate || (issue as any).due_date;
@@ -962,7 +962,7 @@ export default function LibraryScreen() {
                     );
                   })}
                 </View>
-              )}
+              </AsyncView>
             </View>
           )}
 

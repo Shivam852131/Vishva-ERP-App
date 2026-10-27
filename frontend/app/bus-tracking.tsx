@@ -8,7 +8,7 @@ import { theme } from '@/src/theme';
 import { useFetch } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import type { TransportRoute } from '@/src/types';
-import { PageHeader } from '@/src/ui';
+import { PageHeader, AsyncView } from '@/src/ui';
 import {
   Bus, Clock, User, Phone,
   Signal, ChevronDown, ChevronUp,
@@ -39,7 +39,7 @@ export default function BusTracking() {
   const [tab, setTab] = useState<'live' | 'schedule'>('live');
   const [refreshing, setRefreshing] = useState(false);
 
-  const { data: routes, loading, refresh } = useFetch<TransportRoute[]>('/transport/routes');
+  const { data: routes, loading, error, refresh } = useFetch<TransportRoute[]>('/transport/routes');
 
   const routesSafe = routes || [];
 
@@ -101,18 +101,26 @@ export default function BusTracking() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
           showsVerticalScrollIndicator={false}
         >
-          {loading && !refreshing ? (
-            <View style={styles.loadingWrap}>
-              <ActivityIndicator color={theme.colors.brandPrimary} size="large" />
-              <Text style={styles.loadingTxt}>Loading routes...</Text>
-            </View>
-          ) : routesSafe.length === 0 ? (
-            <View style={styles.emptyWrap}>
-              <View style={styles.emptyIconWrap}><Bus size={40} color={theme.colors.muted} /></View>
-              <Text style={styles.emptyTitle}>No Routes Available</Text>
-              <Text style={styles.emptySub}>Transport routes will appear here once configured</Text>
-            </View>
-          ) : tab === 'live' ? (
+          <AsyncView
+            loading={loading && !routes}
+            error={error}
+            onRetry={refresh}
+            empty={!loading && !error && routesSafe.length === 0}
+            loadingNode={
+              <View style={styles.loadingWrap}>
+                <ActivityIndicator color={theme.colors.brandPrimary} size="large" />
+                <Text style={styles.loadingTxt}>Loading routes...</Text>
+              </View>
+            }
+            emptyNode={
+              <View style={styles.emptyWrap}>
+                <View style={styles.emptyIconWrap}><Bus size={40} color={theme.colors.muted} /></View>
+                <Text style={styles.emptyTitle}>No Routes Available</Text>
+                <Text style={styles.emptySub}>Transport routes will appear here once configured</Text>
+              </View>
+            }
+          >
+            {tab === 'live' ? (
             <>
               {routesSafe.map((route, idx) => {
                 const isSelected = selectedRoute === route.id;
@@ -235,7 +243,8 @@ export default function BusTracking() {
                 </Animated.View>
               ))}
             </>
-          )}
+            )}
+          </AsyncView>
 
           <View style={{ height: 32 }} />
         </ScrollView>

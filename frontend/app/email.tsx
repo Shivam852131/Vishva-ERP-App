@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Animated, TextInput, Switch, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Animated, TextInput, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, GradientButton, PageHeader, AsyncView } from '@/src/ui';
 import { useFetch } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
@@ -31,7 +31,7 @@ const EMAIL_CATEGORIES: Record<string, { color: string; label: string }> = {
 };
 
 export default function EmailIntegration() {
-  const { data: emails, loading } = useFetch<any[]>('/notifications');
+  const { data: emails, loading, error, refresh } = useFetch<any[]>('/notifications');
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
@@ -175,15 +175,19 @@ export default function EmailIntegration() {
           </ScrollView>
 
           <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}>
-            {loading ? (
-              <ActivityIndicator size="small" color={theme.colors.brand} style={{ marginTop: 40 }} />
-            ) : filteredEmails.length === 0 ? (
-              <View style={{ alignItems: 'center', marginTop: 40, gap: 8 }}>
-                <Mail size={32} color={theme.colors.muted} />
-                <Text style={{ fontSize: 14, color: theme.colors.muted, fontWeight: '600' }}>No emails yet</Text>
-              </View>
-            ) : (
-              filteredEmails.map(email => {
+            <AsyncView
+              loading={loading && !emails}
+              error={error}
+              onRetry={refresh}
+              empty={!loading && !error && filteredEmails.length === 0}
+              emptyNode={
+                <View style={{ alignItems: 'center', marginTop: 40, gap: 8 }}>
+                  <Mail size={32} color={theme.colors.muted} />
+                  <Text style={{ fontSize: 14, color: theme.colors.muted, fontWeight: '600' }}>No emails yet</Text>
+                </View>
+              }
+            >
+              {filteredEmails.map(email => {
               const cat = EMAIL_CATEGORIES[email.category] || { color: '#64748B', label: 'Other' };
               return (
                 <Pressable key={email.id} onPress={() => markRead(email.id)}>
@@ -213,7 +217,8 @@ export default function EmailIntegration() {
                   </Card>
                 </Pressable>
               );
-            }))}
+            })}
+            </AsyncView>
 
             <SectionTitle>Email Preferences</SectionTitle>
             <Card style={{ padding: 16, gap: 10 }}>

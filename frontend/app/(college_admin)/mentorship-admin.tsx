@@ -9,16 +9,16 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, PageHeader } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, ChipBtn, PageHeader } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
   pending: '#F59E0B', active: '#10B981', completed: '#3B82F6', cancelled: '#EF4444',
 };
 
 export default function MentorshipAdmin() {
-  const { data: mentors = [], loading: mentorsLoading, refresh: refreshMentors } = useFetch<any[]>('/mentorship/mentors');
-  const { data: connections = [], refresh: refreshConn } = useFetch<any[]>('/mentorship/connections');
-  const { data: sessions = [], refresh: refreshSessions } = useFetch<any[]>('/mentorship/sessions');
+  const { data: mentors = [], loading: mentorsLoading, error: mentorsError, refresh: refreshMentors } = useFetch<any[]>('/mentorship/mentors');
+  const { data: connections = [], loading: connLoading, error: connError, refresh: refreshConn } = useFetch<any[]>('/mentorship/connections');
+  const { data: sessions = [], loading: sessionsLoading, error: sessionsError, refresh: refreshSessions } = useFetch<any[]>('/mentorship/sessions');
   const { data: goals = [], refresh: refreshGoals } = useFetch<any[]>('/mentorship/goals');
   const { data: overview } = useFetch<any>('/mentorship/overview');
   const { mutate: acceptConn } = useMutate();
@@ -219,12 +219,16 @@ export default function MentorshipAdmin() {
           {/* Mentors Tab */}
           {tab === 'mentors' && (
             <View style={{ padding: theme.spacing.lg }}>
-              {mentorsLoading ? (
-                <ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />
-              ) : mentors.length === 0 ? (
-                <EmptyState title="No mentors" sub="Mentors will appear here" />
-              ) : (
-                (mentors as any[]).map((m: any) => (
+              <AsyncView
+                loading={mentorsLoading && mentors.length === 0}
+                error={mentorsError}
+                onRetry={refreshMentors}
+                empty={!mentorsLoading && !mentorsError && mentors.length === 0}
+                emptyTitle="No mentors"
+                emptySub="Mentors will appear here"
+                loadingNode={<ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />}
+              >
+                {(mentors as any[]).map((m: any) => (
                   <Pressable key={m.id} onPress={() => setSelected(m)}>
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -257,8 +261,8 @@ export default function MentorshipAdmin() {
                       </View>
                     </Card>
                   </Pressable>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
@@ -270,10 +274,15 @@ export default function MentorshipAdmin() {
                   <ChipBtn key={f} label={f.charAt(0).toUpperCase() + f.slice(1)} active={filter === f} onPress={() => setFilter(f)} />
                 ))}
               </ScrollView>
-              {filteredConnections.length === 0 ? (
-                <EmptyState title="No connections" sub="Connections will appear here" />
-              ) : (
-                (filteredConnections as any[]).map((c: any) => (
+              <AsyncView
+                loading={connLoading && filteredConnections.length === 0}
+                error={connError}
+                onRetry={refreshConn}
+                empty={!connLoading && !connError && filteredConnections.length === 0}
+                emptyTitle="No connections"
+                emptySub="Connections will appear here"
+              >
+                {(filteredConnections as any[]).map((c: any) => (
                   <Card key={c.id} style={{ marginBottom: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <View style={{ flex: 1 }}>
@@ -301,18 +310,23 @@ export default function MentorshipAdmin() {
                       </View>
                     </View>
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
 
           {/* Sessions Tab */}
           {tab === 'sessions' && (
             <View style={{ padding: theme.spacing.lg }}>
-              {sessions.length === 0 ? (
-                <EmptyState title="No sessions" sub="Sessions will appear here" />
-              ) : (
-                (sessions as any[]).map((s: any) => (
+              <AsyncView
+                loading={sessionsLoading && sessions.length === 0}
+                error={sessionsError}
+                onRetry={refreshSessions}
+                empty={!sessionsLoading && !sessionsError && sessions.length === 0}
+                emptyTitle="No sessions"
+                emptySub="Sessions will appear here"
+              >
+                {(sessions as any[]).map((s: any) => (
                   <Card key={s.id} style={{ marginBottom: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <View style={{ flex: 1 }}>
@@ -341,8 +355,8 @@ export default function MentorshipAdmin() {
                       </View>
                     )}
                   </Card>
-                ))
-              )}
+                ))}
+              </AsyncView>
             </View>
           )}
         </ScrollView>

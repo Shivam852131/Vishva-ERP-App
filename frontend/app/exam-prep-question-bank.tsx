@@ -20,7 +20,7 @@ import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import type { QuestionBankItem, QuestionBankStats, AuthUser } from '@/src/types';
 import { theme } from '@/src/theme';
-import { PageHeader } from '@/src/ui';
+import { AsyncView, PageHeader } from '@/src/ui';
 import { useAuth } from '@/src/providers/AuthContext';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
@@ -151,7 +151,7 @@ export default function ExamPrepQuestionBankScreen() {
   queryParams.set('limit', String(LIMIT));
   queryParams.set('skip', String(skip));
 
-  const { data, loading, refresh } = useFetch<QuestionBankItem[]>(`/exam-prep/questions?${queryParams.toString()}`);
+  const { data, loading, error, refresh } = useFetch<QuestionBankItem[]>(`/exam-prep/questions?${queryParams.toString()}`);
   const { data: stats } = useFetch<QuestionBankStats>('/exam-prep/questions/stats');
 
   // Load bookmarks
@@ -295,11 +295,34 @@ export default function ExamPrepQuestionBankScreen() {
       )}
 
       {/* List */}
-      {loading && !data ? (
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" color={theme.colors.brand} />
-        </View>
-      ) : (
+      <AsyncView
+        loading={loading && !data}
+        error={error}
+        onRetry={refresh}
+        empty={!loading && !error && (data?.length ?? 0) === 0}
+        loadingNode={
+          <View style={styles.loading}>
+            <ActivityIndicator size="large" color={theme.colors.brand} />
+          </View>
+        }
+        emptyNode={
+          <View style={styles.emptyState}>
+            <BookOpen size={48} color={theme.colors.textSecondary} />
+            <Text style={styles.emptyTitle}>No questions found</Text>
+            <Text style={styles.emptyBody}>
+              {canManage
+                ? 'Add questions manually, import from Excel/CSV, or generate with AI.'
+                : 'Your faculty hasn\'t added questions to the bank yet.'}
+            </Text>
+            {canManage && (
+              <Pressable style={styles.addQuestionBtn} onPress={() => router.push('/exam-prep-question-manager' as any)}>
+                <Plus size={16} color="#fff" />
+                <Text style={styles.addQuestionBtnText}>Add Questions</Text>
+              </Pressable>
+            )}
+          </View>
+        }
+      >
         <FlatList
           data={data || []}
           keyExtractor={item => item.id}
@@ -315,25 +338,8 @@ export default function ExamPrepQuestionBankScreen() {
               onEdit={() => router.push('/exam-prep-question-manager' as any, { editId: item.id } as any)}
             />
           )}
-          ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <BookOpen size={48} color={theme.colors.textSecondary} />
-              <Text style={styles.emptyTitle}>No questions found</Text>
-              <Text style={styles.emptyBody}>
-                {canManage
-                  ? 'Add questions manually, import from Excel/CSV, or generate with AI.'
-                  : 'Your faculty hasn\'t added questions to the bank yet.'}
-              </Text>
-              {canManage && (
-                <Pressable style={styles.addQuestionBtn} onPress={() => router.push('/exam-prep-question-manager' as any)}>
-                  <Plus size={16} color="#fff" />
-                  <Text style={styles.addQuestionBtnText}>Add Questions</Text>
-                </Pressable>
-              )}
-            </View>
-          }
         />
-      )}
+      </AsyncView>
     </SafeAreaView>
   );
 }
