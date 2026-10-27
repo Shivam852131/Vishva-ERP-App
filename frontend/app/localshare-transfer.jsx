@@ -3,14 +3,13 @@ import {
   View, Text, StyleSheet, ScrollView, Pressable, Alert, Modal, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import {
-  ArrowLeft, Download, CheckCircle2, FileText, Loader, Star, X, AlertTriangle,
+  Download, CheckCircle2, FileText, Loader, Star, X, AlertTriangle,
 } from 'lucide-react-native';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Button, GradientButton, EmptyState } from '@/src/ui';
+import { Button, GradientButton, EmptyState, PageHeader } from '@/src/ui';
 import { useLocalShare, useLocalShareRTC } from '@/src/localshare/hooks/useLocalShare';
 import { FileCard } from '@/src/localshare/components/FileCard';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
@@ -79,15 +78,12 @@ export default function LocalShareTransfer() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <LinearGradient colors={[theme.colors.brand, theme.colors.brandSecondary]} style={styles.header}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={() => router.back()}>
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Download Files</Text>
-            <ConnectionStatus state={rtc.connectionState} />
-          </View>
-        </LinearGradient>
+        <PageHeader
+          title="Download Files"
+          tone="dark"
+          gradient={[theme.colors.brand, theme.colors.brandSecondary]}
+          rightAction={<ConnectionStatus state={rtc.connectionState} />}
+        />
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
           <View style={styles.sessionInfo}>
@@ -228,9 +224,6 @@ export default function LocalShareTransfer() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
-  header: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerTitle: { color: '#fff', fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold, flex: 1, textAlign: 'center' },
   content: { flex: 1, backgroundColor: theme.colors.surface },
   contentContainer: { padding: theme.spacing.lg, paddingBottom: 100 },
   sessionInfo: { marginBottom: theme.spacing.lg },

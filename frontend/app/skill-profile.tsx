@@ -1,10 +1,8 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, Modal, Alert, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
-import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Award, BadgeCheck, Plus, X, Trash2, Sparkles,
+  Award, BadgeCheck, Plus, X, Trash2, Sparkles,
   FolderGit2, ThumbsUp, TrendingUp, ExternalLink, ChevronRight,
   BarChart3, Target, Shield, Zap, Filter, Search,
 } from 'lucide-react-native';
@@ -14,7 +12,7 @@ import { api } from '@/src/api';
 import type { SkillProfile, SkillCatalogItem, SkillEntry } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, AsyncView, ChipBtn, Button, Input, ProgressBar, EmptyState, StatCard } from '@/src/ui';
+import { Card, AsyncView, ChipBtn, Button, Input, ProgressBar, EmptyState, StatCard, PageHeader } from '@/src/ui';
 
 const TABS = [
   { key: 'skills', label: 'Skills', icon: BarChart3 },
@@ -484,20 +482,16 @@ export default function SkillProfileScreen() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.container}>
         {/* ── Header ── */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn} testID="back-btn" accessibilityLabel="Go back">
-            <ArrowLeft color={theme.colors.onSurface} size={20} />
-          </Pressable>
-          <View style={styles.headerCenter}>
-            <Text style={styles.headerTitle}>Skill Profile</Text>
-            <Text style={styles.headerSub}>Competency Management</Text>
-          </View>
-          <View style={styles.headerRight}>
+        <PageHeader
+          title="Skill Profile"
+          subtitle="Competency Management"
+          testID="back-btn"
+          rightAction={
             <View style={styles.badgeCount}>
               <Text style={styles.badgeText}>{skillCount}</Text>
             </View>
-          </View>
-        </View>
+          }
+        />
 
         {/* ── Stats Section ── */}
         <ScrollView
@@ -725,27 +719,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
 
   // ── Header ──
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.md,
-    backgroundColor: theme.colors.surfaceSecondary,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surfaceTertiary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerCenter: { flex: 1, marginLeft: theme.spacing.md },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.onSurface },
-  headerSub: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
-  headerRight: { alignItems: 'flex-end' },
   badgeCount: {
     backgroundColor: theme.colors.brandPrimary,
     paddingHorizontal: 10,

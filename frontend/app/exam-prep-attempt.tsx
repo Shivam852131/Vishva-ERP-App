@@ -12,12 +12,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import {
-  ArrowLeft, Clock, ChevronLeft, ChevronRight, Trophy,
+  Clock, ChevronLeft, ChevronRight, Trophy,
   CheckCircle2, XCircle, Lightbulb, AlertTriangle, Bookmark,
 } from 'lucide-react-native';
 import { api } from '@/src/api';
 import type { ExamPrepAttemptPayload, ExamPrepResult } from '@/src/types';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 function formatTime(seconds: number): string {
@@ -343,31 +344,31 @@ export default function ExamPrepAttemptScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
-      <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => {
+      <PageHeader
+        title={attempt.quiz.title || 'Assessment'}
+        onBack={() => {
           Alert.alert('Leave Exam?', 'Your answers are saved. You can resume later.', [
             { text: 'Stay', style: 'cancel' },
             { text: 'Leave', onPress: () => router.back() },
           ]);
-        }}>
-          <ArrowLeft size={18} color={theme.colors.text} />
-        </Pressable>
-
-        <View style={{ flex: 1, marginHorizontal: 12 }}>
-          <Text style={styles.quizTitle} numberOfLines={1}>{attempt.quiz.title}</Text>
+        }}
+        backgroundColor={theme.colors.surface}
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={
+          timeLeft !== null && !attempt.is_practice ? (
+            <View style={[styles.timer, timerWarning && styles.timerWarning]}>
+              <Clock size={12} color={timerWarning ? '#DC2626' : theme.colors.textSecondary} />
+              <Text style={[styles.timerText, timerWarning && { color: '#DC2626' }]}>{formatTime(timeLeft)}</Text>
+            </View>
+          ) : undefined
+        }
+      >
+        <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
           </View>
         </View>
-
-        {/* Timer */}
-        {timeLeft !== null && !attempt.is_practice ? (
-          <View style={[styles.timer, timerWarning && styles.timerWarning]}>
-            <Clock size={12} color={timerWarning ? '#DC2626' : theme.colors.textSecondary} />
-            <Text style={[styles.timerText, timerWarning && { color: '#DC2626' }]}>{formatTime(timeLeft)}</Text>
-          </View>
-        ) : null}
-      </View>
+      </PageHeader>
 
       {/* Question counter */}
       <View style={styles.questionBar}>
@@ -462,9 +463,6 @@ const styles = StyleSheet.create({
   retryBtn: { marginTop: 6, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 8, backgroundColor: theme.colors.brand },
   retryBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
 
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  backBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
-  quizTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.text, marginBottom: 4 },
   progressTrack: { height: 4, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 2, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: theme.colors.brand, borderRadius: 2 },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceSecondary, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },

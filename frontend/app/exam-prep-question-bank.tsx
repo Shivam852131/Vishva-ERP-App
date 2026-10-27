@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Search, Filter, Bookmark, BookmarkCheck, BookOpen,
+  Search, Filter, Bookmark, BookmarkCheck, BookOpen,
   ChevronDown, ChevronUp, Check, X, Plus, Edit2, Trash2, AlertCircle,
   Brain, Lightbulb,
 } from 'lucide-react-native';
@@ -20,6 +20,7 @@ import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import type { QuestionBankItem, QuestionBankStats, AuthUser } from '@/src/types';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import { useAuth } from '@/src/providers/AuthContext';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
@@ -210,20 +211,21 @@ export default function ExamPrepQuestionBankScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
-      <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color={theme.colors.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Question Bank</Text>
-        {canManage && (
-          <Pressable
-            style={styles.addBtn}
-            onPress={() => router.push('/exam-prep-question-manager' as any)}
-          >
-            <Plus size={18} color={theme.colors.brand} />
-          </Pressable>
-        )}
-      </View>
+      <PageHeader
+        title="Question Bank"
+        backgroundColor={theme.colors.surface}
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={
+          canManage ? (
+            <Pressable
+              style={styles.addBtn}
+              onPress={() => router.push('/exam-prep-question-manager' as any)}
+            >
+              <Plus size={18} color={theme.colors.brand} />
+            </Pressable>
+          ) : undefined
+        }
+      />
 
       {/* Stats */}
       {stats && (
@@ -338,9 +340,6 @@ export default function ExamPrepQuestionBankScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border, gap: 12 },
-  backBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: theme.colors.text },
   addBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
 
   statsRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, backgroundColor: theme.colors.surfaceSecondary, gap: 8, flexWrap: 'wrap' },

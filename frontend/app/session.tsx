@@ -6,10 +6,11 @@ import { LinearGradient } from '@/src/components/LinearGradient';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import QRCode from 'react-native-qrcode-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
-import { ArrowLeft, Users, CheckCircle2, StopCircle, MapPin, ScanFace, Radar } from 'lucide-react-native';
+import { Users, CheckCircle2, StopCircle, MapPin, ScanFace, Radar } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme, bg } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
 export default function LiveSession() {
@@ -54,13 +55,13 @@ export default function LiveSession() {
         <Image source={{ uri: bg.attendance }} style={StyleSheet.absoluteFill} contentFit="cover" />
         <LinearGradient colors={['rgba(10,15,13,0.8)', 'rgba(10,15,13,0.97)']} style={StyleSheet.absoluteFill} />
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-          <View style={styles.header}>
-            <Pressable testID="back-btn" onPress={() => router.back()} hitSlop={10} accessibilityLabel="Go back">
-              <ArrowLeft color="#fff" size={22} />
-            </Pressable>
-            <Text style={styles.title}>{active ? 'Live Session' : 'Session Ended'}</Text>
-            <View style={{ width: 22 }} />
-          </View>
+          <PageHeader
+            title={active ? 'Live Session' : 'Session Ended'}
+            testID="back-btn"
+            tone="dark"
+            backgroundColor="transparent"
+            rightAction={<View style={{ width: 22 }} />}
+          />
 
           {loading || !s ? (
             <ActivityIndicator style={{ marginTop: 60 }} color={theme.colors.brandSecondary} />
@@ -132,8 +133,6 @@ export default function LiveSession() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: theme.spacing.lg },
-  title: { fontSize: 17, fontWeight: '800', color: '#fff' },
   top: { alignItems: 'center', paddingHorizontal: theme.spacing.lg },
   course: { fontSize: 20, fontWeight: '800', color: '#fff' },
   meta: { fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 4 },

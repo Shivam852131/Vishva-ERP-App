@@ -9,13 +9,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Bookmark, BookmarkCheck, Trash2, ChevronRight,
+  Bookmark, BookmarkCheck, Trash2, ChevronRight,
   Check, Lightbulb, BookOpen,
 } from 'lucide-react-native';
 import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import type { Bookmark as BookmarkType } from '@/src/types';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
 function diffColor(d: string) {
@@ -109,13 +110,12 @@ export default function ExamPrepBookmarksScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color={theme.colors.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Bookmarked Questions</Text>
-        {data && <Text style={styles.headerCount}>{data.length}</Text>}
-      </View>
+      <PageHeader
+        title="Bookmarked Questions"
+        backgroundColor={theme.colors.surface}
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={data ? <Text style={styles.headerCount}>{data.length}</Text> : undefined}
+      />
 
       {loading ? (
         <View style={styles.loading}>
@@ -150,9 +150,6 @@ export default function ExamPrepBookmarksScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border, gap: 12 },
-  backBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: theme.colors.text },
   headerCount: { fontSize: 13, fontWeight: '700', color: theme.colors.brand, backgroundColor: '#EFF6FF', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
 
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },

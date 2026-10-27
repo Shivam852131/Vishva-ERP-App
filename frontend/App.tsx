@@ -106,7 +106,9 @@ const EditProfileScreen = LS(() => import('./app/edit-profile'));
 const GatePassScreen = LS(() => import('./app/gatepass'));
 const CanteenScreen = LS(() => import('./app/canteen'));
 const AdmissionScreen = LS(() => import('./app/admission'));
-const ScreenshotTestScreen = LS(() => import('./app/screenshot-test'));
+// FUNC-009: debug screenshot screen — registered only in dev builds so the
+// route never ships in a release bundle.
+const ScreenshotTestScreen = __DEV__ ? LS(() => import('./app/screenshot-test')) : null;
 const LocalShareHomeScreen = LS(() => import('./app/localshare-home'));
 const LocalShareCreateScreen = LS(() => import('./app/localshare-create'));
 const LocalShareActiveScreen = LS(() => import('./app/localshare-active'));
@@ -231,7 +233,9 @@ export default function App() {
                   <RootStack.Screen name="/gatepass" component={GatePassScreen} />
                   <RootStack.Screen name="/canteen" component={CanteenScreen} />
                   <RootStack.Screen name="/admission" component={AdmissionScreen} />
-                  <RootStack.Screen name="/__screenshots" component={ScreenshotTestScreen} options={{ headerShown: false }} />
+                  {ScreenshotTestScreen ? (
+                    <RootStack.Screen name="/__screenshots" component={ScreenshotTestScreen} options={{ headerShown: false }} />
+                  ) : null}
                 </RootStack.Navigator>
                 </Suspense>
               </NavigationContainer>

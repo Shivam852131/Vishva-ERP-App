@@ -18,6 +18,7 @@ import { useAuth } from '@/src/providers/AuthContext';
 import { useMutate, useFetch } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -644,22 +645,22 @@ export default function FaceEnrollScreen() {
   // ── Renderers ──
 
   const renderHeader = () => (
-    <View style={styles.header}>
-      <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Go back" style={styles.headerBackBtn}>
-        <ArrowLeft color="#fff" size={20} />
-      </Pressable>
-      <View style={styles.headerCenter}>
-        <Text style={styles.title}>Face ID Biometrics</Text>
-        <View style={[styles.statusDot, { backgroundColor: getStatusColor }]} />
-      </View>
-      {(step === 'liveness' || step === 'capture') ? (
-        <Pressable onPress={toggleCameraFacing} hitSlop={10} style={styles.headerFlipBtn} accessibilityLabel="Flip camera">
-          <FlipHorizontal color="#fff" size={18} />
-        </Pressable>
-      ) : (
-        <View style={{ width: 36 }} />
-      )}
-    </View>
+    <PageHeader
+      title="Face ID Biometrics"
+      tone="dark"
+      backgroundColor="#0B0F19"
+      badge={<View style={[styles.statusDot, { backgroundColor: getStatusColor }]} />}
+      rightAction={
+        (step === 'liveness' || step === 'capture') ? (
+          <Pressable onPress={toggleCameraFacing} hitSlop={10} style={styles.headerFlipBtn} accessibilityLabel="Flip camera">
+            <FlipHorizontal color="#fff" size={18} />
+          </Pressable>
+        ) : (
+          <View style={{ width: 36 }} />
+        )
+      }
+      style={{ borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}
+    />
   );
 
   const renderWelcome = () => (
@@ -1229,11 +1230,7 @@ export default function FaceEnrollScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: theme.spacing.lg, paddingVertical: 14, backgroundColor: '#0B0F19', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },
-  headerBackBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   headerFlipBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
-  headerCenter: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 16, fontWeight: '800', color: '#fff' },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
   stepContainer: { flex: 1 },
   scrollContent: { paddingBottom: 40 },

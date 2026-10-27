@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Users, Plus, X, Search, Star, Clock, Calendar, Target, Award,
@@ -9,7 +9,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, BackButton } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, PageHeader } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
   pending: '#F59E0B', active: '#10B981', completed: '#3B82F6', cancelled: '#EF4444',
@@ -118,15 +118,28 @@ export default function MentorshipAdmin() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
-            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
-            <View>
-              <Text style={styles.h1}>Mentorship</Text>
-              <Text style={styles.sub}>Manage mentors, connections & sessions</Text>
-            </View>
-            <Pressable onPress={() => setBookSessionModal(true)} style={[styles.iconBtn, { marginTop: 12 }]}>
-              <Plus color="#fff" size={16} />
-              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Book Session</Text>
-            </Pressable>
+            {/* The wrapper pads the screen by theme.spacing.lg while PageHeader
+                brings its own bar padding — bleed out so the bar lines up with
+                the stat row below instead of doubling the inset. */}
+            <PageHeader
+              title="Mentorship"
+              subtitle="Manage mentors, connections & sessions"
+              backgroundColor={theme.colors.surface}
+              testID="back-btn"
+              style={{
+                marginHorizontal: -theme.spacing.lg,
+                marginTop: -theme.spacing.lg,
+                width: Dimensions.get('window').width,
+              }}
+            >
+              <Pressable
+                onPress={() => setBookSessionModal(true)}
+                style={[styles.iconBtn, { marginHorizontal: theme.spacing.lg }]}
+              >
+                <Plus color="#fff" size={16} />
+                <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Book Session</Text>
+              </Pressable>
+            </PageHeader>
 
             <View style={styles.statsRow}>
               <View style={styles.statMini}>
@@ -433,8 +446,6 @@ export default function MentorshipAdmin() {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '800', color: theme.colors.onSurface },
-  sub: { color: theme.colors.muted, marginTop: 3, fontSize: 12 },
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
   statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center', gap: 4 },
   statMiniVal: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface },

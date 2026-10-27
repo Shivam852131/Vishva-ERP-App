@@ -15,9 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
-import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft,
   BookOpen,
   CheckCircle2,
   Download,
@@ -35,7 +33,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Note } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, EmptyState } from '@/src/ui';
+import { Card, EmptyState, PageHeader } from '@/src/ui';
 import { downloadFile, openFile, type DownloadProgress } from '@/src/download';
 
 type SharedNote = Note & {
@@ -216,15 +214,21 @@ export default function Notes() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.screen}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="back-btn" accessibilityLabel="Go back" style={styles.iconBtn}>
-            <ArrowLeft color={theme.colors.onSurface} size={22} />
-          </Pressable>
-          <Text style={styles.title}>Community Notes</Text>
-          <Pressable onPress={openUpload} testID="open-upload" accessibilityLabel="Upload notes" style={styles.uploadMiniBtn}>
-            <Upload color="#fff" size={18} />
-          </Pressable>
-        </View>
+        <PageHeader
+          title="Community Notes"
+          testID="back-btn"
+          backgroundColor={theme.colors.surface}
+          rightAction={
+            <Pressable
+              onPress={openUpload}
+              testID="open-upload"
+              accessibilityLabel="Upload notes"
+              style={styles.uploadMiniBtn}
+            >
+              <Upload color="#fff" size={18} />
+            </Pressable>
+          }
+        />
 
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -479,10 +483,7 @@ export default function Notes() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.surface },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: theme.spacing.lg, paddingBottom: theme.spacing.md },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   uploadMiniBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.brandPrimary, ...theme.shadow.sm },
-  title: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   content: { paddingHorizontal: theme.spacing.lg, paddingBottom: 110 },
   hero: { borderRadius: 28, padding: theme.spacing.xl, overflow: 'hidden', ...theme.shadow.lg },
   heroBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', marginBottom: 14 },

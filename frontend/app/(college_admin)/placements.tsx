@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Briefcase, Plus, X, Search, Filter, Eye, ChevronRight, Users, TrendingUp,
@@ -9,7 +9,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, EmptyState, ChipBtn, BackButton } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, EmptyState, ChipBtn, PageHeader } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
   active: '#10B981', open: '#10B981', upcoming: '#3B82F6', closed: '#6B7280',
@@ -169,16 +169,25 @@ export default function PlacementsAdmin() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
-            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View>
-                <Text style={styles.h1}>Placements</Text>
-                <Text style={styles.sub}>Manage drives, applications & recruitment</Text>
-              </View>
-              <Pressable onPress={openCreate} style={styles.iconBtn}>
-                <Plus color={theme.colors.brand} size={20} />
-              </Pressable>
-            </View>
+            {/* The wrapper pads the screen by theme.spacing.lg while PageHeader
+                brings its own bar padding — bleed out so the bar lines up with
+                the stat row below instead of doubling the inset. */}
+            <PageHeader
+              title="Placements"
+              subtitle="Manage drives, applications & recruitment"
+              backgroundColor={theme.colors.surface}
+              testID="back-btn"
+              rightAction={
+                <Pressable onPress={openCreate} style={styles.iconBtn}>
+                  <Plus color={theme.colors.brand} size={20} />
+                </Pressable>
+              }
+              style={{
+                marginHorizontal: -theme.spacing.lg,
+                marginTop: -theme.spacing.lg,
+                width: Dimensions.get('window').width,
+              }}
+            />
 
             {/* Stats */}
             <View style={styles.statsRow}>
@@ -465,8 +474,6 @@ export default function PlacementsAdmin() {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '800', color: theme.colors.onSurface },
-  sub: { color: theme.colors.muted, marginTop: 3, fontSize: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
   statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },

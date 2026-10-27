@@ -4,12 +4,11 @@ import {
   KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
-import { ArrowLeft, Camera, Check } from 'lucide-react-native';
+import { Camera, Check } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
 import { theme } from '@/src/theme';
-import { Input, GradientButton } from '@/src/ui';
+import { Input, GradientButton, PageHeader } from '@/src/ui';
 import { api } from '@/src/api';
 import { uploadImage } from '@/src/upload';
 import { launchImageLibraryAsync } from '@/src/native/image-picker';
@@ -89,18 +88,12 @@ export default function EditProfile() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-            <LinearGradient colors={[theme.colors.brand, theme.colors.brandPrimary]} style={styles.header}>
-              <Pressable
-                testID="back-btn"
-                accessibilityLabel="Go back"
-                accessibilityRole="button"
-                onPress={() => router.back()}
-                style={styles.backBtn}
-              >
-                <ArrowLeft size={20} color="#fff" />
-              </Pressable>
-              <Text style={styles.headerTitle}>Edit Profile</Text>
-            </LinearGradient>
+            <PageHeader
+              title="Edit Profile"
+              tone="dark"
+              gradient={[theme.colors.brand, theme.colors.brandPrimary]}
+              testID="back-btn"
+            />
 
             <View style={styles.body}>
               <View style={styles.avatarSection}>
@@ -170,26 +163,6 @@ export default function EditProfile() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.lg,
-    gap: 12,
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '800',
-  },
   body: {
     padding: theme.spacing.lg,
   },

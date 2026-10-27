@@ -11,7 +11,7 @@ import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { theme } from '@/src/theme';
-import { StatCard, Card, SectionTitle, ProgressBar, EmptyState, BadgePill, BackButton } from '@/src/ui';
+import { StatCard, Card, SectionTitle, ProgressBar, EmptyState, BadgePill, PageHeader } from '@/src/ui';
 
 type Receipt = {
   id: string; type: string; amount: number; currency: string;
@@ -146,21 +146,22 @@ export default function PaymentsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
       >
         {/* Header */}
-        <View style={styles.header}>
-          <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
-          <View>
-            <Text style={styles.h1}>Payments & Fees</Text>
-            <Text style={styles.sub}>Manage fees, receipts and payments</Text>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TouchableOpacity onPress={exportFees} style={styles.iconBtn}>
-              <Download size={16} color={theme.colors.brand} />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} style={styles.iconBtn}>
-              <Settings size={16} color={theme.colors.brand} />
-            </TouchableOpacity>
-          </View>
-        </View>
+        <PageHeader
+          title="Payments & Fees"
+          subtitle="Manage fees, receipts and payments"
+          backgroundColor={theme.colors.surface}
+          testID="back-btn"
+          rightAction={
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity onPress={exportFees} style={styles.iconBtn}>
+                <Download size={16} color={theme.colors.brand} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} style={styles.iconBtn}>
+                <Settings size={16} color={theme.colors.brand} />
+              </TouchableOpacity>
+            </View>
+          }
+        />
 
         {/* Gateway Banner */}
         <View style={styles.gatewayBanner}>
@@ -412,9 +413,6 @@ export default function PaymentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '800', color: theme.colors.onSurface },
-  sub: { color: theme.colors.muted, marginTop: 3, fontSize: 12 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: theme.spacing.lg, paddingBottom: 0 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   gatewayBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#DCFCE7', marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#A7F3D0' },
   gatewayText: { color: '#065F46', fontSize: 11, fontWeight: '700', flex: 1 },

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   BookOpen, Plus, X, Search, Clock, BarChart3,
@@ -8,7 +8,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, BackButton } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, PageHeader } from '@/src/ui';
 
 const DIFF_COLORS: Record<string, string> = { easy: '#10B981', medium: '#F59E0B', hard: '#EF4444' };
 
@@ -99,16 +99,25 @@ export default function AssessmentsAdmin() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
-            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View>
-                <Text style={styles.h1}>Assessments</Text>
-                <Text style={styles.sub}>Manage quizzes, track student performance</Text>
-              </View>
-              <Pressable onPress={() => setCreateModal(true)} style={styles.iconBtn}>
-                <Plus color={theme.colors.brand} size={20} />
-              </Pressable>
-            </View>
+            {/* The wrapper pads the screen by theme.spacing.lg while PageHeader
+                brings its own bar padding — bleed out so the bar lines up with
+                the stat row below instead of doubling the inset. */}
+            <PageHeader
+              title="Assessments"
+              subtitle="Manage quizzes, track student performance"
+              backgroundColor={theme.colors.surface}
+              testID="back-btn"
+              rightAction={
+                <Pressable onPress={() => setCreateModal(true)} style={styles.iconBtn}>
+                  <Plus color={theme.colors.brand} size={20} />
+                </Pressable>
+              }
+              style={{
+                marginHorizontal: -theme.spacing.lg,
+                marginTop: -theme.spacing.lg,
+                width: Dimensions.get('window').width,
+              }}
+            />
 
             <View style={styles.statsRow}>
               <View style={styles.statMini}>
@@ -407,8 +416,6 @@ export default function AssessmentsAdmin() {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '800', color: theme.colors.onSurface },
-  sub: { color: theme.colors.muted, marginTop: 3, fontSize: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
   statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },

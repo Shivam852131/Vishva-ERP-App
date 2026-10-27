@@ -1,13 +1,12 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, RefreshControl, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from '@/src/navigation/router';
-import { ArrowLeft, Download } from 'lucide-react-native';
+import { Download } from 'lucide-react-native';
 import { useFetch } from '@/src/hooks/useFetch';
 import type { ExamResult } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { StatCard, EmptyState, Card, ChipBtn } from '@/src/ui';
+import { StatCard, EmptyState, Card, ChipBtn, PageHeader } from '@/src/ui';
 import RNFS from 'react-native-fs';
 
 export default function Results() {
@@ -57,15 +56,16 @@ export default function Results() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="back-btn" accessibilityLabel="Go back">
-            <ArrowLeft color={theme.colors.onSurface} size={22} />
-          </Pressable>
-          <Text style={styles.title}>Results</Text>
-          <Pressable onPress={handleDownloadMarksheet} style={styles.downloadBtn} accessibilityLabel="Download marksheet">
-            <Download color="#fff" size={16} />
-          </Pressable>
-        </View>
+        <PageHeader
+          title="Results"
+          testID="back-btn"
+          backgroundColor={theme.colors.surface}
+          rightAction={
+            <Pressable onPress={handleDownloadMarksheet} style={styles.downloadBtn} accessibilityLabel="Download marksheet">
+              <Download color="#fff" size={16} />
+            </Pressable>
+          }
+        />
 
         <View style={styles.statsRow}>
           <StatCard label="CGPA" value={cgpa} color={theme.colors.brandPrimary} />
@@ -118,8 +118,6 @@ export default function Results() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: theme.spacing.lg },
-  title: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   downloadBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.brandPrimary },
   statsRow: { flexDirection: 'row', gap: 10, paddingHorizontal: theme.spacing.lg, marginBottom: theme.spacing.md },
   chipScrollView: { flexGrow: 0, maxHeight: 48, marginBottom: 4 },

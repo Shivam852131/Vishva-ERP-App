@@ -4,13 +4,12 @@ import {
   FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
-import { ArrowLeft, Plus, X, FileText, Upload } from 'lucide-react-native';
+import { Plus, X, FileText, Upload } from 'lucide-react-native';
 import { launchImageLibraryAsync } from '@/src/native/image-picker';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Button, GradientButton } from '@/src/ui';
+import { Button, GradientButton, PageHeader } from '@/src/ui';
 import { useLocalShare } from '@/src/localshare/hooks/useLocalShare';
 import { FileCard } from '@/src/localshare/components/FileCard';
 import { ALLOWED_TYPES, MAX_FILE_SIZE } from '@/src/localshare/utils/rtcConfig';
@@ -86,15 +85,11 @@ export default function LocalShareCreate() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <LinearGradient colors={[theme.colors.brand, theme.colors.brandSecondary]} style={styles.header}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={() => router.back()}>
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <Text style={styles.headerTitle}>New Session</Text>
-            <View style={{ width: 20 }} />
-          </View>
-        </LinearGradient>
+        <PageHeader
+          title="New Session"
+          tone="dark"
+          gradient={[theme.colors.brand, theme.colors.brandSecondary]}
+        />
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
           <View style={styles.field}>
@@ -161,9 +156,6 @@ export default function LocalShareCreate() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
-  header: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerTitle: { color: '#fff', fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold },
   content: { flex: 1, backgroundColor: theme.colors.surface },
   contentContainer: { padding: theme.spacing.lg, paddingBottom: 100 },
   field: { marginBottom: theme.spacing.xl },

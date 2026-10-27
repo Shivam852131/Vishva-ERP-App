@@ -1,10 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, Animated, TextInput, Switch, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { api } from '@/src/api';
 import { useFetch } from '@/src/hooks/useFetch';
 import { useAuth } from '@/src/providers/AuthContext';
@@ -12,7 +10,7 @@ import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   MessageCircle, Send, Check, CheckCheck, Phone, Video,
   Settings, Link, Unlink, Bell, BellOff, Shield, Clock,
-  ChevronRight, ExternalLink, QrCode, Smartphone, Wifi, ArrowLeft,
+  ChevronRight, ExternalLink, QrCode, Smartphone, Wifi,
 } from 'lucide-react-native';
 
 const QUICK_REPLIES = [
@@ -81,24 +79,23 @@ export default function WhatsAppIntegration() {
     <ErrorBoundary>
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-          <View style={styles.hero}>
-            <LinearGradient colors={['#25D366', '#128C7E']} style={styles.heroGrad}>
-              <View style={styles.heroHeaderRow}>
-                <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-                  <ArrowLeft size={20} color="#fff" />
-                </Pressable>
-                <View style={styles.heroIcon}><MessageCircle size={22} color="#fff" /></View>
-                <View style={styles.heroTitles}>
-                  <Text style={styles.heroTitle} numberOfLines={1}>WhatsApp Integration</Text>
-                  <Text style={styles.heroSub} numberOfLines={1}>{linked ? `Connected • ${user?.phone || 'Not set'}` : 'Not connected'}</Text>
-                </View>
-                <Pressable onPress={() => setLinked(!linked)}
-                  style={[styles.linkBtn, linked ? styles.linkedBtn : styles.unlinkedBtn]}>
-                  {linked ? <Link size={14} color="#fff" /> : <Unlink size={14} color="#fff" />}
-                  <Text style={styles.linkText}>{linked ? 'Linked' : 'Link'}</Text>
-                </Pressable>
-              </View>
-
+          <PageHeader
+            title="WhatsApp Integration"
+            subtitle={linked ? `Connected • ${user?.phone || 'Not set'}` : 'Not connected'}
+            tone="dark"
+            gradient={['#25D366', '#128C7E']}
+            testID="back-btn"
+            badge={<View style={styles.heroIcon}><MessageCircle size={22} color="#fff" /></View>}
+            rightAction={
+              <Pressable onPress={() => setLinked(!linked)}
+                style={[styles.linkBtn, linked ? styles.linkedBtn : styles.unlinkedBtn]}>
+                {linked ? <Link size={14} color="#fff" /> : <Unlink size={14} color="#fff" />}
+                <Text style={styles.linkText}>{linked ? 'Linked' : 'Link'}</Text>
+              </Pressable>
+            }
+            style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+          >
+            <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
               <View style={styles.tabRow}>
                 <Pressable onPress={() => setActiveTab('chat')} style={[styles.tabBtn, activeTab === 'chat' && styles.tabActive]}>
                   <MessageCircle size={14} color={activeTab === 'chat' ? '#fff' : 'rgba(255,255,255,0.6)'} />
@@ -109,8 +106,8 @@ export default function WhatsAppIntegration() {
                   <Text style={[styles.tabText, activeTab === 'settings' && { color: '#fff' }]}>Settings</Text>
                 </Pressable>
               </View>
-            </LinearGradient>
-          </View>
+            </View>
+          </PageHeader>
 
           {activeTab === 'chat' ? (
             <>
@@ -230,14 +227,7 @@ export default function WhatsAppIntegration() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginBottom: 0 },
-  heroGrad: { paddingHorizontal: 16, paddingVertical: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', gap: 12 },
-  heroHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroTitles: { flex: 1, minWidth: 0 },
-  heroTitle: { color: '#fff', fontSize: 18, fontWeight: '800' },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 11, marginTop: 2 },
   linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
   linkedBtn: { backgroundColor: 'rgba(255,255,255,0.2)' },
   unlinkedBtn: { backgroundColor: 'rgba(255,255,255,0.1)' },

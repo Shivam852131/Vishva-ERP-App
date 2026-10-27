@@ -9,16 +9,16 @@ import {
   ActivityIndicator, TextInput, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import {
-  ArrowLeft, BookOpen, CheckCircle2, XCircle, Lightbulb,
+  BookOpen, CheckCircle2, XCircle, Lightbulb,
   ChevronRight, ChevronLeft, RotateCcw, Trophy, Bookmark,
   Filter, Brain, AlertTriangle,
 } from 'lucide-react-native';
 import { api } from '@/src/api';
 import type { PracticeSession, PracticeAnswerResult, QuestionDifficulty, EducationLevel } from '@/src/types';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 type SessionState = 'config' | 'active' | 'complete';
@@ -227,15 +227,12 @@ export default function ExamPrepPracticeScreen() {
   if (resuming) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
-        <LinearGradient colors={['#059669', '#065F46']} style={styles.header}>
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
-            <ArrowLeft size={20} color="#fff" />
-          </Pressable>
-          <View style={{ flex: 1, marginHorizontal: 12 }}>
-            <Text style={styles.headerTitle}>Practice Session</Text>
-            <Text style={styles.headerSub}>Restoring your progress…</Text>
-          </View>
-        </LinearGradient>
+        <PageHeader
+          title="Practice Session"
+          subtitle="Restoring your progress…"
+          tone="dark"
+          gradient={['#059669', '#065F46']}
+        />
         <View style={styles.loadingWrap}>
           <ActivityIndicator size="large" color={theme.colors.brand} />
           <Text style={styles.loadingText}>Loading your saved answers…</Text>
@@ -248,16 +245,13 @@ export default function ExamPrepPracticeScreen() {
   if (sessionState === 'config') {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
-        <LinearGradient colors={['#059669', '#065F46']} style={styles.header}>
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
-            <ArrowLeft size={20} color="#fff" />
-          </Pressable>
-          <View style={styles.headerText}>
-            <Text style={styles.headerTitle}>Practice Session</Text>
-            <Text style={styles.headerSub}>Untimed · Immediate feedback</Text>
-          </View>
-          <Brain size={24} color="rgba(255,255,255,0.7)" />
-        </LinearGradient>
+        <PageHeader
+          title="Practice Session"
+          subtitle="Untimed · Immediate feedback"
+          tone="dark"
+          gradient={['#059669', '#065F46']}
+          rightAction={<Brain size={24} color="rgba(255,255,255,0.7)" />}
+        />
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.configContent}>
           <Animated.View entering={FadeInDown.delay(100)} style={styles.configCard}>
@@ -354,12 +348,11 @@ export default function ExamPrepPracticeScreen() {
     const scoreColor = pct >= 80 ? '#10B981' : pct >= 60 ? '#F59E0B' : '#EF4444';
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
-        <LinearGradient colors={['#059669', '#065F46']} style={styles.header}>
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
-            <ArrowLeft size={20} color="#fff" />
-          </Pressable>
-          <Text style={styles.headerTitle}>Session Complete</Text>
-        </LinearGradient>
+        <PageHeader
+          title="Session Complete"
+          tone="dark"
+          gradient={['#059669', '#065F46']}
+        />
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }}>
           <Animated.View entering={ZoomIn} style={styles.scoreCircle}>
@@ -431,16 +424,37 @@ export default function ExamPrepPracticeScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
-      <View style={styles.activeHeader}>
-        <Pressable style={styles.backBtn2} onPress={() => {
+      <PageHeader
+        title=""
+        onBack={() => {
           Alert.alert('Quit Practice?', 'Your answers are saved — you can resume this session later from Practice → Resume.', [
             { text: 'Cancel', style: 'cancel' },
             { text: 'Quit', style: 'destructive', onPress: resetAll },
           ]);
-        }}>
-          <ArrowLeft size={18} color={theme.colors.text} />
-        </Pressable>
-        <View style={{ flex: 1, marginHorizontal: 12 }}>
+        }}
+        backgroundColor={theme.colors.surface}
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={
+          answered ? (
+            <Pressable onPress={() => {
+              Alert.prompt
+                ? Alert.prompt('Add Bookmark Note', 'Optional note:', (note) => {
+                    api('/exam-prep/bookmarks', {
+                      method: 'POST',
+                      body: JSON.stringify({ question_id: q.question_id, note }),
+                    }).catch(() => {});
+                  })
+                : api('/exam-prep/bookmarks', {
+                    method: 'POST',
+                    body: JSON.stringify({ question_id: q.question_id }),
+                  }).then(() => Alert.alert('Bookmarked!')).catch(() => {});
+            }}>
+              <Bookmark size={20} color={theme.colors.brand} />
+            </Pressable>
+          ) : undefined
+        }
+      >
+        <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
           </View>
@@ -448,24 +462,7 @@ export default function ExamPrepPracticeScreen() {
             {currentIndex + 1} / {session?.total_questions}
           </Text>
         </View>
-        {answered && (
-          <Pressable onPress={() => {
-            Alert.prompt
-              ? Alert.prompt('Add Bookmark Note', 'Optional note:', (note) => {
-                  api('/exam-prep/bookmarks', {
-                    method: 'POST',
-                    body: JSON.stringify({ question_id: q.question_id, note }),
-                  }).catch(() => {});
-                })
-              : api('/exam-prep/bookmarks', {
-                  method: 'POST',
-                  body: JSON.stringify({ question_id: q.question_id }),
-                }).then(() => Alert.alert('Bookmarked!')).catch(() => {});
-          }}>
-            <Bookmark size={20} color={theme.colors.brand} />
-          </Pressable>
-        )}
-      </View>
+      </PageHeader>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.activeContent}>
         {/* Difficulty chip */}
@@ -587,12 +584,6 @@ export default function ExamPrepPracticeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' },
-  headerText: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#fff' },
-  headerSub: { fontSize: 11, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
-
   configContent: { padding: 20, gap: 16 },
   configCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border },
   configLabel: { fontSize: 13, fontWeight: '600', color: theme.colors.text, marginBottom: 10 },
@@ -605,8 +596,6 @@ const styles = StyleSheet.create({
   startBtn: { backgroundColor: '#059669', borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
   startBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 
-  activeHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  backBtn2: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
   progressTrack: { height: 5, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: '#059669', borderRadius: 3 },
   progressLabel: { fontSize: 10, color: theme.colors.textSecondary, marginTop: 3, textAlign: 'right' },

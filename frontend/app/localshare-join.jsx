@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert,
+  View, Text, StyleSheet, ScrollView, TextInput, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
-import { ArrowLeft, Search, Wifi, FileText, Download } from 'lucide-react-native';
+import { Search, Wifi, FileText, Download } from 'lucide-react-native';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Button, GradientButton, EmptyState } from '@/src/ui';
+import { Button, GradientButton, EmptyState, PageHeader } from '@/src/ui';
 import { useLocalShare } from '@/src/localshare/hooks/useLocalShare';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
 import { FileCard } from '@/src/localshare/components/FileCard';
@@ -54,15 +53,11 @@ export default function LocalShareJoin() {
     return (
       <ErrorBoundary>
         <SafeAreaView edges={['top']} style={styles.safeArea}>
-          <LinearGradient colors={[theme.colors.brand, theme.colors.brandSecondary]} style={styles.header}>
-            <View style={styles.headerRow}>
-              <Pressable onPress={() => router.back()}>
-                <ArrowLeft color="#fff" size={20} />
-              </Pressable>
-              <Text style={styles.headerTitle}>Session Joined</Text>
-              <View style={{ width: 20 }} />
-            </View>
-          </LinearGradient>
+          <PageHeader
+            title="Session Joined"
+            tone="dark"
+            gradient={[theme.colors.brand, theme.colors.brandSecondary]}
+          />
 
           <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
             <View style={styles.sessionInfo}>
@@ -103,15 +98,11 @@ export default function LocalShareJoin() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <LinearGradient colors={[theme.colors.brand, theme.colors.brandSecondary]} style={styles.header}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={() => router.back()}>
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Join Session</Text>
-            <View style={{ width: 20 }} />
-          </View>
-        </LinearGradient>
+        <PageHeader
+          title="Join Session"
+          tone="dark"
+          gradient={[theme.colors.brand, theme.colors.brandSecondary]}
+        />
 
         <View style={styles.content}>
           <View style={styles.joinSection}>
@@ -150,9 +141,6 @@ export default function LocalShareJoin() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
-  header: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerTitle: { color: '#fff', fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold, flex: 1, textAlign: 'center' },
   content: { flex: 1, backgroundColor: theme.colors.surface },
   contentContainer: { padding: theme.spacing.lg, paddingBottom: 100 },
   joinSection: {

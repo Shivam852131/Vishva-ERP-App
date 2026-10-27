@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import {
-  ArrowLeft, Clock, CheckCircle2, XCircle, Award,
+  Clock, CheckCircle2, XCircle, Award,
   ChevronLeft, ChevronRight, Flag, Target, BarChart3,
   BookOpen, Zap, Star, RotateCcw,
 } from 'lucide-react-native';
@@ -15,7 +15,7 @@ import { api } from '@/src/api';
 import type { AssessmentAttempt, AssessmentResult } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, Button, ProgressBar, AsyncView } from '@/src/ui';
+import { Card, Button, ProgressBar, AsyncView, PageHeader } from '@/src/ui';
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming,
   FadeIn, FadeInDown, SlideInRight,
@@ -346,13 +346,12 @@ export default function AssessmentAttemptScreen() {
     return (
       <ErrorBoundary>
         <SafeAreaView edges={['top']} style={styles.container}>
-          <View style={styles.header}>
-            <Pressable onPress={() => router.back()} hitSlop={10}>
-              <ArrowLeft color={theme.colors.onSurface} size={22} />
-            </Pressable>
-            <Text style={styles.headerTitle} numberOfLines={1}>{result.assessment.title}</Text>
-            <View style={{ width: 22 }} />
-          </View>
+          <PageHeader
+            title={result.assessment.title}
+            rightAction={<View style={{ width: 22 }} />}
+            backgroundColor={theme.colors.surfaceSecondary}
+            style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+          />
           <ResultView result={result} />
         </SafeAreaView>
       </ErrorBoundary>
@@ -363,13 +362,12 @@ export default function AssessmentAttemptScreen() {
     return (
       <ErrorBoundary>
         <SafeAreaView edges={['top']} style={styles.container}>
-          <View style={styles.header}>
-            <Pressable onPress={() => router.back()} hitSlop={10}>
-              <ArrowLeft color={theme.colors.onSurface} size={22} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Assessment</Text>
-            <View style={{ width: 22 }} />
-          </View>
+          <PageHeader
+            title="Assessment"
+            rightAction={<View style={{ width: 22 }} />}
+            backgroundColor={theme.colors.surfaceSecondary}
+            style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+          />
           <AsyncView loading={loading} error={error} onRetry={() => router.back()} empty={false}>
             <View />
           </AsyncView>
@@ -389,22 +387,21 @@ export default function AssessmentAttemptScreen() {
       <View style={styles.container}>
         {/* Header */}
         <SafeAreaView edges={['top']}>
-          <View style={styles.header}>
-            <Pressable
-              onPress={() => Alert.alert('Leave the assessment?', 'Your attempt stays open and the timer keeps running.', [
-                { text: 'Stay', style: 'cancel' },
-                { text: 'Leave', style: 'destructive', onPress: () => router.back() },
-              ])}
-              hitSlop={10}
-            >
-              <ArrowLeft color={theme.colors.onSurface} size={22} />
-            </Pressable>
-            <Text style={styles.headerTitle} numberOfLines={1}>{attempt.assessment.title}</Text>
-            <View style={[styles.timer, urgent && styles.timerUrgent]}>
-              <Clock size={13} color={urgent ? '#fff' : theme.colors.brandPrimary} />
-              <Text style={[styles.timerText, urgent && { color: '#fff' }]}>{formatClock(secondsLeft)}</Text>
-            </View>
-          </View>
+          <PageHeader
+            title={attempt.assessment.title}
+            onBack={() => Alert.alert('Leave the assessment?', 'Your attempt stays open and the timer keeps running.', [
+              { text: 'Stay', style: 'cancel' },
+              { text: 'Leave', style: 'destructive', onPress: () => router.back() },
+            ])}
+            rightAction={
+              <View style={[styles.timer, urgent && styles.timerUrgent]}>
+                <Clock size={13} color={urgent ? '#fff' : theme.colors.brandPrimary} />
+                <Text style={[styles.timerText, urgent && { color: '#fff' }]}>{formatClock(secondsLeft)}</Text>
+              </View>
+            }
+            backgroundColor={theme.colors.surfaceSecondary}
+            style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+          />
         </SafeAreaView>
 
         {/* Progress Bar */}
@@ -551,13 +548,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
   // Header
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md,
-    borderBottomWidth: 1, borderBottomColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceSecondary,
-  },
-  headerTitle: { flex: 1, fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
   timer: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     backgroundColor: theme.colors.brandTertiary,

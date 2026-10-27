@@ -1,16 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import {
   Sparkles, ClipboardCheck, Upload, CheckCircle, AlertTriangle,
-  FileText, Star, TrendingUp, ChevronRight, X, Eye, ArrowLeft,
+  FileText, Star, TrendingUp, ChevronRight, X, Eye,
 } from 'lucide-react-native';
 
 type FeedbackResult = { score: number; breakdown: { label: string; score: number; color: string }[]; comments: { type: string; text: string }[]; suggestions: string[] };
@@ -67,20 +65,14 @@ export default function AssignmentChecker() {
     <ErrorBoundary>
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-          <View style={styles.hero}>
-            <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.heroGrad}>
-              <View style={styles.heroHeaderRow}>
-                <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-                  <ArrowLeft size={20} color="#fff" />
-                </Pressable>
-                <View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>
-                <View style={styles.heroTitles}>
-                  <Text style={styles.heroTitle} numberOfLines={1}>AI Assignment Checker</Text>
-                  <Text style={styles.heroSub} numberOfLines={1}>Get instant AI-powered feedback on your work</Text>
-                </View>
-              </View>
-            </LinearGradient>
-          </View>
+          <PageHeader
+            title="AI Assignment Checker"
+            subtitle="Get instant AI-powered feedback on your work"
+            tone="dark"
+            gradient={['#4F46E5', '#7C3AED']}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+          />
 
           <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
             {!result ? (
@@ -203,14 +195,7 @@ export default function AssignmentChecker() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginBottom: 0 },
-  heroGrad: { paddingHorizontal: 16, paddingVertical: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', gap: 14 },
-  heroHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroTitles: { flex: 1, minWidth: 0 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
   picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: theme.colors.border },
   subjectItem: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   subjectActive: { backgroundColor: theme.colors.brand },

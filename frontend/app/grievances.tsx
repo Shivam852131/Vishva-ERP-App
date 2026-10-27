@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, ActivityIndicator, Modal, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from '@/src/navigation/router';
-import { ArrowLeft, Plus, X, CheckCircle2, Clock, AlertTriangle } from 'lucide-react-native';
+import { Plus, X, CheckCircle2, Clock, AlertTriangle } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Grievance } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, EmptyState, Badge, GradientButton } from '@/src/ui';
+import { Card, EmptyState, Badge, GradientButton, PageHeader } from '@/src/ui';
 
 const CATEGORIES = ['academic', 'hostel', 'transport', 'library', 'other'];
 
@@ -66,15 +65,21 @@ export default function Grievances() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="back-btn" accessibilityLabel="Go back">
-            <ArrowLeft color={theme.colors.onSurface} size={22} />
-          </Pressable>
-          <Text style={styles.title}>Grievances</Text>
-          <Pressable onPress={() => setShowForm(true)} style={styles.addBtn} testID="add-grievance" accessibilityLabel="Raise a grievance">
-            <Plus color="#fff" size={18} />
-          </Pressable>
-        </View>
+        <PageHeader
+          title="Grievances"
+          testID="back-btn"
+          rightAction={
+            <Pressable
+              onPress={() => setShowForm(true)}
+              style={styles.addBtn}
+              testID="add-grievance"
+              accessibilityRole="button"
+              accessibilityLabel="Raise a grievance"
+            >
+              <Plus color="#fff" size={18} />
+            </Pressable>
+          }
+        />
 
         {loading ? (
           <ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.brandPrimary} />
@@ -183,8 +188,6 @@ export default function Grievances() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: theme.spacing.lg },
-  title: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
   statusTxt: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },

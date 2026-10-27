@@ -3,11 +3,12 @@ import { View, Text, StyleSheet, Pressable, TextInput, ActivityIndicator, Linkin
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import { CameraView, useCameraPermissions } from '@/src/native/camera';
-import { ArrowLeft, QrCode, CheckCircle2, Settings } from 'lucide-react-native';
+import { QrCode, CheckCircle2, Settings } from 'lucide-react-native';
 import * as Haptics from '@/src/native/haptics';
 import { useMutate } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 
 type CheckinResult = { ok: boolean; msg: string; detail?: string };
 
@@ -96,13 +97,13 @@ export default function ScanScreen() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surfaceInverse }}>
-        <View style={styles.header}>
-          <Pressable testID="back-btn" onPress={() => router.back()} hitSlop={10} accessibilityLabel="Go back">
-            <ArrowLeft color="#fff" size={22} />
-          </Pressable>
-          <Text style={styles.title}>Scan to Check In</Text>
-          <View style={{ width: 22 }} />
-        </View>
+        <PageHeader
+          title="Scan to Check In"
+          testID="back-btn"
+          tone="dark"
+          backgroundColor={theme.colors.surfaceInverse}
+          rightAction={<View style={{ width: 22 }} />}
+        />
 
         {result?.ok ? (
           <View style={styles.successBox}>
@@ -143,8 +144,6 @@ export default function ScanScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: theme.spacing.lg },
-  title: { fontSize: 17, fontWeight: '800', color: '#fff' },
   camWrap: { flex: 1, margin: theme.spacing.lg, borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: '#131B17', alignItems: 'center', justifyContent: 'center' },
   frame: { width: 220, height: 220, borderRadius: 24, borderWidth: 3, borderColor: theme.colors.brandSecondary },
   camHint: { position: 'absolute', bottom: 18, color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '600' },

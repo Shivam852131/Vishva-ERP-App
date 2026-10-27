@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, TextInput, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from '@/src/navigation/router';
 import { Ionicons } from '@/src/components/Ionicons';
+import { PageHeader } from '@/src/ui';
 import * as ImagePicker from '@/src/native/image-picker';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 
@@ -32,7 +32,6 @@ function EmptyBlock({ icon, title, sub, hint }: { icon: string; title: string; s
 }
 
 export default function ExamGeneratorScreen() {
-  const router = useRouter();
   const [tab, setTab] = useState<'bank' | 'generate' | 'generated'>('bank');
   const { data: subjects } = useFetch<string[]>('/question-bank/subjects');
   const { data: questions, refresh: refreshQ } = useFetch<Question[]>('/question-bank');
@@ -124,15 +123,13 @@ export default function ExamGeneratorScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Go back" accessibilityRole="button">
-          <Ionicons name="arrow-back" size={22} color="#fff" />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Exam Generator</Text>
-          <Text style={styles.headerSub}>Build your question bank and papers</Text>
-        </View>
-      </View>
+      <PageHeader
+        title="Exam Generator"
+        subtitle="Build your question bank and papers"
+        tone="dark"
+        backgroundColor="#0f172a"
+        testID="back-btn"
+      />
 
       <View style={styles.statsRow}>
         <View style={styles.statBox}>
@@ -391,10 +388,6 @@ export default function ExamGeneratorScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f172a' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  headerSub: { color: '#94a3b8', fontSize: 12, marginTop: 2 },
   statsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 16, marginBottom: 12 },
   statBox: { alignItems: 'center', backgroundColor: '#1e293b', paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 },
   statNum: { color: '#6366f1', fontSize: 22, fontWeight: '800' },

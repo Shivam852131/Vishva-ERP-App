@@ -6,11 +6,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
 import { useFetch } from '@/src/hooks/useFetch';
-import { router } from '@/src/navigation/router';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import type { TransportRoute } from '@/src/types';
+import { PageHeader } from '@/src/ui';
 import {
-  ArrowLeft, Bus, Clock, User, Phone,
+  Bus, Clock, User, Phone,
   Signal, ChevronDown, ChevronUp,
 } from 'lucide-react-native';
 import Animated, { FadeInDown, SlideInRight } from 'react-native-reanimated';
@@ -58,18 +58,15 @@ export default function BusTracking() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.container}>
-        <View style={styles.hero}>
-          <View style={styles.heroGrad}>
-            <View style={styles.heroHeaderRow}>
-              <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-                <ArrowLeft size={20} color="#fff" />
-              </Pressable>
-              <View style={styles.heroIcon}><Bus size={22} color="#fff" /></View>
-              <View style={styles.heroTitles}>
-                <Text style={styles.heroTitle} numberOfLines={1}>Bus Tracking</Text>
-                <Text style={styles.heroSub} numberOfLines={1}>Live campus bus tracking & schedules</Text>
-              </View>
-            </View>
+        <PageHeader
+          title="Bus Tracking"
+          subtitle="Live campus bus tracking & schedules"
+          tone="dark"
+          backgroundColor={theme.colors.brandPrimary}
+          badge={<View style={styles.heroIcon}><Bus size={22} color="#fff" /></View>}
+          style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+        >
+          <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
             <View style={styles.heroStats}>
               <View style={styles.heroStat}>
                 <Text style={styles.heroStatVal}>{routesSafe.length}</Text>
@@ -87,7 +84,7 @@ export default function BusTracking() {
               </View>
             </View>
           </View>
-        </View>
+        </PageHeader>
 
         <View style={styles.tabs}>
           {(['live', 'schedule'] as const).map(t => (
@@ -250,14 +247,7 @@ export default function BusTracking() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
-  hero: { marginBottom: 0 },
-  heroGrad: { backgroundColor: '#6366F1', paddingHorizontal: 16, paddingVertical: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', gap: 14 },
-  heroHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroTitles: { flex: 1, minWidth: 0 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
   heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
   heroStat: { alignItems: 'center' },
   heroStatVal: { color: '#fff', fontSize: 20, fontWeight: '800' },

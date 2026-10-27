@@ -4,15 +4,14 @@ import {
   ActivityIndicator, RefreshControl, Modal, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from '@/src/navigation/router';
 import {
-  ArrowLeft, Plus, Calendar, Clock, CheckCircle2, XCircle, AlertTriangle,
+  Plus, Calendar, Clock, CheckCircle2, XCircle, AlertTriangle,
   FileText, Send, Search, ChevronDown, ChevronRight,
   Stethoscope, User, GraduationCap, Heart, Briefcase,
   MessageSquare, X, Ban,
 } from 'lucide-react-native';
 import { theme } from '@/src/theme';
-import { EmptyState } from '@/src/ui';
+import { EmptyState, PageHeader } from '@/src/ui';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import Animated, { FadeInUp, SlideInRight, FadeIn } from 'react-native-reanimated';
@@ -120,7 +119,6 @@ function getStatusIcon(status: string, size = 14) {
 
 export default function LeaveManagement() {
   const { user } = useAuth();
-  const router = useRouter();
 
   const { data: requests, loading, error, refresh: refetchRequests } = useFetch<LeaveRequest[]>('/attendance/leave-requests');
   const { data: courses } = useFetch<any[]>('/courses');
@@ -326,15 +324,12 @@ export default function LeaveManagement() {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={10}>
-            <ArrowLeft size={22} color={theme.colors.text} />
-          </Pressable>
-          <View style={styles.headerInfo}>
-            <Text style={styles.headerTitle}>Leave Management</Text>
-            <Text style={styles.headerSub}>Loading...</Text>
-          </View>
-        </View>
+        <PageHeader
+          title="Leave Management"
+          subtitle="Loading..."
+          backgroundColor={theme.colors.bg}
+          style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        />
         <View style={styles.skeletonContainer}>
           {[1, 2, 3].map(i => (
             <View key={i} style={styles.skeletonCard}>
@@ -357,14 +352,11 @@ export default function LeaveManagement() {
   if (error && (!requests || requests.length === 0)) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={10}>
-            <ArrowLeft size={22} color={theme.colors.text} />
-          </Pressable>
-          <View style={styles.headerInfo}>
-            <Text style={styles.headerTitle}>Leave Management</Text>
-          </View>
-        </View>
+        <PageHeader
+          title="Leave Management"
+          backgroundColor={theme.colors.bg}
+          style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        />
         <View style={styles.errorContainer}>
           <AlertTriangle size={48} color={theme.colors.error} />
           <Text style={styles.errorTitle}>Something went wrong</Text>
@@ -379,20 +371,19 @@ export default function LeaveManagement() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={10}>
-          <ArrowLeft size={22} color={theme.colors.text} />
-        </Pressable>
-        <View style={styles.headerInfo}>
-          <Text style={styles.headerTitle}>Leave Management</Text>
-          <Text style={styles.headerSub}>{stats.total} requests · {stats.pending} pending</Text>
-        </View>
-        {!isFaculty && (
-          <Pressable onPress={() => setShowCreateModal(true)} style={styles.addBtn}>
-            <Plus size={20} color="#FFF" />
-          </Pressable>
-        )}
-      </View>
+      <PageHeader
+        title="Leave Management"
+        subtitle={`${stats.total} requests · ${stats.pending} pending`}
+        backgroundColor={theme.colors.bg}
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={
+          !isFaculty ? (
+            <Pressable onPress={() => setShowCreateModal(true)} style={styles.addBtn}>
+              <Plus size={20} color="#FFF" />
+            </Pressable>
+          ) : null
+        }
+      />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.balanceScroll} contentContainerStyle={styles.balanceContent}>
         {LEAVE_TYPES.map(t => (
@@ -877,10 +868,6 @@ export default function LeaveManagement() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
-  header: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  headerInfo: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.text },
-  headerSub: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   addBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', ...theme.shadow.sm },
 
   skeletonContainer: { flex: 1, padding: 12 },

@@ -1,13 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, Alert, Modal, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
-  Utensils, Wallet, Plus, ShoppingBag, ArrowLeft, Clock,
+  Utensils, Wallet, Plus, ShoppingBag, Clock,
   CheckCircle, Coffee, Sparkles, Check, ChevronRight
 } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
@@ -145,37 +143,38 @@ export default function CanteenScreen() {
     <ErrorBoundary>
       <SafeAreaView style={styles.container}>
         {/* Header */}
-        <LinearGradient colors={['#D97706', '#B45309']} style={styles.header}>
-          <View style={styles.headerTop}>
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <ArrowLeft color="#FFFFFF" size={24} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Campus Canteen</Text>
-            <Utensils color="#FFFFFF" size={24} />
-          </View>
-
-          {/* Balance Card */}
-          <View style={styles.balanceCard}>
-            <View>
-              <Text style={styles.balanceLabel}>Campus Wallet Balance</Text>
-              <Text style={styles.balanceValue}>₹{balance}</Text>
+        <PageHeader
+          title="Campus Canteen"
+          tone="dark"
+          gradient={['#D97706', '#B45309']}
+          testID="back-btn"
+          rightAction={<Utensils color="#FFFFFF" size={24} />}
+          style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
+        >
+          <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
+            {/* Balance Card */}
+            <View style={styles.balanceCard}>
+              <View>
+                <Text style={styles.balanceLabel}>Campus Wallet Balance</Text>
+                <Text style={styles.balanceValue}>₹{balance}</Text>
+              </View>
+              <Pressable style={styles.topupButton} onPress={() => setShowTopupModal(true)}>
+                <Plus color="#B45309" size={16} />
+                <Text style={styles.topupButtonText}>Top Up</Text>
+              </Pressable>
             </View>
-            <Pressable style={styles.topupButton} onPress={() => setShowTopupModal(true)}>
-              <Plus color="#B45309" size={16} />
-              <Text style={styles.topupButtonText}>Top Up</Text>
-            </Pressable>
-          </View>
 
-          <TabSelector
-            tabs={[
-              { id: 'menu', label: 'Menu & Order' },
-              { id: 'orders', label: 'My Orders' },
-              { id: 'wallet', label: 'Wallet Log' },
-            ]}
-            activeTab={activeTab}
-            onSelect={(tab: any) => setActiveTab(tab)}
-          />
-        </LinearGradient>
+            <TabSelector
+              tabs={[
+                { id: 'menu', label: 'Menu & Order' },
+                { id: 'orders', label: 'My Orders' },
+                { id: 'wallet', label: 'Wallet Log' },
+              ]}
+              activeTab={activeTab}
+              onSelect={(tab: any) => setActiveTab(tab)}
+            />
+          </View>
+        </PageHeader>
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
           {activeTab === 'menu' ? (
@@ -333,26 +332,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
-  },
-  header: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 20,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-  },
-  headerTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backButton: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
   balanceCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',

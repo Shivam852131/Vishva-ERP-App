@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
-import { useRouter } from '@/src/navigation/router';
 import { Ionicons } from '@/src/components/Ionicons';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { useAuth } from '../../src/providers/AuthContext';
 import { getRazorpayOrderId, openRazorpayCheckout, type RazorpayOrderResponse } from '../../src/razorpay';
 import { subscribeRealtime } from '@/src/realtime/socket';
+import { PageHeader } from '@/src/ui';
 
 const PLANS = [
   { id: 'basic', name: 'Basic', price: 999, duration: '1 Month', features: ['Up to 200 students', 'Basic analytics', 'Attendance tracking', 'Fee management', 'Notifications'] },
@@ -14,7 +14,6 @@ const PLANS = [
 ];
 
 export default function SubscriptionScreen() {
-  const router = useRouter();
   const { user } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const { data: subData, refresh } = useFetch<any>('/subscription/current');
@@ -74,13 +73,16 @@ export default function SubscriptionScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Subscription</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      {/* Dark hero: the plans below sit on #0f172a, so the shared header keeps
+          a dark tone. paddingTop mirrors the old hand-rolled header — there is
+          no SafeAreaView here, so the bar has to clear the status bar itself. */}
+      <PageHeader
+        title="Subscription"
+        tone="dark"
+        backgroundColor="#0f172a"
+        testID="back-btn"
+        style={{ paddingTop: 50 }}
+      />
 
       {isActive && (
         <View style={styles.activeBanner}>
@@ -163,9 +165,6 @@ export default function SubscriptionScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f172a' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 50, paddingHorizontal: 16, paddingBottom: 16 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { color: '#fff', fontSize: 20, fontWeight: '700' },
   activeBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,185,129,0.15)', margin: 16, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' },
   activeText: { color: '#10b981', fontSize: 16, fontWeight: '700' },
   activeSubtext: { color: '#94a3b8', fontSize: 12, marginTop: 2 },

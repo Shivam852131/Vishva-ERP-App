@@ -20,7 +20,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { AttendanceData, AttendanceByCourse } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme, bg } from '@/src/theme';
-import { EmptyState, Card, StatCard, Skeleton } from '@/src/ui';
+import { EmptyState, Card, StatCard, Skeleton, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming,
@@ -619,34 +619,36 @@ export default function Attendance() {
         <View style={styles.hero}>
           <Image source={{ uri: bg.attendance }} style={StyleSheet.absoluteFill} contentFit="cover" />
           <LinearGradient colors={['rgba(10,15,13,0.6)', 'rgba(10,15,13,0.95)']} style={StyleSheet.absoluteFill} />
-          <SafeAreaView edges={['top']} style={{ paddingHorizontal: theme.spacing.lg, flex: 1 }}>
-            <View style={styles.headerRow}>
-              <Pressable onPress={() => router.back()} hitSlop={10}>
-                <ArrowLeft color="#fff" size={22} />
-              </Pressable>
-              <Text style={styles.headerTitle}>Smart Attendance</Text>
-              <Pressable onPress={() => setShowLeaveModal(true)} hitSlop={10}>
-                <FileText color="#fff" size={20} />
-              </Pressable>
-            </View>
-
-            <View style={styles.heroContent}>
-              <AnimatedAttendanceRing percentage={overallPct} size={120} strokeWidth={10} />
-              <View style={styles.heroStats}>
-                <Text style={styles.heroStatus}>
-                  {overallPct >= 75 ? 'On track for exams' : 'Attendance needs attention'}
-                </Text>
-                <Text style={styles.heroSubtext}>
-                  {overallPct >= 75
-                    ? `You're doing great! Keep it above 75% to stay exam-eligible.`
-                    : `You need ${Math.max(0, 75 - overallPct)}% more to reach the 75% minimum.`}
-                </Text>
-                <View style={styles.trendRow}>
-                  <TrendIndicator value={weeklyTrend} label="vs last week" />
-                  <TrendIndicator value={monthlyTrend} label="vs last month" />
+          <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+            <PageHeader
+              title="Smart Attendance"
+              tone="dark"
+              backgroundColor="transparent"
+              style={{ flex: 1 }}
+              rightAction={
+                <Pressable onPress={() => setShowLeaveModal(true)} hitSlop={10}>
+                  <FileText color="#fff" size={20} />
+                </Pressable>
+              }
+            >
+              <View style={styles.heroContent}>
+                <AnimatedAttendanceRing percentage={overallPct} size={120} strokeWidth={10} />
+                <View style={styles.heroStats}>
+                  <Text style={styles.heroStatus}>
+                    {overallPct >= 75 ? 'On track for exams' : 'Attendance needs attention'}
+                  </Text>
+                  <Text style={styles.heroSubtext}>
+                    {overallPct >= 75
+                      ? `You're doing great! Keep it above 75% to stay exam-eligible.`
+                      : `You need ${Math.max(0, 75 - overallPct)}% more to reach the 75% minimum.`}
+                  </Text>
+                  <View style={styles.trendRow}>
+                    <TrendIndicator value={weeklyTrend} label="vs last week" />
+                    <TrendIndicator value={monthlyTrend} label="vs last month" />
+                  </View>
                 </View>
               </View>
-            </View>
+            </PageHeader>
           </SafeAreaView>
         </View>
 
@@ -1039,9 +1041,9 @@ export default function Attendance() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
   hero: { height: 280, overflow: 'hidden' },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: theme.spacing.md },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: '#fff' },
-  heroContent: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingBottom: theme.spacing.lg },
+  // Horizontal padding lives on the hero content rather than the SafeAreaView so
+  // PageHeader's bar (which carries its own padding) lines up with the ring below.
+  heroContent: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingBottom: theme.spacing.lg, paddingHorizontal: theme.spacing.lg },
   heroStats: { flex: 1, marginLeft: theme.spacing.lg, minWidth: 0 },
   heroStatus: { fontSize: 18, fontWeight: '800', color: '#fff' },
   heroSubtext: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 4, lineHeight: 18 },

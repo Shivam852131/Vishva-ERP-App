@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Calendar, Clock, MapPin, Download,
+  Calendar, Clock, MapPin, Download,
   Sparkles, Brain, BookOpen, Bookmark, Award, Play, Plus,
   ChevronRight, Zap, Target, BarChart3,
 } from 'lucide-react-native';
@@ -16,7 +16,7 @@ import { useFetch } from '@/src/hooks/useFetch';
 import type { Exam, ExamPrepQuiz } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, Badge, AsyncView } from '@/src/ui';
+import { Card, Badge, AsyncView, PageHeader } from '@/src/ui';
 import RNFS from 'react-native-fs';
 
 const { width } = Dimensions.get('window');
@@ -84,24 +84,23 @@ export default function Exams() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="back-btn" accessibilityLabel="Go back" accessibilityRole="button" style={styles.iconBtn}>
-            <ArrowLeft color={theme.colors.onSurface} size={22} />
-          </Pressable>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.title}>Examinations</Text>
-            <Text style={styles.subTitle}>Schedules, hall tickets & AI prep</Text>
-          </View>
-          <Pressable
-            onPress={() => router.push('/exam-prep-dashboard' as any)}
-            style={styles.prepBadgeBtn}
-            accessibilityRole="button"
-            accessibilityLabel="AI Prep Hub"
-          >
-            <Sparkles size={16} color="#6366F1" />
-            <Text style={styles.prepBadgeTxt}>Prep Hub</Text>
-          </Pressable>
-        </View>
+        <PageHeader
+          title="Examinations"
+          subtitle="Schedules, hall tickets & AI prep"
+          testID="back-btn"
+          backgroundColor={theme.colors.surface}
+          rightAction={
+            <Pressable
+              onPress={() => router.push('/exam-prep-dashboard' as any)}
+              style={styles.prepBadgeBtn}
+              accessibilityRole="button"
+              accessibilityLabel="AI Prep Hub"
+            >
+              <Sparkles size={16} color="#6366F1" />
+              <Text style={styles.prepBadgeTxt}>Prep Hub</Text>
+            </Pressable>
+          }
+        />
 
         {/* Tab Switcher */}
         <View style={styles.tabBar}>
@@ -443,27 +442,6 @@ export default function Exams() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: theme.spacing.md,
-  },
-  iconBtn: {
-    padding: 6,
-    borderRadius: theme.radius.pill,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: theme.colors.onSurface,
-  },
-  subTitle: {
-    fontSize: 12,
-    color: theme.colors.onSurfaceTertiary,
-    marginTop: 2,
-  },
   prepBadgeBtn: {
     flexDirection: 'row',
     alignItems: 'center',

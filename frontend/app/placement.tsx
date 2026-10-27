@@ -3,10 +3,8 @@ import {
   View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, Modal, TextInput, Alert, Dimensions, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
-import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Briefcase, MapPin, Calendar, Users, TrendingUp,
+  Briefcase, MapPin, Calendar, Users, TrendingUp,
   CheckCircle2, XCircle, AlertCircle, Building2, X, Search,
   Award, Clock, Target, Filter, ChevronDown, ChevronRight,
   ArrowUpRight, Download, RefreshCw, BarChart3, ChevronUp,
@@ -16,7 +14,7 @@ import { api } from '@/src/api';
 import type { PlacementDrive, PlacementApplication, PlacementStats } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, AsyncView, ChipBtn, Button, StatCard, ProgressBar, EmptyState, Skeleton } from '@/src/ui';
+import { Card, AsyncView, ChipBtn, Button, StatCard, ProgressBar, EmptyState, Skeleton, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -471,31 +469,32 @@ export default function Placement() {
     <ErrorBoundary>
       <SafeAreaView style={erpStyles.root}>
         {/* ── Header ────────────────────────────────────────── */}
-        <LinearGradient colors={['#1E1B4B', '#312E81', '#4338CA']} style={erpStyles.header}>
-          <View style={erpStyles.headerTop}>
-            <Pressable onPress={() => router.back()} hitSlop={12}>
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <Text style={erpStyles.headerTitle}>Placement Management</Text>
+        <PageHeader
+          title="Placement Management"
+          tone="dark"
+          gradient={['#1E1B4B', '#312E81', '#4338CA']}
+          rightAction={
             <Pressable onPress={refreshAll} hitSlop={12}>
               <RefreshCw color="rgba(255,255,255,0.7)" size={18} />
             </Pressable>
+          }
+        >
+          <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.lg }}>
+            <View style={erpStyles.headerStats}>
+              {[
+                { val: stats?.open_drives ?? '—', label: 'Open Drives' },
+                { val: stats?.applications ?? 0, label: 'Applications' },
+                { val: stats?.offers ?? 0, label: 'Offers' },
+                { val: stats?.conversion_rate ? `${stats.conversion_rate}%` : '—', label: 'Conversion' },
+              ].map(s => (
+                <View key={s.label} style={erpStyles.headerStatItem}>
+                  <Text style={erpStyles.headerStatVal}>{s.val}</Text>
+                  <Text style={erpStyles.headerStatLabel}>{s.label}</Text>
+                </View>
+              ))}
+            </View>
           </View>
-
-          <View style={erpStyles.headerStats}>
-            {[
-              { val: stats?.open_drives ?? '—', label: 'Open Drives' },
-              { val: stats?.applications ?? 0, label: 'Applications' },
-              { val: stats?.offers ?? 0, label: 'Offers' },
-              { val: stats?.conversion_rate ? `${stats.conversion_rate}%` : '—', label: 'Conversion' },
-            ].map(s => (
-              <View key={s.label} style={erpStyles.headerStatItem}>
-                <Text style={erpStyles.headerStatVal}>{s.val}</Text>
-                <Text style={erpStyles.headerStatLabel}>{s.label}</Text>
-              </View>
-            ))}
-          </View>
-        </LinearGradient>
+        </PageHeader>
 
         {/* ── Tab Bar ──────────────────────────────────────── */}
         <View style={erpStyles.tabBar}>
@@ -765,9 +764,6 @@ const erpStyles = StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.colors.bg },
 
   // Header
-  header: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md, paddingBottom: theme.spacing.lg },
-  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: -0.2 },
   headerStats: {
     flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.12)',

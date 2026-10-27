@@ -1,13 +1,13 @@
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking, Switch, ActivityIndicator, TextInput,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking, Switch, ActivityIndicator, TextInput, Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Sheet } from 'lucide-react-native';
-import { useRouter } from '@/src/navigation/router';
+import { Sheet } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 
 type GoogleStatus = {
   sign_in: { configured: boolean };
@@ -50,7 +50,6 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
 }
 
 export default function GoogleSettingsScreen() {
-  const router = useRouter();
   const { data: status, loading, error, refresh } = useFetch<GoogleStatus>('/google/status');
   const { mutate, loading: working } = useMutate();
   const [busy, setBusy] = useState<string | null>(null);
@@ -133,18 +132,24 @@ export default function GoogleSettingsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Go back" accessibilityRole="button">
-            <ArrowLeft size={20} color="#0F172A" />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.title}>Google Workspace</Text>
-            <Text style={styles.subtitle}>Sign-in, Meet and live Sheets sync</Text>
-          </View>
-          <View style={styles.headerIcon}>
-            <Sheet size={20} color="#2563EB" />
-          </View>
-        </View>
+        {/* The content container pads the screen by 16 while PageHeader brings
+            its own bar padding — bleed out so the bar lines up with the cards. */}
+        <PageHeader
+          title="Google Workspace"
+          subtitle="Sign-in, Meet and live Sheets sync"
+          backgroundColor={theme.colors.surface}
+          testID="back-btn"
+          rightAction={
+            <View style={styles.headerIcon}>
+              <Sheet size={20} color="#2563EB" />
+            </View>
+          }
+          style={{
+            marginHorizontal: -16,
+            marginTop: -16,
+            width: Dimensions.get('window').width,
+          }}
+        />
 
       {loading && !status ? (
         <View style={styles.centered}>
@@ -310,11 +315,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F8FAFC' },
   container: { flex: 1, backgroundColor: '#F8FAFC' },
   content: { padding: 16, paddingBottom: 40 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#E2E8F0', alignItems: 'center', justifyContent: 'center' },
   headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '800', color: '#0F172A' },
-  subtitle: { fontSize: 12, color: '#64748B', marginTop: 2 },
   centered: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, gap: 12 },
   errorTxt: { color: '#DC2626', fontSize: 14, fontWeight: '600' },
   retryBtn: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, backgroundColor: '#2563EB' },

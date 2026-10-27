@@ -3,15 +3,14 @@ import {
   View, Text, StyleSheet, ScrollView, Pressable, RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, History, Calendar, Users, FileText, Download,
+  History, Calendar, Users, FileText, Download,
 } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { EmptyState } from '@/src/ui';
+import { EmptyState, PageHeader } from '@/src/ui';
 import { useFetch } from '@/src/hooks/useFetch';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
 
@@ -31,15 +30,11 @@ export default function LocalShareHistory() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <LinearGradient colors={[theme.colors.brand, theme.colors.brandSecondary]} style={styles.header}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={() => router.back()}>
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Share History</Text>
-            <View style={{ width: 20 }} />
-          </View>
-        </LinearGradient>
+        <PageHeader
+          title="Share History"
+          tone="dark"
+          gradient={[theme.colors.brand, theme.colors.brandSecondary]}
+        />
 
         <View style={styles.content}>
           <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
@@ -107,9 +102,6 @@ export default function LocalShareHistory() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
-  header: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerTitle: { color: '#fff', fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold, flex: 1, textAlign: 'center' },
   content: { flex: 1, backgroundColor: theme.colors.surface },
   skeletons: { padding: theme.spacing.lg, gap: theme.spacing.md },
   skeletonCard: { height: 100, borderRadius: theme.radius.md, backgroundColor: theme.colors.surfaceTertiary },

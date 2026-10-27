@@ -1,14 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert, Platform, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton } from '@/src/ui';
-import { useRouter } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Sparkles, FileText, Download, Check, Clock, BookOpen,
-  Layers, Hash, ChevronRight, X, ArrowLeft,
+  Layers, Hash, ChevronRight, X,
 } from 'lucide-react-native';
 import RNFS from 'react-native-fs';
 import { api } from '@/src/api';
@@ -31,7 +29,6 @@ type GeneratedPaper = {
 };
 
 export default function QuestionPaperGenerator() {
-  const routerNav = useRouter();
   const [activeTab, setActiveTab] = useState<'generate' | 'history'>('generate');
   const [subject, setSubject] = useState('');
   const [difficulty, setDifficulty] = useState('Medium');
@@ -110,20 +107,15 @@ ${qsHTML}</body></html>`;
     <ErrorBoundary>
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-          <View style={styles.hero}>
-            <LinearGradient colors={[theme.colors.brand, '#4338CA']} style={styles.heroGrad}>
-              <View style={styles.heroHeaderRow}>
-                <Pressable onPress={() => routerNav.back()} hitSlop={10} style={styles.backBtn}>
-                  <ArrowLeft size={20} color="#fff" />
-                </Pressable>
-                <View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>
-                <View style={styles.heroTitles}>
-                  <Text style={styles.heroTitle} numberOfLines={1}>AI Question Paper Generator</Text>
-                  <Text style={styles.heroSub} numberOfLines={1}>Create exams with smart question selection</Text>
-                </View>
-              </View>
-            </LinearGradient>
-          </View>
+          <PageHeader
+            title="AI Question Paper Generator"
+            subtitle="Create exams with smart question selection"
+            tone="dark"
+            gradient={[theme.colors.brand, '#4338CA']}
+            testID="back-btn"
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+          />
 
           <View style={styles.tabs}>
             {(['generate', 'history'] as const).map(t => (
@@ -259,14 +251,7 @@ ${qsHTML}</body></html>`;
 }
 
 const styles = StyleSheet.create({
-  hero: { marginBottom: 0 },
-  heroGrad: { paddingHorizontal: 16, paddingVertical: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, gap: 14 },
-  heroHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroTitles: { flex: 1, minWidth: 0 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
   tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 3, marginHorizontal: 16, marginVertical: 12 },
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brand },

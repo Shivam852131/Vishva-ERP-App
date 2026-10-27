@@ -3,15 +3,14 @@ import { View, Text, StyleSheet, ScrollView, Pressable, Animated, Alert } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import { printAsync } from '@/src/native/print';
 import {
   Sparkles, BarChart3, TrendingUp, TrendingDown, Award,
-  BookOpen, Target, ChevronRight, AlertTriangle, ArrowLeft, Download, Printer, FileText,
+  BookOpen, Target, ChevronRight, AlertTriangle, Download, Printer, FileText,
 } from 'lucide-react-native';
 
 export default function ReportCardAnalysis() {
@@ -63,20 +62,14 @@ export default function ReportCardAnalysis() {
       <ErrorBoundary>
         <View style={{ flex: 1, backgroundColor: theme.colors.surface }}>
           <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-            <View style={styles.hero}>
-              <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.heroGrad}>
-                <View style={styles.heroHeaderRow}>
-                  <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-                    <ArrowLeft size={20} color="#fff" />
-                  </Pressable>
-                  <View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>
-                  <View style={styles.heroTitles}>
-                    <Text style={styles.heroTitle} numberOfLines={1}>AI Report Card Analysis</Text>
-                    <Text style={styles.heroSub} numberOfLines={1}>Deep insights into academic performance</Text>
-                  </View>
-                </View>
-              </LinearGradient>
-            </View>
+            <PageHeader
+              title="AI Report Card Analysis"
+              subtitle="Deep insights into academic performance"
+              tone="dark"
+              gradient={['#4F46E5', '#7C3AED']}
+              badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+              style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+            />
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
               <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.text }}>No results published yet</Text>
               <Text style={{ fontSize: 13, color: theme.colors.muted, marginTop: 8, textAlign: 'center' }}>Your results will appear here once published by your institution.</Text>
@@ -174,24 +167,20 @@ export default function ReportCardAnalysis() {
     <ErrorBoundary>
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-          <View style={styles.hero}>
-            <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.heroGrad}>
-              <View style={styles.heroHeaderRow}>
-                <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-                  <ArrowLeft size={20} color="#fff" />
-                </Pressable>
-                <View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>
-                <View style={styles.heroTitles}>
-                  <Text style={styles.heroTitle} numberOfLines={1}>AI Report Card Analysis</Text>
-                  <Text style={styles.heroSub} numberOfLines={1}>Deep insights into academic performance</Text>
-                </View>
-                <Pressable onPress={downloadOfficialTranscript} style={styles.exportBtn}>
-                  <Download size={14} color="#fff" />
-                  <Text style={styles.exportTxt}>PDF</Text>
-                </Pressable>
-              </View>
-            </LinearGradient>
-          </View>
+          <PageHeader
+            title="AI Report Card Analysis"
+            subtitle="Deep insights into academic performance"
+            tone="dark"
+            gradient={['#4F46E5', '#7C3AED']}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            rightAction={
+              <Pressable onPress={downloadOfficialTranscript} style={styles.exportBtn}>
+                <Download size={14} color="#fff" />
+                <Text style={styles.exportTxt}>PDF</Text>
+              </Pressable>
+            }
+            style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+          />
 
           <View style={styles.semTabs}>
             {semesters.map((s, i) => (
@@ -302,14 +291,7 @@ export default function ReportCardAnalysis() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginBottom: 0 },
-  heroGrad: { paddingHorizontal: 16, paddingVertical: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, gap: 14 },
-  heroHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroTitles: { flex: 1, minWidth: 0 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
   exportBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
   exportTxt: { color: '#fff', fontSize: 11, fontWeight: '800' },
   semTabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 },

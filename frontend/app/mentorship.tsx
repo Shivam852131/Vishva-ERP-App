@@ -4,10 +4,8 @@ import {
   Modal, TextInput, Alert, Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
-import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Users, Star, Calendar, Clock, Target,
+  Users, Star, Calendar, Clock, Target,
   X, CheckCircle2, Plus, MessageSquare, Search, Globe, Award,
 } from 'lucide-react-native';
 import { useFetch } from '@/src/hooks/useFetch';
@@ -19,7 +17,7 @@ import type {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
 import {
-  Card, AsyncView, ChipBtn, Button, ProgressBar, EmptyState, Input,
+  Card, AsyncView, ChipBtn, Button, ProgressBar, EmptyState, Input, PageHeader,
 } from '@/src/ui';
 
 const POLL_MS = 30_000;
@@ -682,14 +680,12 @@ export default function Mentorship() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
         {/* Hero */}
-        <LinearGradient colors={['#0891B2', '#4F46E5']} style={styles.hero}>
-          <View style={styles.heroRow}>
-            <Pressable onPress={() => router.back()} testID="back-btn" accessibilityLabel="Go back">
-              <ArrowLeft color="#fff" size={22} />
-            </Pressable>
-            <Text style={styles.heroTitle}>Mentorship</Text>
-            <View style={{ width: 22 }} />
-          </View>
+        <PageHeader
+          title="Mentorship"
+          tone="dark"
+          gradient={['#0891B2', '#4F46E5']}
+          testID="back-btn"
+        >
           <View style={styles.heroStats}>
             <View style={styles.heroStat}>
               <Text style={styles.heroStatValue}>{stats?.active_mentors ?? 0}</Text>
@@ -708,7 +704,7 @@ export default function Mentorship() {
               <Text style={styles.heroStatLabel}>Goals</Text>
             </View>
           </View>
-        </LinearGradient>
+        </PageHeader>
 
         {/* Tabs */}
         <View style={styles.tabBar}>
@@ -1039,10 +1035,10 @@ export default function Mentorship() {
 
 // ─── Styles ───────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  hero: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md, paddingBottom: theme.spacing.lg, gap: theme.spacing.lg },
-  heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heroTitle: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  heroStats: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: theme.radius.lg, padding: theme.spacing.md },
+  heroStats: {
+    flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: theme.radius.lg,
+    padding: theme.spacing.md, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg,
+  },
   heroStat: { flex: 1, alignItems: 'center' },
   heroStatValue: { fontSize: 19, fontWeight: '800', color: '#fff' },
   heroStatLabel: { fontSize: 10, color: 'rgba(255,255,255,0.75)', marginTop: 2, fontWeight: '600' },

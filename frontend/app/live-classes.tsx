@@ -4,10 +4,9 @@ import {
   Modal, TextInput, Dimensions, Alert, FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Radio, Calendar, Clock, Users, Plus,
+  Radio, Calendar, Clock, Users, Plus,
   PlayCircle, CheckCircle2, X, Search, MoreVertical,
   Trash2, Video, ChevronRight,
 } from 'lucide-react-native';
@@ -17,7 +16,7 @@ import { api } from '@/src/api';
 import type { LiveSession } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { AsyncView, ChipBtn, Button, EmptyState } from '@/src/ui';
+import { AsyncView, ChipBtn, Button, EmptyState, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -420,24 +419,19 @@ export default function LiveClasses() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <LinearGradient colors={['#4F46E5', '#6366F1']} style={styles.header}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Go back">
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <View style={styles.headerCenter}>
-              <Text style={styles.headerTitle}>Live Classes</Text>
-              <Text style={styles.headerSub}>Real-time teaching sessions</Text>
-            </View>
-            {canHost ? (
+        <PageHeader
+          title="Live Classes"
+          subtitle="Real-time teaching sessions"
+          tone="dark"
+          gradient={['#4F46E5', '#6366F1']}
+          rightAction={
+            canHost ? (
               <Pressable onPress={() => setShowCreate(true)} style={styles.addBtn} accessibilityLabel="Schedule class">
                 <Plus color="#fff" size={20} />
               </Pressable>
-            ) : (
-              <View style={{ width: 36 }} />
-            )}
-          </View>
-        </LinearGradient>
+            ) : undefined
+          }
+        />
 
         <View style={styles.content}>
           {/* Stats */}
@@ -537,12 +531,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
 
   // Header
-  header: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md, paddingBottom: theme.spacing.xl },
-  headerRow: { flexDirection: 'row', alignItems: 'center' },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  headerCenter: { flex: 1, marginHorizontal: theme.spacing.md },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  headerSub: { fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2 },
   addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
 
   // Content

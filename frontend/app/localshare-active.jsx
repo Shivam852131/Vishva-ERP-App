@@ -3,17 +3,16 @@ import {
   View, Text, StyleSheet, ScrollView, Pressable, Alert, RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import {
-  ArrowLeft, Users, Clock, Square, Send, AlertTriangle,
+  Users, Clock, Square, Send, AlertTriangle,
   RefreshCw, BarChart3, TrendingUp,
 } from 'lucide-react-native';
 import { launchImageLibraryAsync } from '@/src/native/image-picker';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Button, GradientButton, EmptyState } from '@/src/ui';
+import { Button, GradientButton, EmptyState, PageHeader } from '@/src/ui';
 import { useLocalShare, useLocalShareRTC } from '@/src/localshare/hooks/useLocalShare';
 import { QRCodeDisplay } from '@/src/localshare/components/QRCodeDisplay';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
@@ -144,15 +143,12 @@ export default function LocalShareActive() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <LinearGradient colors={[theme.colors.brand, theme.colors.brandSecondary]} style={styles.header}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={() => router.back()}>
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Active Session</Text>
-            <ConnectionStatus state={rtc.connectionState} />
-          </View>
-        </LinearGradient>
+        <PageHeader
+          title="Active Session"
+          tone="dark"
+          gradient={[theme.colors.brand, theme.colors.brandSecondary]}
+          rightAction={<ConnectionStatus state={rtc.connectionState} />}
+        />
 
         {rtc.error && (
           <View style={styles.errorBanner}>
@@ -265,9 +261,6 @@ export default function LocalShareActive() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
-  header: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerTitle: { color: '#fff', fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold, flex: 1, textAlign: 'center' },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',

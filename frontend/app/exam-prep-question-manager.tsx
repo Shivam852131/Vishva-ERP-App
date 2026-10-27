@@ -11,13 +11,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Plus, Brain, Upload, FileText, Check, X,
+  Plus, Brain, Upload, FileText, Check, X,
   ChevronDown, RefreshCw, Save, Eye, Trash2, Zap, AlertCircle,
 } from 'lucide-react-native';
 import { api } from '@/src/api';
 import { useUnsavedChangesGuardSignature } from '@/src/hooks/useUnsavedChangesGuard';
 import type { QuestionBankItem, QuestionDifficulty, EducationLevel, AIGeneratedQuestion } from '@/src/types';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import * as ImagePicker from '@/src/native/image-picker';
 import * as DocumentPicker from 'react-native-document-picker';
@@ -636,17 +637,18 @@ export default function ExamPrepQuestionManagerScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color={theme.colors.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Question Manager</Text>
-        {savedCount > 0 && (
-          <View style={styles.savedBadge}>
-            <Text style={styles.savedBadgeText}>+{savedCount} saved</Text>
-          </View>
-        )}
-      </View>
+      <PageHeader
+        title="Question Manager"
+        backgroundColor={theme.colors.surface}
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={
+          savedCount > 0 ? (
+            <View style={styles.savedBadge}>
+              <Text style={styles.savedBadgeText}>+{savedCount} saved</Text>
+            </View>
+          ) : undefined
+        }
+      />
 
       {/* Tab bar */}
       <View style={styles.tabBar}>
@@ -674,9 +676,6 @@ export default function ExamPrepQuestionManagerScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border, gap: 12 },
-  backBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: theme.colors.text },
   savedBadge: { backgroundColor: '#DCFCE7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
   savedBadgeText: { fontSize: 11, fontWeight: '700', color: '#059669' },
 

@@ -19,7 +19,6 @@ import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import type { LibraryBook, BookIssue, LibraryStats, ParentDashboardData } from '@/src/types';
 import {
-  ArrowLeft,
   BookOpen,
   Search,
   Clock,
@@ -41,8 +40,7 @@ import {
   Bookmark,
 } from 'lucide-react-native';
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
-import { router } from '@/src/navigation/router';
-import { EmptyState, Card } from '@/src/ui';
+import { EmptyState, Card, PageHeader } from '@/src/ui';
 
 const DEPARTMENTS = [
   'All',
@@ -334,39 +332,33 @@ export default function LibraryScreen() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
         {/* TOP HEADER */}
-        <View style={styles.header}>
-          <Pressable
-            testID="back-btn"
-            accessibilityLabel="Go back"
-            accessibilityRole="button"
-            onPress={() => router.back()}
-            style={styles.backBtn}
-          >
-            <ArrowLeft color={theme.colors.onSurface} size={22} />
-          </Pressable>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>
-              {isAdmin ? 'Library Command Center' : isParent ? 'Ward Library Records' : 'Digital Library Hub'}
-            </Text>
-            <Text style={styles.headerSubtitle}>
-              {isAdmin
-                ? 'Catalog circulation, book inventory & overdue audits'
-                : isParent
-                ? 'Track borrowed books, due dates & fines'
-                : 'Browse books, active loans & borrowing history'}
-            </Text>
-          </View>
-          {isAdmin && (
-            <Pressable
-              testID="admin-add-book-btn"
-              onPress={handleOpenAddBook}
-              style={styles.headerActionBtn}
-            >
-              <Plus size={18} color="#FFFFFF" />
-              <Text style={styles.headerActionText}>Add Book</Text>
-            </Pressable>
-          )}
-        </View>
+        <PageHeader
+          title={
+            isAdmin ? 'Library Command Center' : isParent ? 'Ward Library Records' : 'Digital Library Hub'
+          }
+          subtitle={
+            isAdmin
+              ? 'Catalog circulation, book inventory & overdue audits'
+              : isParent
+              ? 'Track borrowed books, due dates & fines'
+              : 'Browse books, active loans & borrowing history'
+          }
+          backgroundColor={theme.colors.surfaceSecondary}
+          style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+          testID="back-btn"
+          rightAction={
+            isAdmin ? (
+              <Pressable
+                testID="admin-add-book-btn"
+                onPress={handleOpenAddBook}
+                style={styles.headerActionBtn}
+              >
+                <Plus size={18} color="#FFFFFF" />
+                <Text style={styles.headerActionText}>Add Book</Text>
+              </Pressable>
+            ) : null
+          }
+        />
 
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -1205,26 +1197,6 @@ export default function LibraryScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.surface },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.md,
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceSecondary,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: theme.colors.surfaceTertiary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: theme.colors.onSurface },
-  headerSubtitle: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   headerActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',

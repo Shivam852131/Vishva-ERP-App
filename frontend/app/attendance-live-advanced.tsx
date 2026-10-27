@@ -7,14 +7,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from '@/src/navigation/router';
 import {
-  ArrowLeft, Users, CheckCircle, Clock, XCircle, Send, Filter, Search,
+  Users, CheckCircle, Clock, XCircle, Send, Filter, Search,
   ChevronDown, UserCheck, UserX, AlertTriangle, TrendingUp, BarChart3,
   Download, RefreshCw, Eye, MoreVertical, Zap, Target, Award, Flame,
   ArrowUpRight, ArrowDownRight, Minus, Sparkles, Bell, Settings
 } from 'lucide-react-native';
 import { theme } from '@/src/theme';
 import { api } from '@/src/api';
-import { AsyncView, Card, StatCard, Skeleton, ProgressBar, GlassCard } from '@/src/ui';
+import { AsyncView, Card, StatCard, Skeleton, ProgressBar, GlassCard, PageHeader } from '@/src/ui';
 import type { LiveStudentStatus } from '@/src/types';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import Animated, {
@@ -337,20 +337,22 @@ export default function AdvancedLiveAttendance() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <ArrowLeft size={22} color={theme.colors.text} />
-        </TouchableOpacity>
-        <View style={styles.headerInfo}>
-          <Text style={styles.headerTitle}>{data?.schedule?.course_name || 'Live Class'}</Text>
-          <Text style={styles.headerSub}>
+      <PageHeader
+        title={data?.schedule?.course_name || 'Live Class'}
+        subtitle={
+          <>
             {data?.schedule?.classroom_name} • {data?.schedule?.day} {data?.schedule?.start_time}-{data?.schedule?.end_time}
-          </Text>
-        </View>
-        <TouchableOpacity onPress={() => setShowSettings(true)} style={styles.settingsBtn}>
-          <Settings size={20} color={theme.colors.muted} />
-        </TouchableOpacity>
-      </View>
+          </>
+        }
+        onBack={() => router.back()}
+        backgroundColor="transparent"
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={
+          <TouchableOpacity onPress={() => setShowSettings(true)} style={styles.settingsBtn}>
+            <Settings size={20} color={theme.colors.muted} />
+          </TouchableOpacity>
+        }
+      />
 
       {/* Stats Overview */}
       <View style={styles.statsContainer}>
@@ -548,11 +550,6 @@ const styles = StyleSheet.create({
   loadingText: { fontSize: 15, color: theme.colors.muted },
 
   // Header
-  header: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border, gap: 12 },
-  backBtn: { padding: 4 },
-  headerInfo: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: theme.colors.text },
-  headerSub: { fontSize: 13, color: theme.colors.muted, marginTop: 2 },
   settingsBtn: { padding: 8 },
 
   // Stats

@@ -1,19 +1,17 @@
 import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, Pressable, RefreshControl,
+  View, Text, StyleSheet, ScrollView, RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
-import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, BarChart3, Users, BookOpen, TrendingUp,
+  BarChart3, Users, BookOpen, TrendingUp,
   TrendingDown, GraduationCap, Building2, AlertTriangle,
   CheckCircle, Clock, DollarSign,
 } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, StatCard, SectionTitle, ProgressBar, AsyncView } from '@/src/ui';
+import { Card, StatCard, SectionTitle, ProgressBar, AsyncView, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 
 export default function AnalyticsScreen() {
@@ -47,33 +45,22 @@ export default function AnalyticsScreen() {
     <ErrorBoundary>
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
         {/* Header */}
-        <LinearGradient
-          colors={['#4F46E5', '#7C3AED']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.header}
-        >
-          <Pressable
-            testID="analytics-back"
-            accessibilityLabel="Go back"
-            accessibilityRole="button"
-            style={styles.backBtn}
-            onPress={() => router.back()}
-          >
-            <ArrowLeft size={20} color="#fff" />
-          </Pressable>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>Analytics</Text>
-            <Text style={styles.headerSub}>
-              {user?.role === 'student' ? 'Your academic performance'
-                : user?.role === 'faculty' ? 'Your courses and classes'
-                  : 'Institution-wide insights'}
-            </Text>
-          </View>
-          <View style={styles.headerIcon}>
-            <BarChart3 size={20} color="#fff" />
-          </View>
-        </LinearGradient>
+        <PageHeader
+          title="Analytics"
+          subtitle={
+            user?.role === 'student' ? 'Your academic performance'
+              : user?.role === 'faculty' ? 'Your courses and classes'
+                : 'Institution-wide insights'
+          }
+          tone="dark"
+          gradient={['#4F46E5', '#7C3AED']}
+          testID="analytics-back"
+          rightAction={
+            <View style={styles.headerIcon}>
+              <BarChart3 size={20} color="#fff" />
+            </View>
+          }
+        />
 
         <ScrollView
           contentContainerStyle={styles.content}
@@ -224,23 +211,6 @@ export default function AnalyticsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   headerIcon: {
     width: 40,
     height: 40,
@@ -251,8 +221,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { color: '#fff', fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
-  headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 12, marginTop: 2 },
   content: { padding: 16, paddingBottom: 40 },
 
   ringRow: { flexDirection: 'row', gap: 12, marginBottom: 8 },

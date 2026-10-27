@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Switch, ActivityIndicator } from 'react-native';
-import { useRouter } from '@/src/navigation/router';
 import { Ionicons } from '@/src/components/Ionicons';
 import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { useUnsavedChangesGuard } from '../../src/hooks/useUnsavedChangesGuard';
+import { PageHeader } from '@/src/ui';
 
 type PaymentConfig = {
   configured: boolean;
@@ -17,7 +17,6 @@ type PaymentConfig = {
 };
 
 export default function PaymentSettingsScreen() {
-  const router = useRouter();
   const { user } = useAuth();
   const { data: config, loading: configLoading, refresh } = useFetch<PaymentConfig>('/payment-config');
   const { mutate, loading: saving } = useMutate();
@@ -92,13 +91,16 @@ export default function PaymentSettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Payment Settings</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      {/* Dark hero: the screen body is #0f172a, so the shared header keeps a
+          dark tone. paddingTop mirrors the old hand-rolled header — there is
+          no SafeAreaView here, so the bar has to clear the status bar itself. */}
+      <PageHeader
+        title="Payment Settings"
+        tone="dark"
+        backgroundColor="#0f172a"
+        testID="back-btn"
+        style={{ paddingTop: 50 }}
+      />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scroll}>
         {configLoading ? (
@@ -265,9 +267,6 @@ export default function PaymentSettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f172a' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 50, paddingHorizontal: 16, paddingBottom: 12 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { color: '#fff', fontSize: 20, fontWeight: '700' },
   scroll: { padding: 16, paddingBottom: 40 },
   statusCard: { backgroundColor: '#1e293b', borderRadius: 16, padding: 16, borderWidth: 1, marginBottom: 16 },
   statusHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },

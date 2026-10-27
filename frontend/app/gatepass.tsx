@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
-  ShieldCheck, FileText, Clock, CheckCircle2, AlertCircle, ArrowLeft,
+  ShieldCheck, FileText, Clock, CheckCircle2, AlertCircle,
   QrCode, Calendar, Send, UserCheck, Shield
 } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
@@ -63,25 +61,26 @@ export default function GatePassScreen() {
     <ErrorBoundary>
       <SafeAreaView style={styles.container}>
         {/* Header */}
-        <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.header}>
-          <View style={styles.headerTop}>
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <ArrowLeft color="#FFFFFF" size={24} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Digital Gate Pass</Text>
-            <ShieldCheck color="#FFFFFF" size={24} />
+        <PageHeader
+          title="Digital Gate Pass"
+          subtitle="Hostel Out-Pass & Security QR Pass"
+          tone="dark"
+          gradient={['#4F46E5', '#7C3AED']}
+          testID="back-btn"
+          rightAction={<ShieldCheck color="#FFFFFF" size={24} />}
+          style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
+        >
+          <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
+            <TabSelector
+              tabs={[
+                { id: 'passes', label: 'My Out-Passes' },
+                { id: 'request', label: 'New Request' },
+              ]}
+              activeTab={activeTab}
+              onSelect={(tab: any) => setActiveTab(tab)}
+            />
           </View>
-          <Text style={styles.headerSubtitle}>Hostel Out-Pass & Security QR Pass</Text>
-
-          <TabSelector
-            tabs={[
-              { id: 'passes', label: 'My Out-Passes' },
-              { id: 'request', label: 'New Request' },
-            ]}
-            activeTab={activeTab}
-            onSelect={(tab: any) => setActiveTab(tab)}
-          />
-        </LinearGradient>
+        </PageHeader>
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
           {activeTab === 'passes' ? (
@@ -197,33 +196,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
-  },
-  header: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 20,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-  },
-  headerTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backButton: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  headerSubtitle: {
-    fontSize: 13,
-    color: '#E0E7FF',
-    textAlign: 'center',
-    marginTop: 4,
-    marginBottom: 14,
   },
   content: {
     flex: 1,

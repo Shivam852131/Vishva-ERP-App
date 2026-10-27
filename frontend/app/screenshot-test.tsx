@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { Camera, CheckCircle2, Circle, Play, Square, AlertTriangle } from 'lucide-react-native';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -239,13 +240,14 @@ export default function ScreenshotTestScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Screenshot Capture</Text>
-          <Text style={styles.subtitle}>{ALL_SCREENS.length} screens • {DELAY_MS / 1000}s per screen</Text>
-        </View>
-        <View style={styles.headerActions}>
-          {running ? (
+      <PageHeader
+        title="Screenshot Capture"
+        subtitle={`${ALL_SCREENS.length} screens • ${DELAY_MS / 1000}s per screen`}
+        onBack={null}
+        tone="dark"
+        backgroundColor="transparent"
+        rightAction={
+          running ? (
             <Pressable onPress={stopCapture} style={styles.stopBtn}>
               <Square color="#fff" size={16} />
               <Text style={styles.stopBtnTxt}>Stop</Text>
@@ -255,9 +257,9 @@ export default function ScreenshotTestScreen() {
               <Play color="#fff" size={16} />
               <Text style={styles.startBtnTxt}>Start All</Text>
             </Pressable>
-          )}
-        </View>
-      </View>
+          )
+        }
+      />
 
       {running && (
         <View style={styles.progressBar}>
@@ -316,10 +318,6 @@ export default function ScreenshotTestScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0A0F0D' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  title: { color: '#fff', fontSize: 18, fontWeight: '800' },
-  subtitle: { color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 2 },
-  headerActions: { flexDirection: 'row', gap: 8 },
   startBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#10B981', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
   startBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
   stopBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EF4444', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },

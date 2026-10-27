@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
-  GraduationCap, UserPlus, Search, ArrowLeft, CheckCircle2,
+  GraduationCap, UserPlus, Search, CheckCircle2,
   Clock, FileText, BookOpen, Award, Sparkles, Send, ShieldCheck
 } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
@@ -98,26 +96,27 @@ export default function AdmissionScreen() {
     <ErrorBoundary>
       <SafeAreaView style={styles.container}>
         {/* Header */}
-        <LinearGradient colors={['#059669', '#047857']} style={styles.header}>
-          <View style={styles.headerTop}>
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <ArrowLeft color="#FFFFFF" size={24} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Student Admissions</Text>
-            <GraduationCap color="#FFFFFF" size={24} />
+        <PageHeader
+          title="Student Admissions"
+          subtitle="Prospective Student Portal & Admission Tracker"
+          tone="dark"
+          gradient={['#059669', '#047857']}
+          testID="back-btn"
+          rightAction={<GraduationCap color="#FFFFFF" size={24} />}
+          style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
+        >
+          <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
+            <TabSelector
+              tabs={[
+                { id: 'apply', label: 'Apply Online' },
+                { id: 'track', label: 'Track Application' },
+                { id: 'courses', label: 'Courses Guide' },
+              ]}
+              activeTab={activeTab}
+              onSelect={(tab: any) => setActiveTab(tab)}
+            />
           </View>
-          <Text style={styles.headerSubtitle}>Prospective Student Portal & Admission Tracker</Text>
-
-          <TabSelector
-            tabs={[
-              { id: 'apply', label: 'Apply Online' },
-              { id: 'track', label: 'Track Application' },
-              { id: 'courses', label: 'Courses Guide' },
-            ]}
-            activeTab={activeTab}
-            onSelect={(tab: any) => setActiveTab(tab)}
-          />
-        </LinearGradient>
+        </PageHeader>
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
           {activeTab === 'apply' ? (
@@ -269,33 +268,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
-  },
-  header: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 20,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-  },
-  headerTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backButton: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  headerSubtitle: {
-    fontSize: 13,
-    color: '#D1FAE5',
-    textAlign: 'center',
-    marginTop: 4,
-    marginBottom: 14,
   },
   content: {
     flex: 1,

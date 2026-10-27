@@ -540,26 +540,56 @@ const cardStyles = StyleSheet.create({
 });
 
 // ─── Page Header ──────────────────────────────────
-export function PageHeader({ title, subtitle, onBack, rightAction, badge, style }: any) {
+// UI-002 / Phase 3: the single header component for pushed (stack) screens.
+//
+// It reproduces what the hand-rolled headers did, so migrations are visual
+// no-ops:
+//   tone="dark"        white text/icons (over a gradient or dark hero)
+//   gradient={[...]}    LinearGradient background (replaces per-screen gradients)
+//   backgroundColor     solid background override
+//   badge / rightAction  node slots (title badge, icon buttons)
+//   testID              lands on the back control (screens used `back-btn`)
+//   onBack              undefined -> router.back(), null -> no back control
+//   children            hero content under the bar (stats, tabs) — stays inside
+//                       the same background, exactly like the old headers
+export function PageHeader({
+  title,
+  subtitle,
+  onBack,
+  rightAction,
+  badge,
+  style,
+  tone = 'light',
+  gradient,
+  backgroundColor,
+  testID,
+  titleStyle,
+  children,
+}: any) {
   const handleBack = onBack !== undefined ? onBack : () => router.back();
-  return (
-    <View style={[pageHeaderStyles.container, style]}>
+  const dark = tone === 'dark';
+  const fg = dark ? '#FFFFFF' : theme.colors.onSurface;
+  const fgSub = dark ? 'rgba(255,255,255,0.82)' : theme.colors.muted;
+
+  const bar = (
+    <View style={pageHeaderStyles.bar}>
       <View style={pageHeaderStyles.left}>
         {handleBack ? (
           <Pressable
             onPress={handleBack}
             hitSlop={12}
-            style={pageHeaderStyles.backBtn}
+            testID={testID}
+            style={[pageHeaderStyles.backBtn, dark && pageHeaderStyles.backBtnDark]}
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <ArrowLeft size={20} color={theme.colors.onSurface} />
+            <ArrowLeft size={20} color={fg} />
           </Pressable>
         ) : null}
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
             <Text
-              style={pageHeaderStyles.title}
+              style={[pageHeaderStyles.title, { color: fg }, titleStyle]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
@@ -569,10 +599,40 @@ export function PageHeader({ title, subtitle, onBack, rightAction, badge, style 
             </Text>
             {badge ? <View style={{ flexShrink: 0 }}>{badge}</View> : null}
           </View>
-          {subtitle ? <Text style={pageHeaderStyles.sub} numberOfLines={1} maxFontSizeMultiplier={1.15}>{subtitle}</Text> : null}
+          {subtitle ? (
+            <Text style={[pageHeaderStyles.sub, { color: fgSub }]} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
       </View>
-      {rightAction && <View style={pageHeaderStyles.right}>{rightAction}</View>}
+      {rightAction ? <View style={pageHeaderStyles.right}>{rightAction}</View> : null}
+    </View>
+  );
+
+  const body = gradient ? (
+    <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={pageHeaderStyles.fill}>
+      {bar}
+      {children}
+    </LinearGradient>
+  ) : (
+    <>
+      {bar}
+      {children}
+    </>
+  );
+
+  return (
+    <View
+      style={[
+        pageHeaderStyles.container,
+        !gradient && { backgroundColor: backgroundColor || theme.colors.surfaceSecondary },
+        !gradient && !backgroundColor && tone !== 'dark' ? pageHeaderStyles.bordered : null,
+        dark && !gradient && !backgroundColor ? pageHeaderStyles.darkPlain : null,
+        style,
+      ]}
+    >
+      {body}
     </View>
   );
 }
@@ -607,14 +667,24 @@ const backButtonStyles = StyleSheet.create({
 
 const pageHeaderStyles = StyleSheet.create({
   container: {
+    width: '100%',
+  },
+  fill: {
+    width: '100%',
+  },
+  bar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.md,
-    backgroundColor: theme.colors.surfaceSecondary,
+  },
+  bordered: {
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
+  },
+  darkPlain: {
+    backgroundColor: 'transparent',
   },
   left: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 },
   backBtn: {
@@ -626,8 +696,11 @@ const pageHeaderStyles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  title: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface, letterSpacing: -0.3, flexShrink: 1 },
-  sub: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
+  backBtnDark: {
+    backgroundColor: 'rgba(255,255,255,0.18)',
+  },
+  title: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3, flexShrink: 1 },
+  sub: { fontSize: 12, marginTop: 2 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0, marginLeft: 8 },
 });
 

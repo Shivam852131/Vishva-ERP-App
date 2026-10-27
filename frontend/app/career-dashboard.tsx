@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, TrendingUp, Briefcase, Award, Users,
+  TrendingUp, Briefcase, Award, Users,
   ChevronRight, Sparkles, Calendar, AlertCircle, BadgeCheck,
   ClipboardCheck, FolderGit2, Compass, BarChart3, Zap,
   Clock, Minus, TrendingDown, Lightbulb,
@@ -15,7 +15,7 @@ import { useFetch } from '@/src/hooks/useFetch';
 import type { CareerDashboard, CareerMatch, CareerPillar } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, AsyncView, ProgressBar, StatCard } from '@/src/ui';
+import { Card, AsyncView, ProgressBar, StatCard, PageHeader } from '@/src/ui';
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming,
 } from 'react-native-reanimated';
@@ -683,25 +683,24 @@ export default function CareerDashboardScreen() {
         <View style={styles.hero}>
           <LinearGradient colors={[color, '#4F46E5', '#7C3AED']} style={StyleSheet.absoluteFill} />
           <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-            <View style={styles.headerRow}>
-              <Pressable onPress={() => router.back()} hitSlop={10} style={styles.headerBackBtn}>
-                <ArrowLeft color="#fff" size={20} />
-              </Pressable>
-              <Text style={styles.headerTitle}>Career Dashboard</Text>
-              <View style={{ width: 36 }} />
-            </View>
-
-            <View style={styles.heroContent}>
-              <ReadinessRing score={score} size={104} strokeWidth={8} />
-              <View style={styles.heroStats}>
-                <Text style={styles.heroGrade}>{readinessGrade(score)}</Text>
-                <Text style={styles.heroSubtext}>{readinessMessage(score)}</Text>
-                <View style={styles.trendRow}>
-                  {data?.trend_month != null && <TrendIndicator value={data.trend_month} label="vs last month" />}
-                  {data?.trend_peers != null && <TrendIndicator value={data.trend_peers} label="vs peers" />}
+            <PageHeader
+              title="Career Dashboard"
+              tone="dark"
+              backgroundColor="transparent"
+              rightAction={<View style={{ width: 36 }} />}
+            >
+              <View style={styles.heroContent}>
+                <ReadinessRing score={score} size={104} strokeWidth={8} />
+                <View style={styles.heroStats}>
+                  <Text style={styles.heroGrade}>{readinessGrade(score)}</Text>
+                  <Text style={styles.heroSubtext}>{readinessMessage(score)}</Text>
+                  <View style={styles.trendRow}>
+                    {data?.trend_month != null && <TrendIndicator value={data.trend_month} label="vs last month" />}
+                    {data?.trend_peers != null && <TrendIndicator value={data.trend_peers} label="vs peers" />}
+                  </View>
                 </View>
               </View>
-            </View>
+            </PageHeader>
           </SafeAreaView>
         </View>
 
@@ -751,16 +750,6 @@ const styles = StyleSheet.create({
 
   // Hero
   hero: { minHeight: 240, overflow: 'hidden' },
-  headerRow: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.xs, paddingBottom: theme.spacing.sm,
-  },
-  headerBackBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: '#fff' },
   heroContent: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md, gap: 14,

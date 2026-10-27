@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, ClipboardCheck, Clock, Trophy, CheckCircle2,
+  ClipboardCheck, Clock, Trophy, CheckCircle2,
   RotateCcw, Play, Medal, Target, ChevronRight, Search,
   Filter, BarChart3, TrendingUp, Award, FileText,
   ChevronDown, ChevronUp, X, Star, Zap, AlertCircle,
@@ -18,7 +18,7 @@ import { api } from '@/src/api';
 import type { Assessment, AssessmentHistoryItem, LeaderboardRow, AssessmentAttempt } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, AsyncView, ChipBtn, StatCard, ProgressBar, EmptyState } from '@/src/ui';
+import { Card, AsyncView, ChipBtn, StatCard, ProgressBar, EmptyState, PageHeader } from '@/src/ui';
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming,
   FadeIn, FadeInDown, SlideInRight,
@@ -484,47 +484,45 @@ export default function SkillAssessment() {
         {/* Hero */}
         <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.hero}>
           <SafeAreaView edges={['top']}>
-            <View style={styles.heroHeader}>
-              <Pressable onPress={() => router.back()} hitSlop={10}>
-                <ArrowLeft color="#fff" size={22} />
-              </Pressable>
-              <Text style={styles.heroTitle}>Skill Assessments</Text>
-              <View style={{ width: 22 }} />
-            </View>
-
-            <View style={styles.heroContent}>
-              <View style={styles.heroRing}>
-                <ScoreRing percentage={summary.average} size={80} strokeWidth={6} />
-              </View>
-              <View style={styles.heroStats}>
-                <Text style={styles.heroStatus}>
-                  {summary.average >= 75 ? 'Strong Performance' : summary.average >= 50 ? 'Getting There' : 'Keep Practicing'}
-                </Text>
-                <Text style={styles.heroSubtext}>
-                  {summary.taken}/{summary.total} completed · {summary.passed} passed
-                </Text>
-                <View style={styles.heroQuickStats}>
-                  <View style={styles.heroQuickStat}>
-                    <Text style={styles.heroQuickValue}>{summary.taken}</Text>
-                    <Text style={styles.heroQuickLabel}>Taken</Text>
-                  </View>
-                  <View style={styles.heroQuickDivider} />
-                  <View style={styles.heroQuickStat}>
-                    <Text style={styles.heroQuickValue}>{summary.passed}</Text>
-                    <Text style={styles.heroQuickLabel}>Passed</Text>
-                  </View>
-                  <View style={styles.heroQuickDivider} />
-                  <View style={styles.heroQuickStat}>
-                    <Text style={styles.heroQuickValue}>{summary.average}%</Text>
-                    <Text style={styles.heroQuickLabel}>Avg</Text>
+            <PageHeader
+              title="Skill Assessments"
+              tone="dark"
+              backgroundColor="transparent"
+            >
+              <View style={styles.heroContent}>
+                <View style={styles.heroRing}>
+                  <ScoreRing percentage={summary.average} size={80} strokeWidth={6} />
+                </View>
+                <View style={styles.heroStats}>
+                  <Text style={styles.heroStatus}>
+                    {summary.average >= 75 ? 'Strong Performance' : summary.average >= 50 ? 'Getting There' : 'Keep Practicing'}
+                  </Text>
+                  <Text style={styles.heroSubtext}>
+                    {summary.taken}/{summary.total} completed · {summary.passed} passed
+                  </Text>
+                  <View style={styles.heroQuickStats}>
+                    <View style={styles.heroQuickStat}>
+                      <Text style={styles.heroQuickValue}>{summary.taken}</Text>
+                      <Text style={styles.heroQuickLabel}>Taken</Text>
+                    </View>
+                    <View style={styles.heroQuickDivider} />
+                    <View style={styles.heroQuickStat}>
+                      <Text style={styles.heroQuickValue}>{summary.passed}</Text>
+                      <Text style={styles.heroQuickLabel}>Passed</Text>
+                    </View>
+                    <View style={styles.heroQuickDivider} />
+                    <View style={styles.heroQuickStat}>
+                      <Text style={styles.heroQuickValue}>{summary.average}%</Text>
+                      <Text style={styles.heroQuickLabel}>Avg</Text>
+                    </View>
                   </View>
                 </View>
               </View>
-            </View>
 
-            <Text style={styles.heroBanner}>
-              Verified scores carry 6x the weight of self-ratings on your profile.
-            </Text>
+              <Text style={styles.heroBanner}>
+                Verified scores carry 6x the weight of self-ratings on your profile.
+              </Text>
+            </PageHeader>
           </SafeAreaView>
         </LinearGradient>
 
@@ -663,8 +661,6 @@ const styles = StyleSheet.create({
 
   // Hero
   hero: { paddingBottom: theme.spacing.lg },
-  heroHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md },
-  heroTitle: { fontSize: 17, fontWeight: '800', color: '#fff' },
   heroContent: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.lg, gap: theme.spacing.lg },
   heroRing: { alignItems: 'center' },
   heroStats: { flex: 1 },

@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import {
-  ArrowLeft, Plus, Check, Minus, Clock, Award, Users,
+  Plus, Check, Minus, Clock, Award, Users,
   Calendar, Eye, Save, Send, BarChart2, Play, ChevronRight,
   CheckSquare, Square, Filter, Search,
 } from 'lucide-react-native';
@@ -19,6 +19,7 @@ import { useUnsavedChangesGuardSignature } from '@/src/hooks/useUnsavedChangesGu
 import { api } from '@/src/api';
 import type { QuestionBankItem, ExamPrepQuiz, QuizAnalytics, EducationLevel, QuizStatus } from '@/src/types';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 const TABS = ['Questions', 'Configure', 'Schedule', 'Analytics'] as const;
@@ -278,16 +279,17 @@ export default function ExamPrepQuizBuilderScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
-      <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color={theme.colors.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>{editQuizId ? 'Edit Quiz' : 'New Quiz'}</Text>
-        <Pressable style={[styles.publishBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving}>
-          {saving ? <ActivityIndicator size="small" color="#fff" /> : <Send size={14} color="#fff" />}
-          <Text style={styles.publishBtnText}>Publish</Text>
-        </Pressable>
-      </View>
+      <PageHeader
+        title={editQuizId ? 'Edit Quiz' : 'New Quiz'}
+        backgroundColor={theme.colors.surface}
+        style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+        rightAction={
+          <Pressable style={[styles.publishBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving}>
+            {saving ? <ActivityIndicator size="small" color="#fff" /> : <Send size={14} color="#fff" />}
+            <Text style={styles.publishBtnText}>Publish</Text>
+          </Pressable>
+        }
+      />
 
       {/* Question selection summary pill */}
       {selectedIds.size > 0 && (
@@ -575,9 +577,6 @@ export default function ExamPrepQuizBuilderScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border, gap: 10 },
-  backBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: theme.colors.text },
   publishBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#059669', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
   publishBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
 

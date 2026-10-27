@@ -7,9 +7,8 @@ import {
 import RNFS from 'react-native-fs';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { AppImage as Image } from '@/src/components/AppImage';
-import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Download, Share2, QrCode, Shield,
+  Download, Share2, QrCode, Shield,
   Building2, GraduationCap, User, Check, Fingerprint, Wifi,
   Lock, Star, CreditCard, BadgeCheck, BookOpen, Users, Crown,
   FileText, X,
@@ -19,7 +18,7 @@ import { captureRef } from 'react-native-view-shot';
 import * as Sharing from '@/src/native/sharing';
 import { useAuth } from '@/src/providers/AuthContext';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle } from '@/src/ui';
+import { Card, SectionTitle, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -730,16 +729,12 @@ export default function IdCardScreen() {
         <StatusBar barStyle="dark-content" />
 
         {/* Header */}
-        <View style={s.header}>
-          <Pressable style={s.backBtn} onPress={() => router.back()}>
-            <ArrowLeft size={20} color={theme.colors.text} />
-          </Pressable>
-          <View style={s.headerCenter}>
-            <CreditCard size={18} color={accent} />
-            <Text style={s.headerTitle}>Digital ID</Text>
-          </View>
-          <View style={{ width: 40 }} />
-        </View>
+        <PageHeader
+          title="Digital ID"
+          badge={<CreditCard size={18} color={accent} />}
+          rightAction={<View style={{ width: 40 }} />}
+          style={{ paddingTop: 48 }}
+        />
 
         <ScrollView
           contentContainerStyle={s.scrollContent}
@@ -983,25 +978,6 @@ export default function IdCardScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.surface },
 
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 48,
-    paddingBottom: 14,
-    paddingHorizontal: 16,
-    backgroundColor: theme.colors.surfaceSecondary,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 12,
-    backgroundColor: theme.colors.surfaceTertiary,
-    borderWidth: 1, borderColor: theme.colors.border,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerCenter: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { color: theme.colors.text, fontSize: 18, fontWeight: '800', letterSpacing: 0.5 },
   scrollContent: { padding: 20, paddingBottom: 40 },
 
   cardContainer: { width: CARD_WIDTH, alignSelf: 'center' },

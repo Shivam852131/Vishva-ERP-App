@@ -2,14 +2,13 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
-import { router } from '@/src/navigation/router';
-import { ArrowLeft, Send, MessageCircle, ChevronRight } from 'lucide-react-native';
+import { Send, MessageCircle, ChevronRight } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { ChatUser, ChatMessage } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { Card, EmptyState, AsyncView } from '@/src/ui';
+import { Card, EmptyState, AsyncView, PageHeader } from '@/src/ui';
 import { api } from '@/src/api';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
@@ -72,16 +71,13 @@ export default function Chat() {
     return (
       <ErrorBoundary>
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-          <LinearGradient colors={[theme.colors.brand, theme.colors.brandPrimary]} style={styles.headerGrad}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Pressable onPress={() => router.back()} accessibilityLabel="Go back" accessibilityRole="button">
-                <ArrowLeft color="#fff" size={22} />
-              </Pressable>
-              <Text style={styles.headerTitle}>Messages</Text>
-              <MessageCircle color="rgba(255,255,255,0.5)" size={22} />
-            </View>
-            <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, marginTop: 4 }}>{usersSafe.length} contacts</Text>
-          </LinearGradient>
+          <PageHeader
+            title="Messages"
+            subtitle={`${usersSafe.length} contacts`}
+            tone="dark"
+            gradient={[theme.colors.brand, theme.colors.brandPrimary]}
+            rightAction={<MessageCircle color="rgba(255,255,255,0.5)" size={22} />}
+          />
           <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, gap: 10 }}>
             <AsyncView
               loading={usersLoading && !users}
@@ -114,20 +110,19 @@ export default function Chat() {
     <ErrorBoundary>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
-          <LinearGradient colors={[theme.colors.brand, theme.colors.brandPrimary]} style={styles.chatHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Pressable onPress={() => setSel(null)} accessibilityLabel="Back to contacts" accessibilityRole="button">
-                <ArrowLeft color="#fff" size={22} />
-              </Pressable>
+          <PageHeader
+            title={sel.name}
+            subtitle={sel.role.replace('_', ' ')}
+            tone="dark"
+            gradient={[theme.colors.brand, theme.colors.brandPrimary]}
+            onBack={() => setSel(null)}
+            rightAction={
               <View style={styles.chatAvatar}>
                 <Text style={styles.chatAvatarTxt}>{sel.name?.[0]}</Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.chatName} numberOfLines={1}>{sel.name}</Text>
-                <Text style={styles.chatRole} numberOfLines={1}>{sel.role.replace('_', ' ')}</Text>
-              </View>
-            </View>
-          </LinearGradient>
+            }
+            style={theme.shadow.md}
+          />
 
           {msgsLoading ? (
             <ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 40 }} />
@@ -172,18 +167,13 @@ export default function Chat() {
 }
 
 const styles = StyleSheet.create({
-  headerGrad: { padding: theme.spacing.lg, paddingBottom: theme.spacing.xl },
-  headerTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
   userRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm },
   avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   avatarTxt: { fontSize: 20, fontWeight: '800', color: '#fff' },
   uName: { fontWeight: '700', color: theme.colors.onSurface, fontSize: 15 },
   uRole: { color: theme.colors.muted, fontSize: 12, textTransform: 'capitalize', marginTop: 2 },
-  chatHeader: { padding: theme.spacing.md, paddingHorizontal: theme.spacing.lg, ...theme.shadow.md },
   chatAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   chatAvatarTxt: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  chatName: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  chatRole: { color: 'rgba(255,255,255,0.7)', fontSize: 11, textTransform: 'capitalize' },
   bubble: { maxWidth: '80%', padding: 10, borderRadius: theme.radius.md },
   bubbleMe: { backgroundColor: theme.colors.brandPrimary, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   bubbleThem: { backgroundColor: theme.colors.surfaceSecondary, alignSelf: 'flex-start', borderBottomLeftRadius: 4, borderWidth: 1, borderColor: theme.colors.border },

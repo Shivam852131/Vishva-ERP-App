@@ -29,7 +29,8 @@ export default function Profile() {
     setTapCount(next);
     if (next >= 5) {
       setTapCount(0);
-      router.push('/__screenshots' as any);
+      // Debug screen only exists in dev builds (FUNC-009).
+      if (__DEV__) router.push('/__screenshots' as any);
     }
   };
 

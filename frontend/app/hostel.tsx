@@ -18,10 +18,8 @@ import { theme } from '@/src/theme';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
-import { router } from '@/src/navigation/router';
 import type { Hostel, Grievance, HostelAllocation, GatePass, ParentDashboardData } from '@/src/types';
 import {
-  ArrowLeft,
   Building2,
   Bed,
   UtensilsCrossed,
@@ -47,7 +45,7 @@ import {
   Calendar,
 } from 'lucide-react-native';
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
-import { EmptyState } from '@/src/ui';
+import { EmptyState, PageHeader } from '@/src/ui';
 
 const MESS_MENU: Record<string, { label: string; time: string; items: string[]; icon: string }> = {
   breakfast: { label: 'Breakfast', time: '7:30 - 9:00 AM', items: ['Poha & Hot Tea', 'Bread Butter Jam', 'Cornflakes & Milk', 'Idli Sambar', 'Boiled Eggs / Toast'], icon: '🌅' },
@@ -367,39 +365,33 @@ export default function HostelManagementScreen() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
         {/* HEADER */}
-        <View style={styles.header}>
-          <Pressable
-            testID="back-btn"
-            accessibilityLabel="Go back"
-            accessibilityRole="button"
-            onPress={() => router.back()}
-            style={styles.backBtn}
-          >
-            <ArrowLeft color={theme.colors.onSurface} size={22} />
-          </Pressable>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>
-              {isAdmin ? 'Hostel Executive Center' : isParent ? 'Ward Residence' : 'Hostel & Residential Life'}
-            </Text>
-            <Text style={styles.headerSubtitle}>
-              {isAdmin
-                ? 'Hostels, allocations, gate pass approvals & repairs'
-                : isParent
-                ? 'Hostel room status, warden contact & gate pass history'
-                : 'Room allocations, gate pass desk, maintenance & mess'}
-            </Text>
-          </View>
-          {isAdmin && (
-            <Pressable
-              testID="admin-add-hostel-btn"
-              onPress={handleOpenAddHostel}
-              style={styles.headerActionBtn}
-            >
-              <Plus size={18} color="#FFFFFF" />
-              <Text style={styles.headerActionText}>Add Hostel</Text>
-            </Pressable>
-          )}
-        </View>
+        <PageHeader
+          title={
+            isAdmin ? 'Hostel Executive Center' : isParent ? 'Ward Residence' : 'Hostel & Residential Life'
+          }
+          subtitle={
+            isAdmin
+              ? 'Hostels, allocations, gate pass approvals & repairs'
+              : isParent
+              ? 'Hostel room status, warden contact & gate pass history'
+              : 'Room allocations, gate pass desk, maintenance & mess'
+          }
+          backgroundColor={theme.colors.surfaceSecondary}
+          style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+          testID="back-btn"
+          rightAction={
+            isAdmin ? (
+              <Pressable
+                testID="admin-add-hostel-btn"
+                onPress={handleOpenAddHostel}
+                style={styles.headerActionBtn}
+              >
+                <Plus size={18} color="#FFFFFF" />
+                <Text style={styles.headerActionText}>Add Hostel</Text>
+              </Pressable>
+            ) : null
+          }
+        />
 
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -1111,26 +1103,6 @@ export default function HostelManagementScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.surface },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.md,
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceSecondary,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: theme.colors.surfaceTertiary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: theme.colors.onSurface },
-  headerSubtitle: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   headerActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',

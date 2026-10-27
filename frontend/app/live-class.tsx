@@ -4,9 +4,9 @@ import {
   KeyboardAvoidingView, Platform, ActivityIndicator, Alert, FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from '@/src/navigation/router';
+import { useLocalSearchParams } from '@/src/navigation/router';
 import {
-  ArrowLeft, Send, Hand, MessageCircle, HelpCircle, BarChart3,
+  Send, Hand, MessageCircle, HelpCircle, BarChart3,
   Users, ChevronUp, Radio, CheckCircle2, Plus, X, Video,
   Clock, CalendarDays,
 } from 'lucide-react-native';
@@ -16,7 +16,7 @@ import { api } from '@/src/api';
 import type { LiveSessionDetail, LiveMessage, LiveQuestion, LivePoll, LiveParticipant } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { AsyncView, Button, EmptyState, ProgressBar } from '@/src/ui';
+import { AsyncView, Button, EmptyState, PageHeader, ProgressBar } from '@/src/ui';
 import { connectRealtime, subscribeRealtime } from '@/src/realtime/socket';
 import {
   fetchMeetingInfo, requestMeetingPermissions, isGoogleMeetUrl, confirmOpenInBrowser,
@@ -853,28 +853,22 @@ export default function LiveClassRoom() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="back-btn" accessibilityLabel="Go back" style={styles.backBtn}>
-            <ArrowLeft color={theme.colors.onSurface} size={20} />
-          </Pressable>
-          <View style={styles.headerInfo}>
-            <Text style={styles.headerTitle} numberOfLines={1}>{data?.title || 'Live class'}</Text>
-            {data && (
-              <View style={styles.headerMeta}>
-                <StatusPill status={data.status} />
-              </View>
-            )}
-          </View>
-          {joined && data?.status === 'live' && !isHost && (
-            <Pressable
-              onPress={toggleHand}
-              style={[styles.handBtn, handRaised && styles.handBtnActive]}
-              accessibilityLabel={handRaised ? 'Lower hand' : 'Raise hand'}
-            >
-              <Hand size={16} color={handRaised ? '#fff' : theme.colors.warning} />
-            </Pressable>
-          )}
-        </View>
+        <PageHeader
+          title={data?.title || 'Live class'}
+          badge={data ? <StatusPill status={data.status} /> : undefined}
+          testID="back-btn"
+          rightAction={
+            joined && data?.status === 'live' && !isHost ? (
+              <Pressable
+                onPress={toggleHand}
+                style={[styles.handBtn, handRaised && styles.handBtnActive]}
+                accessibilityLabel={handRaised ? 'Lower hand' : 'Raise hand'}
+              >
+                <Hand size={16} color={handRaised ? '#fff' : theme.colors.warning} />
+              </Pressable>
+            ) : undefined
+          }
+        />
 
         <AsyncView loading={loading && !data} error={error} onRetry={refresh} empty={false}>
           {data && (
@@ -1048,11 +1042,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.surface },
 
   // Header
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md, borderBottomWidth: 1, borderBottomColor: theme.colors.border, backgroundColor: theme.colors.surfaceSecondary },
-  backBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
-  headerInfo: { flex: 1, marginHorizontal: theme.spacing.md },
-  headerTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
-  headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 },
   handBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FDE68A' },
   handBtnActive: { backgroundColor: theme.colors.warning, borderColor: theme.colors.warning },
 

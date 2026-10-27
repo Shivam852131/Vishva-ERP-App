@@ -3,11 +3,12 @@ import { View, Text, StyleSheet, Pressable, ActivityIndicator, Linking, Platform
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from '@/src/navigation/router';
 import { CameraView, useCameraPermissions } from '@/src/native/camera';
-import { ArrowLeft, ScanFace, CheckCircle2, XCircle, Settings, RefreshCcw, Sparkles, Shield, Eye, AlertTriangle, Camera } from 'lucide-react-native';
+import { ScanFace, CheckCircle2, XCircle, Settings, RefreshCcw, Sparkles, Shield, Eye, AlertTriangle, Camera } from 'lucide-react-native';
 import * as Haptics from '@/src/native/haptics';
 import { useMutate } from '@/src/hooks/useFetch';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 
 type VerifyStatus = 'idle' | 'capturing' | 'analyzing' | 'liveness_ok' | 'verifying' | 'success' | 'failed';
 
@@ -137,16 +138,14 @@ export default function SelfieScreen() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surfaceInverse }}>
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable testID="back-btn" onPress={() => router.back()} hitSlop={10} accessibilityLabel="Go back">
-            <ArrowLeft color="#fff" size={22} />
-          </Pressable>
-          <View style={styles.headerCenter}>
-            <Text style={styles.title}>Face Check-In</Text>
-            <View style={[styles.statusDot, { backgroundColor: getStatusColor() }]} />
-          </View>
-          <View style={{ width: 22 }} />
-        </View>
+        <PageHeader
+          title="Face Check-In"
+          badge={<View style={[styles.statusDot, { backgroundColor: getStatusColor() }]} />}
+          rightAction={<View style={{ width: 22 }} />}
+          testID="back-btn"
+          tone="dark"
+          backgroundColor={theme.colors.surfaceInverse}
+        />
 
         {/* Status Bar */}
         <View style={[styles.statusBar, { borderColor: `${getStatusColor()}30` }]}>
@@ -307,9 +306,6 @@ export default function SelfieScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: theme.spacing.lg },
-  headerCenter: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontSize: 17, fontWeight: '800', color: '#fff' },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
   statusBar: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: theme.spacing.lg, marginBottom: 8, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.03)' },
   statusText: { fontSize: 12, fontWeight: '600' },

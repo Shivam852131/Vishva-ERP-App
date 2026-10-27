@@ -1,14 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Sparkles, CalendarCheck, Check, Clock, Target, BookOpen,
-  ChevronRight, Plus, Trash2, RotateCcw, CheckCircle, ArrowLeft,
+  ChevronRight, Plus, Trash2, RotateCcw, CheckCircle,
 } from 'lucide-react-native';
 import { useFetch } from '@/src/hooks/useFetch';
 
@@ -62,27 +60,25 @@ export default function StudyPlanner() {
       <ErrorBoundary>
         <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
           <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-            <View style={styles.hero}>
-              <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.heroGrad}>
-                <View style={styles.heroHeaderRow}>
-                  <Pressable onPress={() => setSelectedPlan(null)} hitSlop={10} style={styles.backBtn}>
-                    <ArrowLeft size={20} color="#fff" />
-                  </Pressable>
-                  <View style={styles.heroTitles}>
-                    <Text style={styles.heroTitle} numberOfLines={1}>{plan.title || 'Study Plan'}</Text>
-                    {plan.goal ? <Text style={styles.heroSub} numberOfLines={1}>Goal: {plan.goal}</Text> : null}
-                  </View>
-                </View>
-                {totalTasks > 0 && (
+            <PageHeader
+              title={plan.title || 'Study Plan'}
+              subtitle={plan.goal ? `Goal: ${plan.goal}` : undefined}
+              onBack={() => setSelectedPlan(null)}
+              tone="dark"
+              gradient={['#4F46E5', '#7C3AED']}
+              style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+            >
+              {totalTasks > 0 && (
+                <View style={styles.progressWrap}>
                   <View style={styles.progressRow}>
                     <View style={styles.progressBg}>
                       <View style={[styles.progressFill, { width: `${progress}%` }]} />
                     </View>
                     <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>{progress}%</Text>
                   </View>
-                )}
-              </LinearGradient>
-            </View>
+                </View>
+              )}
+            </PageHeader>
 
             <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
               {loading && (
@@ -153,20 +149,14 @@ export default function StudyPlanner() {
     <ErrorBoundary>
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-          <View style={styles.hero}>
-            <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.heroGrad}>
-              <View style={styles.heroHeaderRow}>
-                <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-                  <ArrowLeft size={20} color="#fff" />
-                </Pressable>
-                <View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>
-                <View style={styles.heroTitles}>
-                  <Text style={styles.heroTitle} numberOfLines={1}>AI Study Planner</Text>
-                  <Text style={styles.heroSub} numberOfLines={1}>Organize your study schedule with AI</Text>
-                </View>
-              </View>
-            </LinearGradient>
-          </View>
+          <PageHeader
+            title="AI Study Planner"
+            subtitle="Organize your study schedule with AI"
+            tone="dark"
+            gradient={['#4F46E5', '#7C3AED']}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+          />
 
           <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
             {PLAN_TYPES.map((type) => {
@@ -230,14 +220,8 @@ export default function StudyPlanner() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginBottom: 0 },
-  heroGrad: { paddingHorizontal: 16, paddingVertical: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', gap: 14 },
-  heroHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroTitles: { flex: 1, minWidth: 0 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
+  progressWrap: { paddingHorizontal: 16, paddingBottom: 18 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   progressBg: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.2)' },
   progressFill: { height: '100%', borderRadius: 4, backgroundColor: '#fff' },

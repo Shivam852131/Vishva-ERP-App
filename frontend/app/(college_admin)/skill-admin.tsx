@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Zap, Plus, X, Search, Award, BookOpen, ChevronRight,
@@ -8,7 +8,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, BadgePill, BackButton } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, ChipBtn, BadgePill, PageHeader } from '@/src/ui';
 
 const LEVEL_COLORS: Record<string, string> = {
   beginner: '#6B7280', intermediate: '#3B82F6', advanced: '#8B5CF6', expert: '#10B981',
@@ -102,24 +102,37 @@ export default function SkillAdmin() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
-            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View>
-                <Text style={styles.h1}>Skill Profiles</Text>
-                <Text style={styles.sub}>{selectedStudentId ? `Viewing: ${users.find((u: any) => u.id === selectedStudentId)?.name || 'Student'}` : 'Manage skills, certifications & endorsements'}</Text>
-              </View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Pressable onPress={() => setShowStudentPicker(!showStudentPicker)} style={styles.iconBtn}>
-                  <Users color={theme.colors.brand} size={16} />
-                </Pressable>
-                <Pressable onPress={() => setCertModal(true)} style={styles.iconBtn}>
-                  <Shield color={theme.colors.brand} size={16} />
-                </Pressable>
-                <Pressable onPress={() => setEndorseModal(true)} style={styles.iconBtn}>
-                  <Award color={theme.colors.brand} size={16} />
-                </Pressable>
-              </View>
-            </View>
+            {/* The wrapper pads the screen by theme.spacing.lg while PageHeader
+                brings its own bar padding — bleed out so the bar lines up with
+                the panels below instead of doubling the inset. */}
+            <PageHeader
+              title="Skill Profiles"
+              subtitle={
+                selectedStudentId
+                  ? `Viewing: ${users.find((u: any) => u.id === selectedStudentId)?.name || 'Student'}`
+                  : 'Manage skills, certifications & endorsements'
+              }
+              backgroundColor={theme.colors.surface}
+              testID="back-btn"
+              rightAction={
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Pressable onPress={() => setShowStudentPicker(!showStudentPicker)} style={styles.iconBtn}>
+                    <Users color={theme.colors.brand} size={16} />
+                  </Pressable>
+                  <Pressable onPress={() => setCertModal(true)} style={styles.iconBtn}>
+                    <Shield color={theme.colors.brand} size={16} />
+                  </Pressable>
+                  <Pressable onPress={() => setEndorseModal(true)} style={styles.iconBtn}>
+                    <Award color={theme.colors.brand} size={16} />
+                  </Pressable>
+                </View>
+              }
+              style={{
+                marginHorizontal: -theme.spacing.lg,
+                marginTop: -theme.spacing.lg,
+                width: Dimensions.get('window').width,
+              }}
+            />
 
             {showStudentPicker && (
               <Card style={{ marginTop: 12, padding: 12 }}>
@@ -474,8 +487,6 @@ export default function SkillAdmin() {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '800', color: theme.colors.onSurface },
-  sub: { color: theme.colors.muted, marginTop: 3, fontSize: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
   statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },

@@ -9,16 +9,16 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { useAuth } from '@/src/providers/AuthContext';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
-import { router } from '@/src/navigation/router';
 import type { Notification } from '@/src/types';
 import {
-  ArrowLeft, Bell, BellOff, BellRing, CheckCheck, Clock, AlertTriangle,
+  Bell, BellOff, BellRing, CheckCheck, Clock, AlertTriangle,
   GraduationCap, CreditCard, Calendar, BookOpen, ChevronRight,
   Star, Settings, Search, X, CheckCircle2,
   Smartphone, Mail, MessageCircle,
   Award, Home,
 } from 'lucide-react-native';
 import Animated, { FadeInDown, FadeInUp, SlideInRight } from 'react-native-reanimated';
+import { PageHeader } from '@/src/ui';
 
 interface EnrichedNotification extends Notification {
   _isRead: boolean;
@@ -206,27 +206,28 @@ export default function NotificationsScreen() {
   return (
     <ErrorBoundary>
       <SafeAreaView style={styles.container} edges={['top']}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={10}>
-            <ArrowLeft size={20} color={theme.colors.text} />
-          </Pressable>
-          <View style={styles.headerCenter}>
-            <Text style={styles.headerTitle}>Notifications</Text>
-            {unreadCount > 0 && (
+        <PageHeader
+          title="Notifications"
+          backgroundColor={theme.colors.bg}
+          style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
+          badge={
+            unreadCount > 0 ? (
               <View style={styles.unreadBadge}>
                 <Text style={styles.unreadBadgeTxt}>{unreadCount}</Text>
               </View>
-            )}
-          </View>
-          <View style={styles.headerActions}>
-            <Pressable onPress={handleMarkAllRead} style={styles.headerBtn} accessibilityLabel="Mark all read">
-              <CheckCheck size={18} color={theme.colors.brandPrimary} />
-            </Pressable>
-            <Pressable onPress={() => setShowPrefs(true)} style={styles.headerBtn} accessibilityLabel="Settings">
-              <Settings size={18} color={theme.colors.muted} />
-            </Pressable>
-          </View>
-        </View>
+            ) : null
+          }
+          rightAction={
+            <View style={styles.headerActions}>
+              <Pressable onPress={handleMarkAllRead} style={styles.headerBtn} accessibilityLabel="Mark all read">
+                <CheckCheck size={18} color={theme.colors.brandPrimary} />
+              </Pressable>
+              <Pressable onPress={() => setShowPrefs(true)} style={styles.headerBtn} accessibilityLabel="Settings">
+                <Settings size={18} color={theme.colors.muted} />
+              </Pressable>
+            </View>
+          }
+        />
 
         <View style={styles.searchWrap}>
           <Search size={16} color={theme.colors.muted} />
@@ -493,9 +494,6 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 12, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  headerCenter: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.text },
   unreadBadge: { backgroundColor: theme.colors.brandPrimary, borderRadius: 10, minWidth: 20, height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   unreadBadgeTxt: { color: '#FFF', fontSize: 11, fontWeight: '700' },
   headerActions: { flexDirection: 'row', gap: 4 },

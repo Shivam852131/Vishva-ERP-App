@@ -4,16 +4,15 @@ import {
   TextInput, Modal, Alert, FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, Share, Plus, Search, Radio, Clock, Users,
+  Share, Plus, Search, Radio, Clock, Users,
   FileText, Trash2, ChevronRight, History,
 } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { EmptyState, Button, GradientButton } from '@/src/ui';
+import { EmptyState, Button, GradientButton, PageHeader } from '@/src/ui';
 import { useLocalShare } from '@/src/localshare/hooks/useLocalShare';
 import { formatFileSize } from '@/src/localshare/utils/fileChunker';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
@@ -59,17 +58,16 @@ export default function LocalShareHome() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <LinearGradient colors={[theme.colors.brand, theme.colors.brandSecondary]} style={styles.header}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={() => router.back()}>
-              <ArrowLeft color="#fff" size={20} />
-            </Pressable>
-            <Text style={styles.headerTitle}>Local Share</Text>
+        <PageHeader
+          title="Local Share"
+          tone="dark"
+          gradient={[theme.colors.brand, theme.colors.brandSecondary]}
+          rightAction={
             <Pressable onPress={() => router.push('/localshare-history')}>
               <History color="#fff" size={20} />
             </Pressable>
-          </View>
-        </LinearGradient>
+          }
+        />
 
         <View style={styles.content}>
           <View style={styles.actions}>
@@ -192,9 +190,6 @@ export default function LocalShareHome() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
-  header: { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerTitle: { color: '#fff', fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold },
   content: { flex: 1, backgroundColor: theme.colors.surface },
   actions: {
     paddingHorizontal: theme.spacing.lg,

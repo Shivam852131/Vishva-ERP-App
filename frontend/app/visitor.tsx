@@ -1,14 +1,12 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, BadgePill, TabSelector, EmptyState, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Users, UserPlus, Clock, CheckCircle, AlertTriangle, Phone,
-  ChevronRight, Shield, Car, BookOpen, Camera, ArrowLeft,
+  ChevronRight, Shield, Car, BookOpen, Camera,
   Check, X, Building2,
 } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
@@ -74,28 +72,25 @@ export default function VisitorManagement() {
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
           {/* Hero Header */}
-          <View style={styles.hero}>
-            <LinearGradient colors={theme.gradients.brand} style={styles.heroGrad}>
-              <View style={styles.heroHeaderRow}>
-                <Pressable
-                  onPress={() => router.back()}
-                  hitSlop={12}
-                  style={styles.backBtn}
-                  testID="back-btn"
-                  accessibilityLabel="Back"
-                >
-                  <ArrowLeft size={18} color="#fff" />
-                </Pressable>
-                <View style={styles.heroTitles}>
-                  <Text style={styles.heroTitle} numberOfLines={1}>Visitor Management</Text>
-                  <Text style={styles.heroSub} numberOfLines={1}>Gate check-ins, security logs & approvals</Text>
-                </View>
-                <View style={styles.badgeWrap}>
-                  <BadgePill label="Campus Live" variant="success" size="sm" dot />
-                </View>
+          <PageHeader
+            title="Visitor Management"
+            subtitle="Gate check-ins, security logs & approvals"
+            tone="dark"
+            gradient={theme.gradients.brand}
+            testID="back-btn"
+            rightAction={
+              <View style={styles.badgeWrap}>
+                <BadgePill label="Campus Live" variant="success" size="sm" dot />
               </View>
-
-              {/* Real-time Category Stats */}
+            }
+            style={{
+              borderBottomLeftRadius: theme.radius.xl,
+              borderBottomRightRadius: theme.radius.xl,
+              overflow: 'hidden',
+            }}
+          >
+            {/* Real-time Category Stats */}
+            <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: 18 }}>
               <View style={styles.heroStats}>
                 {visitorTypes.map((vt, i) => {
                   const Icon = vt.icon;
@@ -110,8 +105,8 @@ export default function VisitorManagement() {
                   );
                 })}
               </View>
-            </LinearGradient>
-          </View>
+            </View>
+          </PageHeader>
 
           {/* Tab Selector */}
           <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: 14, paddingBottom: 6 }}>
@@ -323,47 +318,6 @@ export default function VisitorManagement() {
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    marginBottom: 0,
-  },
-  heroGrad: {
-    paddingHorizontal: theme.spacing.lg,
-    paddingTop: 12,
-    paddingBottom: 18,
-    borderBottomLeftRadius: theme.radius.xl,
-    borderBottomRightRadius: theme.radius.xl,
-    gap: 14,
-    ...theme.shadow.md,
-  },
-  heroHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: theme.radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  heroTitles: {
-    flex: 1,
-    minWidth: 0,
-  },
-  heroTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-  },
-  heroSub: {
-    color: 'rgba(255,255,255,0.85)',
-    fontSize: 12,
-    marginTop: 2,
-  },
   badgeWrap: {
     flexShrink: 0,
   },

@@ -11,7 +11,7 @@ import {
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { useFetch } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, BackButton } from '@/src/ui';
+import { Card, SectionTitle, ProgressBar, ProgressRing, EmptyState, PageHeader } from '@/src/ui';
 import { useRouter } from '@/src/navigation/router';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -84,25 +84,36 @@ export default function CareerHubAdmin() {
           showsVerticalScrollIndicator={false}
         >
           {/* ── Header Banner ── */}
-          <View style={styles.headerBanner}>
-            <BackButton style={{ alignSelf: 'flex-start', marginBottom: 8 }} color="#fff" />
-            <View style={styles.headerLeft}>
+          <PageHeader
+            title="Career Hub"
+            subtitle="Manage career readiness & placement activities"
+            tone="dark"
+            backgroundColor={theme.colors.brandPrimary}
+            testID="back-btn"
+            badge={
               <View style={styles.headerBadge}>
                 <Sparkles size={11} color="#fff" />
                 <Text style={styles.headerBadgeTxt}>Admin Dashboard</Text>
               </View>
-              <Text style={styles.h1}>Career Hub</Text>
-              <Text style={styles.sub} numberOfLines={2}>
-                Manage career readiness &amp; placement activities
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => router.push('/(college_admin)/placements' as any)}
-              style={styles.iconBtn}
-            >
-              <Briefcase color="#fff" size={18} />
-            </Pressable>
-          </View>
+            }
+            rightAction={
+              <Pressable
+                onPress={() => router.push('/(college_admin)/placements' as any)}
+                style={styles.iconBtn}
+              >
+                <Briefcase color="#fff" size={18} />
+              </Pressable>
+            }
+            style={{
+              margin: theme.spacing.lg,
+              marginBottom: 4,
+              // PageHeader is width:100% — pin the card to its outer width so
+              // the margin doesn't push it past the right edge.
+              width: Dimensions.get('window').width - theme.spacing.lg * 2,
+              borderRadius: theme.radius.xl,
+              ...theme.shadow.md,
+            }}
+          />
 
           {/* ── Stats Row ── */}
           <View style={styles.statsRow}>
@@ -388,18 +399,6 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 100 },
 
   /* Header */
-  headerBanner: {
-    margin: theme.spacing.lg,
-    marginBottom: 4,
-    backgroundColor: theme.colors.brandPrimary,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    ...theme.shadow.md,
-  },
-  headerLeft: { flex: 1 },
   headerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -409,11 +408,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
-    marginBottom: 8,
   },
   headerBadgeTxt: { fontSize: 10, fontWeight: '700', color: '#fff', letterSpacing: 0.4 },
-  h1:  { fontSize: 26, fontWeight: '800', color: '#fff' },
-  sub: { color: 'rgba(255,255,255,0.75)', marginTop: 4, fontSize: 12, lineHeight: 18 },
   iconBtn: {
     width: 44, height: 44, borderRadius: 22,
     backgroundColor: 'rgba(255,255,255,0.22)',

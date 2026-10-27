@@ -5,9 +5,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
-import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, CheckCircle2, X, CreditCard, AlertTriangle,
+  CheckCircle2, X, CreditCard, AlertTriangle,
   ShieldCheck, Receipt, Wallet, Clock,
 } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
@@ -15,7 +14,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import type { Fee } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
-import { GradientButton, EmptyState, Card, SectionTitle, Skeleton } from '@/src/ui';
+import { GradientButton, EmptyState, Card, SectionTitle, Skeleton, PageHeader } from '@/src/ui';
 import { getRazorpayOrderId, openRazorpayCheckout, type RazorpayOrderResponse } from '@/src/razorpay';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
@@ -106,13 +105,7 @@ export default function Fees() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={styles.safe}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="back-btn" accessibilityLabel="Go back">
-            <ArrowLeft color={theme.colors.onSurface} size={22} />
-          </Pressable>
-          <Text style={styles.title}>Fees & Payments</Text>
-          <View style={{ width: 22 }} />
-        </View>
+        <PageHeader title="Fees & Payments" testID="back-btn" />
 
         {loading ? (
           <View style={styles.loadingWrap}>
@@ -313,11 +306,6 @@ export default function Fees() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.surface },
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    padding: theme.spacing.lg,
-  },
-  title: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   scroll: { padding: theme.spacing.lg, gap: 0, paddingBottom: 100 },
 
   loadingWrap: { padding: theme.spacing.lg },

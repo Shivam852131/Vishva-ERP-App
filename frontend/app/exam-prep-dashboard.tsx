@@ -9,10 +9,9 @@ import {
   ActivityIndicator, Alert, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
 import {
-  ArrowLeft, BookOpen, Brain, Target, Bookmark,
+  BookOpen, Brain, Target, Bookmark,
   ChevronRight, TrendingUp, TrendingDown, Award,
   Play, Clock, BarChart3, Zap, CheckCircle2, AlertCircle,
   Star, RefreshCw, Plus,
@@ -21,6 +20,7 @@ import { useFetch } from '@/src/hooks/useFetch';
 import { api } from '@/src/api';
 import type { ExamPrepDashboard, ExamPrepQuiz, TopicMastery, ExamPrepAttemptSummary } from '@/src/types';
 import { theme } from '@/src/theme';
+import { PageHeader } from '@/src/ui';
 import Animated, { FadeInDown, SlideInRight } from 'react-native-reanimated';
 
 function scoreColor(pct: number) {
@@ -56,7 +56,7 @@ function QuizCard({ quiz, index }: { quiz: ExamPrepQuiz; index: number }) {
       return Alert.alert('Not Available', msg);
     }
     try {
-      const attempt = await api('/exam-prep/quizzes/' + quiz.id + '/start', { method: 'POST' });
+      const attempt = await api(`/exam-prep/quizzes/${quiz.id}/start`, { method: 'POST' });
       router.push('/exam-prep-attempt' as any, {
         attemptId: attempt.attempt_id,
         quizId: quiz.id,
@@ -164,23 +164,17 @@ export default function ExamPrepDashboardScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
-      <LinearGradient
-        colors={['#4F46E5', '#7C3AED']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.header}
-      >
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color="#fff" />
-        </Pressable>
-        <View style={styles.headerText}>
-          <Text style={styles.headerTitle}>Exam Prep Center</Text>
-          <Text style={styles.headerSubtitle}>Practice · Quiz · Master</Text>
-        </View>
-        <Pressable style={styles.bookmarkBtn} onPress={() => router.push('/exam-prep-bookmarks' as any)}>
-          <Bookmark size={20} color="#fff" />
-        </Pressable>
-      </LinearGradient>
+      <PageHeader
+        title="Exam Prep Center"
+        subtitle="Practice · Quiz · Master"
+        tone="dark"
+        gradient={['#4F46E5', '#7C3AED']}
+        rightAction={
+          <Pressable style={styles.bookmarkBtn} onPress={() => router.push('/exam-prep-bookmarks' as any)}>
+            <Bookmark size={20} color="#fff" />
+          </Pressable>
+        }
+      />
 
       {/* Stats bar */}
       {stats && (
@@ -427,11 +421,6 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.colors.bg },
   loadingText: { marginTop: 12, color: theme.colors.textSecondary },
 
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center' },
-  headerText: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#fff' },
-  headerSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
   bookmarkBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center' },
 
   statsBar: { flexDirection: 'row', backgroundColor: theme.colors.surface, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.colors.border },

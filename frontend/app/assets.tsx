@@ -1,14 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Animated, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from '@/src/components/LinearGradient';
 import { theme } from '@/src/theme';
-import { Card, SectionTitle, GradientButton } from '@/src/ui';
-import { router } from '@/src/navigation/router';
+import { Card, SectionTitle, GradientButton, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import {
   Package, Search, Wrench, CheckCircle, AlertTriangle, Clock,
-  Monitor, Projector, Printer, Server, Cpu, Wifi, ChevronRight, ArrowLeft,
+  Monitor, Projector, Printer, Server, Cpu, Wifi, ChevronRight,
 } from 'lucide-react-native';
 import { useFetch } from '@/src/hooks/useFetch';
 
@@ -48,18 +46,15 @@ export default function AssetManagement() {
     <ErrorBoundary>
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-          <View style={styles.hero}>
-            <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.heroGrad}>
-              <View style={styles.heroHeaderRow}>
-                <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-                  <ArrowLeft size={20} color="#fff" />
-                </Pressable>
-                <View style={styles.heroIcon}><Package size={22} color="#fff" /></View>
-                <View style={styles.heroTitles}>
-                  <Text style={styles.heroTitle} numberOfLines={1}>Asset Management</Text>
-                  <Text style={styles.heroSub} numberOfLines={1}>Track campus equipment & inventory</Text>
-                </View>
-              </View>
+          <PageHeader
+            title="Asset Management"
+            subtitle="Track campus equipment & inventory"
+            tone="dark"
+            gradient={['#4F46E5', '#7C3AED']}
+            badge={<View style={styles.heroIcon}><Package size={22} color="#fff" /></View>}
+            style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
+          >
+            <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
               <View style={styles.heroStats}>
                 <View style={styles.heroStat}><Text style={styles.heroStatVal}>{stats.total}</Text><Text style={styles.heroStatLabel}>Total</Text></View>
                 <View style={styles.heroStatDivider} />
@@ -69,8 +64,8 @@ export default function AssetManagement() {
                 <View style={styles.heroStatDivider} />
                 <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: '#64748B' }]}>{stats.retired}</Text><Text style={styles.heroStatLabel}>Retired</Text></View>
               </View>
-            </LinearGradient>
-          </View>
+            </View>
+          </PageHeader>
 
           <View style={styles.tabs}>
             {(['assets', 'maintenance', 'report'] as const).map(t => (
@@ -219,14 +214,7 @@ export default function AssetManagement() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginBottom: 0 },
-  heroGrad: { paddingHorizontal: 16, paddingVertical: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden', gap: 14 },
-  heroHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroTitles: { flex: 1, minWidth: 0 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
   heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
   heroStat: { alignItems: 'center' },
   heroStatVal: { color: '#fff', fontSize: 18, fontWeight: '800' },

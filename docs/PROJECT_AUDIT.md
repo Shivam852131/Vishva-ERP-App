@@ -344,6 +344,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 - **Recommended fix:** make `PageHeader` (already in `src/ui.tsx`) mandatory for pushed screens,
   with `title`, `onBack`, optional `right` slot.
 - **Verification:** static test — every `kind = stack` screen renders `PageHeader`.
+- **Status:** ✅ fixed in Phase 3 — see §4.1 (71 screens migrated; gate test added).
 
 ### UI-004 — Three loading patterns, 38 screens with none (P2)
 
@@ -414,6 +415,33 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
   role-inappropriate actions or fields it contains.
 - **Recommended fix:** split by role or pass a `role` prop and branch the sections.
 - **Dependencies:** ties into `FUNC-003`.
+
+---
+
+## 4.1 Phase 3 remediation status (Unify — P2 UI)
+
+> Phase 3 started 2026-10-27. Approved scope: UI-002 headers, UI-004/005/006 async + error +
+> empty states, UI-001 theme tokens (keeping indigo `#4F46E5`), UI-009 responsive helpers,
+> UI-008 dark mode as documentation only, plus the two remaining quick wins FUNC-009/FUNC-013.
+
+| ID | Status | What changed | Verification |
+|---|---|---|---|
+| **FUNC-009** | ✅ Fixed | `App.tsx` registers `/__screenshots` only when `__DEV__` (and the `(student)/profile` five-tap easter egg only navigates there in dev), so the debug capture screen cannot ship in a release bundle | `tsc` 0; route registration is conditional |
+| **FUNC-013** | ✅ Fixed | The single trailing-slash path was a static-scan false positive (string concatenation `'/exam-prep/quizzes/' + id`); rewritten as `` `/exam-prep/quizzes/${id}/start` `` | grep for `quizzes/"` → 0; suites green |
+| **UI-002** | ✅ Fixed | `PageHeader` extended with `tone`, `gradient`, `backgroundColor`, `badge`, `rightAction`, `testID`, `onBack` and a `children` hero slot so it can reproduce every hand-rolled header; **71 screens migrated in place** (68 custom + 3 header-less). Exact titles, subtitles, `testID`s, gradients and back handlers preserved — visual no-op | `frontend/tests/page-header.test.ts` parses `SCREEN_INVENTORY.md` §3 and asserts all 77 `stack` rows render `PageHeader` (allowlist empty); `tsc` 0; 23/23 suites, 399/399 |
+| **UI-004/005/006** | ⏳ Pending | 3.2/3.3 — standardise `AsyncView`, then error + empty states everywhere | — |
+| **UI-001** | ⏳ Pending | 3.4 — extract hex literals into `theme` tokens (indigo kept) | — |
+| **UI-009** | ⏳ Pending | 3.5 — responsive helpers in the same pass | — |
+| **UI-008** | ⏳ Pending | 3.6 — dark mode documented, not implemented | — |
+
+**Phase 3 verification snapshot (after 3.1):**
+
+| Check | After Phase 2 | After 3.1 |
+|---|---|---|
+| Frontend jest | 22/22 suites, 320/320 | **23/23 suites, 399/399** (gate test added) |
+| `tsc --noEmit` | 0 errors | **0 errors** |
+| `eslint .` | 7 errors (pre-existing), 3,689 warnings | **7 errors (same pre-existing set), 3,586 warnings** |
+| Stack screens on `PageHeader` | 6/77 | **77/77** |
 
 ---
 
