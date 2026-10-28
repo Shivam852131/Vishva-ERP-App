@@ -2,7 +2,7 @@ import { theme } from '@/src/theme';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, TextInput, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@/src/components/Ionicons';
+import { Camera, CheckCircle2, CircleDot, CirclePlus, FileImage, FileText, Files, List, Pencil, Trash2, X } from 'lucide-react-native';
 import { AsyncView, PageHeader } from '@/src/ui';
 import * as ImagePicker from '@/src/native/image-picker';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
@@ -19,12 +19,18 @@ type GeneratedExam = {
   total_marks: number; difficulty: string; created_at: string; created_by_name: string;
 };
 
+/** Icon for a question's type: MCQ → radio, true/false → check, short answer → pencil. */
+function TypeIcon({ type, size = 12, color }: { type: string; size?: number; color?: string }) {
+  const Icon = type === 'mcq' ? CircleDot : type === 'true_false' ? CheckCircle2 : Pencil;
+  return <Icon size={size} color={color} />;
+}
+
 /** Rich empty state — icon in a soft badge, title, sub, and a hint line. */
-function EmptyBlock({ icon, title, sub, hint }: { icon: string; title: string; sub: string; hint?: string }) {
+function EmptyBlock({ Icon, title, sub, hint }: { Icon: React.ElementType; title: string; sub: string; hint?: string }) {
   return (
     <View style={styles.emptyWrap}>
       <View style={styles.emptyIconBox}>
-        <Ionicons name={icon as any} size={30} color={theme.colors.brandPrimary} />
+        <Icon size={30} color={theme.colors.brandPrimary} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptySub}>{sub}</Text>
@@ -122,7 +128,6 @@ export default function ExamGeneratorScreen() {
   };
 
   const getDiffColor = (d: string) => d === 'easy' ? theme.colors.success : d === 'hard' ? theme.colors.error : theme.colors.warning;
-  const getTypeIcon = (t: string) => t === 'mcq' ? 'radio-button-on' : t === 'true_false' ? 'checkmark-circle' : 'create';
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -150,11 +155,11 @@ export default function ExamGeneratorScreen() {
       </View>
 
       <View style={styles.tabBar}>
-        {[{ key: 'bank' as const, icon: 'library', label: 'Question Bank' },
-          { key: 'generate' as const, icon: 'document-text', label: 'Generate' },
-          { key: 'generated' as const, icon: 'list', label: 'Generated' }].map((t) => (
+        {[{ key: 'bank' as const, icon: List, label: 'Question Bank' },
+          { key: 'generate' as const, icon: FileText, label: 'Generate' },
+          { key: 'generated' as const, icon: List, label: 'Generated' }].map((t) => (
           <TouchableOpacity key={t.key} style={[styles.tabBtn, tab === t.key && styles.tabBtnActive]} onPress={() => setTab(t.key)} accessibilityLabel={`t.label`} accessibilityRole="button">
-            <Ionicons name={t.icon as any} size={18} color={tab === t.key ? theme.colors.brandPrimary : theme.colors.muted} />
+            <t.icon size={18} color={tab === t.key ? theme.colors.brandPrimary : theme.colors.muted} />
             <Text style={[styles.tabText, tab === t.key && styles.tabTextActive]}>{t.label}</Text>
           </TouchableOpacity>
         ))}
@@ -172,7 +177,7 @@ export default function ExamGeneratorScreen() {
               </TouchableOpacity>
             ))}
             <TouchableOpacity style={styles.addBtn} onPress={() => setAddModal(true)} accessibilityLabel="Add question" accessibilityRole="button" hitSlop={8}>
-              <Ionicons name="add-circle" size={32} color={theme.colors.brandPrimary} />
+              <CirclePlus size={32} color={theme.colors.brandPrimary} />
             </TouchableOpacity>
           </View>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
@@ -183,7 +188,7 @@ export default function ExamGeneratorScreen() {
               empty={!loadingQuestions && !errorQuestions && filteredQuestions.length === 0}
               emptyNode={
                 <EmptyBlock
-                  icon="document-text-outline"
+                  Icon={FileText}
                   title="No questions yet"
                   sub={filterSubject ? `Your bank has no ${filterSubject} questions.` : 'Start building your question bank.'}
                   hint="Tap the + button to add your first question."
@@ -198,7 +203,7 @@ export default function ExamGeneratorScreen() {
                   </View>
                   <Text style={styles.qMarks}>{q.marks} marks</Text>
                   <TouchableOpacity onPress={() => handleDeleteQuestion(q.id)} accessibilityLabel="Delete question" accessibilityRole="button" hitSlop={8}>
-                    <Ionicons name="trash" size={18} color={theme.colors.error} />
+                    <Trash2 size={18} color={theme.colors.error} />
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.qText} numberOfLines={3}>{q.question_text}</Text>
@@ -207,7 +212,7 @@ export default function ExamGeneratorScreen() {
                   <Text style={styles.qDot}>·</Text>
                   <Text style={styles.qMetaText}>{q.unit}</Text>
                   <Text style={styles.qDot}>·</Text>
-                  <Ionicons name={getTypeIcon(q.question_type) as any} size={12} color={theme.colors.slate400} />
+                  <TypeIcon type={q.question_type} size={12} color={theme.colors.slate400} />
                 <Text style={styles.qMetaText}>{q.question_type}</Text>
                   {q.image_url ? <Text style={styles.qMetaText}>· photo</Text> : null}
                 </View>
@@ -269,7 +274,7 @@ export default function ExamGeneratorScreen() {
           <TouchableOpacity style={[styles.generateBtn, generating && { opacity: 0.6 }]} onPress={handleGenerate} disabled={generating} accessibilityLabel="Generate Exam Paper" accessibilityRole="button">
             {generating ? <ActivityIndicator color={theme.colors.white} /> : (
               <>
-                <Ionicons name="document-text" size={20} color={theme.colors.white} />
+                <FileText size={20} color={theme.colors.white} />
                 <Text style={styles.generateBtnText}>Generate Exam Paper</Text>
               </>
             )}
@@ -277,7 +282,7 @@ export default function ExamGeneratorScreen() {
 
           {generatedExam && (
             <View style={styles.resultCard}>
-              <Ionicons name="checkmark-circle" size={32} color={theme.colors.success} />
+              <CheckCircle2 size={32} color={theme.colors.success} />
               <View style={{ marginLeft: 12, flex: 1 }}>
                 <Text style={styles.resultTitle}>{generatedExam.title}</Text>
                 <Text style={styles.resultMeta}>{generatedExam.total_questions} questions · {generatedExam.total_marks} marks · {generatedExam.difficulty}</Text>
@@ -296,7 +301,7 @@ export default function ExamGeneratorScreen() {
             empty={!loadingExams && !errorExams && (!exams || exams.length === 0)}
             emptyNode={
               <EmptyBlock
-                icon="documents-outline"
+                Icon={Files}
                 title="No exams generated yet"
                 sub="Generate a paper from your question bank."
                 hint="Open the Generate tab to create one."
@@ -306,7 +311,7 @@ export default function ExamGeneratorScreen() {
           {(exams || []).map((exam) => (
             <View key={exam.id} style={styles.examCard}>
               <View style={styles.examHeader}>
-                <Ionicons name="document-text" size={24} color={theme.colors.brandPrimary} />
+                <FileText size={24} color={theme.colors.brandPrimary} />
                 <View style={{ marginLeft: 12, flex: 1 }}>
                   <Text style={styles.examTitle}>{exam.title}</Text>
                   <Text style={styles.examMeta}>{exam.subject} · {exam.total_questions} Q · {exam.total_marks} marks</Text>
@@ -328,7 +333,7 @@ export default function ExamGeneratorScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Question</Text>
               <TouchableOpacity onPress={() => setAddModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
-                <Ionicons name="close" size={24} color={theme.colors.slate400} />
+                <X size={24} color={theme.colors.slate400} />
               </TouchableOpacity>
             </View>
             <ScrollView>
@@ -356,17 +361,17 @@ export default function ExamGeneratorScreen() {
               <Text style={styles.label}>Attach Question Photo</Text>
               <View style={styles.photoRow}>
                 <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('camera')} accessibilityLabel="Camera" accessibilityRole="button">
-                  <Ionicons name="camera" size={18} color={theme.colors.white} />
+                  <Camera size={18} color={theme.colors.white} />
                   <Text style={styles.photoBtnText}>Camera</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('library')} accessibilityLabel="Gallery" accessibilityRole="button">
-                  <Ionicons name="image" size={18} color={theme.colors.white} />
+                  <FileImage size={18} color={theme.colors.white} />
                   <Text style={styles.photoBtnText}>Gallery</Text>
                 </TouchableOpacity>
               </View>
               {newQ.image_base64 ? (
                 <View style={styles.photoAttached}>
-                  <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
+                  <CheckCircle2 size={16} color={theme.colors.success} />
                   <Text style={styles.photoAttachedText}>Photo attached</Text>
                   <TouchableOpacity onPress={() => setNewQ({ ...newQ, image_base64: '' })} accessibilityLabel="Remove" accessibilityRole="button">
                     <Text style={styles.removePhotoText}>Remove</Text>
@@ -398,7 +403,7 @@ export default function ExamGeneratorScreen() {
               <TextInput style={styles.input} value={String(newQ.marks)} onChangeText={(t) => setNewQ({ ...newQ, marks: parseInt(t) || 1 })} keyboardType="numeric" placeholder="1" placeholderTextColor={theme.colors.slate600} />
 
               <TouchableOpacity style={styles.saveBtn} onPress={handleAddQuestion} accessibilityLabel="Add to Question Bank" accessibilityRole="button">
-                <Ionicons name="add-circle" size={20} color={theme.colors.white} />
+                <CirclePlus size={20} color={theme.colors.white} />
                 <Text style={styles.saveBtnText}>Add to Question Bank</Text>
               </TouchableOpacity>
             </ScrollView>

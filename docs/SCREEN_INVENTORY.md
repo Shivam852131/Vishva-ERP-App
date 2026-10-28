@@ -115,7 +115,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(college_admin)/google-settings` | CollegeAdmin | stack | 342 | PageHeader | yes | AsyncView | no | yes | 5 | 0 | 57 |  |
 | `(college_admin)/mentorship-admin` | CollegeAdmin | stack | 528 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 128 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/payments` | CollegeAdmin | stack | 514 | PageHeader | yes | AsyncView | yes | yes | 14 | 0 | 123 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/payment-settings` | CollegeAdmin | stack | 313 | PageHeader | yes | AsyncView | no | yes | 6 | 1 | 60 | unsaved-change guard added (FUNC-006) |
+| `(college_admin)/payment-settings` | CollegeAdmin | stack | 308 | PageHeader | yes | AsyncView | no | yes | 6 | 1 | 61 | unsaved-change guard added (FUNC-006) |
 | `(college_admin)/placements` | CollegeAdmin | stack | 555 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 129 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/skill-admin` | CollegeAdmin | stack | 578 | PageHeader | yes | AsyncView | yes | yes | 19 | 0 | 131 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/subscription` | CollegeAdmin | stack | 198 | PageHeader | yes | AsyncView | no | yes | 2 | 1 | 34 |  |
@@ -125,7 +125,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(college_admin)/profile` | CollegeAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
 | `(college_admin)/reports` | CollegeAdmin | tab | 519 | custom | n/a | AsyncView | no | yes | 4 | 0 | 123 |  |
 | `(college_admin)/users` | CollegeAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `@/src/screens/admin/UserManagement` |
-| `(faculty)/exam-generator` | Faculty | stack | 484 | PageHeader | yes | AsyncView | yes | yes | 15 | 0 | 104 |  |
+| `(faculty)/exam-generator` | Faculty | stack | 491 | PageHeader | yes | AsyncView | yes | yes | 15 | 0 | 104 |  |
 | `(faculty)/question-paper` | Faculty | stack | 288 | PageHeader | yes | AsyncView | yes | yes | 9 | 6 | 63 | existing back control (`routerNav.back()`); unsaved-change guard added (FUNC-006) |
 | `(faculty)/ai` | Faculty | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/ai` |
 | `(faculty)/assignments` | Faculty | tab | 419 | custom | n/a | AsyncView | yes | yes | 7 | 0 | 47 |  |
@@ -144,7 +144,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `phone-login` | Shared | auth | 494 | none | n/a | none | no | yes | 4 | 0 | 81 |  |
 | `admission` | Shared | stack | 409 | PageHeader | yes | none | yes | no | 2 | 0 | 48 | unsaved-change guard added (FUNC-006) |
 | `analytics` | Shared | stack | 251 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 61 |  |
-| `assessment-attempt` | Shared | stack | 671 | PageHeader | yes | AsyncView | no | yes | 6 | 0 | 133 |  |
+| `assessment-attempt` | Shared | stack | 678 | PageHeader | yes | AsyncView | no | yes | 6 | 0 | 133 |  |
 | `assets` | Shared | stack | 262 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 79 |  |
 | `assignment-checker` | Shared | stack | 227 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 56 |  |
 | `attendance` | Shared | stack | 1223 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 270 |  |
@@ -161,7 +161,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `email` | Shared | stack | 277 | PageHeader | yes | AsyncView | yes | yes | 8 | 0 | 80 |  |
 | `events` | Shared | stack | 70 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 13 |  |
 | `exam-prep-attempt` | Shared | stack | 540 | PageHeader | yes | AsyncView | no | no | 6 | 0 | 109 |  |
-| `exam-prep-bookmarks` | Shared | stack | 189 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 43 |  |
+| `exam-prep-bookmarks` | Shared | stack | 190 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 43 |  |
 | `exam-prep-dashboard` | Shared | stack | 510 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 103 |  |
 | `exam-prep-practice` | Shared | stack | 662 | PageHeader | yes | AsyncView | no | no | 12 | 0 | 116 |  |
 | `exam-prep-question-bank` | Shared | stack | 401 | PageHeader | yes | AsyncView | yes | yes | 10 | 0 | 77 |  |
@@ -174,23 +174,23 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `fees` | Shared | stack | 393 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 83 |  |
 | `gatepass` | Shared | stack | 305 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 37 |  |
 | `grievances` | Shared | stack | 221 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 60 |  |
-| `hostel` | Shared | stack | 1362 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 248 |  |
+| `hostel` | Shared | stack | 1358 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 248 |  |
 | `id-card` | Shared | stack | 1418 | PageHeader | yes | inline spinner | no | no | 13 | 16 | 126 |  |
 | `interview-practice` | Shared | stack | 268 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 64 |  |
-| `leave-management` | Shared | stack | 1013 | PageHeader | yes | AsyncView | yes | yes | 21 | 0 | 185 |  |
-| `library` | Shared | stack | 1463 | PageHeader | yes | AsyncView | yes | yes | 28 | 0 | 271 |  |
-| `live-class` | Shared | stack | 1173 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 218 |  |
-| `live-classes` | Shared | stack | 629 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 165 |  |
+| `leave-management` | Shared | stack | 1008 | PageHeader | yes | AsyncView | yes | yes | 21 | 0 | 185 |  |
+| `library` | Shared | stack | 1461 | PageHeader | yes | AsyncView | yes | yes | 28 | 0 | 271 |  |
+| `live-class` | Shared | stack | 1172 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 218 |  |
+| `live-classes` | Shared | stack | 627 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 165 |  |
 | `localshare-active` | Shared | stack | 326 | PageHeader | yes | AsyncView | no | yes | 0 | 0 | 60 |  |
 | `localshare-create` | Shared | stack | 202 | PageHeader | yes | none | no | no | 2 | 0 | 40 |  |
 | `localshare-history` | Shared | stack | 159 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 47 |  |
-| `localshare-home` | Shared | stack | 303 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 87 |  |
+| `localshare-home` | Shared | stack | 305 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 87 |  |
 | `localshare-join` | Shared | stack | 176 | PageHeader | yes | none | yes | yes | 0 | 0 | 52 |  |
 | `localshare-transfer` | Shared | stack | 310 | PageHeader | yes | none | yes | no | 3 | 0 | 100 |  |
-| `mentorship` | Shared | stack | 1111 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 128 |  |
+| `mentorship` | Shared | stack | 1110 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 128 |  |
 | `notes` | Shared | stack | 551 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 129 |  |
 | `notifications` | Shared | stack | 587 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 113 |  |
-| `placement` | Shared | stack | 994 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 234 |  |
+| `placement` | Shared | stack | 993 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 234 |  |
 | `push-notifications` | Shared | stack | 179 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 47 |  |
 | `report-card` | Shared | stack | 316 | PageHeader | yes | AsyncView | yes | yes | 2 | 13 | 66 |  |
 | `results` | Shared | stack | 135 | PageHeader | yes | AsyncView | yes | yes | 1 | 11 | 23 |  |
@@ -200,10 +200,10 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `selfie` | Shared | stack | 345 | PageHeader | yes | inline spinner | no | yes | 6 | 0 | 62 |  |
 | `session` | Shared | stack | 165 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 38 |  |
 | `skill-assessment` | Shared | stack | 785 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 167 |  |
-| `skill-profile` | Shared | stack | 1069 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 192 |  |
+| `skill-profile` | Shared | stack | 1066 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 192 |  |
 | `start-session` | Shared | stack | 292 | PageHeader | yes | AsyncView | no | yes | 4 | 0 | 55 |  |
 | `study-planner` | Shared | stack | 243 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 66 |  |
-| `transport` | Shared | stack | 1117 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 221 |  |
+| `transport` | Shared | stack | 1114 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 221 |  |
 | `visitor` | Shared | stack | 547 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 72 |  |
 | `whatsapp` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 76 |  |
 | `(student)/fees` | Student | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |

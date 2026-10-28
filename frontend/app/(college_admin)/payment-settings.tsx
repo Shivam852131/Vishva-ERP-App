@@ -1,7 +1,7 @@
 import { theme } from '@/src/theme';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Switch, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@/src/components/Ionicons';
+import { CheckCircle2, CircleAlert, Eye, EyeOff, Info, Save, ShieldCheck, Trash2, TriangleAlert, Zap } from 'lucide-react-native';
 import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { useUnsavedChangesGuard } from '../../src/hooks/useUnsavedChangesGuard';
@@ -109,7 +109,7 @@ export default function PaymentSettingsScreen() {
             {config?.configured && (
               <View style={[styles.statusCard, { borderColor: config.status === 'active' ? theme.colors.success : theme.colors.warning }]}>
                 <View style={styles.statusHeader}>
-                  <Ionicons name={config.status === 'active' ? 'checkmark-circle' : 'alert-circle'} size={24} color={config.status === 'active' ? theme.colors.success : theme.colors.warning} />
+                  {config.status === 'active' ? <CheckCircle2 size={24} color={theme.colors.success} /> : <CircleAlert size={24} color={theme.colors.warning} />}
                   <Text style={[styles.statusText, { color: config.status === 'active' ? theme.colors.success : theme.colors.warning }]}>
                     {config.status === 'active' ? 'Connected' : 'Needs Attention'}
                   </Text>
@@ -142,13 +142,13 @@ export default function PaymentSettingsScreen() {
                       <ActivityIndicator color={theme.colors.brandPrimary} size="small" />
                     ) : (
                       <>
-                        <Ionicons name="flash" size={16} color={theme.colors.brandPrimary} />
+                        <Zap size={16} color={theme.colors.brandPrimary} />
                         <Text style={styles.testBtnText}>Test Connection</Text>
                       </>
                     )}
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} accessibilityLabel="Remove" accessibilityRole="button">
-                    <Ionicons name="trash" size={16} color={theme.colors.error} />
+                    <Trash2 size={16} color={theme.colors.error} />
                     <Text style={styles.deleteBtnText}>Remove</Text>
                   </TouchableOpacity>
                 </View>
@@ -156,7 +156,7 @@ export default function PaymentSettingsScreen() {
             )}
 
             <View style={styles.infoCard}>
-              <Ionicons name="information-circle" size={20} color={theme.colors.brandPrimary} />
+              <Info size={20} color={theme.colors.brandPrimary} />
               <Text style={styles.infoText}>
                 {config?.configured
                   ? 'Update your Razorpay credentials below. Keys are encrypted and stored securely.'
@@ -188,7 +188,7 @@ export default function PaymentSettingsScreen() {
 
             {mode === 'live' && (
               <View style={styles.warningCard}>
-                <Ionicons name="warning" size={18} color={theme.colors.warning} />
+                <TriangleAlert size={18} color={theme.colors.warning} />
                 <Text style={styles.warningText}>
                   Live mode will process real payments. Ensure your Razorpay account is fully verified.
                 </Text>
@@ -219,12 +219,12 @@ export default function PaymentSettingsScreen() {
                 autoCorrect={false}
               />
               <TouchableOpacity style={styles.eyeBtn} onPress={() => setShowSecret(!showSecret)} accessibilityLabel={showSecret ? 'Hide secret' : 'Show secret'} accessibilityRole="button" hitSlop={8}>
-                <Ionicons name={showSecret ? 'eye-off' : 'eye'} size={20} color={theme.colors.muted} />
+                {showSecret ? <EyeOff size={20} color={theme.colors.muted} /> : <Eye size={20} color={theme.colors.muted} />}
               </TouchableOpacity>
             </View>
 
             <View style={styles.securityNote}>
-              <Ionicons name="shield-checkmark" size={16} color={theme.colors.success} />
+              <ShieldCheck size={16} color={theme.colors.success} />
               <Text style={styles.securityText}>
                 Your Key Secret is encrypted with AES-256-GCM before storage. It is never sent to the frontend or any external service.
               </Text>
@@ -239,7 +239,7 @@ export default function PaymentSettingsScreen() {
                 <ActivityIndicator color={theme.colors.white} size="small" />
               ) : (
                 <>
-                  <Ionicons name="save" size={18} color={theme.colors.white} />
+                  <Save size={18} color={theme.colors.white} />
                   <Text style={styles.saveBtnText}>
                     {config?.configured ? 'Update Configuration' : 'Save & Connect'}
                   </Text>

@@ -55,7 +55,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-008** | P3 | `theme.colors.dark` token exists but is referenced by 1 line (dark mode deferred; full design recorded in `docs/DARK_MODE_DESIGN.md`, Phase 3.6) | `src/theme.ts` |
 | **UI-009** | P2 | 89 of 110 screens did not use any responsive helper (closed in Phase 3.5: 96/110 on `theme.screen`) | all screens |
 | **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings | frontend |
-| **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) | frontend |
+| **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) (closed in Phase 4.3: wrapper deleted, 27 sites on direct lucide components) | frontend |
 | **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt; closed in Phase 4.2: shared `confirmDestructive()`, 21 alert pairs migrated, 0 unguarded delete paths) | all screens |
 | **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
 | **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) | `chat.js` |
@@ -451,6 +451,16 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
   wrapper are both in use. Inconsistent iconography.
 - **Recommended fix:** pick one (recommend `lucide`, already a direct dependency) and migrate
   incrementally when touching a screen anyway.
+- **Status:** ✅ fixed in Phase 4.3 — see §4.2. Measured baseline: **104 files on
+  `lucide-react-native`** vs **3 screens importing the `Ionicons` wrapper** (27 usage sites).
+  The wrapper already delegated to lucide, but through string names with a silent `List`
+  fallback — several names actually used (`flash`, `warning`, `eye`, `eye-off`, `save`,
+  `document-text-outline`, `documents-outline`, `create`) were missing from its map and
+  rendered a generic list icon. All 27 sites now render the lucide component directly
+  (via `scripts/migrate-icons.js`), the dynamic name sources became components (EmptyBlock
+  `Icon: React.ElementType`, the tab array holds components, a self-contained `TypeIcon`
+  replaces the string-returning `getTypeIcon`), and the wrapper file is deleted.
+  Gate: `frontend/tests/icons.test.ts`.
 
 ### UI-012 — Inconsistent destructive-action confirmation (P3)
 
@@ -531,22 +541,24 @@ and still guarded by the same rule**.
 |---|---|---|---|
 | **UI-007** | ✅ Fixed | 4.1 — an AST codemod (`scripts/apply-a11y.js`) over `frontend/app/**` + `frontend/src/**` added **639 `accessibilityLabel`, 756 `accessibilityRole`, 156 `hitSlop`** across 97 files (totals 170/47/73 → **837/805/205**). Labels derive from each control's own text — static strings, string conditionals, `cond && <JSX>` guards and `||` defaults, template-wrapped as `` accessibilityLabel={`${expr}`} `` so the prop is always a `string` for tsc (one backtick-bearing expression brace-wrapped instead); the **124 icon-only controls** got hand-authored labels from `scripts/a11y-labels.json` (153 entries keyed `path:line`), including meaningful names for Trash2/X/Chevron buttons ("Delete book", "Clear search", "Next month", …). All 12 raw `Switch`es were labelled with `accessibilityRole="switch"`. `hitSlop={8}` went onto icon-only targets; full-screen backdrop `Pressable`s were exempted by style match. Shared components (`src/ui.tsx` Button/GradientButton/ChipBtn/PageHeader/Card, `ToastContext`, `UserManagement`, Jitsi modal) were labelled at the source so their call sites inherit it. `<TextInput>` (237) is out of gate scope — `placeholder` already acts as the hint on both platforms; explicit labels are a documented follow-up | `frontend/tests/accessibility.test.ts` (8 assertions: every raw `Pressable`/`TouchableOpacity`/`Switch` in `app/**` and `src/**` labelled; every control has a role; icon-only controls have `hitSlop`; every screen with controls has ≥1 label; zero-label screen list = 13 aliases + 6 control-less; inventory §1 cross-check = 837/805/205); `tsc` 0; suites green; eslint baseline unchanged |
 | **UI-012** | ✅ Fixed | 4.2 — new `src/utils/confirm.ts#confirmDestructive({ title, message, confirmLabel, cancelLabel, onConfirm })`: a shared `Alert.alert` with `Cancel` (style `cancel`) + a destructive-labelled confirm button. An AST codemod (`scripts/apply-confirm.js`) migrated **all 21 hand-rolled cancel/destructive alert pairs across 17 files** onto it, preserving each site's exact title, message and button labels ('Keep', 'Keep Pass', 'Vacate Bed', …); non-destructive alerts (success/error toasts, rating prompts, default-style confirms such as book-return) are left untouched **by construction** — the codemod only matches exactly `[cancel, destructive]` two-button arrays. Measured baseline: **0 press-bound delete paths were unguarded**, but three confirmation styles coexisted (21 alert pairs + 8 inline tap-again flows); the tap-again flows were kept as deliberate inline UX and both styles are now gate-enforced. Screens referencing a confirmation prompt: 25 → **26** | `frontend/tests/confirm-destructive.test.ts` (5 assertions: the helper wraps a cancel + destructive alert; the destructive-scanner fires; **every press-bound destructive action confirms first** — `method: 'DELETE'`, delete-ish API path, or delete-ish same-file callee one level deep; every call site imports the helper; inventory §1 cross-check = 26); `tsc` 0; suites green; eslint baseline unchanged |
+| **UI-011** | ✅ Fixed | 4.3 — `src/components/Ionicons.tsx` (a string-name wrapper mapping ionicon names onto lucide components) deleted. The 3 screens that imported it (`(college_admin)/payment-settings`, `(college_admin)/subscription`, `(faculty)/exam-generator` — 27 usage sites) now import lucide components directly via `scripts/migrate-icons.js`. Dynamic name sources became components: EmptyBlock takes `Icon: React.ElementType` (call sites pass `Icon={FileText}`/`Icon={Files}`), the tab array stores components rendered as the valid JSX member-expression `<t.icon/>`, and a self-contained `TypeIcon` replaces the string-returning `getTypeIcon`. Eight names that were silently falling back to a generic `List` icon (`flash`→`Zap`, `warning`→`TriangleAlert`, `eye`/`eye-off`→`Eye`/`EyeOff`, `save`→`Save`, `create`→`Pencil`, `document-text-outline`→`FileText`, `documents-outline`→`Files`) now render their intended glyph | `frontend/tests/icons.test.ts` (6 assertions: wrapper file deleted; **zero case-sensitive `Ionicons` refs** in `app/**`+`src/**`; only icon library imported is `lucide-react-native`; no other icon/vector package in package.json; the 3 migrated screens import lucide; ≥100 files use lucide — 114 at 4.3); `tsc` 0; suites green; eslint 3 errors / **771 warnings** (one below baseline — deleting the wrapper removed a warning) |
 
 **Phase 4 verification snapshot:**
 
-| Check | Before 4.1 | After 4.1 | After 4.2 |
-|---|---|---|---|
-| Raw controls labelled (app 727 + src 65 = 792) | 165/792 | **792/792** | 792/792 |
-| `accessibilityLabel` / `accessibilityRole` / `hitSlop` totals | 170 / 47 / 73 | **837 / 805 / 205** | 837 / 805 / 205 |
-| Screens with interactive controls but no label | 49 standalone | **0** | 0 |
-| Screens with zero `accessibilityLabel` | 62 | **19** (13 aliases + 6 control-less) | 19 |
-| `Switch`es labelled with `role="switch"` | 0/12 | **12/12** | 12/12 |
-| Hand-rolled `Alert.alert` cancel/destructive pairs | 21 (3 cancel-label styles) | 21 | **0** (all on `confirmDestructive()`) |
-| Press-bound destructive actions confirmed | 22/22 | 22/22 | **22/22** (gate-enforced) |
-| Screens referencing a confirmation prompt | 25 | 25 | **26** |
-| Frontend jest | 26/26 suites, 618/618 | 27/27 suites, 626/626 | 28/28 suites, 631/631 |
-| `tsc --noEmit` | 0 errors | 0 errors | 0 errors |
-| `eslint .` | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings |
+| Check | Before 4.1 | After 4.1 | After 4.2 | After 4.3 |
+|---|---|---|---|---|
+| Raw controls labelled (app 727 + src 65 = 792) | 165/792 | **792/792** | 792/792 | 792/792 |
+| `accessibilityLabel` / `accessibilityRole` / `hitSlop` totals | 170 / 47 / 73 | **837 / 805 / 205** | 837 / 805 / 205 | 837 / 805 / 205 |
+| Screens with interactive controls but no label | 49 standalone | **0** | 0 | 0 |
+| Screens with zero `accessibilityLabel` | 62 | **19** (13 aliases + 6 control-less) | 19 | 19 |
+| `Switch`es labelled with `role="switch"` | 0/12 | **12/12** | 12/12 | 12/12 |
+| Hand-rolled `Alert.alert` cancel/destructive pairs | 21 (3 cancel-label styles) | 21 | **0** (all on `confirmDestructive()`) | 0 |
+| Press-bound destructive actions confirmed | 22/22 | 22/22 | **22/22** (gate-enforced) | 22/22 |
+| Screens referencing a confirmation prompt | 25 | 25 | **26** | 26 |
+| Files importing an icon system other than lucide | 3 (27 sites via the `Ionicons` wrapper) | 3 | 3 | **0** (wrapper deleted; 114 files on lucide) |
+| Frontend jest | 26/26 suites, 618/618 | 27/27 suites, 626/626 | 28/28 suites, 631/631 | 29/29 suites, 637/637 |
+| `tsc --noEmit` | 0 errors | 0 errors | 0 errors | 0 errors |
+| `eslint .` | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), **771** warnings (deleting the wrapper dropped one) |
 
 The six control-less screens are `index.tsx` (splash), `analytics`, `events`, `gatepass`,
 `localshare-active` and `localshare-join` — they render no `Pressable`/`TouchableOpacity` at all,

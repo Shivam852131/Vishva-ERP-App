@@ -1,7 +1,7 @@
 import { theme } from '@/src/theme';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
-import { Ionicons } from '@/src/components/Ionicons';
+import { CheckCircle2, CreditCard, Info, ShieldCheck } from 'lucide-react-native';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { useAuth } from '../../src/providers/AuthContext';
 import { getRazorpayOrderId, openRazorpayCheckout, type RazorpayOrderResponse } from '../../src/razorpay';
@@ -89,7 +89,7 @@ export default function SubscriptionScreen() {
         <>
       {isActive && (
         <View style={styles.activeBanner}>
-          <Ionicons name="checkmark-circle" size={24} color={theme.colors.success} />
+          <CheckCircle2 size={24} color={theme.colors.success} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={styles.activeText}>Active Subscription</Text>
             <Text style={styles.activeSubtext} numberOfLines={1}>
@@ -99,7 +99,7 @@ export default function SubscriptionScreen() {
                 : ''}
             </Text>
           </View>
-          <Ionicons name="shield-checkmark" size={28} color={theme.colors.success} />
+          <ShieldCheck size={28} color={theme.colors.success} />
         </View>
       )}
 
@@ -127,7 +127,7 @@ export default function SubscriptionScreen() {
             <View style={styles.planFeatures}>
               {plan.features.map((f, i) => (
                 <View key={i} style={styles.featureRow}>
-                  <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
+                  <CheckCircle2 size={16} color={theme.colors.success} />
                   <Text style={styles.featureText}>{f}</Text>
                 </View>
               ))}
@@ -146,7 +146,7 @@ export default function SubscriptionScreen() {
                   <ActivityIndicator color={theme.colors.white} size="small" />
                 ) : (
                   <>
-                    <Ionicons name="card" size={18} color={theme.colors.white} />
+                    <CreditCard size={18} color={theme.colors.white} />
                     <Text style={styles.subscribeText}>Subscribe with Razorpay</Text>
                   </>
                 )}
@@ -157,7 +157,7 @@ export default function SubscriptionScreen() {
       })}
 
       <View style={styles.infoCard}>
-        <Ionicons name="information-circle" size={20} color={theme.colors.brandPrimary} />
+        <Info size={20} color={theme.colors.brandPrimary} />
         <Text style={styles.infoText}>
           All plans include a 7-day free trial. Payments are processed securely via Razorpay. Cancel anytime from your dashboard.
         </Text>
