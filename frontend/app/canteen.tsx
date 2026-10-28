@@ -151,7 +151,7 @@ export default function CanteenScreen() {
           rightAction={<Utensils color={theme.colors.white} size={24} />}
           style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
         >
-          <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 20 }}>
             {/* Balance Card */}
             <View style={styles.balanceCard}>
               <View>
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   balanceCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 12,
-    padding: 14,
+    padding: theme.screen.pad(14),
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   },
   topupButton: {
     backgroundColor: theme.colors.white,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 8,
     borderRadius: 20,
     flexDirection: 'row',
@@ -387,14 +387,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: 16,
+    padding: theme.screen.pad(16),
   },
   catScroll: {
     marginBottom: 14,
   },
   catChip: {
     backgroundColor: theme.colors.gray200,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     paddingVertical: 8,
     borderRadius: 20,
     marginRight: 8,
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   },
   itemCard: {
     marginBottom: 10,
-    padding: 12,
+    padding: theme.screen.pad(12),
   },
   itemRow: {
     flexDirection: 'row',
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.amber100,
     borderWidth: 1,
     borderColor: theme.colors.amber600,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     paddingVertical: 6,
     borderRadius: 6,
   },
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   qtyBtn: {
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 4,
   },
   qtyBtnText: {
@@ -471,11 +471,11 @@ const styles = StyleSheet.create({
   qtyVal: {
     color: theme.colors.white,
     fontWeight: '700',
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
   },
   cartBar: {
     marginTop: 16,
-    padding: 14,
+    padding: theme.screen.pad(14),
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   },
   orderCard: {
     marginBottom: 12,
-    padding: 14,
+    padding: theme.screen.pad(14),
   },
   orderHeader: {
     flexDirection: 'row',
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   },
   txCard: {
     marginBottom: 8,
-    padding: 12,
+    padding: theme.screen.pad(12),
   },
   txRow: {
     flexDirection: 'row',
@@ -565,10 +565,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
-    padding: 20,
+    padding: theme.screen.pad(20),
   },
   modalContent: {
-    padding: 20,
+    padding: theme.screen.pad(20),
   },
   modalTitle: {
     fontSize: 18,
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
   modalInput: {
     backgroundColor: theme.colors.gray100,
     borderRadius: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 10,
     fontSize: 16,
     marginVertical: 12,
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   cancelBtn: {
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 8,
   },
   cancelBtnText: {

@@ -223,9 +223,27 @@ export const theme = {
     accent: ['#6366F1', '#EC4899'],
     mesh: ['#4F46E5', '#06B6D4'],
   },
+  /**
+   * Viewport helpers (UI-009). Read on every access, so a value taken during a
+   * render always matches the current window.
+   *
+   * `pad()` is the responsive helper screens adopt for horizontal fit. It is a
+   * **no-op at 360 dp and wider** — the narrowest width real phones ship at —
+   * so every converted layout is pixel-identical on the devices people actually
+   * hold, and only tightens below 360 dp, where fixed horizontal padding is
+   * what pushes content off-screen. Vertical padding (`paddingTop/Bottom/Vertical`)
+   * is deliberately not scaled: it is scroll clearance, not horizontal fit.
+   */
   get screen() {
     const { width: w, height: h } = Dimensions.get('window');
-    return { width: w, height: h };
+    return {
+      width: w,
+      height: h,
+      pad(value: number): number {
+        if (!value || !w || w >= 360) return value; // unchanged on 360 dp+
+        return Math.max(1, Math.floor((value * w) / 360)); // never rounds up
+      },
+    };
   },
   isIOS: Platform.OS === 'ios',
   isAndroid: Platform.OS === 'android',

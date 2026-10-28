@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
   hero: { minHeight: 240, overflow: 'hidden' },
   heroContent: {
     flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md, gap: 14,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.md, gap: 14,
   },
   heroStats: { flex: 1, minWidth: 0 },
   heroGrade: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
   trendCol: { alignItems: 'center' },
   trendBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm,
+    paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm,
   },
   trendValue: { fontSize: 12, fontWeight: '700' },
   trendLabel: { fontSize: 10, color: 'rgba(255,255,255,0.6)', marginTop: 4 },
@@ -782,14 +782,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: theme.colors.border,
   },
   tab: {
-    flex: 1, flexDirection: 'column', paddingVertical: 8, paddingHorizontal: 2,
+    flex: 1, flexDirection: 'column', paddingVertical: 8, paddingHorizontal: theme.screen.pad(2),
     alignItems: 'center', justifyContent: 'center', gap: 3,
   },
   tabActive: { borderBottomWidth: 2, borderBottomColor: theme.colors.brandPrimary },
   tabText: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
   tabTextActive: { color: theme.colors.brandPrimary },
 
-  content: { padding: theme.spacing.lg, paddingBottom: 100, gap: 16 },
+  content: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 16 },
 
   // Stats
   statsRow: { flexDirection: 'row', gap: 12 },
@@ -840,15 +840,15 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg,
     borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden',
   },
-  matchHeader: { flexDirection: 'row', alignItems: 'center', padding: theme.spacing.lg, gap: 10 },
+  matchHeader: { flexDirection: 'row', alignItems: 'center', padding: theme.screen.pad(theme.spacing.lg), gap: 10 },
   matchIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   matchInfo: { flex: 1 },
   matchTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface },
   matchMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
-  matchBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.md },
+  matchBadge: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 6, borderRadius: theme.radius.md },
   matchBadgeText: { fontSize: 14, fontWeight: '800', color: theme.colors.white },
-  matchProgressWrap: { paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md },
-  matchExpanded: { paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md, gap: 10 },
+  matchProgressWrap: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.md },
+  matchExpanded: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.md, gap: 10 },
   matchDesc: { fontSize: 12, color: theme.colors.muted, lineHeight: 18 },
   matchEdu: { fontSize: 11, color: theme.colors.muted, fontStyle: 'italic' },
   matchSectionLabel: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface, marginTop: 4 },
@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
   // Gap Banner
   gapBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: theme.colors.amber100, borderRadius: theme.radius.md, padding: 10,
+    backgroundColor: theme.colors.amber100, borderRadius: theme.radius.md, padding: theme.screen.pad(10),
   },
   gapBannerText: { flex: 1, fontSize: 11, color: theme.colors.amber800, fontWeight: '600' },
 
@@ -919,6 +919,6 @@ const styles = StyleSheet.create({
   activityDot: { width: 8, height: 8, borderRadius: 4 },
   activityTitle: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurface },
   activityTime: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
-  activityStatus: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.sm },
+  activityStatus: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.sm },
   activityStatusText: { fontSize: 10, fontWeight: '700' },
 });

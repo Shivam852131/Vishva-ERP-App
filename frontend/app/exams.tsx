@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, RefreshControl,
-  Alert, Platform, Dimensions,
+  Alert, Platform, 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
@@ -19,7 +19,7 @@ import { theme } from '@/src/theme';
 import { Card, Badge, AsyncView, PageHeader } from '@/src/ui';
 import RNFS from 'react-native-fs';
 
-const { width } = Dimensions.get('window');
+const { width } = theme.screen;
 
 interface HallTicket {
   id: string;
@@ -125,7 +125,7 @@ export default function Exams() {
         </View>
 
         <ScrollView
-          contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 16 }}
+          contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 16 }}
           refreshControl={
             <RefreshControl
               refreshing={activeTab === 'schedule' ? examsLoading : quizzesLoading}
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: theme.colors.brandTertiary,
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
     borderWidth: 1,
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     marginHorizontal: theme.spacing.lg,
     backgroundColor: theme.colors.surfaceVariant || theme.colors.surfaceTertiary,
     borderRadius: theme.radius.pill,
-    padding: 4,
+    padding: theme.screen.pad(4),
     marginBottom: theme.spacing.sm,
   },
   tabItem: {
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   heroPromo: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderRadius: theme.radius.lg,
     ...theme.shadow.md,
   },
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     backgroundColor: theme.colors.white,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
     marginTop: 12,
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
     color: theme.colors.brand,
   },
   ticketCard: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderRadius: theme.radius.lg,
     ...theme.shadow.lg,
   },
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
   },
   ticketBadge: {
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
     alignSelf: 'flex-start',
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: theme.colors.brand,
     backgroundColor: theme.colors.brandTertiary,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 2,
     borderRadius: theme.radius.pill,
   },
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   marksBadge: {
     alignItems: 'center',
     backgroundColor: theme.colors.brandTertiary,
-    padding: 8,
+    padding: theme.screen.pad(8),
     borderRadius: theme.radius.md,
     minWidth: 52,
   },
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     paddingVertical: 7,
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     borderRadius: theme.radius.md,
     marginTop: 10,
     justifyContent: 'center',
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
     width: (width - theme.spacing.lg * 2 - 10) / 2,
     backgroundColor: theme.colors.white,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadow.sm,
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.purple200,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   facultyBoxHeader: {
     flexDirection: 'row',
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   },
   facultyPill: {
     backgroundColor: theme.colors.violet500,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 2,
     borderRadius: theme.radius.pill,
   },
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     alignItems: 'center',
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     gap: 8,
   },
   emptyTitle: {
@@ -862,7 +862,7 @@ const styles = StyleSheet.create({
   },
   emptyActionBtn: {
     backgroundColor: theme.colors.brand,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     paddingVertical: 8,
     borderRadius: theme.radius.pill,
     marginTop: 6,

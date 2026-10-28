@@ -63,13 +63,13 @@ export default function Colleges() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-        <View style={{ padding: theme.spacing.lg }}>
+        <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
           <Text style={styles.h1}>Colleges</Text>
           <Text style={styles.sub}>{colleges.length} institution{colleges.length !== 1 ? 's' : ''} on the platform</Text>
         </View>
 
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, gap: 10, paddingBottom: 120 }}
+          contentContainerStyle={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 120 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           <AsyncView
@@ -225,11 +225,11 @@ const styles = StyleSheet.create({
   statTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
   fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', shadowColor: theme.colors.black, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, paddingBottom: 40, maxHeight: '85%', overflow: 'hidden' },
+  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.screen.pad(theme.spacing.xl), paddingBottom: 40, maxHeight: '85%', overflow: 'hidden' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 13, fontSize: 15, color: theme.colors.onSurface },
+  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(13), fontSize: 15, color: theme.colors.onSurface },
   err: { color: theme.colors.error, marginTop: 12, fontSize: 13 },
   delBtn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 13, borderRadius: theme.radius.md, borderWidth: 1.5, borderColor: theme.colors.error, marginTop: theme.spacing.md },
   delTxt: { color: theme.colors.error, fontWeight: '700', fontSize: 13 },

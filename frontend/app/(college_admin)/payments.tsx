@@ -197,7 +197,7 @@ export default function PaymentsScreen() {
         <>
         {/* Overview Tab */}
         {tab === 'overview' && (
-          <View style={{ padding: theme.spacing.lg }}>
+          <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
             <View style={styles.statsRow}>
               <StatCard label="Total Collected" value={`₹${(stats.totalPaid / 100).toLocaleString()}`} color={theme.colors.success} icon={<ArrowUpRight size={18} color={theme.colors.success} />} />
               <StatCard label="Pending" value={`₹${(stats.totalPending / 100).toLocaleString()}`} color={theme.colors.warning} icon={<Clock size={18} color={theme.colors.warning} />} />
@@ -273,7 +273,7 @@ export default function PaymentsScreen() {
 
         {/* Receipts Tab */}
         {tab === 'receipts' && (
-          <View style={{ padding: theme.spacing.lg }}>
+          <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
             <AsyncView
               empty={!receiptsLoading && !receiptsError && (!receipts || receipts.length === 0)}
               emptyTitle="No receipts"
@@ -312,7 +312,7 @@ export default function PaymentsScreen() {
 
         {/* Fee Records Tab */}
         {tab === 'fees' && isAdmin && (
-          <View style={{ padding: theme.spacing.lg }}>
+          <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
             <View style={styles.feeActionBar}>
               <TouchableOpacity style={styles.createBtn} onPress={() => setShowCreateFee(true)}>
                 <Plus size={16} color={theme.colors.white} />
@@ -437,10 +437,10 @@ export default function PaymentsScreen() {
 
 const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  gatewayBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.green100, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.emerald200 },
+  gatewayBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.green100, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, paddingHorizontal: theme.screen.pad(14), paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.emerald200 },
   gatewayText: { color: theme.colors.emerald800, fontSize: 11, fontWeight: '700', flex: 1 },
   gatewayLink: { color: theme.colors.info, fontSize: 11, fontWeight: '700' },
-  tabBar: { flexDirection: 'row', paddingHorizontal: theme.spacing.lg, gap: 6, marginTop: theme.spacing.md },
+  tabBar: { flexDirection: 'row', paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 6, marginTop: theme.spacing.md },
   tabBtn: {
     flex: 1,
     flexDirection: 'column',
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
     paddingVertical: 8,
-    paddingHorizontal: 2,
+    paddingHorizontal: theme.screen.pad(2),
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1,
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
   breakLabel: { fontSize: 12, color: theme.colors.muted },
   breakVal: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
   actionsRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
-  actionCard: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
+  actionCard: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
   actionIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   actionTitle: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
   actionSub: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
@@ -479,33 +479,33 @@ const styles = StyleSheet.create({
   feeActionBar: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   createBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.success, paddingVertical: 12, borderRadius: 10 },
   createBtnText: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
-  bulkRemindBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.amber100, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.amber200 },
+  bulkRemindBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.amber100, paddingHorizontal: theme.screen.pad(14), paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.amber200 },
   bulkRemindTxt: { color: theme.colors.amber800, fontSize: 12, fontWeight: '700' },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, height: 44, marginBottom: 12 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: theme.screen.pad(12), height: 44, marginBottom: 12 },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.onSurface },
   filterRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  filterBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  filterBtn: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   filterBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   filterBtnTxt: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
   filterBtnTxtActive: { color: theme.colors.white },
   feeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  feeTypeBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  feeTypeBadge: { paddingHorizontal: theme.screen.pad(10), paddingVertical: 4, borderRadius: 8 },
   feeTypeText: { fontSize: 11, fontWeight: '700' },
   feeAmount: { color: theme.colors.onSurface, fontSize: 16, fontWeight: '700' },
   feeMeta: { flexDirection: 'row', gap: 12, marginTop: 10, flexWrap: 'wrap' },
   feeMetaText: { color: theme.colors.muted, fontSize: 11 },
   feeFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   feeStatus: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
-  remindBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.amber100, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  remindBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.amber100, paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: 8 },
   remindBtnText: { color: theme.colors.amber800, fontSize: 11, fontWeight: '600' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', padding: theme.spacing.xl },
+  modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', padding: theme.screen.pad(theme.spacing.xl) },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   modalTitle: { color: theme.colors.onSurface, fontSize: 18, fontWeight: '700' },
   label: { color: theme.colors.muted, fontSize: 12, fontWeight: '600', marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, color: theme.colors.onSurface, fontSize: 14, borderWidth: 1, borderColor: theme.colors.border },
+  input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: theme.screen.pad(12), color: theme.colors.onSurface, fontSize: 14, borderWidth: 1, borderColor: theme.colors.border },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  typeBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
+  typeBtn: { paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: 8, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
   typeBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   typeBtnText: { color: theme.colors.muted, fontSize: 11, fontWeight: '600' },
   typeBtnTextActive: { color: theme.colors.white },

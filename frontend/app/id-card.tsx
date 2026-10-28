@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, Pressable, Animated,
-  ScrollView, Dimensions, RefreshControl, StatusBar,
+  ScrollView, RefreshControl, StatusBar,
   Alert, Platform, Linking, ActivityIndicator,
 } from 'react-native';
 import RNFS from 'react-native-fs';
@@ -21,7 +21,7 @@ import { theme } from '@/src/theme';
 import { Card, SectionTitle, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 const CARD_WIDTH = SCREEN_WIDTH - 40;
 // Stacked card content needs ~545pt. A pure ratio height clips the barcode on
 // narrow devices (CARD_WIDTH * 1.5 is only 420pt on a 320pt-wide screen).
@@ -978,7 +978,7 @@ export default function IdCardScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.surface },
 
-  scrollContent: { padding: 20, paddingBottom: 40 },
+  scrollContent: { padding: theme.screen.pad(20), paddingBottom: 40 },
 
   cardContainer: { width: CARD_WIDTH, alignSelf: 'center' },
   cardWrapper: { position: 'absolute', width: CARD_WIDTH, backfaceVisibility: 'hidden' },
@@ -1001,7 +1001,7 @@ const s = StyleSheet.create({
   // White Header
   whiteHeader: {
     backgroundColor: theme.colors.white,
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     paddingTop: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
@@ -1036,7 +1036,7 @@ const s = StyleSheet.create({
   roleBadge: {
     alignSelf: 'center',
     maxWidth: '100%',
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.18)',
@@ -1056,7 +1056,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 20,
     paddingBottom: 24,
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     position: 'relative',
     overflow: 'hidden',
   },
@@ -1095,7 +1095,7 @@ const s = StyleSheet.create({
     borderRadius: 45,
     borderWidth: 3,
     borderColor: 'rgba(255,255,255,0.4)',
-    padding: 3,
+    padding: theme.screen.pad(3),
   },
   photoInner: {
     flex: 1,
@@ -1142,7 +1142,7 @@ const s = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: 14,
+    padding: theme.screen.pad(14),
   },
   detailRow: {
     flexDirection: 'row',
@@ -1192,7 +1192,7 @@ const s = StyleSheet.create({
   hintText: { color: theme.colors.muted, fontSize: 11, textAlign: 'center', marginTop: 14, marginBottom: 8, letterSpacing: 0.5 },
 
   // Back Card
-  backContainer: { flex: 1, backgroundColor: theme.colors.bg, padding: 16 },
+  backContainer: { flex: 1, backgroundColor: theme.colors.bg, padding: theme.screen.pad(16) },
   backHeader: {
     alignItems: 'center',
     paddingBottom: 12,
@@ -1205,7 +1205,7 @@ const s = StyleSheet.create({
   backSubText: { fontSize: 9, fontWeight: '700', color: theme.colors.muted, letterSpacing: 2, marginTop: 4 },
   backQrSection: { alignItems: 'center', marginVertical: 12 },
   backQrBorder: {
-    padding: 12,
+    padding: theme.screen.pad(12),
     backgroundColor: theme.colors.white,
     borderRadius: 12,
     borderWidth: 2,
@@ -1220,7 +1220,7 @@ const s = StyleSheet.create({
     height: 32,
     marginHorizontal: -16,
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     marginBottom: 10,
   },
   magneticText: { color: 'rgba(255,255,255,0.15)', fontSize: 7, fontWeight: '600', letterSpacing: 3 },
@@ -1267,7 +1267,7 @@ const s = StyleSheet.create({
   securityItem: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: theme.colors.surfaceSecondary,
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8,
+    paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: 8,
     borderWidth: 1, borderColor: theme.colors.border,
   },
   securityLabel: { color: theme.colors.text, fontSize: 10, fontWeight: '700' },
@@ -1281,7 +1281,7 @@ const s = StyleSheet.create({
     width: SCREEN_WIDTH - 48, borderRadius: 24, overflow: 'hidden',
     backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border,
   },
-  verifyModalHeader: { padding: 24, alignItems: 'center' },
+  verifyModalHeader: { padding: theme.screen.pad(24), alignItems: 'center' },
   verifyIconWrap: {
     width: 56, height: 56, borderRadius: 28,
     backgroundColor: theme.colors.teal100, alignItems: 'center', justifyContent: 'center', marginBottom: 12,
@@ -1289,7 +1289,7 @@ const s = StyleSheet.create({
   verifyModalTitle: { color: theme.colors.text, fontSize: 20, fontWeight: '900' },
   verifyModalSub: { color: theme.colors.muted, fontSize: 12, marginTop: 4 },
   verifyQrContainer: {
-    alignSelf: 'center', padding: 16, backgroundColor: theme.colors.white,
+    alignSelf: 'center', padding: theme.screen.pad(16), backgroundColor: theme.colors.white,
     borderRadius: 16, marginVertical: 20, borderWidth: 3, borderColor: theme.colors.idCardTeal,
   },
   verifyQrBorder: { overflow: 'hidden' },
@@ -1298,7 +1298,7 @@ const s = StyleSheet.create({
   verifyBadgeRow: { alignItems: 'center', marginTop: 16 },
   verifiedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: theme.colors.idCardTeal, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
+    backgroundColor: theme.colors.idCardTeal, paddingHorizontal: theme.screen.pad(16), paddingVertical: 8, borderRadius: 20,
   },
   verifiedBadgeText: { color: theme.colors.white, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   verifyCloseBtn: {
@@ -1323,7 +1323,7 @@ const s = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: 20,
+    padding: theme.screen.pad(20),
   },
   downloadModalHeader: {
     alignItems: 'center',
@@ -1369,7 +1369,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: theme.colors.surfaceTertiary,
     borderRadius: 14,
-    padding: 12,
+    padding: theme.screen.pad(12),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: 12,

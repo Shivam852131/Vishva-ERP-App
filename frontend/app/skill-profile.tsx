@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   // ── Header ──
   badgeCount: {
     backgroundColor: theme.colors.brandPrimary,
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
@@ -729,7 +729,7 @@ const styles = StyleSheet.create({
 
   // ── Scroll ──
   scrollContainer: { flex: 1 },
-  scrollContent: { padding: theme.spacing.lg, paddingBottom: 100, gap: theme.spacing.md },
+  scrollContent: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: theme.spacing.md },
 
   // ── Stat Grid ──
   statGrid: {
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderLeftWidth: 3,
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
   readinessCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: theme.spacing.sm,
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: 3,
+    padding: theme.screen.pad(3),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: 4,
@@ -816,7 +816,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: theme.colors.brandPrimary,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 7,
     borderRadius: theme.radius.sm,
     ...theme.shadow.xs,
@@ -835,7 +835,7 @@ const styles = StyleSheet.create({
   categoryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.md),
     paddingVertical: theme.spacing.sm,
     backgroundColor: theme.colors.surfaceTertiary,
     borderBottomWidth: 1,
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   categoryTitle: { flex: 1, fontSize: 12, fontWeight: '700', color: theme.colors.onSurface, textTransform: 'uppercase', letterSpacing: 0.3 },
   categoryCount: {
     backgroundColor: theme.colors.brandPrimary + '15',
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 2,
     borderRadius: theme.radius.pill,
   },
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
   tableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.md),
     paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.md),
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
@@ -887,7 +887,7 @@ const styles = StyleSheet.create({
   skillMeta: { fontSize: 10, color: theme.colors.muted, marginTop: 1 },
   skillRowRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   scoreBadge: {
-    paddingHorizontal: 7,
+    paddingHorizontal: theme.screen.pad(7),
     paddingVertical: 3,
     borderRadius: theme.radius.xs,
     minWidth: 42,
@@ -895,7 +895,7 @@ const styles = StyleSheet.create({
   },
   scoreText: { fontSize: 11, fontWeight: '800' },
   levelPill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 3,
     borderRadius: theme.radius.xs,
     minWidth: 64,
@@ -915,7 +915,7 @@ const styles = StyleSheet.create({
   endorsementRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.md),
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
@@ -938,7 +938,7 @@ const styles = StyleSheet.create({
   projectCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: 8,
@@ -956,14 +956,14 @@ const styles = StyleSheet.create({
   projectInfo: { flex: 1 },
   projectTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   projectDesc: { fontSize: 11, color: theme.colors.muted, marginTop: 3, lineHeight: 16 },
-  projectLink: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 42 },
+  projectLink: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: theme.screen.pad(42) },
   projectLinkText: { fontSize: 10, color: theme.colors.brandPrimary, fontWeight: '600', flex: 1 },
 
   // ── Credentials ──
   certCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     flexDirection: 'row',
@@ -987,7 +987,7 @@ const styles = StyleSheet.create({
   certDate: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
   verifiedBadge: {
     backgroundColor: theme.colors.green100,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 3,
     borderRadius: theme.radius.xs,
   },
@@ -999,7 +999,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary,
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
-    paddingHorizontal: theme.spacing.xl,
+    paddingHorizontal: theme.screen.pad(theme.spacing.xl),
     paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xxxl,
     maxHeight: '88%',
@@ -1025,10 +1025,10 @@ const styles = StyleSheet.create({
   filterScroll: { gap: 6 },
   pickList: { gap: 6 },
   pickListScroll: { maxHeight: 200 },
-  emptyPick: { padding: 20, alignItems: 'center' },
+  emptyPick: { padding: theme.screen.pad(20), alignItems: 'center' },
   emptyPickText: { fontSize: 12, color: theme.colors.muted },
   pickRow: {
-    padding: 10,
+    padding: theme.screen.pad(10),
     borderRadius: theme.radius.sm,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1053,7 +1053,7 @@ const styles = StyleSheet.create({
   inputLabel: { fontSize: 11, fontWeight: '700', color: theme.colors.onSurface, marginBottom: 6 },
   ratingRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   ratingChip: {
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
     borderWidth: 1,

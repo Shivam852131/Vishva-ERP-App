@@ -93,8 +93,8 @@ export default function EmailIntegration() {
               </View>
             </View>
 
-            <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-              <Card style={{ padding: 16, gap: 10 }}>
+            <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 14 }}>
+              <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={[styles.senderAvatar, { backgroundColor: cat.color + '15' }]}>
@@ -111,7 +111,7 @@ export default function EmailIntegration() {
                 </View>
               </Card>
 
-              <Card style={{ padding: 16, gap: 12 }}>
+              <Card style={{ padding: theme.screen.pad(16), gap: 12 }}>
                 <Text style={{ fontSize: 16, fontWeight: '800', color: theme.colors.text }}>{selected.subject}</Text>
                 <Text style={{ fontSize: 13, color: theme.colors.muted, lineHeight: 20 }}>
                   {selected.preview}
@@ -174,7 +174,7 @@ export default function EmailIntegration() {
               })}
           </ScrollView>
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 8 }}>
             <AsyncView
               loading={loading && !emails}
               error={error}
@@ -221,7 +221,7 @@ export default function EmailIntegration() {
             </AsyncView>
 
             <SectionTitle>Email Preferences</SectionTitle>
-            <Card style={{ padding: 16, gap: 10 }}>
+            <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
               {[
                 { key: 'instantAlerts', label: 'Instant Email Alerts', desc: 'Get notified immediately for important updates', icon: Zap, color: theme.colors.brand },
                 { key: 'dailyDigest', label: 'Daily Digest', desc: 'Summary of all notifications at 6 PM', icon: Clock, color: theme.colors.emerald600 },
@@ -252,25 +252,25 @@ const styles = StyleSheet.create({
   backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   settingsBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.border },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, paddingHorizontal: theme.screen.pad(14), paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.border },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.text },
-  filterScroll: { paddingHorizontal: 16, paddingVertical: 8, gap: 8, alignItems: 'center' },
-  filterChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 34, maxHeight: 34, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  filterScroll: { paddingHorizontal: theme.screen.pad(16), paddingVertical: 8, gap: 8, alignItems: 'center' },
+  filterChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: theme.screen.pad(12), height: 34, maxHeight: 34, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   filterActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   filterText: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
-  filterBadge: { backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 },
+  filterBadge: { backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, paddingHorizontal: theme.screen.pad(5), paddingVertical: 1 },
   filterBadgeText: { fontSize: 10, fontWeight: '700', color: theme.colors.muted },
-  emailCard: { padding: 14, gap: 6 },
+  emailCard: { padding: theme.screen.pad(14), gap: 6 },
   emailUnread: { borderLeftWidth: 3, borderLeftColor: theme.colors.brand },
   senderAvatar: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   emailFrom: { fontSize: 12, fontWeight: '600', color: theme.colors.text, flex: 1 },
   emailTime: { fontSize: 10, color: theme.colors.muted },
   emailSubject: { fontSize: 13, fontWeight: '600', color: theme.colors.text, marginTop: 2 },
   emailPreview: { fontSize: 11, color: theme.colors.muted, lineHeight: 16, marginTop: 2 },
-  catBadge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  detailHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 48, paddingBottom: 12, backgroundColor: theme.colors.surfaceSecondary, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  catBadge: { borderRadius: 6, paddingHorizontal: theme.screen.pad(6), paddingVertical: 2 },
+  detailHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: theme.screen.pad(16), paddingTop: 48, paddingBottom: 12, backgroundColor: theme.colors.surfaceSecondary, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   headerIconBtn: { width: 32, height: 32, borderRadius: 8, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
-  attachment: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: theme.colors.border },
+  attachment: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 10, padding: theme.screen.pad(10), borderWidth: 1, borderColor: theme.colors.border },
   attachIcon: { width: 36, height: 36, borderRadius: 8, backgroundColor: theme.colors.red100, alignItems: 'center', justifyContent: 'center' },
   prefRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
   prefIcon: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },

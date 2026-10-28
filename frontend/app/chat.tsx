@@ -78,7 +78,7 @@ export default function Chat() {
             gradient={[theme.colors.brand, theme.colors.brandPrimary]}
             rightAction={<MessageCircle color="rgba(255,255,255,0.5)" size={22} />}
           />
-          <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, gap: 10 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10 }}>
             <AsyncView
               loading={usersLoading && !users}
               error={usersError}
@@ -127,7 +127,7 @@ export default function Chat() {
           {msgsLoading ? (
             <ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 40 }} />
           ) : (
-            <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: theme.spacing.lg, gap: 8 }}>
+            <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 8 }}>
               {msgs.map((m, i) => (
                 <View key={m.id || i} style={[styles.bubble, m.from_id === me?.id ? styles.bubbleMe : styles.bubbleThem]}>
                   <Text style={m.from_id === me?.id ? styles.txtMe : styles.txtThem}>{m.message}</Text>
@@ -167,21 +167,21 @@ export default function Chat() {
 }
 
 const styles = StyleSheet.create({
-  userRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm },
+  userRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm },
   avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   avatarTxt: { fontSize: 20, fontWeight: '800', color: theme.colors.white },
   uName: { fontWeight: '700', color: theme.colors.onSurface, fontSize: 15 },
   uRole: { color: theme.colors.muted, fontSize: 12, textTransform: 'capitalize', marginTop: 2 },
   chatAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   chatAvatarTxt: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
-  bubble: { maxWidth: '80%', padding: 10, borderRadius: theme.radius.md },
+  bubble: { maxWidth: '80%', padding: theme.screen.pad(10), borderRadius: theme.radius.md },
   bubbleMe: { backgroundColor: theme.colors.brandPrimary, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   bubbleThem: { backgroundColor: theme.colors.surfaceSecondary, alignSelf: 'flex-start', borderBottomLeftRadius: 4, borderWidth: 1, borderColor: theme.colors.border },
   txtMe: { color: theme.colors.white, fontSize: 14, lineHeight: 20 },
   txtThem: { color: theme.colors.onSurface, fontSize: 14, lineHeight: 20 },
   timeMe: { color: 'rgba(255,255,255,0.5)', fontSize: 10, marginTop: 4, textAlign: 'right' },
   timeThem: { color: theme.colors.muted, fontSize: 10, marginTop: 4 },
-  inputRow: { flexDirection: 'row', gap: 8, padding: theme.spacing.md, borderTopWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSecondary },
-  input: { flex: 1, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.pill, paddingHorizontal: 16, paddingVertical: 12, color: theme.colors.onSurface, fontSize: 14 },
+  inputRow: { flexDirection: 'row', gap: 8, padding: theme.screen.pad(theme.spacing.md), borderTopWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSecondary },
+  input: { flex: 1, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.pill, paddingHorizontal: theme.screen.pad(16), paddingVertical: 12, color: theme.colors.onSurface, fontSize: 14 },
   sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', ...theme.shadow.md },
 });

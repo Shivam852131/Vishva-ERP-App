@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, Modal, TextInput, Alert, Dimensions, ActivityIndicator,
+  View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, Modal, TextInput, Alert, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -17,7 +17,7 @@ import { theme } from '@/src/theme';
 import { Card, AsyncView, ChipBtn, Button, StatCard, ProgressBar, EmptyState, Skeleton, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 const TABS = [
   { key: 'drives', label: 'Drive Board' },
@@ -479,7 +479,7 @@ export default function Placement() {
             </Pressable>
           }
         >
-          <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.lg }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.lg }}>
             <View style={erpStyles.headerStats}>
               {[
                 { val: stats?.open_drives ?? '—', label: 'Open Drives' },
@@ -683,9 +683,9 @@ export default function Placement() {
                 <Skeleton height={180} radius={theme.radius.lg} />
               </View>
             ) : statsError ? (
-              <View style={{ padding: 40, alignItems: 'center' }}>
+              <View style={{ padding: theme.screen.pad(40), alignItems: 'center' }}>
                 <Text style={{ color: theme.colors.error, fontSize: 14, fontWeight: '600' }}>{statsError}</Text>
-                <Pressable onPress={refreshStats} style={{ marginTop: 12, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: theme.colors.brandPrimary, borderRadius: theme.radius.md }}>
+                <Pressable onPress={refreshStats} style={{ marginTop: 12, paddingHorizontal: theme.screen.pad(20), paddingVertical: 10, backgroundColor: theme.colors.brandPrimary, borderRadius: theme.radius.md }}>
                   <Text style={{ color: theme.colors.white, fontWeight: '700', fontSize: 13 }}>Retry</Text>
                 </Pressable>
               </View>
@@ -769,7 +769,7 @@ const erpStyles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.12)',
     borderRadius: theme.radius.lg,
     paddingVertical: 12,
-    paddingHorizontal: 4,
+    paddingHorizontal: theme.screen.pad(4),
   },
   headerStatItem: { flex: 1, alignItems: 'center' },
   headerStatVal: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
@@ -789,25 +789,25 @@ const erpStyles = StyleSheet.create({
 
   // Tab Content
   tabContent: { flex: 1 },
-  listContent: { padding: theme.spacing.lg, paddingBottom: 100, gap: 10 },
+  listContent: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 10 },
 
   // Search & Filters
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md,
-    paddingHorizontal: 12, borderRadius: theme.radius.md,
+    paddingHorizontal: theme.screen.pad(12), borderRadius: theme.radius.md,
     borderWidth: 1, borderColor: theme.colors.border,
     backgroundColor: theme.colors.surfaceSecondary,
   },
   searchInput: { flex: 1, paddingVertical: 10, fontSize: 13, color: theme.colors.onSurface },
   filterBar: { paddingVertical: theme.spacing.sm },
-  filterScroll: { gap: 6, paddingHorizontal: theme.spacing.lg },
+  filterScroll: { gap: 6, paddingHorizontal: theme.screen.pad(theme.spacing.lg) },
 
   // Drive Card
   driveCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: 10,
@@ -834,16 +834,16 @@ const erpStyles = StyleSheet.create({
     borderColor: theme.colors.border,
     overflow: 'hidden',
   },
-  appCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: theme.spacing.md },
+  appCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: theme.screen.pad(theme.spacing.md) },
   appCardCompany: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   appCardRole: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   appCardProgressRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.md), paddingBottom: theme.spacing.md,
   },
   appCardRoundText: { fontSize: 10, color: theme.colors.muted, fontWeight: '600', minWidth: 45 },
   appCardPkg: { fontSize: 11, fontWeight: '700', color: theme.colors.brandPrimary },
-  appCardExpanded: { paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.md },
+  appCardExpanded: { paddingHorizontal: theme.screen.pad(theme.spacing.md), paddingBottom: theme.spacing.md },
   appCardSectionTitle: { fontSize: 11, fontWeight: '800', color: theme.colors.onSurface, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 6 },
   divider: { height: 1, backgroundColor: theme.colors.border, marginVertical: 8 },
 
@@ -852,7 +852,7 @@ const erpStyles = StyleSheet.create({
   funnelCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: 10,
@@ -868,7 +868,7 @@ const erpStyles = StyleSheet.create({
   recruitersCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: 8,
@@ -878,17 +878,17 @@ const erpStyles = StyleSheet.create({
   recruiterRank: { fontSize: 12, fontWeight: '800', color: theme.colors.muted, minWidth: 16 },
   recruiterAvatar: { width: 32, height: 32, borderRadius: 8, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   recruiterName: { flex: 1, fontSize: 13, fontWeight: '600', color: theme.colors.onSurface },
-  recruiterCountBadge: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
+  recruiterCountBadge: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3 },
   recruiterCountText: { fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
 
   // Badge
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
-  badgeSmall: { paddingHorizontal: 6, paddingVertical: 2 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
+  badgeSmall: { paddingHorizontal: theme.screen.pad(6), paddingVertical: 2 },
   badgeDot: { width: 6, height: 6, borderRadius: 3 },
   badgeDotSmall: { width: 5, height: 5, borderRadius: 3 },
   badgeText: { fontSize: 11, fontWeight: '700' },
   badgeTextSmall: { fontSize: 10, fontWeight: '700' },
-  miniBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 3, borderRadius: theme.radius.sm },
+  miniBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: theme.screen.pad(6), paddingVertical: 3, borderRadius: theme.radius.sm },
   miniBadgeText: { fontSize: 10, fontWeight: '700' },
 
   // Avatar
@@ -901,7 +901,7 @@ const erpStyles = StyleSheet.create({
   checkMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
 
   // Skill Tags
-  skillTag: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: 8, paddingVertical: 4 },
+  skillTag: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4 },
   skillTagGap: { backgroundColor: theme.colors.amber100 },
   skillTagText: { fontSize: 11, fontWeight: '700', color: theme.colors.onBrandTertiary },
 
@@ -926,7 +926,7 @@ const erpStyles = StyleSheet.create({
   // Note Input
   noteInput: {
     borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md,
-    padding: 12, minHeight: 60, textAlignVertical: 'top',
+    padding: theme.screen.pad(12), minHeight: 60, textAlignVertical: 'top',
     fontSize: 13, color: theme.colors.onSurface, backgroundColor: theme.colors.surfaceSecondary,
   },
 
@@ -945,37 +945,37 @@ const erpStyles = StyleSheet.create({
   statusPicker: {
     marginTop: 6, backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border,
-    padding: 8, gap: 4,
+    padding: theme.screen.pad(8), gap: 4,
   },
   statusOption: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingVertical: 8, paddingHorizontal: 10, borderRadius: theme.radius.sm,
+    paddingVertical: 8, paddingHorizontal: theme.screen.pad(10), borderRadius: theme.radius.sm,
   },
   statusOptionText: { fontSize: 12, fontWeight: '600', color: theme.colors.onSurface },
 
   // Modal
   modalHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingVertical: theme.spacing.md,
     borderBottomWidth: 1, borderBottomColor: theme.colors.border,
     backgroundColor: theme.colors.surfaceSecondary,
   },
   modalTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
-  modalContent: { padding: theme.spacing.lg, paddingBottom: 40, gap: 14 },
+  modalContent: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 40, gap: 14 },
   modalCompanyRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   modalCompany: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   modalRole: { fontSize: 13, color: theme.colors.muted, marginTop: 2 },
   modalMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   modalMetaBox: {
     flexGrow: 1, minWidth: '46%', backgroundColor: theme.colors.surfaceTertiary,
-    borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: 10,
+    borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(10),
   },
   modalMetaLabel: { fontSize: 9, color: theme.colors.muted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
   modalMetaValue: { fontSize: 13, fontWeight: '800', color: theme.colors.onSurface, marginTop: 2 },
   modalSection: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
     gap: 8,
@@ -984,11 +984,11 @@ const erpStyles = StyleSheet.create({
   modalBodyText: { fontSize: 12, color: theme.colors.muted, lineHeight: 18 },
   modalAppliedBox: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: theme.colors.green50, padding: 14, borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.green50, padding: theme.screen.pad(14), borderRadius: theme.radius.md,
     borderWidth: 1, borderColor: theme.colors.green200,
   },
   modalAppliedText: { fontSize: 13, fontWeight: '600', color: theme.colors.green700 },
-  modalIneligibleBox: { backgroundColor: theme.colors.red50, padding: 14, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.red200, gap: 4 },
+  modalIneligibleBox: { backgroundColor: theme.colors.red50, padding: theme.screen.pad(14), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.red200, gap: 4 },
   modalIneligibleTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.red600 },
   modalIneligibleReason: { fontSize: 12, color: theme.colors.red800, lineHeight: 18 },
 });

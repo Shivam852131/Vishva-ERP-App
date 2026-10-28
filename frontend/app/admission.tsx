@@ -105,7 +105,7 @@ export default function AdmissionScreen() {
           rightAction={<GraduationCap color={theme.colors.white} size={24} />}
           style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
         >
-          <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 20 }}>
             <TabSelector
               tabs={[
                 { id: 'apply', label: 'Apply Online' },
@@ -273,10 +273,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: 16,
+    padding: theme.screen.pad(16),
   },
   card: {
-    padding: 16,
+    padding: theme.screen.pad(16),
     marginBottom: 14,
   },
   inputLabel: {
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   textInput: {
     backgroundColor: theme.colors.gray100,
     borderRadius: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 10,
     fontSize: 14,
     color: theme.colors.gray900,
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   courseChip: {
     backgroundColor: theme.colors.gray200,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 8,
     borderRadius: 8,
     marginRight: 8,
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   infoBox: {
     flexDirection: 'row',
     backgroundColor: theme.colors.emerald50,
-    padding: 12,
+    padding: theme.screen.pad(12),
     borderRadius: 8,
     alignItems: 'center',
     gap: 10,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   },
   searchBtn: {
     backgroundColor: theme.colors.emerald600,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     paddingVertical: 12,
     borderRadius: 8,
   },
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
   courseCard: {
     marginBottom: 10,
-    padding: 14,
+    padding: theme.screen.pad(14),
   },
   courseTitle: {
     fontSize: 15,

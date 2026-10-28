@@ -59,7 +59,7 @@ export default function AssetManagement() {
             badge={<View style={styles.heroIcon}><Package size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           >
-            <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
+            <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 18 }}>
               <View style={styles.heroStats}>
                 <View style={styles.heroStat}><Text style={styles.heroStatVal}>{stats.total}</Text><Text style={styles.heroStatLabel}>Total</Text></View>
                 <View style={styles.heroStatDivider} />
@@ -82,7 +82,7 @@ export default function AssetManagement() {
             ))}
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 12 }}>
             {activeTab === 'assets' && (
               <>
                 <View style={styles.searchBox}>
@@ -111,7 +111,7 @@ export default function AssetManagement() {
                   onRetry={refresh}
                   empty={!loading && !error && filteredAssets.length === 0}
                   emptyNode={
-                    <Card style={{ padding: 40, alignItems: 'center' }}>
+                    <Card style={{ padding: theme.screen.pad(40), alignItems: 'center' }}>
                       <Package size={32} color={theme.colors.muted} />
                       <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No assets registered yet</Text>
                     </Card>
@@ -119,7 +119,7 @@ export default function AssetManagement() {
                 >
                   {filteredAssets.map((asset: any) => (
                     <Pressable key={asset.id} onPress={() => setSelectedAsset(selectedAsset === asset.id ? null : asset.id)}>
-                      <Card style={{ padding: 14, gap: 8 }}>
+                      <Card style={{ padding: theme.screen.pad(14), gap: 8 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                           <View style={styles.assetIcon}><Monitor size={20} color={theme.colors.brand} /></View>
                           <View style={{ flex: 1 }}>
@@ -167,14 +167,14 @@ export default function AssetManagement() {
                   onRetry={refreshMaintenance}
                   empty={!maintLoading && !maintError && (maintenanceLog || []).length === 0}
                   emptyNode={
-                    <Card style={{ padding: 40, alignItems: 'center' }}>
+                    <Card style={{ padding: theme.screen.pad(40), alignItems: 'center' }}>
                       <Wrench size={32} color={theme.colors.muted} />
                       <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No maintenance records</Text>
                     </Card>
                   }
                 >
                   {(maintenanceLog || []).map((m: any) => (
-                    <Card key={m.id} style={{ padding: 14, gap: 8 }}>
+                    <Card key={m.id} style={{ padding: theme.screen.pad(14), gap: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ fontWeight: '700', color: theme.colors.text }}>{m.asset}</Text>
                         <View style={[styles.statusBadge, m.status === 'completed' ? styles.statusResolved : m.status === 'in_progress' ? styles.statusProgress : styles.statusPending]}>
@@ -194,7 +194,7 @@ export default function AssetManagement() {
 
             {activeTab === 'report' && (
               <AsyncView loading={loading && !assets} error={error} onRetry={refresh}>
-                <Card style={{ padding: 16, gap: 12 }}>
+                <Card style={{ padding: theme.screen.pad(16), gap: 12 }}>
                   <Text style={{ fontWeight: '800', fontSize: 16, color: theme.colors.text }}>Asset Summary</Text>
                   <View style={{ gap: 8 }}>
                     {Object.entries(stats).map(([key, val]) => (
@@ -206,7 +206,7 @@ export default function AssetManagement() {
                   </View>
                 </Card>
 
-                <Card style={{ padding: 16, gap: 12 }}>
+                <Card style={{ padding: theme.screen.pad(16), gap: 12 }}>
                   <Text style={{ fontWeight: '700', color: theme.colors.text }}>By Category</Text>
                   {CATEGORIES.filter(c => c !== 'All').map(c => {
                     const count = (assets || []).filter((a: any) => a.category === c).length;
@@ -232,28 +232,28 @@ export default function AssetManagement() {
 
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
+  heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: theme.screen.pad(12) },
   heroStat: { alignItems: 'center' },
   heroStatVal: { color: theme.colors.white, fontSize: 18, fontWeight: '800' },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 10, marginTop: 2 },
   heroStatDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.2)' },
-  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 3, marginHorizontal: 16, marginVertical: 12 },
-  tabBtn: { flex: 1, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.pill },
+  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: theme.screen.pad(3), marginHorizontal: 16, marginVertical: 12 },
+  tabBtn: { flex: 1, paddingVertical: 10, paddingHorizontal: theme.screen.pad(4), alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brand },
   tabTxt: { color: theme.colors.muted, fontWeight: '700', fontSize: 11, textAlign: 'center' },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.border },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, paddingHorizontal: theme.screen.pad(14), paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.border },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.text },
   categoryScrollView: { marginHorizontal: -16 },
-  categoryScrollContent: { paddingHorizontal: 16, gap: 8, paddingVertical: 4 },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  categoryScrollContent: { paddingHorizontal: theme.screen.pad(16), gap: 8, paddingVertical: 4 },
+  filterChip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 7, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   filterActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   filterText: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
   assetIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  statusBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: 8 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between' },
   detailLabel: { fontSize: 12, color: theme.colors.muted },
   detailValue: { fontSize: 12, fontWeight: '700', color: theme.colors.text },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, paddingHorizontal: theme.screen.pad(10), paddingVertical: 6 },
   statusResolved: { backgroundColor: theme.colors.successA15 },
   statusProgress: { backgroundColor: theme.colors.infoA15 },
   statusPending: { backgroundColor: theme.colors.warningA15 },

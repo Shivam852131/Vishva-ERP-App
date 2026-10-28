@@ -142,11 +142,11 @@ export default function LocalShareJoin() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
   content: { flex: 1, backgroundColor: theme.colors.surface },
-  contentContainer: { padding: theme.spacing.lg, paddingBottom: 100 },
+  contentContainer: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100 },
   joinSection: {
     alignItems: 'center',
     paddingVertical: theme.spacing.xxxl,
-    paddingHorizontal: theme.spacing.xl,
+    paddingHorizontal: theme.screen.pad(theme.spacing.xl),
     gap: theme.spacing.md,
   },
   joinTitle: { fontSize: theme.font.size.xxl, fontWeight: theme.font.weight.bold, color: theme.colors.onSurface },
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     fontSize: theme.font.size.xxxl,
     fontWeight: theme.font.weight.bold,
     color: theme.colors.onSurface,
@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
   description: { fontSize: theme.font.size.base, color: theme.colors.onSurfaceTertiary, marginTop: theme.spacing.sm, lineHeight: 20 },
   filesHeader: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginBottom: theme.spacing.md },
   filesTitle: { fontSize: theme.font.size.base, fontWeight: theme.font.weight.semibold, color: theme.colors.onSurface },
-  footer: { padding: theme.spacing.lg, backgroundColor: theme.colors.surface },
+  footer: { padding: theme.screen.pad(theme.spacing.lg), backgroundColor: theme.colors.surface },
 });

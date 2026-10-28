@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, Pressable, Animated,
-  Dimensions, StatusBar, ScrollView,
+  StatusBar, ScrollView,
 } from 'react-native';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { router } from '@/src/navigation/router';
@@ -14,7 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ViLogo } from '@/src/components/ViLogo';
 import { theme } from '@/src/theme';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = theme.screen;
 const ONBOARDING_KEY = 'vishva_onboarding_done';
 
 // ─── Floating Particle ──────────────────────────
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     marginTop: 50,
     marginRight: 20,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     paddingVertical: 8,
     borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.06)',
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   },
 
   // Subtitle
-  subtitleContainer: { alignItems: 'center', paddingHorizontal: 32, marginBottom: 20 },
+  subtitleContainer: { alignItems: 'center', paddingHorizontal: theme.screen.pad(32), marginBottom: 20 },
   subtitle: {
     color: 'rgba(255,255,255,0.7)',
     fontSize: 16,
@@ -464,13 +464,13 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 32,
     flexWrap: 'wrap',
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
   },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 5,
     borderRadius: 20,
     backgroundColor: 'rgba(14,165,233,0.08)',
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
 
   // Features
   featuresContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     marginBottom: 24,
   },
   featuresSectionTitle: {
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
     gap: 14,
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderRadius: 16,
-    padding: 14,
+    padding: theme.screen.pad(14),
     marginBottom: 8,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.04)',
@@ -520,12 +520,12 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     marginBottom: 32,
     backgroundColor: 'rgba(255,255,255,0.02)',
     borderRadius: 16,
     marginHorizontal: 20,
-    padding: 16,
+    padding: theme.screen.pad(16),
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.04)',
   },
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   statLabel: { color: 'rgba(255,255,255,0.3)', fontSize: 10, fontWeight: '600', marginTop: 2 },
 
   // CTA
-  ctaContainer: { paddingHorizontal: 24, alignItems: 'center', marginBottom: 24 },
+  ctaContainer: { paddingHorizontal: theme.screen.pad(24), alignItems: 'center', marginBottom: 24 },
   ctaBtn: {
     width: '100%',
     borderRadius: 16,

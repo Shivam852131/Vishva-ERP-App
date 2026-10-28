@@ -90,7 +90,7 @@ export default function Grievances() {
           emptySub="Raise a complaint or request — it will be handled by the admin"
         >
           <ScrollView
-            contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 100 }}
+            contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 100 }}
             refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
           >
             {itemsSafe.map(g => (
@@ -193,24 +193,24 @@ export default function Grievances() {
 
 const styles = StyleSheet.create({
   addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
-  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   statusTxt: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },
   gSubject: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, marginTop: 8 },
   gDesc: { fontSize: 13, color: theme.colors.onSurfaceTertiary, marginTop: 6, lineHeight: 19 },
   gMeta: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: theme.colors.divider },
   gMetaTxt: { fontSize: 11, color: theme.colors.muted },
-  responseBox: { backgroundColor: theme.colors.brandTertiary, padding: theme.spacing.md, borderRadius: theme.radius.md, marginTop: 10 },
+  responseBox: { backgroundColor: theme.colors.brandTertiary, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, marginTop: 10 },
   responseLabel: { fontSize: 11, fontWeight: '700', color: theme.colors.brand },
   responseTxt: { fontSize: 12, color: theme.colors.onBrandTertiary, marginTop: 4, lineHeight: 18 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: theme.radius.lg, borderTopRightRadius: theme.radius.lg, padding: theme.spacing.xl, paddingBottom: 40, maxHeight: '90%' },
+  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: theme.radius.lg, borderTopRightRadius: theme.radius.lg, padding: theme.screen.pad(theme.spacing.xl), paddingBottom: 40, maxHeight: '90%' },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: theme.spacing.md, marginBottom: 6 },
-  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.colors.onSurface },
+  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(14), fontSize: 15, color: theme.colors.onSurface },
   inputMultiline: { height: 100, textAlignVertical: 'top' },
   catRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  catChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+  catChip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
   catActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   catTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600', textTransform: 'capitalize' },
   catTxtActive: { color: theme.colors.white },

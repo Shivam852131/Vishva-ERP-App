@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable,
-  RefreshControl, ActivityIndicator, Dimensions,
+  RefreshControl, ActivityIndicator, 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
@@ -16,7 +16,7 @@ import {
 import Animated, { FadeInDown, SlideInRight } from 'react-native-reanimated';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 function getTimeDiff(timeStr: string) {
   if (!timeStr) return null;
@@ -66,7 +66,7 @@ export default function BusTracking() {
           badge={<View style={styles.heroIcon}><Bus size={22} color={theme.colors.white} /></View>}
           style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
         >
-          <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 18 }}>
             <View style={styles.heroStats}>
               <View style={styles.heroStat}>
                 <Text style={styles.heroStatVal}>{routesSafe.length}</Text>
@@ -257,19 +257,19 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
+  heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: theme.screen.pad(12) },
   heroStat: { alignItems: 'center' },
   heroStatVal: { color: theme.colors.white, fontSize: 20, fontWeight: '800' },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 10, marginTop: 2 },
   heroStatDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.2)' },
 
-  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 3, marginHorizontal: 16, marginVertical: 12 },
+  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: theme.screen.pad(3), marginHorizontal: 16, marginVertical: 12 },
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brandPrimary },
   tabTxt: { color: theme.colors.muted, fontWeight: '700', fontSize: 13 },
   tabTxtActive: { color: theme.colors.white },
 
-  scrollContent: { paddingHorizontal: 16, gap: 12 },
+  scrollContent: { paddingHorizontal: theme.screen.pad(16), gap: 12 },
 
   loadingWrap: { paddingVertical: 40, alignItems: 'center', gap: 8 },
   loadingTxt: { fontSize: 13, color: theme.colors.muted },
@@ -277,9 +277,9 @@ const styles = StyleSheet.create({
   emptyWrap: { alignItems: 'center', paddingVertical: 60, gap: 8 },
   emptyIconWrap: { width: 80, height: 80, borderRadius: 40, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text },
-  emptySub: { fontSize: 12, color: theme.colors.muted, textAlign: 'center', paddingHorizontal: 20 },
+  emptySub: { fontSize: 12, color: theme.colors.muted, textAlign: 'center', paddingHorizontal: theme.screen.pad(20) },
 
-  routeCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden' },
+  routeCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden' },
   routeCardActive: { borderColor: theme.colors.brandPrimary, borderLeftWidth: 3 },
   routeTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   routeDot: { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
@@ -302,16 +302,16 @@ const styles = StyleSheet.create({
   stopName: { fontSize: 13, fontWeight: '600', color: theme.colors.text },
   stopMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   stopTime: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
-  timeBadge: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, backgroundColor: 'rgba(99,102,241,0.1)' },
+  timeBadge: { paddingHorizontal: theme.screen.pad(5), paddingVertical: 1, borderRadius: 4, backgroundColor: 'rgba(99,102,241,0.1)' },
   timeBadgeTxt: { fontSize: 9, fontWeight: '700', color: theme.colors.brandPrimary },
   timeBadgeGone: { backgroundColor: 'rgba(239,68,68,0.1)' },
   timeBadgeTxtGone: { color: theme.colors.error },
   noStops: { fontSize: 12, color: theme.colors.muted, fontStyle: 'italic', paddingVertical: 8 },
 
   driverCard: { backgroundColor: theme.colors.bg, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden' },
-  driverLabel: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 4 },
+  driverLabel: { paddingHorizontal: theme.screen.pad(12), paddingTop: 10, paddingBottom: 4 },
   driverLabelText: { fontSize: 10, fontWeight: '700', color: theme.colors.muted },
-  driverRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 10, gap: 10 },
+  driverRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.screen.pad(12), paddingBottom: 10, gap: 10 },
   driverAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   driverInfo: { flex: 1, minWidth: 0 },
   driverName: { fontSize: 13, fontWeight: '700', color: theme.colors.text },
@@ -319,11 +319,11 @@ const styles = StyleSheet.create({
   callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.colors.success, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 
   scheduleTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.text },
-  scheduleCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border },
+  scheduleCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border },
   scheduleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   scheduleRouteName: { fontSize: 14, fontWeight: '700', color: theme.colors.text, flex: 1, minWidth: 0 },
   scheduleVehicle: { fontSize: 11, color: theme.colors.muted, flexShrink: 0 },
-  scheduleStops: { paddingLeft: 4 },
+  scheduleStops: { paddingLeft: theme.screen.pad(4) },
   scheduleStopRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 3 },
   scheduleStopDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.brandPrimary, flexShrink: 0 },
   scheduleStopName: { flex: 1, fontSize: 12, color: theme.colors.text, minWidth: 0 },

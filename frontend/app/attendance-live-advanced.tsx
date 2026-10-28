@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl,
-  Alert, TextInput, ActivityIndicator, Dimensions, Animated as RNAnimated,
+  Alert, TextInput, ActivityIndicator, Animated as RNAnimated,
   Modal, Pressable, Platform
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +22,7 @@ import Animated, {
   FadeIn, FadeInDown, FadeInUp, SlideInRight, Layout
 } from 'react-native-reanimated';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 // ─── Animated Stats Card ──────────────────────────────
 function AnimatedStatCard({ value, label, color, icon, delay = 0 }: {
@@ -550,17 +550,17 @@ const styles = StyleSheet.create({
   loadingText: { fontSize: 15, color: theme.colors.muted },
 
   // Header
-  settingsBtn: { padding: 8 },
+  settingsBtn: { padding: theme.screen.pad(8) },
 
   // Stats
-  statsContainer: { flexDirection: 'row', padding: 12, gap: 8 },
+  statsContainer: { flexDirection: 'row', padding: theme.screen.pad(12), gap: 8 },
   statCard: { flex: 1, alignItems: 'center', backgroundColor: theme.colors.surface, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.border },
   statIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   statValue: { fontSize: 20, fontWeight: '800' },
   statLabel: { fontSize: 10, fontWeight: '600', color: theme.colors.muted, marginTop: 2 },
 
   // Progress
-  progressContainer: { paddingHorizontal: 12, marginBottom: 12 },
+  progressContainer: { paddingHorizontal: theme.screen.pad(12), marginBottom: 12 },
   progressBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: theme.colors.red100 },
   presentBar: { height: 8, backgroundColor: theme.colors.success },
   lateBar: { height: 8, backgroundColor: theme.colors.warning },
@@ -570,21 +570,21 @@ const styles = StyleSheet.create({
   legendText: { fontSize: 10, color: theme.colors.muted },
 
   // Controls
-  controls: { paddingHorizontal: 12, paddingVertical: 8 },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surface, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: theme.colors.border },
+  controls: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 8 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surface, borderRadius: 10, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, borderWidth: 1, borderColor: theme.colors.border },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.text, padding: 0 },
   filterBar: { marginTop: 8 },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: theme.colors.surface, marginRight: 8, borderWidth: 1, borderColor: theme.colors.border },
+  filterChip: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 6, borderRadius: 16, backgroundColor: theme.colors.surface, marginRight: 8, borderWidth: 1, borderColor: theme.colors.border },
   filterText: { fontSize: 12, fontWeight: '600', color: theme.colors.text },
 
   // Student List
-  studentList: { flex: 1, padding: 12 },
-  emptyContainer: { alignItems: 'center', padding: 40 },
+  studentList: { flex: 1, padding: theme.screen.pad(12) },
+  emptyContainer: { alignItems: 'center', padding: theme.screen.pad(40) },
   emptyText: { fontSize: 16, fontWeight: '600', color: theme.colors.text, marginTop: 12 },
   emptySubtext: { fontSize: 13, color: theme.colors.muted, marginTop: 4 },
 
   // Student Card
-  studentCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: 12, marginBottom: 8, borderLeftWidth: 4 },
+  studentCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: theme.screen.pad(12), marginBottom: 8, borderLeftWidth: 4 },
   studentHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   studentInfo: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   studentText: { flex: 1 },
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
   studentCode: { fontSize: 12, color: theme.colors.muted },
   studentMeta: { alignItems: 'flex-end' },
   checkInTime: { fontSize: 11, color: theme.colors.muted },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, marginTop: 4 },
+  statusBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 2, borderRadius: 6, marginTop: 4 },
   statusText: { fontSize: 10, fontWeight: '700' },
 
   // Student Expanded
@@ -601,9 +601,9 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   detailText: { fontSize: 12, color: theme.colors.muted },
   studentActions: { flexDirection: 'row', gap: 8 },
-  presentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.success, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  presentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.success, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, borderRadius: 8 },
   presentButtonText: { fontSize: 12, fontWeight: '600', color: theme.colors.white },
-  absentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.error },
+  absentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.error },
   absentButtonText: { fontSize: 12, fontWeight: '600', color: theme.colors.error },
 
   // Progress Ring
@@ -614,23 +614,23 @@ const styles = StyleSheet.create({
   ringValue: { fontSize: 16, fontWeight: '800' },
 
   // Bottom Bar
-  bottomBar: { flexDirection: 'row', padding: 12, gap: 8, borderTopWidth: 1, borderTopColor: theme.colors.border },
-  refreshBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border },
+  bottomBar: { flexDirection: 'row', padding: theme.screen.pad(12), gap: 8, borderTopWidth: 1, borderTopColor: theme.colors.border },
+  refreshBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.surface, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border },
   refreshBtnText: { fontSize: 14, fontWeight: '600', color: theme.colors.brand },
-  notifyBtn: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brand, borderRadius: 12, padding: 14 },
+  notifyBtn: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brand, borderRadius: 12, padding: theme.screen.pad(14) },
   notifyBtnDisabled: { opacity: 0.6 },
   notifyBtnText: { fontSize: 14, fontWeight: '700', color: theme.colors.white },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: theme.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 40 },
+  modalContent: { backgroundColor: theme.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: theme.screen.pad(20), paddingBottom: 40 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   modalTitle: { fontSize: 18, fontWeight: '700', color: theme.colors.text },
   settingItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   settingInfo: { flex: 1, marginRight: 12 },
   settingLabel: { fontSize: 14, fontWeight: '600', color: theme.colors.text },
   settingDescription: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
-  toggle: { width: 50, height: 28, borderRadius: 14, backgroundColor: theme.colors.border, padding: 2 },
+  toggle: { width: 50, height: 28, borderRadius: 14, backgroundColor: theme.colors.border, padding: theme.screen.pad(2) },
   toggleActive: { backgroundColor: theme.colors.brand },
   toggleDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: theme.colors.white },
   toggleDotActive: { alignSelf: 'flex-end' },

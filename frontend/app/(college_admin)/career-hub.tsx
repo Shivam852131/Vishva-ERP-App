@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, RefreshControl,
-  ActivityIndicator, Dimensions,
+  ActivityIndicator, 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -14,7 +14,7 @@ import { theme } from '@/src/theme';
 import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, PageHeader } from '@/src/ui';
 import { useRouter } from '@/src/navigation/router';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 const PILLAR_COLORS: Record<string, string> = {
   skills: theme.colors.info,
@@ -109,7 +109,7 @@ export default function CareerHubAdmin() {
               marginBottom: 4,
               // PageHeader is width:100% — pin the card to its outer width so
               // the margin doesn't push it past the right edge.
-              width: Dimensions.get('window').width - theme.spacing.lg * 2,
+              width: theme.screen.width - theme.spacing.lg * 2,
               borderRadius: theme.radius.xl,
               ...theme.shadow.md,
             }}
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: 'rgba(255,255,255,0.22)',
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 12,
-    paddingHorizontal: 2,
+    paddingHorizontal: theme.screen.pad(2),
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
     paddingVertical: 10,
-    paddingHorizontal: 2,
+    paddingHorizontal: theme.screen.pad(2),
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1,
@@ -493,16 +493,16 @@ const styles = StyleSheet.create({
   loaderText: { fontSize: 13, color: theme.colors.muted, fontWeight: '500' },
 
   /* Tab Content */
-  tabContent: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.sm },
+  tabContent: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: theme.spacing.sm },
 
   /* Overview — Readiness */
-  readinessCard: { marginBottom: 12, padding: theme.spacing.lg },
+  readinessCard: { marginBottom: 12, padding: theme.screen.pad(theme.spacing.lg) },
   readinessRow:  { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface },
   cardSub:   { fontSize: 11, color: theme.colors.muted, marginTop: 6, lineHeight: 16 },
 
   /* Pillars */
-  pillarCard: { marginBottom: 8, padding: theme.spacing.md },
+  pillarCard: { marginBottom: 8, padding: theme.screen.pad(theme.spacing.md) },
   pillarRow:  { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pillarDot:  { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
   pillarMeta: { flex: 1, minWidth: 0 },
@@ -541,8 +541,8 @@ const styles = StyleSheet.create({
     ...theme.shadow.xs,
   },
   recBar:   { width: 4, flexShrink: 0 },
-  recInner: { flex: 1, padding: theme.spacing.md, gap: 4 },
-  recBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  recInner: { flex: 1, padding: theme.screen.pad(theme.spacing.md), gap: 4 },
+  recBadge: { alignSelf: 'flex-start', paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   recBadgeTxt: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
   recTitle:    { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   recBodyTxt:  { fontSize: 12, color: theme.colors.muted, lineHeight: 18 },
@@ -558,15 +558,15 @@ const styles = StyleSheet.create({
   activityDot:    { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
   activityTitle:  { fontSize: 13, fontWeight: '600', color: theme.colors.onSurface },
   activityTime:   { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
-  activityBadge:  { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill, flexShrink: 0 },
+  activityBadge:  { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill, flexShrink: 0 },
   activityStatus: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },
 
   /* Skill Gaps */
-  gapCard: { marginBottom: 8, padding: theme.spacing.md },
+  gapCard: { marginBottom: 8, padding: theme.screen.pad(theme.spacing.md) },
   gapRow:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   gapName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface, flex: 1 },
   gapBadge: {
-    backgroundColor: theme.colors.amber100, paddingHorizontal: 8, paddingVertical: 3,
+    backgroundColor: theme.colors.amber100, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3,
     borderRadius: theme.radius.pill, flexShrink: 0,
   },
   gapBadgeTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.amber800 },
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
   actionCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     backgroundColor: theme.colors.surfaceSecondary,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderRadius: theme.radius.lg,
     borderWidth: 1, borderColor: theme.colors.border,
     marginBottom: 8,

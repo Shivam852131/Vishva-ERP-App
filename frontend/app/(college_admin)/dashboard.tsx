@@ -133,7 +133,7 @@ export default function AdminDashboard() {
     return (
       <ErrorBoundary>
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-          <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 40 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 40 }}>
             <LinearGradient colors={[theme.colors.onBrandSecondary, theme.colors.indigo900]} style={styles.lockHero}>
               <ShieldCheck color={theme.colors.white} size={30} />
               <Text style={styles.lockTitle}>Activate Subscription</Text>
@@ -361,7 +361,7 @@ export default function AdminDashboard() {
 
           {/* Recent Announcements */}
           <SectionTitle title="Recent Announcements" actionLabel="View all" action={() => {}} />
-          <View style={{ paddingHorizontal: theme.spacing.lg }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg) }}>
             <AsyncView
               loading={annLoading && !announcementsRaw}
               error={annError}
@@ -507,39 +507,39 @@ export default function AdminDashboard() {
 }
 
 const styles = StyleSheet.create({
-  hero: { padding: theme.spacing.xl, margin: theme.spacing.lg, borderRadius: theme.radius.lg, ...theme.shadow.lg },
+  hero: { padding: theme.screen.pad(theme.spacing.xl), margin: theme.spacing.lg, borderRadius: theme.radius.lg, ...theme.shadow.lg },
   role: { color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   name: { color: theme.colors.white, fontSize: 24, fontWeight: '800', marginTop: 4 },
   notifBadge: { position: 'relative', width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  notifCount: { position: 'absolute', top: -2, right: -2, backgroundColor: theme.colors.error, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  notifCount: { position: 'absolute', top: -2, right: -2, backgroundColor: theme.colors.error, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.screen.pad(4) },
   notifCountTxt: { color: theme.colors.white, fontSize: 10, fontWeight: '800' },
-  heroStats: { flexDirection: 'row', marginTop: theme.spacing.lg, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: theme.radius.md, padding: theme.spacing.md },
+  heroStats: { flexDirection: 'row', marginTop: theme.spacing.lg, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: theme.radius.md, padding: theme.screen.pad(theme.spacing.md) },
   heroStat: { flex: 1, alignItems: 'center' },
   heroStatVal: { color: theme.colors.white, fontSize: 18, fontWeight: '800' },
   heroStatLbl: { color: 'rgba(255,255,255,0.7)', fontSize: 9, marginTop: 2 },
   heroDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.2)' },
   quickStatsRow: { flexDirection: 'row', marginHorizontal: theme.spacing.lg, gap: 6, marginBottom: theme.spacing.md },
-  quickStat: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: theme.colors.surfaceSecondary, paddingVertical: 8, paddingHorizontal: 6, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
+  quickStat: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: theme.colors.surfaceSecondary, paddingVertical: 8, paddingHorizontal: theme.screen.pad(6), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
   quickStatVal: { fontSize: 15, fontWeight: '800', color: theme.colors.success },
   quickStatLabel: { fontSize: 9, color: theme.colors.muted, fontWeight: '600' },
   announceBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brandPrimary, marginHorizontal: theme.spacing.lg, paddingVertical: 14, borderRadius: theme.radius.md, ...theme.shadow.md },
   announceTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 14, flex: 1, textAlign: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: theme.spacing.lg, gap: 8 },
-  metricCard: { flexBasis: '30%', flexGrow: 1, flexShrink: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start', ...theme.shadow.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8 },
+  metricCard: { flexBasis: '30%', flexGrow: 1, flexShrink: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start', ...theme.shadow.sm },
   metricIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   metricVal: { fontSize: 22, fontWeight: '800', color: theme.colors.onSurface, marginTop: 8 },
   metricLbl: { fontSize: 11, color: theme.colors.muted, fontWeight: '600', marginTop: 2 },
-  perfRow: { flexDirection: 'row', gap: 12, paddingHorizontal: theme.spacing.lg },
-  perfCard: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: theme.spacing.lg, paddingHorizontal: 12 },
-  perfCardBar: { alignItems: 'stretch', justifyContent: 'center', paddingHorizontal: 16 },
+  perfRow: { flexDirection: 'row', gap: 12, paddingHorizontal: theme.screen.pad(theme.spacing.lg) },
+  perfCard: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: theme.spacing.lg, paddingHorizontal: theme.screen.pad(12) },
+  perfCardBar: { alignItems: 'stretch', justifyContent: 'center', paddingHorizontal: theme.screen.pad(16) },
   perfNote: { fontSize: 11, color: theme.colors.muted, marginTop: 8, fontWeight: '600', textAlign: 'center' },
-  linkGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: theme.spacing.lg, gap: 8 },
+  linkGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8 },
   linkCard: { flexBasis: '22%', flexGrow: 1, flexShrink: 1, alignItems: 'center', gap: 6 },
   linkIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', ...theme.shadow.sm },
   linkLabel: { fontSize: 10, fontWeight: '600', color: theme.colors.onSurface, textAlign: 'center' },
   annTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   annBody: { fontSize: 13, color: theme.colors.muted, marginTop: 4, lineHeight: 18 },
-  annBadge: { backgroundColor: theme.colors.brandTertiary, paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill, marginLeft: 8 },
+  annBadge: { backgroundColor: theme.colors.brandTertiary, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill, marginLeft: 8 },
   annBadgeTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.brand, textTransform: 'capitalize' },
   annMeta: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   annMetaTxt: { fontSize: 11, color: theme.colors.muted },
@@ -550,28 +550,28 @@ const styles = StyleSheet.create({
   healthLabel: { fontSize: 10, color: theme.colors.muted, fontWeight: '600' },
   healthVal: { fontSize: 12, fontWeight: '700' },
   mBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  mSheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, paddingBottom: 40, maxHeight: '85%' },
+  mSheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.screen.pad(theme.spacing.xl), paddingBottom: 40, maxHeight: '85%' },
   mHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },
   mTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
-  mInput: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.colors.onSurface, marginTop: 10 },
+  mInput: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(14), fontSize: 15, color: theme.colors.onSurface, marginTop: 10 },
   mLabel: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
   audienceRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  audienceBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
+  audienceBtn: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
   audienceBtnActive: { backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brandPrimary },
   audienceBtnTxt: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
   audienceBtnTxtActive: { color: theme.colors.brand },
   mErr: { color: theme.colors.error, marginTop: 8, fontSize: 12 },
   mSuccess: { color: theme.colors.success, marginTop: 8, fontSize: 13, fontWeight: '700' },
   notifItem: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  notifItemUnread: { backgroundColor: theme.colors.brandTertiary + '20', marginHorizontal: -theme.spacing.xl, paddingHorizontal: theme.spacing.xl },
+  notifItemUnread: { backgroundColor: theme.colors.brandTertiary + '20', marginHorizontal: -theme.spacing.xl, paddingHorizontal: theme.screen.pad(theme.spacing.xl) },
   notifDot: { width: 8, height: 8, borderRadius: 4, marginTop: 4 },
   notifTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   notifBody: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   notifTime: { fontSize: 10, color: theme.colors.muted, marginTop: 4 },
-  lockHero: { padding: theme.spacing.xl, borderRadius: theme.radius.lg, gap: 10, ...theme.shadow.lg },
+  lockHero: { padding: theme.screen.pad(theme.spacing.xl), borderRadius: theme.radius.lg, gap: 10, ...theme.shadow.lg },
   lockTitle: { fontSize: 24, fontWeight: '800', color: theme.colors.white },
   lockSub: { fontSize: 14, lineHeight: 22, color: 'rgba(255,255,255,0.82)' },
-  lockList: { gap: 10, paddingHorizontal: theme.spacing.lg },
-  lockItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.md },
+  lockList: { gap: 10, paddingHorizontal: theme.screen.pad(theme.spacing.lg) },
+  lockItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.md) },
   lockItemText: { color: theme.colors.onSurface, fontSize: 13, fontWeight: '600' },
 });

@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
   },
   title: {
     fontSize: 24,
@@ -313,12 +313,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scrollContent: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     gap: 10,
     paddingBottom: 100,
   },
   card: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
   },
   cardHeader: {
     flexDirection: 'row',
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.sm,
   },
   cardBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 3,
     borderRadius: theme.radius.pill,
   },
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary,
     borderTopLeftRadius: theme.radius.lg,
     borderTopRightRadius: theme.radius.lg,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     paddingBottom: 40,
   },
   sheetHeader: {
@@ -398,13 +398,13 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     textTransform: 'uppercase',
   },
-  chipRow: { gap: 8, paddingRight: 8 },
+  chipRow: { gap: 8, paddingRight: theme.screen.pad(8) },
   input: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    padding: 12,
+    padding: theme.screen.pad(12),
     color: theme.colors.onSurface,
     fontSize: 14,
   },

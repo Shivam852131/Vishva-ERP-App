@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable,
-  Dimensions, RefreshControl,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
@@ -13,7 +13,7 @@ import { ChipBtn, AsyncView } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-const { width } = Dimensions.get('window');
+const { width } = theme.screen;
 const COLORS = [theme.colors.brand, theme.colors.brandPrimary, theme.colors.success, theme.colors.emerald800, theme.colors.teal700];
 
 const normalizeDay = (d?: string) => {
@@ -79,7 +79,7 @@ export default function Timetable() {
         </ScrollView>
 
         <ScrollView
-          contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 10 }}
+          contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 10 }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />
           }
@@ -127,7 +127,7 @@ export default function Timetable() {
 }
 
 const styles = StyleSheet.create({
-  header: { padding: theme.spacing.xl, paddingTop: theme.spacing.md },
+  header: { padding: theme.screen.pad(theme.spacing.xl), paddingTop: theme.spacing.md },
   title: { color: theme.colors.white, fontSize: 24, fontWeight: '800' },
   sub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 4 },
   dayScroll: {
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   },
   dayScrollContent: {
     gap: 8,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     alignItems: 'center',
     height: 52,
   },
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   timeStart: { fontSize: 16, fontWeight: '800' },
   timeEnd: { fontSize: 11, fontWeight: '600', marginTop: 2 },
-  classBody: { flex: 1, paddingVertical: theme.spacing.md, paddingRight: theme.spacing.md },
+  classBody: { flex: 1, paddingVertical: theme.spacing.md, paddingRight: theme.screen.pad(theme.spacing.md) },
   codeDot: { width: 8, height: 8, borderRadius: 4 },
   code: { fontSize: 10, fontWeight: '700', color: theme.colors.brand, textTransform: 'uppercase' },
   name: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, marginTop: 4 },

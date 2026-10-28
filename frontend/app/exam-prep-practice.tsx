@@ -362,7 +362,7 @@ export default function ExamPrepPracticeScreen() {
           gradient={[theme.colors.emerald600, theme.colors.emerald800]}
         />
 
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: theme.screen.pad(20) }}>
           <Animated.View entering={ZoomIn} style={styles.scoreCircle}>
             <Text style={[styles.scoreNum, { color: scoreColor }]}>{pct}%</Text>
             <Text style={styles.scoreSub}>{finalResult.correct}/{finalResult.total} correct</Text>
@@ -464,7 +464,7 @@ export default function ExamPrepPracticeScreen() {
           ) : undefined
         }
       >
-        <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+        <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 10 }}>
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
           </View>
@@ -594,12 +594,12 @@ export default function ExamPrepPracticeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
-  configContent: { padding: 20, gap: 16 },
-  configCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border },
+  configContent: { padding: theme.screen.pad(20), gap: 16 },
+  configCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border },
   configLabel: { fontSize: 13, fontWeight: '600', color: theme.colors.text, marginBottom: 10 },
-  input: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: theme.colors.text, backgroundColor: theme.colors.bg },
+  input: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 8, paddingHorizontal: theme.screen.pad(12), paddingVertical: 10, fontSize: 14, color: theme.colors.text, backgroundColor: theme.colors.bg },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.bg },
+  chip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.bg },
   chipActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   chipText: { fontSize: 13, fontWeight: '600', color: theme.colors.textSecondary },
   chipTextActive: { color: theme.colors.white },
@@ -610,16 +610,16 @@ const styles = StyleSheet.create({
   progressFill: { height: '100%', backgroundColor: theme.colors.emerald600, borderRadius: 3 },
   progressLabel: { fontSize: 10, color: theme.colors.textSecondary, marginTop: 3, textAlign: 'right' },
 
-  activeContent: { padding: 20, gap: 12 },
-  diffChip: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: theme.colors.surfaceSecondary },
+  activeContent: { padding: theme.screen.pad(20), gap: 12 },
+  diffChip: { alignSelf: 'flex-start', paddingHorizontal: theme.screen.pad(10), paddingVertical: 4, borderRadius: 10, backgroundColor: theme.colors.surfaceSecondary },
   diffChipText: { fontSize: 11, fontWeight: '700', textTransform: 'capitalize' },
   questionText: { fontSize: 16, fontWeight: '600', color: theme.colors.text, lineHeight: 24 },
 
-  option: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 10, padding: 14, borderWidth: 1.5, borderColor: theme.colors.border, gap: 10 },
+  option: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 10, padding: theme.screen.pad(14), borderWidth: 1.5, borderColor: theme.colors.border, gap: 10 },
   optionSelected: { borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
 
   // Resume loading
-  loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 32 },
+  loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: theme.screen.pad(32) },
   loadingText: { fontSize: 14, color: theme.colors.textSecondary, textAlign: 'center' },
   optionCorrect: { borderColor: theme.colors.success, backgroundColor: theme.colors.green50 },
   optionWrong: { borderColor: theme.colors.error, backgroundColor: theme.colors.red50 },
@@ -627,26 +627,26 @@ const styles = StyleSheet.create({
   optionLetterText: { fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary },
   optionText: { fontSize: 14, color: theme.colors.text, lineHeight: 20 },
 
-  explanationCard: { borderRadius: 12, padding: 14, borderWidth: 2, backgroundColor: theme.colors.surface, gap: 8 },
+  explanationCard: { borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 2, backgroundColor: theme.colors.surface, gap: 8 },
   explanationHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   explanationResult: { fontSize: 15, fontWeight: '700' },
   correctAnswer: { fontSize: 13, color: theme.colors.textSecondary },
   explanationRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
   explanationText: { fontSize: 13, color: theme.colors.textSecondary, lineHeight: 19, flex: 1 },
 
-  bottomNav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.colors.surface, borderTopWidth: 1, borderTopColor: theme.colors.border, gap: 12 },
-  navBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.border },
+  bottomNav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.screen.pad(16), paddingVertical: 12, backgroundColor: theme.colors.surface, borderTopWidth: 1, borderTopColor: theme.colors.border, gap: 12 },
+  navBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(14), paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.border },
   navBtnText: { fontSize: 14, fontWeight: '600', color: theme.colors.text },
   nextBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.brand, borderRadius: 10, paddingVertical: 12 },
   submitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.emerald600, borderRadius: 10, paddingVertical: 12 },
   nextBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
 
   // Complete screen
-  scoreCircle: { alignItems: 'center', padding: 30, backgroundColor: theme.colors.surface, borderRadius: 16, marginBottom: 20, borderWidth: 1, borderColor: theme.colors.border },
+  scoreCircle: { alignItems: 'center', padding: theme.screen.pad(30), backgroundColor: theme.colors.surface, borderRadius: 16, marginBottom: 20, borderWidth: 1, borderColor: theme.colors.border },
   scoreNum: { fontSize: 52, fontWeight: '900' },
   scoreSub: { fontSize: 14, color: theme.colors.textSecondary, marginTop: 4 },
   reviewTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text, marginBottom: 12 },
-  reviewCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: theme.colors.border },
+  reviewCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: theme.screen.pad(14), marginBottom: 10, borderWidth: 1, borderColor: theme.colors.border },
   reviewHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
   reviewQNum: { fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary },
   reviewDiff: { fontSize: 11, fontWeight: '600', textTransform: 'capitalize', marginLeft: 'auto' },

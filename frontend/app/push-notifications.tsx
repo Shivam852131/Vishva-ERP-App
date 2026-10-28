@@ -68,7 +68,7 @@ export default function PushNotifications() {
               overflow: 'hidden',
             }}
           >
-            <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18 }}>
+            <View style={{ paddingHorizontal: theme.screen.pad(16), paddingTop: 14, paddingBottom: 18 }}>
               <View style={styles.statusBar}>
                 <View style={[styles.statusBadge, globalEnabled ? styles.statusOn : styles.statusOff]}>
                   {globalEnabled ? <BellRing size={12} color={theme.colors.white} /> : <Bell size={12} color={theme.colors.white} />}
@@ -79,12 +79,12 @@ export default function PushNotifications() {
             </View>
           </PageHeader>
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 14 }}>
             <SectionTitle>Notification Categories</SectionTitle>
             {categories.map(cat => {
               const Icon = cat.icon;
               return (
-                <Card key={cat.key} style={{ padding: 14, gap: 8, opacity: globalEnabled ? 1 : 0.5 }}>
+                <Card key={cat.key} style={{ padding: theme.screen.pad(14), gap: 8, opacity: globalEnabled ? 1 : 0.5 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={[styles.catIcon, { backgroundColor: cat.color + '15' }]}>
                       <Icon size={18} color={cat.color} />
@@ -115,7 +115,7 @@ export default function PushNotifications() {
               const Icon = setting.icon;
               return (
                 <Pressable key={setting.key}>
-                  <Card style={{ padding: 14 }}>
+                  <Card style={{ padding: theme.screen.pad(14) }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <View style={[styles.settingIcon, { backgroundColor: setting.color + '15' }]}>
                         <Icon size={18} color={setting.color} />
@@ -145,7 +145,7 @@ export default function PushNotifications() {
               }
             >
               {(pushHistory || []).map((p: any) => (
-                <Card key={p.id} style={{ padding: 12, gap: 6 }}>
+                <Card key={p.id} style={{ padding: theme.screen.pad(12), gap: 6 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={[styles.notifDot, p.read && { backgroundColor: theme.colors.slate500 }]} />
                     <View style={{ flex: 1 }}>
@@ -166,14 +166,14 @@ export default function PushNotifications() {
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   statusBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
-  statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+  statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(10), paddingVertical: 4, borderRadius: 10 },
   statusOn: { backgroundColor: 'rgba(255,255,255,0.2)' },
   statusOff: { backgroundColor: 'rgba(255,255,255,0.1)' },
   statusText: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
   statusCount: { color: 'rgba(255,255,255,0.7)', fontSize: 11 },
   catIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   settingIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  soundBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: theme.colors.surfaceTertiary },
+  soundBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: 6, backgroundColor: theme.colors.surfaceTertiary },
   soundActive: { borderWidth: 1, borderColor: theme.colors.brand + '30' },
   notifDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.brand },
 });

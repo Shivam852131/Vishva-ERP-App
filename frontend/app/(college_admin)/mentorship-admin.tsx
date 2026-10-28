@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Users, Plus, X, Search, Star, Clock, Calendar, Target, Award,
@@ -117,7 +117,7 @@ export default function MentorshipAdmin() {
           contentContainerStyle={{ paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
-          <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: theme.spacing.lg }}>
             {/* The wrapper pads the screen by theme.spacing.lg while PageHeader
                 brings its own bar padding — bleed out so the bar lines up with
                 the stat row below instead of doubling the inset. */}
@@ -129,7 +129,7 @@ export default function MentorshipAdmin() {
               style={{
                 marginHorizontal: -theme.spacing.lg,
                 marginTop: -theme.spacing.lg,
-                width: Dimensions.get('window').width,
+                width: theme.screen.width,
               }}
             >
               <Pressable
@@ -183,7 +183,7 @@ export default function MentorshipAdmin() {
 
           {/* Overview Tab */}
           {tab === 'overview' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <Card style={{ marginBottom: 12, alignItems: 'center' }}>
                 <Text style={styles.cardTitle}>Mentorship Health</Text>
                 <ProgressRing percentage={stats.totalConnections > 0 ? Math.round((stats.activeConnections / stats.totalConnections) * 100) : 0} size={90} label="Active Rate" />
@@ -218,7 +218,7 @@ export default function MentorshipAdmin() {
 
           {/* Mentors Tab */}
           {tab === 'mentors' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <AsyncView
                 loading={mentorsLoading && mentors.length === 0}
                 error={mentorsError}
@@ -268,7 +268,7 @@ export default function MentorshipAdmin() {
 
           {/* Connections Tab */}
           {tab === 'connections' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }} contentContainerStyle={{ gap: 8 }}>
                 {['all', 'pending', 'active', 'completed', 'cancelled'].map(f => (
                   <ChipBtn key={f} label={f.charAt(0).toUpperCase() + f.slice(1)} active={filter === f} onPress={() => setFilter(f)} />
@@ -317,7 +317,7 @@ export default function MentorshipAdmin() {
 
           {/* Sessions Tab */}
           {tab === 'sessions' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <AsyncView
                 loading={sessionsLoading && sessions.length === 0}
                 error={sessionsError}
@@ -461,7 +461,7 @@ export default function MentorshipAdmin() {
 
 const styles = StyleSheet.create({
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
-  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center', gap: 4 },
+  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(10), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center', gap: 4 },
   statMiniVal: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface },
   statMiniLabel: { fontSize: 9, color: theme.colors.muted, fontWeight: '600' },
   tabBar: { flexDirection: 'row', gap: 6, marginTop: theme.spacing.md },
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
     paddingVertical: 8,
-    paddingHorizontal: 2,
+    paddingHorizontal: theme.screen.pad(2),
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1,
@@ -498,9 +498,9 @@ const styles = StyleSheet.create({
   metaTag: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   metaTagTxt: { fontSize: 10, color: theme.colors.muted },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  skillTag: { backgroundColor: theme.colors.brandTertiary, paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  skillTag: { backgroundColor: theme.colors.brandTertiary, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   skillTagTxt: { fontSize: 10, fontWeight: '600', color: theme.colors.brand },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  statusBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   statusBadgeTxt: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },
   connTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   connMeta: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
@@ -510,19 +510,19 @@ const styles = StyleSheet.create({
   actionItemsLabel: { fontSize: 11, fontWeight: '700', color: theme.colors.onSurface },
   actionItem: { fontSize: 11, color: theme.colors.muted, marginTop: 4 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, maxHeight: '88%' },
+  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.screen.pad(theme.spacing.xl), maxHeight: '88%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
   detailMeta: { fontSize: 12, color: theme.colors.muted },
   reviewName: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
   reviewFeedback: { fontSize: 12, color: theme.colors.muted, marginTop: 4, lineHeight: 18 },
-  iconBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandPrimary, justifyContent: 'center' },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+  iconBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: theme.screen.pad(14), height: 40, borderRadius: 20, backgroundColor: theme.colors.brandPrimary, justifyContent: 'center' },
+  chip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
   chipActive: { backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brandPrimary },
   chipTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
   chipTxtActive: { color: theme.colors.brand },
-  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 12, fontSize: 14, color: theme.colors.onSurface },
+  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(12), fontSize: 14, color: theme.colors.onSurface },
   cta: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, marginTop: theme.spacing.lg, alignItems: 'center' },
   ctaTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
 });

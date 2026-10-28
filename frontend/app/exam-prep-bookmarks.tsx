@@ -156,14 +156,14 @@ export default function ExamPrepBookmarksScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  headerCount: { fontSize: 13, fontWeight: '700', color: theme.colors.brand, backgroundColor: theme.colors.blue50, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
+  headerCount: { fontSize: 13, fontWeight: '700', color: theme.colors.brand, backgroundColor: theme.colors.blue50, paddingHorizontal: theme.screen.pad(8), paddingVertical: 2, borderRadius: 10 },
 
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  list: { padding: 12, gap: 10 },
+  list: { padding: theme.screen.pad(12), gap: 10 },
 
-  card: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border },
+  card: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, flexWrap: 'wrap' },
-  diffBadge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 7 },
+  diffBadge: { paddingHorizontal: theme.screen.pad(7), paddingVertical: 2, borderRadius: 7 },
   diffText: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },
   subject: { fontSize: 11, color: theme.colors.textSecondary, fontWeight: '600' },
   date: { fontSize: 11, color: theme.colors.textSecondary },
@@ -173,17 +173,17 @@ const styles = StyleSheet.create({
   optLetter: { width: 22, height: 22, borderRadius: 11, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
   optLetterText: { fontSize: 10, fontWeight: '700', color: theme.colors.textSecondary },
   optText: { flex: 1, fontSize: 13, color: theme.colors.text },
-  expBox: { flexDirection: 'row', gap: 6, marginTop: 8, alignItems: 'flex-start', backgroundColor: theme.colors.amber50, padding: 8, borderRadius: 8 },
+  expBox: { flexDirection: 'row', gap: 6, marginTop: 8, alignItems: 'flex-start', backgroundColor: theme.colors.amber50, padding: theme.screen.pad(8), borderRadius: 8 },
   expText: { flex: 1, fontSize: 12, color: theme.colors.amber800, lineHeight: 17 },
-  note: { fontSize: 12, color: theme.colors.textSecondary, fontStyle: 'italic', marginTop: 8, backgroundColor: theme.colors.surfaceSecondary, padding: 8, borderRadius: 8 },
+  note: { fontSize: 12, color: theme.colors.textSecondary, fontStyle: 'italic', marginTop: 8, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(8), borderRadius: 8 },
 
   cardActions: { flexDirection: 'row', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   removeBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   removeBtnText: { fontSize: 12, color: theme.colors.error, fontWeight: '500' },
 
-  empty: { alignItems: 'center', paddingVertical: 60, gap: 12, paddingHorizontal: 24 },
+  empty: { alignItems: 'center', paddingVertical: 60, gap: 12, paddingHorizontal: theme.screen.pad(24) },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text },
   emptyBody: { fontSize: 13, color: theme.colors.textSecondary, textAlign: 'center', lineHeight: 19 },
-  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.brand, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10, marginTop: 4 },
+  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.brand, borderRadius: 10, paddingHorizontal: theme.screen.pad(20), paddingVertical: 10, marginTop: 4 },
   emptyBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 14 },
 });

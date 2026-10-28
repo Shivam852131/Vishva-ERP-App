@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Platform,
-  RefreshControl, Dimensions, Modal, TextInput, Alert
+  RefreshControl, Modal, TextInput, Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppImage as Image } from '@/src/components/AppImage';
@@ -27,7 +27,7 @@ import Animated, {
   FadeIn, FadeInDown, SlideInRight
 } from 'react-native-reanimated';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 const METHOD_META: Record<string, { label: string; icon: any; cta: string; color: string }> = {
   qr: { label: 'QR Code', icon: QrCode, cta: 'Scan QR', color: theme.colors.brandPrimary },
@@ -1050,7 +1050,7 @@ const styles = StyleSheet.create({
   hero: { height: 280, overflow: 'hidden' },
   // Horizontal padding lives on the hero content rather than the SafeAreaView so
   // PageHeader's bar (which carries its own padding) lines up with the ring below.
-  heroContent: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingBottom: theme.spacing.lg, paddingHorizontal: theme.spacing.lg },
+  heroContent: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingBottom: theme.spacing.lg, paddingHorizontal: theme.screen.pad(theme.spacing.lg) },
   heroStats: { flex: 1, marginLeft: theme.spacing.lg, minWidth: 0 },
   heroStatus: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   heroSubtext: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 4, lineHeight: 18 },
@@ -1070,47 +1070,47 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 13, fontWeight: '600', color: theme.colors.muted },
   activeTabText: { color: theme.colors.brandPrimary },
 
-  content: { padding: theme.spacing.lg, paddingBottom: 100 },
+  content: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100 },
 
-  toast: { flexDirection: 'row', padding: 12, borderRadius: theme.radius.md, marginBottom: theme.spacing.md },
+  toast: { flexDirection: 'row', padding: theme.screen.pad(12), borderRadius: theme.radius.md, marginBottom: theme.spacing.md },
 
   sectionTitle: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface, marginTop: theme.spacing.xl, marginBottom: theme.spacing.md },
 
   quickActionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   quickActionContainer: { width: (SCREEN_WIDTH - 48) / 4 },
-  quickAction: { alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, padding: 12, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border },
+  quickAction: { alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(12), borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border },
   quickActionIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   quickActionLabel: { fontSize: 11, fontWeight: '600', color: theme.colors.onSurface, textAlign: 'center' },
   quickActionBadge: { position: 'absolute', top: 4, right: 4, backgroundColor: theme.colors.error, borderRadius: 10, minWidth: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
   quickActionBadgeText: { color: theme.colors.white, fontSize: 10, fontWeight: '700' },
 
-  emptySession: { alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.xl, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border },
+  emptySession: { alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(theme.spacing.xl), borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border },
   emptySessionText: { fontSize: 14, fontWeight: '600', color: theme.colors.onSurface, marginTop: 12 },
   emptySessionSubtext: { fontSize: 12, color: theme.colors.muted, marginTop: 4 },
   sessionCard: { flexDirection: 'row', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, marginBottom: 12, overflow: 'hidden' },
   sessionAccent: { width: 4 },
-  sessionContent: { flex: 1, padding: theme.spacing.lg },
+  sessionContent: { flex: 1, padding: theme.screen.pad(theme.spacing.lg) },
   sessionHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sessionIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sessionInfo: { flex: 1, minWidth: 0 },
   sessionName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   sessionMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
-  methodBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill },
+  methodBadge: { paddingHorizontal: theme.screen.pad(10), paddingVertical: 4, borderRadius: theme.radius.pill },
   methodText: { fontSize: 10, fontWeight: '800' },
-  checkedInBadge: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: theme.colors.green100, padding: 10, borderRadius: theme.radius.md, marginTop: theme.spacing.md },
+  checkedInBadge: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: theme.colors.green100, padding: theme.screen.pad(10), borderRadius: theme.radius.md, marginTop: theme.spacing.md },
   checkedInText: { color: theme.colors.brand, fontSize: 12, fontWeight: '700' },
-  gpsConfirm: { backgroundColor: theme.colors.surface, padding: theme.spacing.md, borderRadius: theme.radius.md, marginTop: theme.spacing.md },
+  gpsConfirm: { backgroundColor: theme.colors.surface, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, marginTop: theme.spacing.md },
   gpsConfirmText: { fontSize: 12, color: theme.colors.onSurfaceTertiary, lineHeight: 17 },
   confirmButton: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 10, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: theme.spacing.sm },
   confirmButtonText: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
   checkinButton: { flexDirection: 'row', gap: 8, paddingVertical: 12, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center', marginTop: theme.spacing.md },
   checkinButtonText: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
-  autoStatusBanner: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.35)', padding: 12, borderRadius: theme.radius.md, marginBottom: 6 },
+  autoStatusBanner: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.35)', padding: theme.screen.pad(12), borderRadius: theme.radius.md, marginBottom: 6 },
   autoStatusText: { flex: 1, color: theme.colors.warning, fontSize: 12, fontWeight: '600' },
 
   statsGrid: { flexDirection: 'row', gap: 12 },
 
-  streakContainer: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg, marginTop: theme.spacing.xl },
+  streakContainer: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.lg), marginTop: theme.spacing.xl },
   streakHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   streakTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   streakContent: { flexDirection: 'row', alignItems: 'center' },
@@ -1122,43 +1122,43 @@ const styles = StyleSheet.create({
   streakStat: { alignItems: 'center' },
   streakStatValue: { fontSize: 16, fontWeight: '700', color: theme.colors.onSurface },
   streakStatLabel: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
-  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.amber100, padding: 8, borderRadius: theme.radius.sm, marginTop: 12 },
+  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.amber100, padding: theme.screen.pad(8), borderRadius: theme.radius.sm, marginTop: 12 },
   streakBadgeText: { fontSize: 12, fontWeight: '600', color: theme.colors.amber800 },
 
   courseCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden' },
-  courseCardHeader: { flexDirection: 'row', alignItems: 'center', padding: theme.spacing.lg },
+  courseCardHeader: { flexDirection: 'row', alignItems: 'center', padding: theme.screen.pad(theme.spacing.lg) },
   courseColorBar: { width: 4, height: 40, borderRadius: 2 },
   courseInfo: { flex: 1, marginLeft: 12, minWidth: 0 },
   courseName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   courseCode: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   courseStats: { alignItems: 'flex-end' },
-  coursePercentageBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
+  coursePercentageBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
   coursePercentageText: { fontSize: 14, fontWeight: '800' },
   courseProgressBar: { height: 4, backgroundColor: theme.colors.surfaceTertiary, marginHorizontal: theme.spacing.lg },
   courseProgressFill: { height: 4, borderRadius: 2 },
-  courseMetaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: theme.spacing.lg, paddingVertical: 8 },
+  courseMetaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingVertical: 8 },
   courseMeta: { fontSize: 11, color: theme.colors.muted },
-  courseExpanded: { padding: theme.spacing.lg, borderTopWidth: 1, borderTopColor: theme.colors.slate200 },
+  courseExpanded: { padding: theme.screen.pad(theme.spacing.lg), borderTopWidth: 1, borderTopColor: theme.colors.slate200 },
   courseDetailGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   courseDetailItem: { width: '45%', flexDirection: 'row', alignItems: 'center', gap: 8 },
   courseDetailLabel: { fontSize: 12, color: theme.colors.muted, flex: 1 },
   courseDetailValue: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
-  forecastPill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: theme.spacing.lg, marginBottom: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radius.sm },
+  forecastPill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: theme.spacing.lg, marginBottom: 8, paddingHorizontal: theme.screen.pad(10), paddingVertical: 5, borderRadius: theme.radius.sm },
   forecastPillText: { fontSize: 11, fontWeight: '700', flex: 1 },
 
-  doctorCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, padding: theme.spacing.lg, marginBottom: 16, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm },
+  doctorCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, padding: theme.screen.pad(theme.spacing.lg), marginBottom: 16, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm },
   doctorHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   doctorIconBox: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   doctorTitle: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
   doctorSub: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   doctorAlertList: { gap: 6 },
-  doctorAlertItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.red50, paddingHorizontal: 10, paddingVertical: 7, borderRadius: theme.radius.sm },
+  doctorAlertItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.red50, paddingHorizontal: theme.screen.pad(10), paddingVertical: 7, borderRadius: theme.radius.sm },
   doctorAlertText: { fontSize: 12, color: theme.colors.red800, flex: 1 },
-  doctorSafeBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.emerald50, paddingHorizontal: 12, paddingVertical: 8, borderRadius: theme.radius.sm },
+  doctorSafeBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.emerald50, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, borderRadius: theme.radius.sm },
   doctorSafeText: { fontSize: 12, color: theme.colors.emerald800, fontWeight: '600', flex: 1 },
 
   courseFilterRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
-  courseFilterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  courseFilterChip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 7, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   courseFilterChipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   courseFilterText: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
   courseFilterTextActive: { color: theme.colors.white, fontWeight: '800' },
@@ -1166,7 +1166,7 @@ const styles = StyleSheet.create({
 
   monthNavigation: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },
   monthTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.onSurface },
-  heatmapContainer: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg },
+  heatmapContainer: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.lg) },
   heatmapHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   heatmapTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
   legendText: { fontSize: 10, color: theme.colors.muted, marginLeft: 2 },
   heatmapGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayLabel: { width: `${100 / 7}%`, textAlign: 'center', fontSize: 10, fontWeight: '600', color: theme.colors.muted, marginBottom: 8 },
-  heatmapCell: { width: `${100 / 7}%`, aspectRatio: 1, padding: 2 },
+  heatmapCell: { width: `${100 / 7}%`, aspectRatio: 1, padding: theme.screen.pad(2) },
   heatmapDay: { flex: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   heatmapDayText: { fontSize: 11, fontWeight: '600', color: theme.colors.onSurface },
   heatmapToday: { borderWidth: 2, borderColor: theme.colors.brandPrimary },
@@ -1188,7 +1188,7 @@ const styles = StyleSheet.create({
   chartBarLabel: { fontSize: 10, color: theme.colors.muted, marginTop: 4 },
   methodDistribution: { marginBottom: 12 },
   methodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  methodItem: { width: '45%', alignItems: 'center', backgroundColor: theme.colors.surface, padding: 12, borderRadius: theme.radius.md },
+  methodItem: { width: '45%', alignItems: 'center', backgroundColor: theme.colors.surface, padding: theme.screen.pad(12), borderRadius: theme.radius.md },
   methodIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   methodCount: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   methodLabel: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
@@ -1197,11 +1197,11 @@ const styles = StyleSheet.create({
   predictionCard: { marginBottom: 12 },
   predictionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   predictionTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
-  predictionContent: { backgroundColor: theme.colors.surface, padding: 12, borderRadius: theme.radius.md },
+  predictionContent: { backgroundColor: theme.colors.surface, padding: theme.screen.pad(12), borderRadius: theme.radius.md },
   predictionText: { fontSize: 13, color: theme.colors.onSurfaceTertiary, lineHeight: 20 },
 
   trendContainer: { alignItems: 'center' },
-  trendBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
+  trendBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
   trendValue: { fontSize: 12, fontWeight: '700' },
   trendLabel: { fontSize: 10, color: 'rgba(255,255,255,0.6)', marginTop: 4 },
 
@@ -1213,10 +1213,10 @@ const styles = StyleSheet.create({
   enableButtonText: { color: theme.colors.brand, fontWeight: '800', fontSize: 13 },
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl, padding: theme.spacing.xxl, paddingBottom: 40 },
+  modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl, padding: theme.screen.pad(theme.spacing.xxl), paddingBottom: 40 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.lg },
   modalTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
-  modalInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 16, paddingVertical: 12, fontSize: 14, color: theme.colors.onSurface, marginBottom: 12 },
+  modalInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: theme.screen.pad(16), paddingVertical: 12, fontSize: 14, color: theme.colors.onSurface, marginBottom: 12 },
   modalTextArea: { height: 80, textAlignVertical: 'top' },
   submitButton: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 14, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: 8 },
   submitButtonText: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },

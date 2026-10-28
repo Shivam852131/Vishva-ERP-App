@@ -52,8 +52,8 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-005** | P2 | Only 33 of 110 screens render an error state | all screens |
 | **UI-006** | P2 | Only 54 of 110 screens render an empty state | all screens |
 | **UI-007** | P2 | 49 standalone screens have zero `accessibilityLabel` | all screens |
-| **UI-008** | P3 | `theme.colors.dark` token exists but is referenced by 1 file (dark mode deferred) | `src/theme.ts` |
-| **UI-009** | P2 | 89 of 110 screens do not use any responsive helper | all screens |
+| **UI-008** | P3 | `theme.colors.dark` token exists but is referenced by 1 line (dark mode deferred; full design recorded in `docs/DARK_MODE_DESIGN.md`, Phase 3.6) | `src/theme.ts` |
+| **UI-009** | P2 | 89 of 110 screens did not use any responsive helper (closed in Phase 3.5: 96/110 on `theme.screen`) | all screens |
 | **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings | frontend |
 | **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) | frontend |
 | **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt) | all screens |
@@ -391,6 +391,16 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
   and per-screen re-verification. Do **not** implement in Phase 2.
 - **Verification (when eventually built):** preference survives restart; every screen has a
   light and dark variant.
+- **Resolution (task 3.6, 2026-10-28):** delivered as design documentation only —
+  `docs/DARK_MODE_DESIGN.md`, with the required work recorded and evidence-measured: the
+  `dark` overlay is 20 of 161 keys and is read by exactly **one line** (`login.tsx:538`); zero
+  `useColorScheme`/`Appearance`/`ThemeContext` plumbing exists; 6,907 `theme.colors.` refs in
+  90 screens; 460 inline `rgba()` literals in 56 screens await tokenisation; the
+  `export const COLORS = theme.colors` alias (`theme.ts:264`) has **0 screen consumers** and is
+  flagged as an import-time-binding staleness hazard; `darkNavy`/`darkForest`/`darkPine`/
+  `darkInk` are fixed dark tokens (camera/QR surfaces) excluded from mode switching. No
+  runtime change. The doc specifies the ThemeContext/`mode`/persistence design, the 8-task
+  rollout (T1–T8) and per-screen verification checklist, each step gated green.
 
 ### UI-009 — 89 of 110 screens are not responsive (P2)
 
@@ -399,6 +409,28 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
   phones layouts will clip or waste space.
 - **Recommended fix:** introduce `theme.screen` helpers and adopt them during the Phase 3
   per-screen pass.
+- **Resolution (task 3.5, 2026-10-28):** `theme.screen` grew a `pad()` helper and became the
+  app's single viewport API. An AST codemod routed **1,183 horizontal-padding values across
+  96 screens** through `theme.screen.pad()` (`padding`, `paddingHorizontal`,
+  `paddingLeft/Right/Start/End`, numeric and `theme.spacing.*` values alike) and migrated all
+  **26 direct `Dimensions.get('window')` call sites** (25 files) to `theme.screen`, removing
+  the now-unused `Dimensions` import and nothing else. `pad()` is a **no-op at 360 dp and
+  wider** — every converted layout is pixel-identical on real devices — and floors down below
+  360 dp, where fixed horizontal padding is what pushes content off-screen; vertical padding is
+  deliberately left alone (scroll clearance, not horizontal fit). Coverage: **96/110 screens
+  (87.3%)**, 96/97 standalone screens — the only exception is `index.tsx`, the splash screen,
+  which is a centred flex column with no horizontal content — plus the 13 one-line aliases,
+  which carry no styles.
+- **Verification:** `frontend/tests/responsive.test.ts` (16 assertions: ≥80% coverage of both
+  the 110-file and 97-standalone denominators, `Dimensions.get` count = 0, zero bare
+  horizontal-padding literals after template/comment stripping, `pad()` value-identity across
+  360/375/390/412/480/768/1024/1366 px, tightening below 360 px, inventory §1 cross-check);
+  `tsc` 0; 26/26 suites, 618/618; eslint unchanged at 3 errors / 772 warnings.
+- **Evidence correction:** the original "hard-code widths ≥400px" note refers to `maxWidth`
+  caps (`(parent)/attendance` 440, `id-card` 420) and a `max-width: 780px` rule inside
+  `id-card`'s exported print CSS — caps, not clipping widths, and the CSS template is
+  out of scope. No fixed `width ≥ 400` exists in any style object, so there was nothing
+  to un-clip.
 
 ### UI-010 — Lint baseline: 7 errors, 3,686 warnings (P2)
 
@@ -443,20 +475,26 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-002** | ✅ Fixed | `PageHeader` extended with `tone`, `gradient`, `backgroundColor`, `badge`, `rightAction`, `testID`, `onBack` and a `children` hero slot so it can reproduce every hand-rolled header; **71 screens migrated in place** (68 custom + 3 header-less). Exact titles, subtitles, `testID`s, gradients and back handlers preserved — visual no-op | `frontend/tests/page-header.test.ts` parses `SCREEN_INVENTORY.md` §3 and asserts all 77 `stack` rows render `PageHeader` (allowlist empty); `tsc` 0; 23/23 suites, 399/399 |
 | **UI-004/005/006** | ✅ Fixed | `AsyncView` gained `loadingNode`/`emptyNode` slots so screens keep bespoke Skeletons and custom empty markup while moving under one wrapper. **All 81 data screens** now render loading + error + empty through it (was 23); 16 screens are documented exemptions (auth, forms with no mount fetch, camera capture, dev harness, P2P hook flows) listed with reasons in the gate test. Tab/section loaders were wrapped in place, never lifted | `frontend/tests/async-view.test.ts` (allowlist empty); `Load`/`Empty`/`Err` columns regenerated in `SCREEN_INVENTORY.md` §3: AsyncView 81, empty 71, error 86 |
 | **UI-001** | ✅ Fixed | 3.4 — an AST codemod replaced **2,772 hex literals in 90 screens** with value-identical `theme.colors.*` refs (JSX attrs brace-wrapped) and added 127 tokens to `src/theme.ts` (`white`/`black` primitives, Tailwind-scale palette, 8 role aliases); 4 screens gained the `theme` import; a second pass re-aliased 115 refs so token names fit their role. Brand indigo `#4F46E5` untouched; dark-mode tokens not added (UI-008 docs-only) | `frontend/tests/theme-tokens.test.ts` (103 assertions: quoted hex = 0, hex 2,951→68 with per-screen allowlist, 97/97 standalone screens on `theme.`/`COLORS.`, inventory `Hex`/`Theme` cross-check); `tsc` 0; 25/25 suites, 602/602; `app/**` hex lint warnings 0 |
-| **UI-009** | ⏳ Pending | 3.5 — responsive helpers in the same pass | — |
-| **UI-008** | ⏳ Pending | 3.6 — dark mode documented, not implemented | — |
+| **UI-009** | ✅ Fixed | 3.5 — `theme.screen` became the single viewport helper: a new `pad()` value-identity helper adopted at **1,183 horizontal-padding sites across 96 screens**, and all 26 `Dimensions.get('window')` call sites (25 files) migrated over (the `Dimensions` import removed with nothing else touched). `pad()` is a no-op at ≥360 dp and floors down below it; vertical padding left alone on purpose | `frontend/tests/responsive.test.ts` (16 assertions: ≥80% coverage on both denominators = 96/110 overall and 96/97 standalone, `Dimensions.get` = 0, zero bare horizontal-padding literals, `pad()` identity at 360→1366 px + tightening at 320/340/359, inventory §1 cross-check); `tsc` 0; 26/26 suites, 618/618; eslint unchanged |
+| **UI-008** | ✅ Documented | 3.6 — `docs/DARK_MODE_DESIGN.md`: ThemeContext + `mode` (`light`/`dark`/`system`), 161-key token indirection (overlay 20 → 161 keys), AsyncStorage persistence without a cold-start flash, the `COLORS` import-time-binding hazard, the fixed-dark-token exclusion, the 460-inline-`rgba()` work item, and an 8-task rollout (T1–T8) with a per-screen verification checklist. **No runtime change** (approved scope: docs only) | Design doc exists; `git status` shows markdown-only deltas for 3.6; `tsc` 0; jest 26/26, 618/618; eslint baseline unchanged |
 
 **Phase 3 verification snapshot:**
 
-| Check | After Phase 2 | After 3.1 | After 3.2/3.3 | After 3.4 |
-|---|---|---|---|---|
-| Frontend jest | 22/22 suites, 320/320 | 23/23 suites, 399/399 | 24/24 suites, 499/499 | **25/25 suites, 602/602** |
-| `tsc --noEmit` | 0 errors | 0 errors | 0 errors | **0 errors** |
-| `eslint .` | 7 errors (pre-existing), 3,689 warnings | 7 errors, 3,586 warnings | 3 errors, 3,548 warnings | **3 errors (all pre-existing), 772 warnings** |
-| Stack screens on `PageHeader` | 6/77 | 77/77 | 77/77 | 77/77 |
-| Screens on `AsyncView` | 23/81 data screens | 23/81 | 81/81 | 81/81 |
-| Literal hex in `frontend/app` | 2,951 | 2,951 | 2,840 | **68** (allowlisted: exported-CSS templates + 2 comments) |
-| Standalone screens with `theme.`/`COLORS.` refs | 88/97 | 88/97 | 93/97 | **97/97** |
+| Check | After Phase 2 | After 3.1 | After 3.2/3.3 | After 3.4 | After 3.5 |
+|---|---|---|---|---|---|
+| Frontend jest | 22/22 suites, 320/320 | 23/23 suites, 399/399 | 24/24 suites, 499/499 | 25/25 suites, 602/602 | **26/26 suites, 618/618** |
+| `tsc --noEmit` | 0 errors | 0 errors | 0 errors | 0 errors | **0 errors** |
+| `eslint .` | 7 errors (pre-existing), 3,689 warnings | 7 errors, 3,586 warnings | 3 errors, 3,548 warnings | 3 errors (all pre-existing), 772 warnings | **3 errors (all pre-existing), 772 warnings** |
+| Stack screens on `PageHeader` | 6/77 | 77/77 | 77/77 | 77/77 | 77/77 |
+| Screens on `AsyncView` | 23/81 data screens | 23/81 | 81/81 | 81/81 | 81/81 |
+| Literal hex in `frontend/app` | 2,951 | 2,951 | 2,840 | 68 (allowlisted: exported-CSS templates + 2 comments) | **68** (unchanged) |
+| Standalone screens with `theme.`/`COLORS.` refs | 88/97 | 88/97 | 93/97 | 97/97 | **97/97** |
+| Screens on the `theme.screen` responsive helper | 21 | 21 | 21 | 21 | **96/110 (87.3%)**, 96/97 standalone |
+
+The 21 in the responsive row is Phase 1's count of `useWindowDimensions`/`Dimensions.get`/`theme.screen`
+users. Re-measured with the gate's own method immediately before 3.5 it was **25 screens (26 call
+sites)** — all `Dimensions.get('window')` — and every one of them is now `theme.screen`; the helper
+row above counts `theme.screen.` references, which the codemod added to 96 files.
 
 Four of the seven pre-existing eslint errors were fixed as a side effect of 3.2: the three
 conditional `useMemo` calls in `(college_admin)/attendance.tsx` (the early-return that guarded

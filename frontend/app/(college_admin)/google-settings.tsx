@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking, Switch, ActivityIndicator, TextInput, Dimensions,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking, Switch, ActivityIndicator, TextInput, 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Sheet } from 'lucide-react-native';
@@ -147,7 +147,7 @@ export default function GoogleSettingsScreen() {
           style={{
             marginHorizontal: -16,
             marginTop: -16,
-            width: Dimensions.get('window').width,
+            width: theme.screen.width,
           }}
         />
 
@@ -303,33 +303,33 @@ export default function GoogleSettingsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.bg },
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  content: { padding: 16, paddingBottom: 40 },
+  content: { padding: theme.screen.pad(16), paddingBottom: 40 },
   headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.blue50, alignItems: 'center', justifyContent: 'center' },
-  section: { backgroundColor: theme.colors.white, borderRadius: 16, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.xs },
+  section: { backgroundColor: theme.colors.white, borderRadius: 16, padding: theme.screen.pad(16), marginBottom: 14, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.xs },
   sectionTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.text },
   sectionSub: { fontSize: 12, color: theme.colors.muted, marginTop: 2, marginBottom: 12 },
   sectionBody: { gap: 12 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: 999 },
   pillOk: { backgroundColor: theme.colors.green100 },
   pillWarn: { backgroundColor: theme.colors.amber100 },
   pillDot: { width: 7, height: 7, borderRadius: 4 },
   pillTxt: { fontSize: 11, fontWeight: '700' },
   hint: { fontSize: 11, color: theme.colors.slate400, lineHeight: 16 },
   emptyTxt: { fontSize: 13, color: theme.colors.slate600, lineHeight: 19 },
-  stepsBox: { backgroundColor: theme.colors.bg, borderRadius: 12, padding: 12, gap: 6, borderWidth: 1, borderColor: theme.colors.border },
+  stepsBox: { backgroundColor: theme.colors.bg, borderRadius: 12, padding: theme.screen.pad(12), gap: 6, borderWidth: 1, borderColor: theme.colors.border },
   stepTxt: { fontSize: 12, color: theme.colors.onSurfaceTertiary, lineHeight: 18 },
-  emailChip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: theme.colors.blue50, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.blue200 },
+  emailChip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: theme.colors.blue50, borderRadius: 10, paddingHorizontal: theme.screen.pad(12), paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.blue200 },
   emailTxt: { flex: 1, fontSize: 11, color: theme.colors.blue700, fontWeight: '600' },
   emailHint: { fontSize: 10, color: theme.colors.blue600, fontWeight: '700' },
-  input: { height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: theme.colors.border, paddingHorizontal: 12, fontSize: 13, color: theme.colors.text, backgroundColor: theme.colors.white },
+  input: { height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: theme.colors.border, paddingHorizontal: theme.screen.pad(12), fontSize: 13, color: theme.colors.text, backgroundColor: theme.colors.white },
   warnTxt: { fontSize: 11, color: theme.colors.amber700, lineHeight: 16 },
   primaryBtn: { height: 46, borderRadius: 12, backgroundColor: theme.colors.blue600, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
   primaryBtnTxt: { color: theme.colors.white, fontSize: 14, fontWeight: '700' },
   secondaryBtn: { height: 46, borderRadius: 12, backgroundColor: theme.colors.white, borderWidth: 1.5, borderColor: theme.colors.blue600, alignItems: 'center', justifyContent: 'center' },
   secondaryBtnTxt: { color: theme.colors.blue600, fontSize: 14, fontWeight: '700' },
   btnRow: { flexDirection: 'row', gap: 10 },
-  sheetCard: { backgroundColor: theme.colors.bg, borderRadius: 12, padding: 12, gap: 8, borderWidth: 1, borderColor: theme.colors.border },
+  sheetCard: { backgroundColor: theme.colors.bg, borderRadius: 12, padding: theme.screen.pad(12), gap: 8, borderWidth: 1, borderColor: theme.colors.border },
   sheetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   sheetLabel: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
   sheetValue: { fontSize: 12, color: theme.colors.text, fontWeight: '700', flexShrink: 1, textAlign: 'right' },

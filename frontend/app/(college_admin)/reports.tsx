@@ -114,7 +114,7 @@ export default function Reports() {
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
         <ScrollView
-          contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100 }}
+          contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           {/* Header */}
@@ -461,10 +461,10 @@ const styles = StyleSheet.create({
   h1: { fontSize: 24, fontWeight: '800', color: theme.colors.onSurface },
   sub: { color: theme.colors.muted, marginTop: 3, fontSize: 12, marginBottom: theme.spacing.md },
   exportBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  dateSelector: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.pill, paddingHorizontal: 14, paddingVertical: 8, alignSelf: 'flex-start' },
+  dateSelector: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.pill, paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, alignSelf: 'flex-start' },
   dateText: { fontSize: 12, fontWeight: '600', color: theme.colors.onSurface },
   datePickerPanel: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: theme.spacing.sm },
-  dateOption: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  dateOption: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   dateOptionActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   dateOptionTxt: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
   dateOptionTxtActive: { color: theme.colors.white },
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
     paddingVertical: 8,
-    paddingHorizontal: 2,
+    paddingHorizontal: theme.screen.pad(2),
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1,
@@ -497,14 +497,14 @@ const styles = StyleSheet.create({
   insight: { color: theme.colors.onSurfaceTertiary, lineHeight: 20, fontSize: 13, marginBottom: 10 },
   courseName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   courseCode: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
-  attBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill },
+  attBadge: { paddingHorizontal: theme.screen.pad(10), paddingVertical: 4, borderRadius: theme.radius.pill },
   attBadgeTxt: { fontSize: 14, fontWeight: '800' },
   attDetail: { fontSize: 11, color: theme.colors.muted, marginTop: 6 },
   alertDot: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   alertName: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   alertMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   alertPct: { fontSize: 16, fontWeight: '800' },
-  patternBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  patternBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   patternTxt: { fontSize: 10, fontWeight: '800' },
   patternDesc: { fontSize: 13, color: theme.colors.onSurface, flex: 1 },
   feeBreakdown: { flexDirection: 'row', justifyContent: 'space-around', marginTop: theme.spacing.md },

@@ -205,7 +205,7 @@ export default function Profile() {
               <Text style={styles.logoutTxt}>Log Out</Text>
             </Pressable>
 
-            <Pressable onPress={handleVersionTap} style={{ alignItems: 'center', marginTop: 16, padding: 8 }}>
+            <Pressable onPress={handleVersionTap} style={{ alignItems: 'center', marginTop: 16, padding: theme.screen.pad(8) }}>
               <Text style={{ color: theme.colors.muted, fontSize: 10 }}>v1.0.0</Text>
             </Pressable>
           </View>
@@ -217,7 +217,7 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   hero: {
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     alignItems: 'center',
     paddingBottom: theme.spacing.xxl,
   },
@@ -261,19 +261,19 @@ const styles = StyleSheet.create({
   email: { color: 'rgba(255,255,255,0.85)', marginTop: 4, fontSize: 13 },
   idBadge: {
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
     marginTop: 8,
   },
   idTxt: { color: theme.colors.white, fontSize: 12, fontWeight: '600' },
-  body: { padding: theme.spacing.lg },
+  body: { padding: theme.screen.pad(theme.spacing.lg) },
   infoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: theme.spacing.lg },
   infoItem: {
     flexBasis: '47%',
     flexGrow: 1,
     backgroundColor: theme.colors.surfaceSecondary,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: theme.colors.surfaceSecondary,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderRadius: theme.radius.md,
     marginBottom: 8,
     borderWidth: 1,
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
   linkTxt: { color: theme.colors.onSurface, fontWeight: '600', flex: 1 },
   badgePill: {
     backgroundColor: 'rgba(16,185,129,0.12)',
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 3,
     borderRadius: 10,
     borderWidth: 1,
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: theme.colors.red100,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderRadius: theme.radius.md,
     marginTop: theme.spacing.xl,
   },

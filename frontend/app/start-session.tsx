@@ -92,7 +92,7 @@ export default function StartSession() {
             </View>
           }
         >
-          <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 120 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 120 }}>
             {/* Step 1: Course Picker */}
             <View style={styles.sectionHead}>
               <BookOpen size={16} color={theme.colors.brandPrimary} />
@@ -171,7 +171,7 @@ export default function StartSession() {
                   <MapPin size={16} color={theme.colors.brandPrimary} />
                   <Text style={styles.label}>Classroom Location</Text>
                 </View>
-                <Card style={{ padding: 14 }}>
+                <Card style={{ padding: theme.screen.pad(14) }}>
                   <Pressable
                     testID="sess-myloc"
                     onPress={useMyLocation}
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   label: { color: theme.colors.onSurface, fontSize: 14, fontWeight: '700' },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     paddingVertical: 10,
     borderRadius: theme.radius.lg,
     borderWidth: 1,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.xl,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     gap: 8,
     ...theme.shadow.sm,
   },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   errBox: {
     marginTop: theme.spacing.md,
     backgroundColor: theme.colors.red100,
-    padding: 12,
+    padding: theme.screen.pad(12),
     borderRadius: theme.radius.md,
   },
   err: { color: theme.colors.error, fontSize: 13, fontWeight: '600' },

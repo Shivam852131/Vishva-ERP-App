@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   heroContent: {
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     paddingBottom: theme.spacing.xxxl,
     alignItems: 'center',
   },
@@ -512,13 +512,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     marginTop: 16,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
   },
   featurePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
     backgroundColor: 'rgba(129,140,248,0.1)',
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   cardSection: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     marginTop: -30,
   },
   card: {
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
     backgroundColor: 'rgba(255,255,255,0.04)',
     borderRadius: 16,
-    padding: 4,
+    padding: theme.screen.pad(4),
   },
   tab: {
     flex: 1,
@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
     color: theme.colors.sky500,
   },
   form: {
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     paddingTop: theme.spacing.lg,
     gap: 4,
   },
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
   },
   inputIcon: {
     marginRight: 10,
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     marginTop: 6,
-    paddingHorizontal: 4,
+    paddingHorizontal: theme.screen.pad(4),
   },
   fieldErrorText: {
     color: theme.colors.red300,
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   eyeBtn: {
-    padding: 4,
+    padding: theme.screen.pad(4),
   },
   forgotRow: {
     alignItems: 'flex-end',
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     marginTop: 8,
-    padding: 12,
+    padding: theme.screen.pad(12),
     borderRadius: 12,
     backgroundColor: 'rgba(239,68,68,0.1)',
     borderWidth: 1,

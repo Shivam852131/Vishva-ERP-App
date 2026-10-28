@@ -90,7 +90,7 @@ export default function VisitorManagement() {
             }}
           >
             {/* Real-time Category Stats */}
-            <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: 18 }}>
+            <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: 18 }}>
               <View style={styles.heroStats}>
                 {visitorTypes.map((vt, i) => {
                   const Icon = vt.icon;
@@ -109,7 +109,7 @@ export default function VisitorManagement() {
           </PageHeader>
 
           {/* Tab Selector */}
-          <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: 14, paddingBottom: 6 }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: 14, paddingBottom: 6 }}>
             <TabSelector
               tabs={tabOptions}
               options={tabOptions}
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: 'rgba(255,255,255,0.14)',
     borderRadius: theme.radius.lg,
-    padding: 10,
+    padding: theme.screen.pad(10),
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',
   },
@@ -357,16 +357,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   scrollContent: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     paddingBottom: 100,
     gap: 12,
   },
   visitorCard: {
-    padding: 14,
+    padding: theme.screen.pad(14),
     gap: 10,
   },
   pendingCard: {
-    padding: 14,
+    padding: theme.screen.pad(14),
     gap: 12,
   },
   cardTopRow: {
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.sm,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 3,
   },
   timeText: {
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: theme.colors.success,
     borderRadius: theme.radius.md,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     paddingVertical: 8,
     ...theme.shadow.xs,
   },
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderRadius: theme.radius.md,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: theme.colors.error + '40',
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   formCard: {
-    padding: 18,
+    padding: theme.screen.pad(18),
     gap: 14,
   },
   formTitle: {
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     paddingVertical: 11,
     fontSize: 14,
     color: theme.colors.text,
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   policyCard: {
-    padding: 14,
+    padding: theme.screen.pad(14),
     backgroundColor: theme.colors.brandTertiary,
     borderColor: theme.colors.brand + '30',
   },

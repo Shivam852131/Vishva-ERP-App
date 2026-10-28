@@ -501,27 +501,27 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
-  unreadBadge: { backgroundColor: theme.colors.brandPrimary, borderRadius: 10, minWidth: 20, height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  unreadBadge: { backgroundColor: theme.colors.brandPrimary, borderRadius: 10, minWidth: 20, height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.screen.pad(6) },
   unreadBadgeTxt: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
   headerActions: { flexDirection: 'row', gap: 4 },
   headerBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceTertiary },
 
-  searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, marginBottom: 8, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: theme.colors.border },
+  searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, marginBottom: 8, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 10, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, borderWidth: 1, borderColor: theme.colors.border },
   searchInput: { flex: 1, fontSize: 13, color: theme.colors.text, padding: 0 },
 
   chipScrollView: { flexGrow: 0, maxHeight: 44, marginBottom: 8 },
-  chipScroll: { paddingHorizontal: 16, paddingVertical: 2, gap: 6, alignItems: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', height: 34, gap: 4, paddingHorizontal: 12, borderRadius: 17, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  chipScroll: { paddingHorizontal: theme.screen.pad(16), paddingVertical: 2, gap: 6, alignItems: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', height: 34, gap: 4, paddingHorizontal: theme.screen.pad(12), borderRadius: 17, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   chipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   chipText: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
   chipTextActive: { color: theme.colors.white },
-  chipCount: { backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, minWidth: 18, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  chipCount: { backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, minWidth: 18, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.screen.pad(4) },
   chipCountActive: { backgroundColor: 'rgba(255,255,255,0.3)' },
   chipCountTxt: { fontSize: 9, fontWeight: '700', color: theme.colors.muted },
   chipCountTxtActive: { color: theme.colors.white },
 
   listScroll: { flex: 1 },
-  listContent: { paddingHorizontal: 16, paddingBottom: 32 },
+  listContent: { paddingHorizontal: theme.screen.pad(16), paddingBottom: 32 },
 
   loadingWrap: { paddingVertical: 40, alignItems: 'center' },
   loadingTxt: { fontSize: 13, color: theme.colors.muted },
@@ -534,9 +534,9 @@ const styles = StyleSheet.create({
   groupSection: { marginBottom: 16 },
   groupHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, marginTop: 4 },
   groupTitle: { fontSize: 12, fontWeight: '700', color: theme.colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  groupCount: { fontSize: 11, fontWeight: '600', color: theme.colors.muted, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
+  groupCount: { fontSize: 11, fontWeight: '600', color: theme.colors.muted, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, paddingHorizontal: theme.screen.pad(6), paddingVertical: 1 },
 
-  notifCard: { flexDirection: 'row', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 12, marginBottom: 6, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start' },
+  notifCard: { flexDirection: 'row', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(12), marginBottom: 6, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start' },
   notifUnread: { backgroundColor: theme.colors.brandPrimary + '08', borderLeftWidth: 3, borderLeftColor: theme.colors.brandPrimary },
 
   notifLeft: { alignItems: 'center', marginRight: 10, paddingTop: 2 },
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
   notifBody: { fontSize: 12, color: theme.colors.muted, lineHeight: 17, marginBottom: 6 },
 
   notifMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaTag: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  metaTag: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: theme.screen.pad(6), paddingVertical: 2, borderRadius: 4 },
   metaTagTxt: { fontSize: 10, fontWeight: '600' },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: theme.colors.border },
   metaTime: { fontSize: 10, color: theme.colors.muted },
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.brandPrimary, marginLeft: 8, marginTop: 4, flexShrink: 0 },
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32 },
+  modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: theme.screen.pad(20), paddingBottom: 32 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   modalTitle: { fontSize: 17, fontWeight: '800', color: theme.colors.text },
 
@@ -573,9 +573,9 @@ const styles = StyleSheet.create({
   prefDoneBtn: { marginTop: 16, paddingVertical: 14, borderRadius: 10, backgroundColor: theme.colors.brandPrimary, alignItems: 'center' },
   prefDoneTxt: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
 
-  detailCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, alignSelf: 'flex-start', marginBottom: 12 },
+  detailCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: theme.screen.pad(10), paddingVertical: 5, borderRadius: 8, alignSelf: 'flex-start', marginBottom: 12 },
   detailCatTxt: { fontSize: 12, fontWeight: '600' },
-  detailHighBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: 8, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(239,68,68,0.1)' },
+  detailHighBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: 8, paddingHorizontal: theme.screen.pad(6), paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(239,68,68,0.1)' },
   detailHighTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.error },
   detailTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.text, marginBottom: 8 },
   detailMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 16 },

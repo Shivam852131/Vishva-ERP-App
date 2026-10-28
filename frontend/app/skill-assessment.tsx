@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, Alert,
-  Dimensions, Modal, TextInput, ActivityIndicator,
+  Modal, TextInput, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
@@ -24,7 +24,7 @@ import Animated, {
   FadeIn, FadeInDown, SlideInRight,
 } from 'react-native-reanimated';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 const TABS = [
   { key: 'catalog', label: 'Catalog', icon: BookOpen },
@@ -349,7 +349,7 @@ function AnalyticsTab({ assessments, history }: { assessments: Assessment[]; his
 
       <Text style={styles.sectionTitle}>Performance by Category</Text>
       {categoryStats.length === 0 ? (
-        <Card style={{ alignItems: 'center', padding: 24 }}>
+        <Card style={{ alignItems: 'center', padding: theme.screen.pad(24) }}>
           <BarChart3 size={32} color={theme.colors.muted} />
           <Text style={{ color: theme.colors.muted, fontSize: 13, marginTop: 8 }}>No category data yet</Text>
         </Card>
@@ -379,7 +379,7 @@ function AnalyticsTab({ assessments, history }: { assessments: Assessment[]; his
 
       <Text style={styles.sectionTitle}>Recent Trend</Text>
       {recentHistory.length === 0 ? (
-        <Card style={{ alignItems: 'center', padding: 24 }}>
+        <Card style={{ alignItems: 'center', padding: theme.screen.pad(24) }}>
           <TrendingUp size={32} color={theme.colors.muted} />
           <Text style={{ color: theme.colors.muted, fontSize: 13, marginTop: 8 }}>Complete assessments to see trends</Text>
         </Card>
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
 
   // Hero
   hero: { paddingBottom: theme.spacing.lg },
-  heroContent: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.lg, gap: theme.spacing.lg },
+  heroContent: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: theme.spacing.lg },
   heroRing: { alignItems: 'center' },
   heroStats: { flex: 1 },
   heroStatus: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
@@ -671,22 +671,22 @@ const styles = StyleSheet.create({
   heroQuickValue: { fontSize: 16, fontWeight: '800', color: theme.colors.white },
   heroQuickLabel: { fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 2, fontWeight: '600' },
   heroQuickDivider: { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.2)' },
-  heroBanner: { fontSize: 11, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: theme.spacing.md, paddingHorizontal: theme.spacing.xl, lineHeight: 16 },
+  heroBanner: { fontSize: 11, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: theme.spacing.md, paddingHorizontal: theme.screen.pad(theme.spacing.xl), lineHeight: 16 },
 
   // Tabs
   tabBar: { flexDirection: 'row', backgroundColor: theme.colors.surfaceSecondary, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  tab: { flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 2, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tab: { flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: theme.screen.pad(2), borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: theme.colors.brandPrimary },
   tabLabel: { fontSize: 10, color: theme.colors.muted, fontWeight: '700', textAlign: 'center' },
 
-  content: { padding: theme.spacing.lg, paddingBottom: 100 },
+  content: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100 },
 
   // Stats
   statsGrid: { flexDirection: 'row', gap: 12 },
 
   // Search
   searchWrap: { marginBottom: theme.spacing.md },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.lg, paddingHorizontal: 12, height: 42 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.lg, paddingHorizontal: theme.screen.pad(12), height: 42 },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.onSurface, marginLeft: 8 },
 
   // Filters
@@ -701,17 +701,17 @@ const styles = StyleSheet.create({
   // Assessment Card
   assessmentCard: { flexDirection: 'row', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden', ...theme.shadow.sm },
   cardAccent: { width: 4 },
-  cardContent: { flex: 1, padding: theme.spacing.lg },
+  cardContent: { flex: 1, padding: theme.screen.pad(theme.spacing.lg) },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   cardIconWrap: { width: 36, height: 36, borderRadius: theme.radius.md, alignItems: 'center', justifyContent: 'center' },
   cardInfo: { flex: 1 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface },
   cardSub: { fontSize: 12, color: theme.colors.muted, marginTop: 2, lineHeight: 17 },
-  passedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
+  passedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
   passedText: { fontSize: 9, fontWeight: '800', color: theme.colors.green600, letterSpacing: 0.3 },
 
   cardMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  metaChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceTertiary, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
+  metaChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceTertiary, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
   metaChipText: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
 
   scoreSection: { marginTop: 12, gap: 6 },
@@ -722,7 +722,7 @@ const styles = StyleSheet.create({
 
   expandedContent: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.slate200 },
   detailGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  detailItem: { width: '47%', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surface, padding: 10, borderRadius: theme.radius.md },
+  detailItem: { width: '47%', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surface, padding: theme.screen.pad(10), borderRadius: theme.radius.md },
   detailLabel: { fontSize: 11, color: theme.colors.muted, flex: 1 },
   detailValue: { fontSize: 11, fontWeight: '700', color: theme.colors.onSurface },
 
@@ -730,11 +730,11 @@ const styles = StyleSheet.create({
   expandBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   expandText: { fontSize: 12, fontWeight: '600', color: theme.colors.brandPrimary },
   actionArea: { flexDirection: 'row', gap: 8 },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 7, borderRadius: theme.radius.pill },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: theme.screen.pad(12), paddingVertical: 7, borderRadius: theme.radius.pill },
   actionText: { fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
 
   // History
-  resultsSummary: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg, marginBottom: theme.spacing.md },
+  resultsSummary: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.lg), marginBottom: theme.spacing.md },
   resultsSummaryItem: { flex: 1, alignItems: 'center' },
   resultsSummaryValue: { fontSize: 22, fontWeight: '800', color: theme.colors.onSurface },
   resultsSummaryLabel: { fontSize: 11, color: theme.colors.muted, marginTop: 2, fontWeight: '600' },
@@ -742,17 +742,17 @@ const styles = StyleSheet.create({
 
   historyCard: { flexDirection: 'row', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, marginBottom: 10, overflow: 'hidden' },
   historyAccent: { width: 4 },
-  historyContent: { flex: 1, padding: theme.spacing.lg },
+  historyContent: { flex: 1, padding: theme.screen.pad(theme.spacing.lg) },
   historyHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   historyInfo: { flex: 1 },
   historyTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   historyMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   historyDate: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
-  resultBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radius.sm },
+  resultBadge: { paddingHorizontal: theme.screen.pad(10), paddingVertical: 5, borderRadius: theme.radius.sm },
   resultBadgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
 
   // Leaderboard
-  leaderCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg, marginBottom: 8 },
+  leaderCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.lg), marginBottom: 8 },
   leaderCardMe: { borderColor: theme.colors.brandPrimary, borderWidth: 1.5, backgroundColor: theme.colors.brandTertiary },
   rankBadge: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   rankText: { fontSize: 13, fontWeight: '800', color: theme.colors.onSurface },
@@ -781,5 +781,5 @@ const styles = StyleSheet.create({
   chartBarLabel: { fontSize: 9, color: theme.colors.muted, marginTop: 4, fontWeight: '600' },
   trendFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   trendFooterText: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
-  trendBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.sm },
+  trendBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.sm },
 });

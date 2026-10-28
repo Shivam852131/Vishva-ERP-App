@@ -154,7 +154,7 @@ export default function ResumeBuilder() {
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
             {!preview ? (
               <>
                 {sections.map(s => {
@@ -183,7 +183,7 @@ export default function ResumeBuilder() {
                       {isOpen && s.key === 'education' && (
                         <View style={styles.sectionBody}>
                           {resume.education.map((edu, i) => (
-                            <Card key={i} style={{ padding: 12, gap: 6, backgroundColor: theme.colors.surfaceTertiary }}>
+                            <Card key={i} style={{ padding: theme.screen.pad(12), gap: 6, backgroundColor: theme.colors.surfaceTertiary }}>
                               <TextInput style={styles.input} value={edu.degree} onChangeText={v => { const e = [...resume.education]; e[i].degree = v; setResume(p => ({ ...p, education: e })); }} placeholder="Degree" placeholderTextColor={theme.colors.muted} />
                               <TextInput style={styles.input} value={edu.school} onChangeText={v => { const e = [...resume.education]; e[i].school = v; setResume(p => ({ ...p, education: e })); }} placeholder="School/University" placeholderTextColor={theme.colors.muted} />
                               <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -217,7 +217,7 @@ export default function ResumeBuilder() {
                       {isOpen && s.key === 'experience' && (
                         <View style={styles.sectionBody}>
                           {resume.experience.map((exp, i) => (
-                            <Card key={i} style={{ padding: 12, gap: 6, backgroundColor: theme.colors.surfaceTertiary }}>
+                            <Card key={i} style={{ padding: theme.screen.pad(12), gap: 6, backgroundColor: theme.colors.surfaceTertiary }}>
                               <TextInput style={styles.input} value={exp.title} onChangeText={v => { const e = [...resume.experience]; e[i].title = v; setResume(p => ({ ...p, experience: e })); }} placeholder="Job Title" placeholderTextColor={theme.colors.muted} />
                               <TextInput style={styles.input} value={exp.company} onChangeText={v => { const e = [...resume.experience]; e[i].company = v; setResume(p => ({ ...p, experience: e })); }} placeholder="Company" placeholderTextColor={theme.colors.muted} />
                               <TextInput style={styles.input} value={exp.duration} onChangeText={v => { const e = [...resume.experience]; e[i].duration = v; setResume(p => ({ ...p, experience: e })); }} placeholder="Duration" placeholderTextColor={theme.colors.muted} />
@@ -233,7 +233,7 @@ export default function ResumeBuilder() {
                       {isOpen && s.key === 'projects' && (
                         <View style={styles.sectionBody}>
                           {resume.projects.map((proj, i) => (
-                            <Card key={i} style={{ padding: 12, gap: 6, backgroundColor: theme.colors.surfaceTertiary }}>
+                            <Card key={i} style={{ padding: theme.screen.pad(12), gap: 6, backgroundColor: theme.colors.surfaceTertiary }}>
                               <TextInput style={styles.input} value={proj.name} onChangeText={v => { const p = [...resume.projects]; p[i].name = v; setResume(pr => ({ ...pr, projects: p })); }} placeholder="Project Name" placeholderTextColor={theme.colors.muted} />
                               <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={proj.desc} onChangeText={v => { const p = [...resume.projects]; p[i].desc = v; setResume(pr => ({ ...pr, projects: p })); }} placeholder="Description" placeholderTextColor={theme.colors.muted} multiline />
                               <TextInput style={styles.input} value={proj.tech} onChangeText={v => { const p = [...resume.projects]; p[i].tech = v; setResume(pr => ({ ...pr, projects: p })); }} placeholder="Technologies" placeholderTextColor={theme.colors.muted} />
@@ -252,7 +252,7 @@ export default function ResumeBuilder() {
               </>
             ) : (
               <>
-                <Card style={{ padding: 20, gap: 12 }}>
+                <Card style={{ padding: theme.screen.pad(20), gap: 12 }}>
                   <View style={{ alignItems: 'center', paddingBottom: 12, borderBottomWidth: 2, borderBottomColor: theme.colors.brand }}>
                     <Text style={{ fontSize: 22, fontWeight: '800', color: theme.colors.text }}>{resume.name}</Text>
                     <Text style={{ fontSize: 12, color: theme.colors.muted }}>{resume.email} · {resume.phone}</Text>
@@ -335,10 +335,10 @@ export default function ResumeBuilder() {
 
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  sectionBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
-  input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.colors.brand + '40' },
-  skillTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.brandTertiary, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: theme.colors.brand + '20' },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: theme.screen.pad(16) },
+  sectionBody: { paddingHorizontal: theme.screen.pad(16), paddingBottom: 16, gap: 8 },
+  input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: theme.screen.pad(12), fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: theme.screen.pad(12), borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: theme.colors.brand + '40' },
+  skillTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.brandTertiary, borderRadius: 8, paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderWidth: 1, borderColor: theme.colors.brand + '20' },
   previewSection: { fontSize: 11, fontWeight: '800', color: theme.colors.brand, letterSpacing: 1 },
 });

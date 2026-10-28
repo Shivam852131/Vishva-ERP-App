@@ -75,7 +75,7 @@ export default function ReportCardAnalysis() {
                   badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
                   style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
                 />
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: theme.screen.pad(20) }}>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.text }}>No results published yet</Text>
                   <Text style={{ fontSize: 13, color: theme.colors.muted, marginTop: 8, textAlign: 'center' }}>Your results will appear here once published by your institution.</Text>
                 </View>
@@ -198,7 +198,7 @@ export default function ReportCardAnalysis() {
             ))}
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
             <View style={styles.statsRow}>
               <Card style={styles.statCard}>
                 <Award size={20} color={theme.colors.brand} />
@@ -219,7 +219,7 @@ export default function ReportCardAnalysis() {
 
             <SectionTitle>Subject Performance</SectionTitle>
             {current.subjects.map((sub: any, i: number) => (
-              <Card key={i} style={{ padding: 14, gap: 8 }}>
+              <Card key={i} style={{ padding: theme.screen.pad(14), gap: 8 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Text style={{ fontWeight: '700', color: theme.colors.text }}>{sub.name || sub.subject}</Text>
                   <View style={styles.gradeBadge}>
@@ -240,7 +240,7 @@ export default function ReportCardAnalysis() {
             ))}
 
             <SectionTitle>Semester Trend</SectionTitle>
-            <Card style={{ padding: 16, gap: 12 }}>
+            <Card style={{ padding: theme.screen.pad(16), gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
                 {semesters.map((s, i) => (
                   <View key={i} style={{ alignItems: 'center', gap: 6 }}>
@@ -256,7 +256,7 @@ export default function ReportCardAnalysis() {
 
             <SectionTitle>AI Insights</SectionTitle>
             {insights && insights.length > 0 ? insights.map((ins: any, i: number) => (
-              <Card key={i} style={{ padding: 14, gap: 6 }}>
+              <Card key={i} style={{ padding: theme.screen.pad(14), gap: 6 }}>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                   {ins.type === 'strength' ? <TrendingUp size={16} color={theme.colors.success} /> :
                    ins.type === 'improvement' ? <AlertTriangle size={16} color={theme.colors.warning} /> :
@@ -266,12 +266,12 @@ export default function ReportCardAnalysis() {
                 </View>
               </Card>
             )) : (
-              <Card style={{ padding: 16, gap: 8 }}>
+              <Card style={{ padding: theme.screen.pad(16), gap: 8 }}>
                 <Text style={{ color: theme.colors.muted, textAlign: 'center' }}>No insights available</Text>
               </Card>
             )}
 
-            <Card style={{ padding: 16, gap: 8, backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brand + '30' }}>
+            <Card style={{ padding: theme.screen.pad(16), gap: 8, backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brand + '30' }}>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <BookOpen size={16} color={theme.colors.brand} />
                 <Text style={{ fontWeight: '700', color: theme.colors.brand }}>Top Performer</Text>
@@ -281,7 +281,7 @@ export default function ReportCardAnalysis() {
               </Text>
             </Card>
 
-            <Card style={{ padding: 16, gap: 8, backgroundColor: theme.colors.amber100, borderColor: theme.colors.warningA30 }}>
+            <Card style={{ padding: theme.screen.pad(16), gap: 8, backgroundColor: theme.colors.amber100, borderColor: theme.colors.warningA30 }}>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <AlertTriangle size={16} color={theme.colors.warning} />
                 <Text style={{ fontWeight: '700', color: theme.colors.amber700 }}>Needs Focus</Text>
@@ -299,9 +299,9 @@ export default function ReportCardAnalysis() {
 
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  exportBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
+  exportBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
   exportTxt: { color: theme.colors.white, fontSize: 11, fontWeight: '800' },
-  semTabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  semTabs: { flexDirection: 'row', gap: 8, paddingHorizontal: theme.screen.pad(16), paddingVertical: 12 },
   semTab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   semTabActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   semTabText: { fontSize: 12, fontWeight: '700', color: theme.colors.muted },
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   statCard: { flex: 1, alignItems: 'center', paddingVertical: 14, gap: 4 },
   statValue: { fontSize: 20, fontWeight: '800', color: theme.colors.text },
   statLabel: { fontSize: 10, color: theme.colors.muted, fontWeight: '600' },
-  gradeBadge: { backgroundColor: theme.colors.brand, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  gradeBadge: { backgroundColor: theme.colors.brand, borderRadius: 8, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3 },
   progressBar: { height: 6, borderRadius: 3, backgroundColor: theme.colors.surfaceTertiary, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3 },
   trendBar: { width: 36, borderRadius: 6, overflow: 'hidden' },

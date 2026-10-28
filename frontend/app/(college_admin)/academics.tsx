@@ -233,7 +233,7 @@ export default function Academics() {
   return (
     <ErrorBoundary>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-        <View style={{ padding: theme.spacing.lg, paddingBottom: 0 }}>
+        <View style={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 0 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View>
               <Text style={styles.h1}>Academics</Text>
@@ -333,7 +333,7 @@ export default function Academics() {
               {q ? <Pressable onPress={() => setQ('')}><X color={theme.colors.muted} size={16} /></Pressable> : null}
             </View>
             <ScrollView
-              contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 120 }}
+              contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 120 }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
             >
               <AsyncView
@@ -375,7 +375,7 @@ export default function Academics() {
               horizontal
               showsHorizontalScrollIndicator={false}
               style={{ maxHeight: 52, marginTop: 10 }}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: theme.spacing.lg, alignItems: 'center' }}
+              contentContainerStyle={{ gap: 8, paddingHorizontal: theme.screen.pad(theme.spacing.lg), alignItems: 'center' }}
             >
               {DAYS.map(d => (
                 <ChipBtn
@@ -388,7 +388,7 @@ export default function Academics() {
               ))}
             </ScrollView>
             <ScrollView
-              contentContainerStyle={{ padding: theme.spacing.lg, gap: 8, paddingBottom: 120 }}
+              contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 8, paddingBottom: 120 }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
             >
               <AsyncView
@@ -429,7 +429,7 @@ export default function Academics() {
         ) : (
           /* Analytics Tab */
           <ScrollView
-            contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 120 }}
+            contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 120 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
           >
             <SectionTitle title="Course Analytics" />
@@ -667,23 +667,23 @@ const styles = StyleSheet.create({
   sub: { color: theme.colors.muted, marginTop: 3, fontSize: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
-  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
+  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(10), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
   statMiniVal: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   statMiniLabel: { fontSize: 10, color: theme.colors.muted, fontWeight: '600', marginTop: 2 },
-  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 4, marginTop: theme.spacing.md },
-  tabBtn: { flex: 1, flexDirection: 'column', gap: 3, paddingVertical: 8, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.pill },
+  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: theme.screen.pad(4), marginTop: theme.spacing.md },
+  tabBtn: { flex: 1, flexDirection: 'column', gap: 3, paddingVertical: 8, paddingHorizontal: theme.screen.pad(2), alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brand },
   tabTxt: { color: theme.colors.muted, fontWeight: '700', fontSize: 11, textAlign: 'center' },
   tabTxtActive: { color: theme.colors.white },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, margin: theme.spacing.lg, marginBottom: 0, height: 44 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: theme.screen.pad(12), margin: theme.spacing.lg, marginBottom: 0, height: 44 },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.onSurface },
-  courseCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
+  courseCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
   courseBar: { width: 5, height: 40, borderRadius: 3 },
   courseName: { color: theme.colors.onSurface, fontWeight: '700', fontSize: 14 },
   meta: { color: theme.colors.muted, fontSize: 11, marginTop: 2 },
-  slotBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  slotBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   slotBadgeTxt: { fontSize: 10, fontWeight: '700' },
-  slotRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
+  slotRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
   timeBox: { alignItems: 'center', width: 48, paddingVertical: 4, borderRadius: theme.radius.sm },
   timeTxt: { fontSize: 12, fontWeight: '800', color: theme.colors.brand },
   slotDel: { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: theme.colors.error, alignItems: 'center', justifyContent: 'center' },
@@ -692,13 +692,13 @@ const styles = StyleSheet.create({
   weekCount: { minWidth: 24, fontSize: 12, fontWeight: '700', color: theme.colors.onSurface, textAlign: 'right' },
   fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', shadowColor: theme.colors.black, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, maxHeight: '85%' },
+  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.screen.pad(theme.spacing.xl), maxHeight: '85%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 13, fontSize: 15, color: theme.colors.onSurface },
+  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(13), fontSize: 15, color: theme.colors.onSurface },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+  chip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 9, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
   chipActive: { backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brandPrimary },
   chipTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
   chipTxtActive: { color: theme.colors.brand },

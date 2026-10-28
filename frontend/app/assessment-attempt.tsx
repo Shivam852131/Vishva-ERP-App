@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, Alert, BackHandler,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
@@ -21,7 +20,7 @@ import Animated, {
   FadeIn, FadeInDown, SlideInRight,
 } from 'react-native-reanimated';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 function formatClock(totalSeconds: number) {
   const safe = Math.max(0, totalSeconds);
@@ -154,7 +153,7 @@ function ResultView({ result }: { result: AssessmentResult }) {
       </View>
 
       {shown.length === 0 ? (
-        <Card style={{ alignItems: 'center', gap: 8, padding: 24 }}>
+        <Card style={{ alignItems: 'center', gap: 8, padding: theme.screen.pad(24) }}>
           <View style={[styles.perfectIcon, { backgroundColor: theme.colors.green100 }]}>
             <CheckCircle2 size={28} color={theme.colors.success} />
           </View>
@@ -551,25 +550,25 @@ const styles = StyleSheet.create({
   timer: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     backgroundColor: theme.colors.brandTertiary,
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.pill,
+    paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: theme.radius.pill,
   },
   timerUrgent: { backgroundColor: theme.colors.error },
   timerText: { fontSize: 12, fontWeight: '800', color: theme.colors.brandPrimary },
 
   // Progress
-  progressContainer: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md, paddingBottom: theme.spacing.sm },
+  progressContainer: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: theme.spacing.md, paddingBottom: theme.spacing.sm },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   progressLabel: { fontSize: 11, color: theme.colors.muted, fontWeight: '700' },
   progressTrack: { height: 5, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: 5, backgroundColor: theme.colors.brandPrimary, borderRadius: 3 },
 
   // Question
-  questionContainer: { padding: theme.spacing.lg, gap: 12, paddingBottom: 100 },
+  questionContainer: { padding: theme.screen.pad(theme.spacing.lg), gap: 12, paddingBottom: 100 },
   questionMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   qNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   qNumberText: { fontSize: 12, fontWeight: '800', color: theme.colors.white },
   difficultyTag: { fontSize: 10, fontWeight: '800', color: theme.colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  answeredBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.green100, paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.sm, marginLeft: 'auto' },
+  answeredBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.green100, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.sm, marginLeft: 'auto' },
   answeredText: { fontSize: 10, fontWeight: '700', color: theme.colors.green600 },
   questionText: { fontSize: 16, fontWeight: '700', color: theme.colors.onSurface, lineHeight: 24 },
 
@@ -577,7 +576,7 @@ const styles = StyleSheet.create({
   optionsList: { gap: 10 },
   option: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-    padding: 14, borderRadius: theme.radius.md,
+    padding: theme.screen.pad(14), borderRadius: theme.radius.md,
     borderWidth: 1.5, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,
   },
   optionSelected: { borderColor: theme.colors.brandPrimary, backgroundColor: theme.colors.brandTertiary },
@@ -605,7 +604,7 @@ const styles = StyleSheet.create({
   // Footer
   footer: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    padding: theme.spacing.lg, paddingBottom: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.md,
     borderTopWidth: 1, borderTopColor: theme.colors.border,
     backgroundColor: theme.colors.surfaceSecondary,
   },
@@ -618,8 +617,8 @@ const styles = StyleSheet.create({
   earlySubmitText: { fontSize: 12, fontWeight: '700', color: theme.colors.muted },
 
   // Result
-  resultContainer: { padding: theme.spacing.lg, paddingBottom: 60, gap: 14 },
-  resultHero: { borderRadius: theme.radius.xl, padding: theme.spacing.xxl, alignItems: 'center', gap: 12 },
+  resultContainer: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 60, gap: 14 },
+  resultHero: { borderRadius: theme.radius.xl, padding: theme.screen.pad(theme.spacing.xxl), alignItems: 'center', gap: 12 },
   resultHeroStats: { alignItems: 'center' },
   resultHeroLabel: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   resultHeroMeta: { fontSize: 12, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
@@ -638,7 +637,7 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sectionLabel: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   skillName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
-  skillBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.sm },
+  skillBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.sm },
   skillLevel: { fontSize: 11, fontWeight: '800' },
 
   diffRow: { gap: 6 },
@@ -647,7 +646,7 @@ const styles = StyleSheet.create({
   diffValue: { fontSize: 11, color: theme.colors.muted, fontWeight: '700' },
 
   reviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  toggleBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radius.sm, backgroundColor: theme.colors.brandTertiary },
+  toggleBtn: { paddingHorizontal: theme.screen.pad(10), paddingVertical: 5, borderRadius: theme.radius.sm, backgroundColor: theme.colors.brandTertiary },
   toggleText: { fontSize: 11, fontWeight: '700', color: theme.colors.brandPrimary },
 
   perfectIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
@@ -658,7 +657,7 @@ const styles = StyleSheet.create({
   qStatusIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
 
   reviewOption: {
-    padding: 10, borderRadius: theme.radius.md,
+    padding: theme.screen.pad(10), borderRadius: theme.radius.md,
     borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,
   },
   reviewCorrect: { backgroundColor: theme.colors.emerald50, borderColor: theme.colors.emerald300 },

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Zap, Plus, X, Search, Award, BookOpen, ChevronRight,
@@ -101,7 +101,7 @@ export default function SkillAdmin() {
           contentContainerStyle={{ paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
-          <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: theme.spacing.lg }}>
             {/* The wrapper pads the screen by theme.spacing.lg while PageHeader
                 brings its own bar padding — bleed out so the bar lines up with
                 the panels below instead of doubling the inset. */}
@@ -130,12 +130,12 @@ export default function SkillAdmin() {
               style={{
                 marginHorizontal: -theme.spacing.lg,
                 marginTop: -theme.spacing.lg,
-                width: Dimensions.get('window').width,
+                width: theme.screen.width,
               }}
             />
 
             {showStudentPicker && (
-              <Card style={{ marginTop: 12, padding: 12 }}>
+              <Card style={{ marginTop: 12, padding: theme.screen.pad(12) }}>
                 <Text style={[styles.label, { marginTop: 0 }]}>Select Student</Text>
                 <View style={styles.searchBox}>
                   <Search size={16} color={theme.colors.muted} />
@@ -194,7 +194,7 @@ export default function SkillAdmin() {
 
           {/* Catalog Tab */}
           {tab === 'catalog' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <View style={styles.searchBox}>
                 <Search size={16} color={theme.colors.muted} />
                 <TextInput value={searchQ} onChangeText={setSearchQ} placeholder="Search skills..." placeholderTextColor={theme.colors.muted} style={styles.searchInput} />
@@ -227,7 +227,7 @@ export default function SkillAdmin() {
 
           {/* Skills Tab */}
           {tab === 'skills' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <SectionTitle title="Skill Entries" />
               <AsyncView
                 loading={profileLoading && skills.length === 0}
@@ -308,7 +308,7 @@ export default function SkillAdmin() {
 
           {/* Certifications Tab */}
           {tab === 'certifications' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <Pressable onPress={() => setCertModal(true)} style={styles.addBtn}>
                 <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Add Certification</Text>
@@ -334,7 +334,7 @@ export default function SkillAdmin() {
 
           {/* Projects Tab */}
           {tab === 'projects' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <Pressable onPress={() => setProjectModal(true)} style={styles.addBtn}>
                 <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Add Project</Text>
@@ -366,7 +366,7 @@ export default function SkillAdmin() {
 
           {/* Endorsements Tab */}
           {tab === 'endorsements' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <Pressable onPress={() => setEndorseModal(true)} style={styles.addBtn}>
                 <Award size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Endorse Skill</Text>
@@ -518,7 +518,7 @@ export default function SkillAdmin() {
 const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
-  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
+  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(10), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
   statMiniVal: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface },
   statMiniLabel: { fontSize: 9, color: theme.colors.muted, fontWeight: '600', marginTop: 2 },
   tabBar: { flexDirection: 'row', gap: 4, marginTop: theme.spacing.md },
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
     paddingVertical: 7,
-    paddingHorizontal: 1,
+    paddingHorizontal: theme.screen.pad(1),
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1,
@@ -538,18 +538,18 @@ const styles = StyleSheet.create({
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt: { fontSize: 9.5, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
   tabTxtActive: { color: theme.colors.white },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, height: 40, marginBottom: 12 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: theme.screen.pad(12), height: 40, marginBottom: 12 },
   searchInput: { flex: 1, fontSize: 13, color: theme.colors.onSurface },
   skillName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   skillCat: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
-  levelBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  levelBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   levelBadgeTxt: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },
   skillMetric: { alignItems: 'center' },
   skillMetricVal: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
   skillMetricLabel: { fontSize: 9, color: theme.colors.muted, marginTop: 2 },
   matchTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   matchCat: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
-  matchBadge: { backgroundColor: theme.colors.green100, paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill },
+  matchBadge: { backgroundColor: theme.colors.green100, paddingHorizontal: theme.screen.pad(10), paddingVertical: 4, borderRadius: theme.radius.pill },
   matchBadgeTxt: { fontSize: 14, fontWeight: '800', color: theme.colors.success },
   addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brandPrimary, paddingVertical: 12, borderRadius: 10, marginBottom: 12 },
   addBtnTxt: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
@@ -558,18 +558,18 @@ const styles = StyleSheet.create({
   certId: { fontSize: 11, color: theme.colors.brandPrimary, marginTop: 4 },
   projectTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   projectDesc: { fontSize: 12, color: theme.colors.muted, marginTop: 4, lineHeight: 18 },
-  skillTag: { backgroundColor: theme.colors.brandTertiary, paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  skillTag: { backgroundColor: theme.colors.brandTertiary, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   skillTagTxt: { fontSize: 10, fontWeight: '600', color: theme.colors.brand },
   endorseName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   endorseMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   endorseNote: { fontSize: 12, color: theme.colors.onSurfaceTertiary, marginTop: 8, fontStyle: 'italic' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, maxHeight: '88%' },
+  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.screen.pad(theme.spacing.xl), maxHeight: '88%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 12, fontSize: 14, color: theme.colors.onSurface },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(12), fontSize: 14, color: theme.colors.onSurface },
+  chip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
   chipActive: { backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brandPrimary },
   chipTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
   chipTxtActive: { color: theme.colors.brand },

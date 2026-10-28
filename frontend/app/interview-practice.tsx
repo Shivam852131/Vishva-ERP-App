@@ -104,7 +104,7 @@ export default function InterviewPractice() {
                 }
                 empty={!loading && !error && questions.length === 0}
                 emptyNode={
-                  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 32 }}>
+                  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: theme.screen.pad(32) }}>
                     <AlertTriangle size={40} color={theme.colors.muted} />
                     <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: '700', textAlign: 'center' }}>No questions available</Text>
                     <Text style={{ color: theme.colors.muted, fontSize: 13, textAlign: 'center' }}>Could not load questions for this interview type. Please try again later.</Text>
@@ -138,8 +138,8 @@ export default function InterviewPractice() {
               style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
             />
 
-            <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-              <Card style={{ padding: 20, gap: 12 }}>
+            <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
+              <Card style={{ padding: theme.screen.pad(20), gap: 12 }}>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                   <View style={styles.qBadge}><Text style={{ color: theme.colors.white, fontWeight: '800', fontSize: 12 }}>Q{currentQ + 1}</Text></View>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.text, flex: 1, lineHeight: 22 }}>{q.q}</Text>
@@ -161,7 +161,7 @@ export default function InterviewPractice() {
                 placeholder="Type your answer notes here..." placeholderTextColor={theme.colors.muted} multiline />
 
               <Pressable onPress={() => setShowAnswer(!showAnswer)}>
-                <Card style={{ padding: 16, gap: 8, backgroundColor: showAnswer ? theme.colors.brandTertiary : theme.colors.surfaceSecondary }}>
+                <Card style={{ padding: theme.screen.pad(16), gap: 8, backgroundColor: showAnswer ? theme.colors.brandTertiary : theme.colors.surfaceSecondary }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={{ fontWeight: '700', color: showAnswer ? theme.colors.brand : theme.colors.text }}>
                       {showAnswer ? 'Hide' : 'Show'} AI Sample Answer
@@ -186,7 +186,7 @@ export default function InterviewPractice() {
               {currentQ < questions.length - 1 ? (
                 <GradientButton label="Next Question" onPress={handleNext} />
               ) : (
-                <Card style={{ padding: 20, alignItems: 'center', gap: 8 }}>
+                <Card style={{ padding: theme.screen.pad(20), alignItems: 'center', gap: 8 }}>
                   <Award size={40} color={theme.colors.brand} />
                   <Text style={{ fontWeight: '800', fontSize: 18, color: theme.colors.text }}>Practice Complete!</Text>
                   <Text style={{ color: theme.colors.muted }}>You answered {completedQs.length + 1} questions</Text>
@@ -214,12 +214,12 @@ export default function InterviewPractice() {
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
             {INTERVIEW_TYPES.map((type) => {
               const Icon = type.icon;
               return (
                 <Pressable key={type.id} onPress={() => { setSelectedType(type.id); loadQuestions(type.id); }}>
-                  <Card style={{ padding: 16, gap: 10 }}>
+                  <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                       <View style={styles.typeIcon}>
                         <Icon size={24} color={theme.colors.brand} />
@@ -244,7 +244,7 @@ export default function InterviewPractice() {
             ].map((tip, i) => {
               const TipIcon = tip.icon;
               return (
-                <Card key={i} style={{ padding: 12, gap: 6 }}>
+                <Card key={i} style={{ padding: theme.screen.pad(12), gap: 6 }}>
                   <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                     <TipIcon size={16} color={theme.colors.brand} style={{ marginTop: 1 }} />
                     <Text style={{ fontSize: 13, color: theme.colors.text, flex: 1, lineHeight: 18 }}>{tip.text}</Text>
@@ -262,7 +262,7 @@ export default function InterviewPractice() {
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   typeIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  qBadge: { backgroundColor: theme.colors.brand, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  controlBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
-  input: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 14, fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
+  qBadge: { backgroundColor: theme.colors.brand, borderRadius: 8, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3 },
+  controlBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: 10, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  input: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(14), fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
 });

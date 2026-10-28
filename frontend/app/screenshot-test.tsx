@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
-  View, Text, StyleSheet, Pressable, ScrollView, Dimensions,
+  View, Text, StyleSheet, Pressable, ScrollView, 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CommonActions, useNavigation } from '@react-navigation/native';
@@ -8,7 +8,7 @@ import { Camera, CheckCircle2, Circle, Play, Square, AlertTriangle } from 'lucid
 import { theme } from '@/src/theme';
 import { PageHeader } from '@/src/ui';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 interface ScreenEntry {
   route: string;
@@ -318,9 +318,9 @@ export default function ScreenshotTestScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.darkInk },
-  startBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.success, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
+  startBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.success, paddingHorizontal: theme.screen.pad(16), paddingVertical: 10, borderRadius: 20 },
   startBtnTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
-  stopBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.error, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
+  stopBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.error, paddingHorizontal: theme.screen.pad(16), paddingVertical: 10, borderRadius: 20 },
   stopBtnTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
 
   progressBar: { height: 28, backgroundColor: 'rgba(255,255,255,0.06)', marginHorizontal: 16, borderRadius: 14, overflow: 'hidden', marginBottom: 8 },
@@ -328,11 +328,11 @@ const styles = StyleSheet.create({
   progressText: { color: theme.colors.white, fontSize: 11, fontWeight: '600', textAlign: 'center', lineHeight: 28 },
 
   list: { flex: 1 },
-  groupHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 16, borderLeftWidth: 3, marginTop: 8 },
+  groupHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, paddingHorizontal: theme.screen.pad(16), borderLeftWidth: 3, marginTop: 8 },
   groupLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   groupCount: { color: 'rgba(255,255,255,0.3)', fontSize: 11 },
 
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 16 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingHorizontal: theme.screen.pad(16) },
   rowActive: { backgroundColor: 'rgba(99,102,241,0.15)' },
   rowLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 13 },
@@ -341,6 +341,6 @@ const styles = StyleSheet.create({
   rowRoute: { color: 'rgba(255,255,255,0.3)', fontSize: 10, fontFamily: 'monospace' },
   rowRouteActive: { color: 'rgba(99,102,241,0.8)' },
 
-  footer: { padding: 12, alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  footer: { padding: theme.screen.pad(12), alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
   footerTxt: { color: 'rgba(255,255,255,0.4)', fontSize: 11 },
 });

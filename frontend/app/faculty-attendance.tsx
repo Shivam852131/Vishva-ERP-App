@@ -427,11 +427,11 @@ export default function FacultyAttendanceConsole() {
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.surface },
-  content: { padding: theme.spacing.lg, gap: theme.spacing.sm, paddingBottom: theme.spacing.xxl },
+  content: { padding: theme.screen.pad(theme.spacing.lg), gap: theme.spacing.sm, paddingBottom: theme.spacing.xxl },
 
   scopeBadge: {
     backgroundColor: theme.colors.brandTertiary,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 2,
     borderRadius: theme.radius.pill,
   },
@@ -451,7 +451,7 @@ const s = StyleSheet.create({
     gap: 8,
     backgroundColor: theme.colors.warning + '33',
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   warnBarTxt: { flex: 1, fontSize: 12, color: theme.colors.onWarning, fontWeight: '600' },
 
@@ -463,7 +463,7 @@ const s = StyleSheet.create({
     borderRadius: theme.radius.xl,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     marginBottom: theme.spacing.sm,
     ...theme.shadow.sm,
   },
@@ -480,7 +480,7 @@ const s = StyleSheet.create({
     borderRadius: theme.radius.xl,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: theme.spacing.sm,
   },
   chartRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 96 },
@@ -493,7 +493,7 @@ const s = StyleSheet.create({
   thresholdCard: {
     backgroundColor: theme.colors.brandTertiary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     gap: 4,
   },
   thresholdTitle: { fontSize: 12, fontWeight: '800', color: theme.colors.onBrandTertiary },
@@ -505,7 +505,7 @@ const s = StyleSheet.create({
     borderRadius: theme.radius.xl,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     gap: 10,
     ...theme.shadow.sm,
   },
@@ -518,7 +518,7 @@ const s = StyleSheet.create({
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
     backgroundColor: theme.colors.surfaceTertiary,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 4,
     borderRadius: theme.radius.sm,
   },
@@ -534,7 +534,7 @@ const s = StyleSheet.create({
   },
   avatarTxt: { fontSize: 13, fontWeight: '800', color: theme.colors.onBrandTertiary },
 
-  pctBadge: { backgroundColor: theme.colors.error + '33', paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
+  pctBadge: { backgroundColor: theme.colors.error + '33', paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
   pctBadgeTxt: { fontSize: 13, fontWeight: '900', color: theme.colors.error },
 
   recoverRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -545,7 +545,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: theme.colors.error + '33',
-    paddingHorizontal: 7,
+    paddingHorizontal: theme.screen.pad(7),
     paddingVertical: 3,
     borderRadius: theme.radius.pill,
   },

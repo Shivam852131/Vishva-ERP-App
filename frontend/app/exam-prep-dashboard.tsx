@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   tabLabelActive: { color: theme.colors.brand, fontWeight: '700' },
 
   scroll: { flex: 1 },
-  scrollContent: { padding: 16, paddingBottom: 32 },
+  scrollContent: { padding: theme.screen.pad(16), paddingBottom: 32 },
 
   sectionHeader: { flexDirection: 'row', alignItems: 'center', marginTop: 20, marginBottom: 8 },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.text, marginTop: 20, marginBottom: 10 },
@@ -468,14 +468,14 @@ const styles = StyleSheet.create({
   masteryPct: { width: 36, fontSize: 12, fontWeight: '700', textAlign: 'right' },
 
   quickActions: { flexDirection: 'row', gap: 12, marginBottom: 4 },
-  quickBtn: { flex: 1, padding: 14, borderRadius: 12, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: 'transparent' },
+  quickBtn: { flex: 1, padding: theme.screen.pad(14), borderRadius: 12, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: 'transparent' },
   quickBtnLabel: { fontSize: 13, fontWeight: '700' },
   quickBtnSub: { fontSize: 10, color: theme.colors.textSecondary, textAlign: 'center' },
 
   quizGrid: { gap: 12 },
-  quizCard: { backgroundColor: theme.colors.surface, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: theme.colors.border },
+  quizCard: { backgroundColor: theme.colors.surface, borderRadius: 14, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border },
   quizHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  quizBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+  quizBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 2, borderRadius: 8 },
   quizBadgeText: { fontSize: 10, fontWeight: '700' },
   quizDifficulty: { fontSize: 11, color: theme.colors.textSecondary, fontWeight: '500', textTransform: 'capitalize' },
   quizTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.text, marginBottom: 4 },
@@ -487,17 +487,17 @@ const styles = StyleSheet.create({
   startBtn: { backgroundColor: theme.colors.brand, borderRadius: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   startBtnText: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
 
-  attemptRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: theme.colors.border },
+  attemptRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 10, padding: theme.screen.pad(12), marginBottom: 8, borderWidth: 1, borderColor: theme.colors.border },
   attemptLeft: { flex: 1, marginRight: 12 },
   attemptTitle: { fontSize: 13, fontWeight: '600', color: theme.colors.text },
   attemptDate: { fontSize: 11, color: theme.colors.textSecondary, marginTop: 2 },
   attemptRight: { alignItems: 'flex-end', gap: 4 },
   attemptScore: { fontSize: 16, fontWeight: '800' },
-  attemptBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  attemptBadge: { paddingHorizontal: theme.screen.pad(6), paddingVertical: 2, borderRadius: 6 },
   attemptBadgeText: { fontSize: 10, fontWeight: '700' },
 
-  recCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: theme.colors.border },
-  recPriority: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, marginBottom: 6 },
+  recCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: theme.screen.pad(14), marginBottom: 10, borderWidth: 1, borderColor: theme.colors.border },
+  recPriority: { alignSelf: 'flex-start', paddingHorizontal: theme.screen.pad(8), paddingVertical: 2, borderRadius: 8, marginBottom: 6 },
   recPriorityText: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
   recTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.text, marginBottom: 4 },
   recBody: { fontSize: 12, color: theme.colors.textSecondary, lineHeight: 18 },
@@ -505,6 +505,6 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', paddingVertical: 40, gap: 12 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text },
   emptyBody: { fontSize: 13, color: theme.colors.textSecondary, textAlign: 'center', maxWidth: 280, lineHeight: 18 },
-  emptyBtn: { backgroundColor: theme.colors.brand, borderRadius: 10, paddingHorizontal: 24, paddingVertical: 10 },
+  emptyBtn: { backgroundColor: theme.colors.brand, borderRadius: 10, paddingHorizontal: theme.screen.pad(24), paddingVertical: 10 },
   emptyBtnText: { color: theme.colors.white, fontWeight: '700' },
 });

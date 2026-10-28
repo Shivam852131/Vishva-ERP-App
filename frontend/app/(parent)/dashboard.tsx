@@ -234,7 +234,7 @@ export default function ParentDashboard() {
             <>
               <SectionTitle title="Recent Results" />
               <View
-                style={{ paddingHorizontal: theme.spacing.lg, gap: 8 }}
+                style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8 }}
               >
                 {(data?.results || []).slice(0, 4).map((r: ExamResult) => (
                   <Card key={r.id}>
@@ -269,7 +269,7 @@ export default function ParentDashboard() {
             <>
               <SectionTitle title="Pending Fees" />
               <View
-                style={{ paddingHorizontal: theme.spacing.lg, gap: 8 }}
+                style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8 }}
               >
                 {pendingFees.slice(0, 3).map((f: Fee) => (
                   <Card key={f.id}>
@@ -306,7 +306,7 @@ export default function ParentDashboard() {
             style={{
               flexDirection: 'row',
               gap: 10,
-              paddingHorizontal: theme.spacing.lg,
+              paddingHorizontal: theme.screen.pad(theme.spacing.lg),
             }}
           >
             <Pressable
@@ -383,7 +383,7 @@ export default function ParentDashboard() {
           </View>
 
           <SectionTitle title="Communication" />
-          <View style={{ paddingHorizontal: theme.spacing.lg, gap: 8 }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8 }}>
             {[
               { icon: Bell, label: 'Notifications', route: '/notifications', color: theme.colors.brand, bg: theme.colors.brandTertiary },
               { icon: Bell, label: 'Push Alerts', route: '/push-notifications', color: theme.colors.emerald600, bg: theme.colors.emerald50 },
@@ -393,7 +393,7 @@ export default function ParentDashboard() {
               const Icon = item.icon;
               return (
                 <Pressable key={i} onPress={() => router.push(item.route as any)}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border }}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border }}>
                   <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: item.bg, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon size={18} color={item.color} />
                   </View>
@@ -408,7 +408,7 @@ export default function ParentDashboard() {
           {(data?.results || []).length === 0 &&
             pendingFees.length === 0 &&
             child && (
-              <View style={{ paddingHorizontal: theme.spacing.lg }}>
+              <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg) }}>
                 <EmptyState
                   title="All caught up!"
                   sub="No pending results or fees for your child right now."
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
   },
   welcomeTxt: { fontSize: 14, color: theme.colors.muted, fontWeight: '500' },
   nameTxt: {
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   childCard: {
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     marginHorizontal: theme.spacing.lg,
     borderRadius: theme.radius.lg,
     ...theme.shadow.lg,
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.lg,
     backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   childStat: { flex: 1, alignItems: 'center', gap: 4 },
   childStatVal: { color: theme.colors.white, fontSize: 20, fontWeight: '800' },
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239,68,68,0.2)',
     borderRadius: theme.radius.sm,
     paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     marginTop: 10,
     alignItems: 'center',
   },
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   statRow: {
     flexDirection: 'row',
     gap: 12,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     marginTop: theme.spacing.lg,
   },
   resultName: {
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
   qa: {
     flex: 1,
     backgroundColor: theme.colors.surfaceSecondary,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,

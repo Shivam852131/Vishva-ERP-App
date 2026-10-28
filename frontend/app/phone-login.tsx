@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TextInput, Pressable, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView,
-  Animated, Dimensions, StatusBar, useWindowDimensions,
+  Animated, StatusBar, useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { AppImage as Image } from '@/src/components/AppImage';
@@ -18,7 +18,7 @@ import { api } from '@/src/api';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { AnimatedViLogo } from '@/src/components/AnimatedViLogo';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 type Step = 'phone' | 'otp' | 'role' | 'success';
 
@@ -404,14 +404,14 @@ export default function PhoneOTPLogin() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   hero: { height: 280, overflow: 'hidden', justifyContent: 'flex-end' },
-  heroContent: { paddingHorizontal: 24, paddingBottom: 20, alignItems: 'center' },
+  heroContent: { paddingHorizontal: theme.screen.pad(24), paddingBottom: 20, alignItems: 'center' },
   logoContainer: { marginBottom: 16 },
   brandName: { color: theme.colors.white, fontSize: 28, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
   brandSub: { color: 'rgba(255,255,255,0.7)', fontSize: 13, textAlign: 'center', marginTop: 4 },
 
-  cardSection: { flex: 1, marginTop: -20, paddingHorizontal: 20 },
+  cardSection: { flex: 1, marginTop: -20, paddingHorizontal: theme.screen.pad(20) },
   card: {
-    backgroundColor: theme.colors.slate800, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 24,
+    backgroundColor: theme.colors.slate800, borderRadius: 24, paddingHorizontal: theme.screen.pad(16), paddingVertical: 24,
     borderWidth: 1, borderColor: theme.colors.slate700,
   },
 
@@ -436,10 +436,10 @@ const styles = StyleSheet.create({
   fieldGroup: { marginBottom: 16 },
   fieldLabel: { color: theme.colors.slate400, fontSize: 12, fontWeight: '700', letterSpacing: 0.5, marginBottom: 8 },
   phoneInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceInverse, borderRadius: 14, borderWidth: 1.5, borderColor: theme.colors.slate700, overflow: 'hidden' },
-  countryCode: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 14, backgroundColor: theme.colors.slate800, borderRightWidth: 1, borderRightColor: theme.colors.slate700 },
+  countryCode: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(12), paddingVertical: 14, backgroundColor: theme.colors.slate800, borderRightWidth: 1, borderRightColor: theme.colors.slate700 },
   countryFlag: { fontSize: 16 },
   countryCodeText: { color: theme.colors.white, fontSize: 14, fontWeight: '700' },
-  phoneInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 14, color: theme.colors.white, fontSize: 16, fontWeight: '600', letterSpacing: 2 },
+  phoneInput: { flex: 1, paddingHorizontal: theme.screen.pad(14), paddingVertical: 14, color: theme.colors.white, fontSize: 16, fontWeight: '600', letterSpacing: 2 },
   phoneHint: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
   phoneHintText: { color: theme.colors.warning, fontSize: 11, fontWeight: '500' },
 
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
   changePhoneText: { color: theme.colors.brand, fontSize: 13, fontWeight: '600' },
 
   // Error
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.errorA15, borderRadius: 10, padding: 10, marginBottom: 12, borderWidth: 1, borderColor: theme.colors.errorA30 },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.errorA15, borderRadius: 10, padding: theme.screen.pad(10), marginBottom: 12, borderWidth: 1, borderColor: theme.colors.errorA30 },
   errorText: { color: theme.colors.error, fontSize: 12, fontWeight: '600', flex: 1 },
 
   // Submit Button
@@ -479,11 +479,11 @@ const styles = StyleSheet.create({
   loadingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.white },
 
   // Security
-  securityNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: theme.colors.successA10, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: theme.colors.successA20 },
+  securityNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: theme.colors.successA10, borderRadius: 10, padding: theme.screen.pad(10), borderWidth: 1, borderColor: theme.colors.successA20 },
   securityText: { color: theme.colors.slate400, fontSize: 11, flex: 1, lineHeight: 16 },
 
   // Success
-  successContent: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
+  successContent: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: theme.screen.pad(24) },
   successCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: theme.colors.success, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   successTitle: { color: theme.colors.white, fontSize: 28, fontWeight: '900', marginBottom: 8 },
   successSub: { color: 'rgba(255,255,255,0.7)', fontSize: 14 },

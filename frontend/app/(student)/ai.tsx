@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable,
-  Platform, Animated, Dimensions,
+  Platform, Animated, 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react-native';
 import { router } from '@/src/navigation/router';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 const AI_TOOLS = [
   { key: 'career-dashboard', title: 'Career Dashboard', icon: Target, color: theme.colors.brand, desc: 'Your placement readiness score', route: '/career-dashboard' as const, tag: 'New' },
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     paddingTop: 12,
     paddingBottom: 8,
   },
@@ -407,14 +407,14 @@ const styles = StyleSheet.create({
 
   // Top Segmented Bar
   segmentContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     paddingVertical: 10,
   },
   segmentTrack: {
     flexDirection: 'row',
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: 14,
-    padding: 4,
+    padding: theme.screen.pad(4),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadow.sm,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
 
   // Home Scroll
   homeScroll: {
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     paddingTop: 6,
     paddingBottom: 24,
   },
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: 16,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     paddingVertical: 12,
     marginBottom: 16,
     borderWidth: 1,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: 14,
     paddingVertical: 12,
-    paddingHorizontal: 6,
+    paddingHorizontal: theme.screen.pad(6),
     alignItems: 'center',
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: 14,
     paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     borderWidth: 1,
     borderColor: theme.colors.border,
     minWidth: 180,
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: 14,
-    padding: 12,
+    padding: theme.screen.pad(12),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadow.sm,
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: 12,
-    padding: 12,
+    padding: theme.screen.pad(12),
     marginBottom: 8,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: theme.colors.amber50,
     borderRadius: 16,
-    padding: 14,
+    padding: theme.screen.pad(14),
     borderWidth: 1,
     borderColor: theme.colors.amber200,
     ...theme.shadow.sm,
@@ -704,7 +704,7 @@ const styles = StyleSheet.create({
 
   // Tools Tab
   toolsScroll: {
-    paddingHorizontal: 20,
+    paddingHorizontal: theme.screen.pad(20),
     paddingTop: 10,
     paddingBottom: 28,
   },
@@ -728,7 +728,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: 14,
-    padding: 14,
+    padding: theme.screen.pad(14),
     marginBottom: 10,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
   },
   toolTag: {
     borderRadius: 6,
-    paddingHorizontal: 6,
+    paddingHorizontal: theme.screen.pad(6),
     paddingVertical: 2,
   },
   tagPopular: {
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: theme.colors.emerald50,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 4,
     borderRadius: 12,
   },

@@ -77,7 +77,7 @@ export default function ComplaintManagement() {
             badge={<View style={styles.heroIcon}><AlertTriangle size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           >
-            <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
+            <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 18 }}>
               <View style={styles.heroStats}>
                 <View style={styles.heroStat}><Text style={styles.heroStatVal}>{stats.total}</Text><Text style={styles.heroStatLabel}>Total</Text></View>
                 <View style={styles.heroStatDivider} />
@@ -100,7 +100,7 @@ export default function ComplaintManagement() {
             </View>
           )}
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 12 }}>
             {activeTab === 'list' && (
               <>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -118,7 +118,7 @@ export default function ComplaintManagement() {
                   onRetry={refresh}
                   empty={!loading && !error && filteredComplaints.length === 0}
                   emptyNode={
-                    <Card style={{ padding: 40, alignItems: 'center' }}>
+                    <Card style={{ padding: theme.screen.pad(40), alignItems: 'center' }}>
                       <AlertTriangle size={32} color={theme.colors.muted} />
                       <Text style={{ fontSize: 14, color: theme.colors.muted, marginTop: 12 }}>No complaints filed yet</Text>
                     </Card>
@@ -129,7 +129,7 @@ export default function ComplaintManagement() {
                     const Icon = cat?.icon || AlertTriangle;
                     return (
                       <Pressable key={c.id} onPress={() => { setSelectedComplaint(c.id); setActiveTab('detail'); }}>
-                        <Card style={{ padding: 14, gap: 8 }}>
+                        <Card style={{ padding: theme.screen.pad(14), gap: 8 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                             <View style={[styles.catIcon, { backgroundColor: (cat?.color || theme.colors.slate500) + '15' }]}>
                               <Icon size={18} color={cat?.color || theme.colors.muted} />
@@ -182,7 +182,7 @@ export default function ComplaintManagement() {
                   ))}
                 </View>
 
-                <Card style={{ padding: 16, gap: 10 }}>
+                <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                   <TextInput style={styles.input} value={newComplaint.title} onChangeText={v => setNewComplaint(p => ({ ...p, title: v }))}
                     placeholder="Complaint Title" placeholderTextColor={theme.colors.muted} />
                   <TextInput style={[styles.input, { height: 100, textAlignVertical: 'top' }]} value={newComplaint.description} onChangeText={v => setNewComplaint(p => ({ ...p, description: v }))}
@@ -194,7 +194,7 @@ export default function ComplaintManagement() {
 
             {activeTab === 'detail' && detail && (
               <>
-                <Card style={{ padding: 16, gap: 10 }}>
+                <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                   <Text style={{ fontWeight: '800', fontSize: 16, color: theme.colors.text }}>{detail.title}</Text>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Text style={{ fontSize: 12, color: theme.colors.muted }}>{detail.ticketId}</Text>
@@ -211,7 +211,7 @@ export default function ComplaintManagement() {
                       <View style={[styles.timelineDot, u.type === 'success' ? { backgroundColor: theme.colors.success } : u.type === 'warning' ? { backgroundColor: theme.colors.warning } : { backgroundColor: theme.colors.brand }]} />
                       {i < (detail.updates || []).length - 1 && <View style={styles.timelineLine} />}
                     </View>
-                    <Card style={{ flex: 1, padding: 12, gap: 4 }}>
+                    <Card style={{ flex: 1, padding: theme.screen.pad(12), gap: 4 }}>
                       <Text style={{ fontSize: 11, color: theme.colors.muted }}>{u.time}</Text>
                       <Text style={{ fontSize: 13, color: theme.colors.text }}>{u.text}</Text>
                     </Card>
@@ -228,25 +228,25 @@ export default function ComplaintManagement() {
 
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
+  heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: theme.screen.pad(12) },
   heroStat: { alignItems: 'center' },
   heroStatVal: { color: theme.colors.white, fontSize: 18, fontWeight: '800' },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 10, marginTop: 2 },
   heroStatDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.2)' },
-  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 3, marginHorizontal: 16, marginVertical: 12 },
+  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: theme.screen.pad(3), marginHorizontal: 16, marginVertical: 12 },
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brand },
   tabTxt: { color: theme.colors.muted, fontWeight: '700', fontSize: 12 },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  filterChip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 7, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   filterActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   filterText: { fontSize: 12, fontWeight: '600', color: theme.colors.muted, textTransform: 'capitalize' },
   catIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  catCard: { width: '30%', alignItems: 'center', gap: 4, padding: 12, borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: theme.colors.surfaceTertiary },
+  catCard: { width: '30%', alignItems: 'center', gap: 4, padding: theme.screen.pad(12), borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  statusBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: 8, backgroundColor: theme.colors.surfaceTertiary },
   statusResolved: { backgroundColor: theme.colors.successA15 },
   statusProgress: { backgroundColor: theme.colors.infoA15 },
   statusPending: { backgroundColor: theme.colors.warningA15 },
-  priorityBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: theme.colors.surfaceTertiary },
+  priorityBadge: { paddingHorizontal: theme.screen.pad(6), paddingVertical: 2, borderRadius: 6, backgroundColor: theme.colors.surfaceTertiary },
   priHigh: { backgroundColor: theme.colors.errorA15 },
   priMed: { backgroundColor: theme.colors.warningA15 },
   priLow: { backgroundColor: theme.colors.successA15 },
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   priBtnHigh: { backgroundColor: theme.colors.error, borderColor: theme.colors.error },
   priBtnMed: { backgroundColor: theme.colors.warning, borderColor: theme.colors.warning },
   priBtnLow: { backgroundColor: theme.colors.success, borderColor: theme.colors.success },
-  input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
+  input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: theme.screen.pad(12), fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
   timelineDot: { width: 10, height: 10, borderRadius: 5, marginTop: 4 },
   timelineLine: { width: 2, flex: 1, backgroundColor: theme.colors.border, marginTop: 4 },
 });

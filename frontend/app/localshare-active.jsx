@@ -266,14 +266,14 @@ export default function LocalShareActive() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
   content: { flex: 1, backgroundColor: theme.colors.surface },
-  contentContainer: { padding: theme.spacing.lg, paddingBottom: 100 },
+  contentContainer: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100 },
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     marginVertical: theme.spacing.lg,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   transferCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: theme.spacing.sm,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: theme.spacing.sm,
   },
   studentAvatar: {
@@ -322,5 +322,5 @@ const styles = StyleSheet.create({
   studentInfo: { flex: 1 },
   studentName: { fontSize: theme.font.size.base, color: theme.colors.onSurface },
   studentStats: { fontSize: theme.font.size.xs, color: theme.colors.muted, marginTop: 2 },
-  footer: { padding: theme.spacing.lg, backgroundColor: theme.colors.surface, flexDirection: 'row', gap: theme.spacing.md },
+  footer: { padding: theme.screen.pad(theme.spacing.lg), backgroundColor: theme.colors.surface, flexDirection: 'row', gap: theme.spacing.md },
 });

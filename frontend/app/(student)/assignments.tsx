@@ -87,7 +87,7 @@ export default function Assignments() {
         </View>
 
         <Animated.ScrollView
-          contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 10 }}
+          contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 10 }}
           style={{ opacity: fadeAnim }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />
@@ -235,19 +235,19 @@ export default function Assignments() {
 }
 
 const styles = StyleSheet.create({
-  header: { padding: theme.spacing.xl, paddingTop: theme.spacing.md },
+  header: { padding: theme.screen.pad(theme.spacing.xl), paddingTop: theme.spacing.md },
   title: { color: theme.colors.white, fontSize: 24, fontWeight: '800' },
   sub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 4 },
   filterRow: {
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     paddingVertical: theme.spacing.md,
     backgroundColor: theme.colors.surface,
   },
   card: {
     backgroundColor: theme.colors.surfaceSecondary,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary,
     borderTopLeftRadius: theme.radius.lg,
     borderTopRightRadius: theme.radius.lg,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     minHeight: 400,
     paddingBottom: 40,
   },
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    padding: 12,
+    padding: theme.screen.pad(12),
     minHeight: 120,
     textAlignVertical: 'top',
     color: theme.colors.onSurface,

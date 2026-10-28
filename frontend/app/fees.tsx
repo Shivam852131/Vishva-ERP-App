@@ -303,12 +303,12 @@ export default function Fees() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.surface },
-  scroll: { padding: theme.spacing.lg, gap: 0, paddingBottom: 100 },
+  scroll: { padding: theme.screen.pad(theme.spacing.lg), gap: 0, paddingBottom: 100 },
 
-  loadingWrap: { padding: theme.spacing.lg },
+  loadingWrap: { padding: theme.screen.pad(theme.spacing.lg) },
 
   summaryCard: {
-    padding: theme.spacing.xl, borderRadius: theme.radius.lg, ...theme.shadow.lg,
+    padding: theme.screen.pad(theme.spacing.xl), borderRadius: theme.radius.lg, ...theme.shadow.lg,
   },
   summaryLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '600' },
   summaryAmt: { color: theme.colors.white, fontSize: 36, fontWeight: '800', marginTop: 4 },
@@ -316,14 +316,14 @@ const styles = StyleSheet.create({
   securePill: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: theme.radius.pill,
-    paddingHorizontal: 10, paddingVertical: 5, marginTop: 14,
+    paddingHorizontal: theme.screen.pad(10), paddingVertical: 5, marginTop: 14,
   },
   securePillText: { color: theme.colors.emerald100, fontSize: 11, fontWeight: '800' },
 
   miniRow: { flexDirection: 'row', gap: 10, marginTop: theme.spacing.md },
   miniCard: {
     flex: 1, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md,
-    padding: theme.spacing.md, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm,
+    padding: theme.screen.pad(theme.spacing.md), borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm,
   },
   miniIconWrap: {
     width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center',
@@ -343,13 +343,13 @@ const styles = StyleSheet.create({
 
   paidPill: {
     flexDirection: 'row', gap: 4, alignItems: 'center',
-    backgroundColor: theme.colors.green100, paddingHorizontal: 10, paddingVertical: 4,
+    backgroundColor: theme.colors.green100, paddingHorizontal: theme.screen.pad(10), paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
   paidTxt: { color: theme.colors.success, fontSize: 11, fontWeight: '700' },
   duePill: {
     flexDirection: 'row', gap: 4, alignItems: 'center',
-    backgroundColor: theme.colors.amber100, paddingHorizontal: 10, paddingVertical: 4,
+    backgroundColor: theme.colors.amber100, paddingHorizontal: theme.screen.pad(10), paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
   dueTxt: { color: theme.colors.warning, fontSize: 11, fontWeight: '700' },
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   sheet: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderTopLeftRadius: theme.radius.lg, borderTopRightRadius: theme.radius.lg,
-    padding: theme.spacing.xl, paddingBottom: 40,
+    padding: theme.screen.pad(theme.spacing.xl), paddingBottom: 40,
   },
   sheetHead: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   secureBox: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
     backgroundColor: theme.colors.emerald50, borderRadius: theme.radius.md,
-    padding: theme.spacing.md, marginBottom: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md), marginBottom: theme.spacing.md,
   },
   secureBoxText: { flex: 1, color: theme.colors.brand, fontSize: 12, lineHeight: 17, fontWeight: '700' },
   paymentError: { color: theme.colors.error, fontSize: 12, fontWeight: '700', marginBottom: theme.spacing.md },

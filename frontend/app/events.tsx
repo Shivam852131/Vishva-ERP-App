@@ -24,7 +24,7 @@ export default function Events() {
         />
 
         <ScrollView
-          contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 100 }}
+          contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
         >
           <AsyncView

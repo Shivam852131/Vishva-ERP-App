@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator, Modal, TextInput, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   BookOpen, Plus, X, Search, Clock, BarChart3,
@@ -98,7 +98,7 @@ export default function AssessmentsAdmin() {
           contentContainerStyle={{ paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
-          <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
+          <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: theme.spacing.lg }}>
             {/* The wrapper pads the screen by theme.spacing.lg while PageHeader
                 brings its own bar padding — bleed out so the bar lines up with
                 the stat row below instead of doubling the inset. */}
@@ -115,7 +115,7 @@ export default function AssessmentsAdmin() {
               style={{
                 marginHorizontal: -theme.spacing.lg,
                 marginTop: -theme.spacing.lg,
-                width: Dimensions.get('window').width,
+                width: theme.screen.width,
               }}
             />
 
@@ -157,7 +157,7 @@ export default function AssessmentsAdmin() {
 
           {/* Catalog Tab */}
           {tab === 'catalog' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <View style={styles.searchBox}>
                 <Search size={16} color={theme.colors.muted} />
                 <TextInput value={searchQ} onChangeText={setSearchQ} placeholder="Search assessments..." placeholderTextColor={theme.colors.muted} style={styles.searchInput} />
@@ -217,7 +217,7 @@ export default function AssessmentsAdmin() {
 
           {/* Results Tab */}
           {tab === 'results' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <SectionTitle title="Recent Results" />
               <AsyncView
                 loading={historyLoading && history.length === 0}
@@ -247,7 +247,7 @@ export default function AssessmentsAdmin() {
 
           {/* Leaderboard Tab */}
           {tab === 'leaderboard' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <SectionTitle title="Top Performers" />
               <AsyncView
                 loading={leaderboardLoading && leaderboard.length === 0}
@@ -280,7 +280,7 @@ export default function AssessmentsAdmin() {
 
           {/* Analytics Tab */}
           {tab === 'analytics' && (
-            <View style={{ padding: theme.spacing.lg }}>
+            <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
               <SectionTitle title="Performance Overview" />
               <Card style={{ marginBottom: 12, alignItems: 'center' }}>
                 <ProgressRing percentage={stats.avgScore} size={90} label="Average Score" />
@@ -431,7 +431,7 @@ export default function AssessmentsAdmin() {
 const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   statsRow: { flexDirection: 'row', gap: 8, marginTop: theme.spacing.md },
-  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
+  statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.screen.pad(10), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
   statMiniVal: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface },
   statMiniLabel: { fontSize: 9, color: theme.colors.muted, fontWeight: '600', marginTop: 2 },
   tabBar: { flexDirection: 'row', gap: 6, marginTop: theme.spacing.md },
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
     paddingVertical: 8,
-    paddingHorizontal: 2,
+    paddingHorizontal: theme.screen.pad(2),
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1,
@@ -451,11 +451,11 @@ const styles = StyleSheet.create({
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
   tabTxtActive: { color: theme.colors.white },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, height: 40, marginBottom: 12 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: theme.screen.pad(12), height: 40, marginBottom: 12 },
   searchInput: { flex: 1, fontSize: 13, color: theme.colors.onSurface },
   assessTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   assessMeta: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
-  diffBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
+  diffBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill },
   diffBadgeTxt: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },
   metaTag: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   metaTagTxt: { fontSize: 10, color: theme.colors.muted },
@@ -482,12 +482,12 @@ const styles = StyleSheet.create({
   diffCount: { minWidth: 30, fontSize: 13, fontWeight: '800', textAlign: 'right' },
   fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', elevation: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, maxHeight: '88%' },
+  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.screen.pad(theme.spacing.xl), maxHeight: '88%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 12, fontSize: 14, color: theme.colors.onSurface },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(12), fontSize: 14, color: theme.colors.onSurface },
+  chip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
   chipActive: { backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brandPrimary },
   chipTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
   chipTxtActive: { color: theme.colors.brand },

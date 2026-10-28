@@ -173,7 +173,7 @@ export default function FacultyDashboard() {
                     onPress={() => router.push('/start-session')}
                     style={{
                       backgroundColor: theme.colors.brandPrimary,
-                      paddingHorizontal: 16,
+                      paddingHorizontal: theme.screen.pad(16),
                       paddingVertical: 10,
                       borderRadius: theme.radius.pill,
                       flexDirection: 'row',
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 40 },
   hero: { height: 280, overflow: 'hidden' },
   heroContent: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     paddingBottom: theme.spacing.lg,
     flex: 1,
     justifyContent: 'space-between',
@@ -429,16 +429,16 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     gap: 12,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
   },
   coursesContainer: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     gap: 8,
   },
   courseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   courseAccent: {
     width: 4,
@@ -466,12 +466,12 @@ const styles = StyleSheet.create({
   actionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     gap: 10,
   },
   actionBtn: {
     width: '47%',
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderRadius: theme.radius.md,
     borderWidth: 1,
     alignItems: 'center',

@@ -88,7 +88,7 @@ export default function Results() {
         )}
 
         <ScrollView
-          contentContainerStyle={{ padding: theme.spacing.lg, gap: 10, paddingBottom: 100 }}
+          contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
         >
           <AsyncView
@@ -123,13 +123,13 @@ export default function Results() {
 
 const styles = StyleSheet.create({
   downloadBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.brandPrimary },
-  statsRow: { flexDirection: 'row', gap: 10, paddingHorizontal: theme.spacing.lg, marginBottom: theme.spacing.md },
+  statsRow: { flexDirection: 'row', gap: 10, paddingHorizontal: theme.screen.pad(theme.spacing.lg), marginBottom: theme.spacing.md },
   chipScrollView: { flexGrow: 0, maxHeight: 48, marginBottom: 4 },
-  chipRow: { paddingHorizontal: theme.spacing.lg, paddingBottom: 4, gap: 8, alignItems: 'center' },
+  chipRow: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: 4, gap: 8, alignItems: 'center' },
   code: { fontSize: 11, color: theme.colors.brand, fontWeight: '700' },
   name: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, marginTop: 2 },
   semester: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
-  gradeWrap: { alignItems: 'flex-end', backgroundColor: theme.colors.brandTertiary, padding: 12, borderRadius: theme.radius.md, minWidth: 60 },
+  gradeWrap: { alignItems: 'flex-end', backgroundColor: theme.colors.brandTertiary, padding: theme.screen.pad(12), borderRadius: theme.radius.md, minWidth: 60 },
   grade: { fontSize: 24, fontWeight: '800', color: theme.colors.brand },
   marks: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
 });

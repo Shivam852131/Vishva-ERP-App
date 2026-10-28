@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, RefreshControl,
-  Modal, TextInput, Dimensions, Alert, FlatList,
+  Modal, TextInput, Alert, FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from '@/src/navigation/router';
@@ -19,7 +19,7 @@ import { theme } from '@/src/theme';
 import { AsyncView, ChipBtn, Button, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -540,31 +540,31 @@ const styles = StyleSheet.create({
   content: { flex: 1, backgroundColor: theme.colors.surface },
 
   // Stats
-  statsRow: { flexDirection: 'row', gap: theme.spacing.sm, padding: theme.spacing.lg, paddingBottom: 0 },
-  statCard: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, padding: theme.spacing.md, borderLeftWidth: 3, ...theme.shadow.xs },
+  statsRow: { flexDirection: 'row', gap: theme.spacing.sm, padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 0 },
+  statCard: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, padding: theme.screen.pad(theme.spacing.md), borderLeftWidth: 3, ...theme.shadow.xs },
   statValue: { fontSize: 20, fontWeight: '800', color: theme.colors.onSurface },
   statLabel: { fontSize: 10, color: theme.colors.muted, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.3, marginTop: 2 },
 
   // Search
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, paddingHorizontal: theme.spacing.md, height: 42, gap: theme.spacing.sm, ...theme.shadow.xs },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, paddingHorizontal: theme.screen.pad(theme.spacing.md), height: 42, gap: theme.spacing.sm, ...theme.shadow.xs },
   searchInput: { flex: 1, fontSize: 13, color: theme.colors.onSurface, paddingVertical: 0 },
   searchClear: { width: 22, height: 22, borderRadius: 11, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
 
   // Filters
-  filterScroll: { height: 44, maxHeight: 44, paddingHorizontal: theme.spacing.lg, marginTop: theme.spacing.md },
+  filterScroll: { height: 44, maxHeight: 44, paddingHorizontal: theme.screen.pad(theme.spacing.lg), marginTop: theme.spacing.md },
   filterRow: { gap: theme.spacing.sm, alignItems: 'center', height: 44 },
 
   // Results
-  resultsText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600', paddingHorizontal: theme.spacing.lg, marginTop: theme.spacing.sm, marginBottom: theme.spacing.xs },
+  resultsText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600', paddingHorizontal: theme.screen.pad(theme.spacing.lg), marginTop: theme.spacing.sm, marginBottom: theme.spacing.xs },
 
   // Cards
   cardsScroll: { flex: 1 },
-  cardsContent: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.sm, gap: theme.spacing.sm },
+  cardsContent: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: theme.spacing.sm, gap: theme.spacing.sm },
   loadingWrap: { gap: theme.spacing.sm },
   skeletonCard: { height: 140, backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.lg, opacity: 0.6 },
 
   // Card
-  card: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg, gap: theme.spacing.sm, ...theme.shadow.sm },
+  card: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.lg), gap: theme.spacing.sm, ...theme.shadow.sm },
   cardLive: { borderColor: theme.colors.red300, backgroundColor: theme.colors.warmWhite },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, lineHeight: 20 },
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
   cardSchedule: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   scheduleText: { fontSize: 11, color: theme.colors.muted },
   cardTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 2 },
-  tag: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: 6, paddingVertical: 2 },
+  tag: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(6), paddingVertical: 2 },
   tagText: { fontSize: 10, color: theme.colors.onBrandTertiary, fontWeight: '600' },
   tagMore: { fontSize: 10, color: theme.colors.muted, fontWeight: '600', alignSelf: 'center' },
   cardEnter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.red50, borderRadius: theme.radius.md, paddingVertical: 8, marginTop: theme.spacing.xs, borderWidth: 1, borderColor: theme.colors.red200 },
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   enterText: { fontSize: 13, fontWeight: '700', color: theme.colors.red600 },
 
   // Badge
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
   badgeLive: { backgroundColor: theme.colors.red100 },
   badgeLiveText: { fontSize: 10, fontWeight: '800', color: theme.colors.red600, letterSpacing: 0.5 },
   badgeEnded: { backgroundColor: theme.colors.surfaceTertiary },
@@ -598,32 +598,32 @@ const styles = StyleSheet.create({
   actionsWrap: { position: 'relative' },
   actionsBtn: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   actionsMenu: { position: 'absolute', top: 32, right: 0, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, paddingVertical: 4, minWidth: 110, zIndex: 100, ...theme.shadow.md },
-  actionItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  actionItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8 },
   actionText: { fontSize: 12, fontWeight: '600', color: theme.colors.onSurface },
 
   // Modal
   modalBackdrop: { flex: 1, backgroundColor: theme.colors.overlay, justifyContent: 'flex-end' },
   modalSheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl, maxHeight: '85%' },
-  modalHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: theme.spacing.xl, paddingTop: theme.spacing.xl, paddingBottom: theme.spacing.md, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  modalHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: theme.screen.pad(theme.spacing.xl), paddingTop: theme.spacing.xl, paddingBottom: theme.spacing.md, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   modalTitle: { fontSize: 17, fontWeight: '800', color: theme.colors.onSurface },
   modalSub: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   modalCloseBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
-  modalBody: { padding: theme.spacing.xl, gap: theme.spacing.lg },
+  modalBody: { padding: theme.screen.pad(theme.spacing.xl), gap: theme.spacing.lg },
   fieldGroup: { gap: theme.spacing.xs },
   fieldLabel: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface, marginBottom: 2 },
-  textInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.md, fontSize: 13, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
+  textInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: theme.screen.pad(theme.spacing.md), paddingVertical: theme.spacing.md, fontSize: 13, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
   textArea: { minHeight: 80, textAlignVertical: 'top' },
   row: { flexDirection: 'row', gap: theme.spacing.md },
-  meetToggle: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+  meetToggle: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: theme.screen.pad(12), borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
   meetToggleActive: { borderColor: theme.colors.googleGreen, backgroundColor: theme.colors.green50 },
   meetCheckbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surface },
   meetCheckboxActive: { backgroundColor: theme.colors.googleGreen, borderColor: theme.colors.googleGreen },
   meetCheckboxEmpty: { width: 8, height: 8, borderRadius: 2, backgroundColor: theme.colors.border },
   meetToggleTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   meetToggleSub: { fontSize: 11, color: theme.colors.muted, marginTop: 2, lineHeight: 15 },
-  meetBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm, backgroundColor: theme.colors.green100 },
+  meetBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm, backgroundColor: theme.colors.green100 },
   meetBadgeText: { fontSize: 10, fontWeight: '700', color: theme.colors.green700 },
-  errorBanner: { backgroundColor: theme.colors.red50, borderRadius: theme.radius.sm, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, borderWidth: 1, borderColor: theme.colors.red200 },
+  errorBanner: { backgroundColor: theme.colors.red50, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(theme.spacing.md), paddingVertical: theme.spacing.sm, borderWidth: 1, borderColor: theme.colors.red200 },
   errorText: { color: theme.colors.error, fontSize: 12, fontWeight: '600' },
   modalActions: { flexDirection: 'row', gap: theme.spacing.md, paddingTop: theme.spacing.sm },
 });

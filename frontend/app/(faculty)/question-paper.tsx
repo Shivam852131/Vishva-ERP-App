@@ -125,7 +125,7 @@ ${qsHTML}</body></html>`;
             ))}
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
             {activeTab === 'generate' ? (
               <>
                 <SectionTitle>Select Subject</SectionTitle>
@@ -199,7 +199,7 @@ ${qsHTML}</body></html>`;
                 <GradientButton label={generating ? 'Generating...' : 'Generate Paper'} onPress={handleGenerate} loading={generating} />
 
                 {generatedPaper && (
-                  <Card style={{ padding: 16, gap: 12 }}>
+                  <Card style={{ padding: theme.screen.pad(16), gap: 12 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontWeight: '800', fontSize: 16, color: theme.colors.text }}>Generated Paper</Text>
                       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -234,14 +234,14 @@ ${qsHTML}</body></html>`;
               <AsyncView
                 empty={history.length === 0}
                 emptyNode={
-                  <Card style={{ padding: 40, alignItems: 'center', gap: 8 }}>
+                  <Card style={{ padding: theme.screen.pad(40), alignItems: 'center', gap: 8 }}>
                     <FileText size={40} color={theme.colors.muted} />
                     <Text style={{ color: theme.colors.muted }}>No papers generated yet</Text>
                   </Card>
                 }
               >
                 {history.map(p => (
-                  <Card key={p.id} style={{ padding: 16, gap: 8 }}>
+                  <Card key={p.id} style={{ padding: theme.screen.pad(16), gap: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ fontWeight: '700', color: theme.colors.text }}>{p.subject}</Text>
                       <Text style={{ fontSize: 12, color: theme.colors.muted }}>{p.date}</Text>
@@ -264,25 +264,25 @@ ${qsHTML}</body></html>`;
 
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 3, marginHorizontal: 16, marginVertical: 12 },
+  tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: theme.screen.pad(3), marginHorizontal: 16, marginVertical: 12 },
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brand },
   tabTxt: { color: theme.colors.muted, fontWeight: '700', fontSize: 13 },
-  picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: theme.colors.border },
-  subjectItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(16), borderWidth: 1, borderColor: theme.colors.border },
+  subjectItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, paddingHorizontal: theme.screen.pad(16), borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   subjectActive: { backgroundColor: theme.colors.brand },
   subjectText: { fontSize: 14, color: theme.colors.text },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
+  chip: { paddingHorizontal: theme.screen.pad(16), paddingVertical: 8, borderRadius: 20, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   chipActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   chipText: { fontSize: 13, color: theme.colors.text, fontWeight: '600' },
   iconBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.colors.border },
-  metaChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.brandTertiary, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+  metaChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.brandTertiary, borderRadius: 8, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4 },
   metaText: { fontSize: 11, fontWeight: '600', color: theme.colors.brand },
   questionItem: { flexDirection: 'row', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
   qNum: { fontSize: 14, fontWeight: '800', color: theme.colors.brand, width: 28 },
   qText: { fontSize: 13, color: theme.colors.text, lineHeight: 18 },
-  qType: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+  qType: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 4, paddingHorizontal: theme.screen.pad(6), paddingVertical: 2, overflow: 'hidden' },
   qMarks: { fontSize: 10, fontWeight: '600', color: theme.colors.brand },
   qOption: { fontSize: 12, color: theme.colors.muted, marginLeft: 8, marginTop: 2 },
 });

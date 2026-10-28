@@ -11,7 +11,6 @@ import {
   Alert,
   ActivityIndicator,
   Pressable,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from '@/src/navigation/router';
@@ -50,7 +49,7 @@ import type { Classroom, ClassSchedule, AttendanceReport } from '@/src/types';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { Card, AsyncView } from '@/src/ui';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -1167,7 +1166,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     paddingVertical: theme.spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
@@ -1234,7 +1233,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   section: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -1265,7 +1264,7 @@ const styles = StyleSheet.create({
   },
   heroBanner: {
     borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     ...theme.shadow.md,
   },
   heroTop: {
@@ -1290,7 +1289,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: 'rgba(16, 185, 129, 0.2)',
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
@@ -1335,7 +1334,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: 10,
+    padding: theme.screen.pad(10),
     alignItems: 'center',
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1368,7 +1367,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     alignItems: 'center',
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
     borderWidth: 1,
@@ -1389,7 +1388,7 @@ const styles = StyleSheet.create({
   liveCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 10,
     borderLeftWidth: 4,
     borderLeftColor: theme.colors.success,
@@ -1416,7 +1415,7 @@ const styles = StyleSheet.create({
   },
   livePctBadge: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
@@ -1461,7 +1460,7 @@ const styles = StyleSheet.create({
   deptCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -1509,7 +1508,7 @@ const styles = StyleSheet.create({
   defaulterHeroCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginTop: theme.spacing.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1561,7 +1560,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: 12,
+    padding: theme.screen.pad(12),
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -1581,7 +1580,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: theme.colors.brandPrimary,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
   },
@@ -1593,7 +1592,7 @@ const styles = StyleSheet.create({
   roomCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 10,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1635,7 +1634,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: theme.colors.surfaceTertiary,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 4,
     borderRadius: 6,
   },
@@ -1658,7 +1657,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   dayChip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     paddingVertical: 8,
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.surfaceSecondary,
@@ -1683,7 +1682,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 10,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1723,7 +1722,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   methodTag: {
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 3,
     borderRadius: 6,
     backgroundColor: theme.colors.surfaceTertiary,
@@ -1747,7 +1746,7 @@ const styles = StyleSheet.create({
   liveDetailCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 10,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1770,7 +1769,7 @@ const styles = StyleSheet.create({
   liveDetailPercent: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderRadius: theme.radius.pill,
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 3,
   },
   livePercentValue: {
@@ -1806,7 +1805,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   refreshBtn: {
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 5,
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.brandTertiary,
@@ -1819,7 +1818,7 @@ const styles = StyleSheet.create({
   analyticsCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     alignItems: 'center',
     marginBottom: 16,
     borderWidth: 1,
@@ -1844,7 +1843,7 @@ const styles = StyleSheet.create({
   lowAttCard: {
     backgroundColor: theme.colors.red50,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 16,
     borderWidth: 1,
     borderColor: theme.colors.red200,
@@ -1882,7 +1881,7 @@ const styles = StyleSheet.create({
   courseReportCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 16,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1937,7 +1936,7 @@ const styles = StyleSheet.create({
   patternCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 16,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1956,7 +1955,7 @@ const styles = StyleSheet.create({
   patternBadge: {
     fontSize: 10,
     fontWeight: '800',
-    paddingHorizontal: 6,
+    paddingHorizontal: theme.screen.pad(6),
     paddingVertical: 2,
     borderRadius: 4,
     overflow: 'hidden',
@@ -1975,7 +1974,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
     backgroundColor: theme.colors.surfaceSecondary,
@@ -1987,7 +1986,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     flex: 1,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
   },
   inputLabel: {
     fontSize: 12,
@@ -1999,7 +1998,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.md,
-    padding: 12,
+    padding: theme.screen.pad(12),
     fontSize: 14,
     color: theme.colors.text,
     borderWidth: 1,
@@ -2018,7 +2017,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   chipBtn: {
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     height: 34,
     maxHeight: 34,
     justifyContent: 'center',
@@ -2050,7 +2049,7 @@ const styles = StyleSheet.create({
   methodOption: {
     flex: 1,
     alignItems: 'center',
-    padding: 10,
+    padding: theme.screen.pad(10),
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderWidth: 1.5,
@@ -2078,7 +2077,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: theme.colors.brandPrimary,
     borderRadius: theme.radius.md,
-    padding: 14,
+    padding: theme.screen.pad(14),
     marginTop: 24,
     ...theme.shadow.sm,
   },
@@ -2090,7 +2089,7 @@ const styles = StyleSheet.create({
   notifInfoCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.xl,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     alignItems: 'center',
     marginBottom: 16,
     borderWidth: 1,
@@ -2121,7 +2120,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: theme.colors.brandPrimary,
     backgroundColor: 'rgba(99, 102, 241, 0.1)',
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
   },
@@ -2131,7 +2130,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: theme.colors.emerald100,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: 16,
   },
   notifResultText: {

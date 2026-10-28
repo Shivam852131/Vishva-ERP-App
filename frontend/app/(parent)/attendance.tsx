@@ -6,7 +6,6 @@ import {
   ScrollView,
   Pressable,
   RefreshControl,
-  Dimensions,
   Modal,
   TextInput,
   Alert,
@@ -45,7 +44,7 @@ import { Card, StatCard, AsyncView } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = theme.screen;
 
 interface LeaveRequestItem {
   id: string;
@@ -727,7 +726,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     paddingVertical: theme.spacing.md,
     backgroundColor: theme.colors.surfaceSecondary,
     borderBottomWidth: 1,
@@ -750,7 +749,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: theme.colors.brandPrimary,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     paddingVertical: 8,
     borderRadius: theme.radius.pill,
     ...theme.shadow.sm,
@@ -764,12 +763,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     paddingBottom: 40,
   },
   wardCard: {
     borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     ...theme.shadow.md,
   },
   wardCardTop: {
@@ -803,7 +802,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 5,
     borderRadius: theme.radius.pill,
   },
@@ -849,7 +848,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: 'rgba(0,0,0,0.18)',
     paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     borderRadius: theme.radius.lg,
   },
   metricItem: {
@@ -893,7 +892,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: 4,
+    padding: theme.screen.pad(4),
     marginTop: theme.spacing.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -941,7 +940,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -963,7 +962,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.colors.surfaceSecondary,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderRadius: theme.radius.lg,
     marginBottom: 8,
     borderWidth: 1,
@@ -993,7 +992,7 @@ const styles = StyleSheet.create({
   advisorCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     marginTop: theme.spacing.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1058,7 +1057,7 @@ const styles = StyleSheet.create({
   courseItemCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: theme.spacing.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1079,7 +1078,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   coursePctBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: theme.screen.pad(10),
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
@@ -1110,7 +1109,7 @@ const styles = StyleSheet.create({
   },
   courseExcuseBtn: {
     paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
   },
   courseExcuseBtnText: {
     color: theme.colors.brandPrimary,
@@ -1121,7 +1120,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.colors.surfaceSecondary,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     borderRadius: theme.radius.md,
     marginBottom: 8,
     borderWidth: 1,
@@ -1145,7 +1144,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   recordStatusBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 3,
     borderRadius: theme.radius.pill,
   },
@@ -1157,7 +1156,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 4,
   },
   smallAddBtnText: {
@@ -1168,7 +1167,7 @@ const styles = StyleSheet.create({
   leaveCard: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     marginBottom: theme.spacing.sm,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -1184,7 +1183,7 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   leaveStatusPill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: theme.screen.pad(8),
     paddingVertical: 3,
     borderRadius: theme.radius.pill,
   },
@@ -1207,14 +1206,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
   },
   modalCard: {
     width: '100%',
     maxWidth: 440,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.xl,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     ...theme.shadow.xl,
   },
   modalHeader: {
@@ -1233,7 +1232,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   modalCloseBtn: {
-    padding: 4,
+    padding: theme.screen.pad(4),
   },
   modalForm: {
     marginTop: theme.spacing.lg,
@@ -1248,7 +1247,7 @@ const styles = StyleSheet.create({
   textInput: {
     backgroundColor: theme.colors.surfaceTertiary,
     borderRadius: theme.radius.md,
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 10,
     fontSize: 14,
     color: theme.colors.text,
@@ -1264,7 +1263,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   courseChip: {
-    paddingHorizontal: 12,
+    paddingHorizontal: theme.screen.pad(12),
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.surfaceTertiary,

@@ -221,14 +221,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  content: { padding: 16, paddingBottom: 40 },
+  content: { padding: theme.screen.pad(16), paddingBottom: 40 },
 
   ringRow: { flexDirection: 'row', gap: 12, marginBottom: 8 },
   ringCard: {
     flex: 1,
     backgroundColor: theme.colors.surfaceSecondary,
     borderRadius: theme.radius.lg,
-    padding: 16,
+    padding: theme.screen.pad(16),
     borderWidth: 1,
     borderColor: theme.colors.border,
     ...theme.shadow.xs,

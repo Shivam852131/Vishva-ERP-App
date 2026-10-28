@@ -1046,12 +1046,12 @@ const styles = StyleSheet.create({
   handBtnActive: { backgroundColor: theme.colors.warning, borderColor: theme.colors.warning },
 
   // Status pills (header + stage card)
-  pillLive: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.red600 },
+  pillLive: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(7), paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.red600 },
   pillLiveDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: theme.colors.white },
   pillLiveText: { fontSize: 9, fontWeight: '900', color: theme.colors.white, letterSpacing: 0.6 },
-  pillNeutral: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border },
+  pillNeutral: { paddingHorizontal: theme.screen.pad(7), paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border },
   pillNeutralText: { fontSize: 9, fontWeight: '800', color: theme.colors.muted, letterSpacing: 0.6 },
-  pillScheduled: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary },
+  pillScheduled: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: theme.screen.pad(7), paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary },
   pillScheduledText: { fontSize: 9, fontWeight: '800', color: theme.colors.onBrandTertiary, letterSpacing: 0.6 },
 
   // Room body
@@ -1059,27 +1059,27 @@ const styles = StyleSheet.create({
 
   // Class stage card (status → stats → actions → meeting)
   stageCard: { marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, marginBottom: theme.spacing.sm, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden', ...theme.shadow.sm },
-  stageStatus: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg, paddingBottom: theme.spacing.md },
+  stageStatus: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingTop: theme.spacing.lg, paddingBottom: theme.spacing.md },
   stageStatusSolo: { paddingBottom: theme.spacing.lg },
   stageStatusText: { flex: 1, fontSize: 12, color: theme.colors.onSurface, fontWeight: '600' },
   stageStatusMuted: { color: theme.colors.muted, fontWeight: '500' },
-  countChip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary },
+  countChip: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary },
   countChipText: { fontSize: 10, fontWeight: '800', color: theme.colors.onBrandTertiary },
-  statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md },
-  statChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary },
+  statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.md },
+  statChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary },
   statText: { fontSize: 11, fontWeight: '700', color: theme.colors.onBrandTertiary },
 
   // Action bar inside the card (exactly one primary CTA per state)
-  stageActions: { flexDirection: 'row', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.sm },
+  stageActions: { flexDirection: 'row', gap: theme.spacing.sm, paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.sm },
 
   // Meeting row. flexDirection must stay 'row': the Button inside is given
   // flex:1 to fill the width, and flex:1 means flexBasis:0 — inside a column
   // that collapses the row to just its paddingBottom (live-class-layout
   // regression test). Inside the card it carries no background of its own.
-  meetRow: { flexDirection: 'row', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.lg },
+  meetRow: { flexDirection: 'row', gap: theme.spacing.sm, paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingBottom: theme.spacing.lg },
 
   // Tab bar (segmented pills; active tab gets a tinted background)
-  tabBar: { flexDirection: 'row', gap: theme.spacing.xs, marginHorizontal: theme.spacing.lg, marginVertical: theme.spacing.sm, padding: 4, backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill },
+  tabBar: { flexDirection: 'row', gap: theme.spacing.xs, marginHorizontal: theme.spacing.lg, marginVertical: theme.spacing.sm, padding: theme.screen.pad(4), backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8, borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.surfaceSecondary, ...theme.shadow.xs },
   tabLabel: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
@@ -1088,12 +1088,12 @@ const styles = StyleSheet.create({
   // Panel container
   panelContainer: { flex: 1 },
   panelWrap: { flex: 1 },
-  panelScrollContent: { padding: theme.spacing.lg, gap: theme.spacing.sm },
+  panelScrollContent: { padding: theme.screen.pad(theme.spacing.lg), gap: theme.spacing.sm },
 
   // Chat
   msgRow: { flexDirection: 'row' },
   msgRowEnd: { justifyContent: 'flex-end' },
-  msgBubble: { maxWidth: '80%', borderRadius: theme.radius.lg, paddingHorizontal: 12, paddingVertical: 8, gap: 3 },
+  msgBubble: { maxWidth: '80%', borderRadius: theme.radius.lg, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, gap: 3 },
   msgMine: { backgroundColor: theme.colors.brandPrimary, borderBottomRightRadius: 4 },
   msgTheirs: { backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderBottomLeftRadius: 4 },
   msgAuthor: { fontSize: 10, fontWeight: '700', color: theme.colors.brandPrimary },
@@ -1104,16 +1104,16 @@ const styles = StyleSheet.create({
   msgTimeMine: { color: 'rgba(255,255,255,0.7)' },
 
   // Composer
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.sm, padding: theme.spacing.md, borderTopWidth: 1, borderTopColor: theme.colors.border, backgroundColor: theme.colors.surfaceSecondary },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.sm, padding: theme.screen.pad(theme.spacing.md), borderTopWidth: 1, borderTopColor: theme.colors.border, backgroundColor: theme.colors.surfaceSecondary },
   composerField: { flex: 1, gap: 6 },
-  composerInput: { flex: 1, maxHeight: 90, minHeight: 40, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.lg, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
+  composerInput: { flex: 1, maxHeight: 90, minHeight: 40, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.lg, paddingHorizontal: theme.screen.pad(12), paddingVertical: 10, fontSize: 13, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
   sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   sendBtnDisabled: { opacity: 0.4 },
-  disabledBar: { padding: theme.spacing.lg, borderTopWidth: 1, borderTopColor: theme.colors.border, alignItems: 'center' },
+  disabledBar: { padding: theme.screen.pad(theme.spacing.lg), borderTopWidth: 1, borderTopColor: theme.colors.border, alignItems: 'center' },
   disabledText: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
 
   // Q&A
-  qaCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.md, gap: 8 },
+  qaCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.md), gap: 8 },
   qaRow: { flexDirection: 'row', gap: theme.spacing.sm },
   voteBtn: { alignItems: 'center', justifyContent: 'center', width: 40, paddingVertical: 6, borderRadius: theme.radius.sm, borderWidth: 1, borderColor: theme.colors.brandPrimary, backgroundColor: theme.colors.brandTertiary },
   voteBtnActive: { backgroundColor: theme.colors.brandPrimary },
@@ -1122,11 +1122,11 @@ const styles = StyleSheet.create({
   qaContent: { flex: 1 },
   qaText: { fontSize: 13, color: theme.colors.onSurface, fontWeight: '600', lineHeight: 18 },
   qaMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 3 },
-  answerBox: { backgroundColor: theme.colors.emerald50, borderRadius: theme.radius.sm, padding: theme.spacing.md, gap: 3, borderLeftWidth: 3, borderLeftColor: theme.colors.success },
+  answerBox: { backgroundColor: theme.colors.emerald50, borderRadius: theme.radius.sm, padding: theme.screen.pad(theme.spacing.md), gap: 3, borderLeftWidth: 3, borderLeftColor: theme.colors.success },
   answerLabel: { fontSize: 9, fontWeight: '800', color: theme.colors.emerald600, letterSpacing: 0.5 },
   answerText: { fontSize: 12, color: theme.colors.emerald800, lineHeight: 17 },
   answerForm: { gap: 8 },
-  answerInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.sm, padding: theme.spacing.md, minHeight: 60, textAlignVertical: 'top', fontSize: 12, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
+  answerInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.sm, padding: theme.screen.pad(theme.spacing.md), minHeight: 60, textAlignVertical: 'top', fontSize: 12, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
   answerActions: { flexDirection: 'row', gap: 8 },
   answerLinkWrap: { paddingTop: 4 },
   answerLink: { fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
@@ -1137,16 +1137,16 @@ const styles = StyleSheet.create({
   anonText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
 
   // Polls
-  pollForm: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg, gap: theme.spacing.sm },
+  pollForm: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.lg), gap: theme.spacing.sm },
   pollFormHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pollFormTitle: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
-  pollInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.sm, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, fontSize: 13, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
+  pollInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(theme.spacing.md), paddingVertical: theme.spacing.sm, fontSize: 13, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
   addOption: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   addOptionText: { fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
-  pollCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg, gap: theme.spacing.sm },
+  pollCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.screen.pad(theme.spacing.lg), gap: theme.spacing.sm },
   pollHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: theme.spacing.sm },
   pollQuestion: { flex: 1, fontSize: 14, fontWeight: '700', color: theme.colors.onSurface, lineHeight: 19 },
-  pollBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.sm },
+  pollBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 3, borderRadius: theme.radius.sm },
   pollBadgeText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
   pollOptionWrap: { gap: 4 },
   pollOptionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -1155,13 +1155,13 @@ const styles = StyleSheet.create({
   pollOptionPct: { fontSize: 11, color: theme.colors.muted, fontWeight: '700', marginLeft: theme.spacing.sm },
   pollFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: theme.spacing.xs },
   pollTotal: { fontSize: 11, color: theme.colors.muted },
-  closePollBtn: { paddingHorizontal: theme.spacing.md, paddingVertical: 6, borderRadius: theme.radius.sm, backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border },
+  closePollBtn: { paddingHorizontal: theme.screen.pad(theme.spacing.md), paddingVertical: 6, borderRadius: theme.radius.sm, backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border },
   closePollText: { fontSize: 11, fontWeight: '700', color: theme.colors.muted },
 
   // People
   peopleHeader: { paddingBottom: theme.spacing.sm },
   peopleSectionTitle: { fontSize: 12, fontWeight: '800', color: theme.colors.onSurface, textTransform: 'uppercase', letterSpacing: 0.5 },
-  personRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.sm, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.sm, paddingHorizontal: theme.spacing.md, borderWidth: 1, borderColor: theme.colors.border },
+  personRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.sm, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(theme.spacing.md), borderWidth: 1, borderColor: theme.colors.border },
   personRowInactive: { opacity: 0.55, backgroundColor: theme.colors.surfaceTertiary },
   avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   avatarInactive: { backgroundColor: theme.colors.surfaceTertiary },

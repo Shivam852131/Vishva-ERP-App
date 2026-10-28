@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Pressable, Animated, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Pressable, Animated } from 'react-native';
 import { AppImage as Image } from '@/src/components/AppImage';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,7 +17,7 @@ import { GlassCard, StatCard, ProgressBar, ProgressRing, DashboardSkeleton, Sect
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { subscribeRealtime } from '@/src/realtime/socket';
 
-const { width } = Dimensions.get('window');
+const { width } = theme.screen;
 
 export default function StudentDashboard() {
   const { user } = useAuth();
@@ -190,7 +190,7 @@ export default function StudentDashboard() {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, gap: 10 }}
+                contentContainerStyle={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 10 }}
               >
                 {reminders.map((r, i) => (
                   <Pressable
@@ -269,7 +269,7 @@ export default function StudentDashboard() {
             (analytics as any).attendance_by_course.length > 0 && (
               <View style={{ marginTop: theme.spacing.lg }}>
                 <SectionTitle title="Attendance by Course" />
-                <View style={{ paddingHorizontal: theme.spacing.lg, gap: 12 }}>
+                <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 12 }}>
                   {(analytics as any).attendance_by_course.slice(0, 4).map((c: any, i: number) => (
                     <Card key={i} style={styles.attRow}>
                       <View style={{ flex: 1 }}>
@@ -319,7 +319,7 @@ export default function StudentDashboard() {
               actionLabel="Timetable"
               onPress={() => router.push('/(student)/timetable' as any)}
             />
-            <View style={{ paddingHorizontal: theme.spacing.lg, gap: 8 }}>
+            <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8 }}>
               {(data?.upcoming_classes || []).slice(0, 4).map((c: TimetableSlot, i: number) => (
                 <Card key={i} style={styles.classRow} onPress={() => router.push('/(student)/timetable' as any)}>
                   <View style={styles.classTime}>
@@ -351,7 +351,7 @@ export default function StudentDashboard() {
               actionLabel="View all"
               onPress={() => router.push('/notifications' as any)}
             />
-            <View style={{ paddingHorizontal: theme.spacing.lg, gap: 8 }}>
+            <View style={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8 }}>
               {notif.map(n => (
                 <Card key={n.id} testID={`notif-${n.id}`} style={styles.notifRow}>
                   <View
@@ -418,7 +418,7 @@ export default function StudentDashboard() {
                 { icon: '⭐', label: 'Skill Profile', route: '/skill-profile' },
               ].map((item, i) => (
                 <Pressable key={i} onPress={() => router.push(item.route as any)}
-                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: 12, borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }}>
+                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: theme.screen.pad(12), borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }}>
                   <Text style={{ fontSize: 24 }}>{item.icon}</Text>
                   <Text style={{ fontSize: 11, fontWeight: '600', color: theme.colors.text, textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.15}>{item.label}</Text>
                 </Pressable>
@@ -438,7 +438,7 @@ export default function StudentDashboard() {
                 { icon: '📦', label: 'Assets', route: '/assets' },
               ].map((item, i) => (
                 <Pressable key={i} onPress={() => router.push(item.route as any)}
-                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: 12, borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }}>
+                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: theme.screen.pad(12), borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }}>
                   <Text style={{ fontSize: 24 }}>{item.icon}</Text>
                   <Text style={{ fontSize: 11, fontWeight: '600', color: theme.colors.text, textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.15}>{item.label}</Text>
                 </Pressable>
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     paddingTop: theme.spacing.sm,
   },
   greeting: { color: theme.colors.white, fontSize: 24, fontWeight: '800' },
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.warning,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: theme.screen.pad(6),
     ...theme.shadow.sm,
   },
   badgeTxt: { color: theme.colors.white, fontSize: 10, fontWeight: '800' },
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.brandTertiary,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     gap: 4,
     ...theme.shadow.sm,
   },
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
   qaGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     justifyContent: 'space-between',
     rowGap: 14,
   },
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
   notifBody: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   exploreBanner: {
     borderRadius: theme.radius.xl,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     overflow: 'hidden',
     ...theme.shadow.lg,
   },
@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
     gap: 6,
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.screen.pad(16),
     paddingVertical: 10,
     borderRadius: theme.radius.pill,
     marginTop: theme.spacing.md,

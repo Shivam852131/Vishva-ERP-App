@@ -164,7 +164,7 @@ export default function EditProfile() {
 
 const styles = StyleSheet.create({
   body: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
   },
   avatarSection: {
     alignItems: 'center',

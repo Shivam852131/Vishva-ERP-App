@@ -224,7 +224,7 @@ export default function ExamGeneratorScreen() {
       )}
 
       {tab === 'generate' && (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: theme.screen.pad(16) }}>
           <Text style={styles.sectionTitle}>Generate Exam Paper</Text>
           <Text style={styles.sectionSub}>Select parameters and generate a PDF-ready exam</Text>
 
@@ -286,7 +286,7 @@ export default function ExamGeneratorScreen() {
       )}
 
       {tab === 'generated' && (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: theme.screen.pad(16) }}>
           <AsyncView
             loading={loadingExams && !exams}
             error={errorExams}
@@ -409,24 +409,24 @@ export default function ExamGeneratorScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.surfaceInverse },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 16, marginBottom: 12 },
-  statBox: { alignItems: 'center', backgroundColor: theme.colors.slate800, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 },
+  statsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: theme.screen.pad(16), marginBottom: 12 },
+  statBox: { alignItems: 'center', backgroundColor: theme.colors.slate800, paddingVertical: 12, paddingHorizontal: theme.screen.pad(20), borderRadius: 12 },
   statNum: { color: theme.colors.brandPrimary, fontSize: 22, fontWeight: '800' },
   statLabel: { color: theme.colors.slate400, fontSize: 11, marginTop: 2 },
-  tabBar: { flexDirection: 'row', paddingHorizontal: 12, marginBottom: 8, gap: 6 },
-  tabBtn: { flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 2, borderRadius: 10, backgroundColor: theme.colors.slate800 },
+  tabBar: { flexDirection: 'row', paddingHorizontal: theme.screen.pad(12), marginBottom: 8, gap: 6 },
+  tabBtn: { flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: theme.screen.pad(2), borderRadius: 10, backgroundColor: theme.colors.slate800 },
   tabBtnActive: { backgroundColor: theme.colors.indigo950, borderWidth: 1, borderColor: theme.colors.brandPrimary },
   tabText: { color: theme.colors.muted, fontSize: 10, fontWeight: '700', textAlign: 'center' },
   tabTextActive: { color: theme.colors.brandPrimary },
-  filterRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, gap: 6, flexWrap: 'wrap' },
-  filterBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: theme.colors.slate800 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, gap: 6, flexWrap: 'wrap' },
+  filterBtn: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 6, borderRadius: 16, backgroundColor: theme.colors.slate800 },
   filterBtnActive: { backgroundColor: theme.colors.brandPrimary },
   filterText: { color: theme.colors.slate400, fontSize: 11, fontWeight: '600' },
   filterTextActive: { color: theme.colors.white },
   addBtn: { marginLeft: 'auto' },
-  qCard: { backgroundColor: theme.colors.slate800, marginHorizontal: 12, marginBottom: 8, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  qCard: { backgroundColor: theme.colors.slate800, marginHorizontal: 12, marginBottom: 8, padding: theme.screen.pad(14), borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   qHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 },
-  diffBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
+  diffBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 2, borderRadius: 6 },
   diffText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
   qMarks: { color: theme.colors.slate400, fontSize: 11, fontWeight: '600' },
   qText: { color: theme.colors.slate200, fontSize: 13, lineHeight: 18 },
@@ -434,8 +434,8 @@ const styles = StyleSheet.create({
   qMetaText: { color: theme.colors.muted, fontSize: 11 },
   qDot: { color: theme.colors.slate600, fontSize: 11 },
   optionsPreview: { marginTop: 8, gap: 2 },
-  optionText: { color: theme.colors.slate400, fontSize: 11, paddingLeft: 4 },
-  emptyWrap: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 32, gap: 6 },
+  optionText: { color: theme.colors.slate400, fontSize: 11, paddingLeft: theme.screen.pad(4) },
+  emptyWrap: { alignItems: 'center', paddingTop: 48, paddingHorizontal: theme.screen.pad(32), gap: 6 },
   emptyIconBox: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(99,102,241,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   emptyTitle: { color: theme.colors.slate200, fontSize: 16, fontWeight: '700', textAlign: 'center' },
   emptySub: { color: theme.colors.slate400, fontSize: 13, textAlign: 'center', lineHeight: 19 },
@@ -443,8 +443,8 @@ const styles = StyleSheet.create({
   sectionTitle: { color: theme.colors.white, fontSize: 20, fontWeight: '700', marginBottom: 4 },
   sectionSub: { color: theme.colors.slate400, fontSize: 12, marginBottom: 20 },
   label: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600', marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: theme.colors.slate800, borderRadius: 10, padding: 12, color: theme.colors.slate200, fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginBottom: 4 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.colors.slate800, marginRight: 8 },
+  input: { backgroundColor: theme.colors.slate800, borderRadius: 10, padding: theme.screen.pad(12), color: theme.colors.slate200, fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginBottom: 4 },
+  chip: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: 20, backgroundColor: theme.colors.slate800, marginRight: 8 },
   chipActive: { backgroundColor: theme.colors.brandPrimary },
   chipText: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600' },
   chipTextActive: { color: theme.colors.white },
@@ -454,23 +454,23 @@ const styles = StyleSheet.create({
   diffBtnText: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600' },
   diffBtnTextActive: { color: theme.colors.white },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
-  typeBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: theme.colors.slate800 },
+  typeBtn: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, borderRadius: 8, backgroundColor: theme.colors.slate800 },
   typeBtnActive: { backgroundColor: theme.colors.brandPrimary },
   typeBtnText: { color: theme.colors.slate400, fontSize: 11, fontWeight: '600', textTransform: 'capitalize' },
   typeBtnTextActive: { color: theme.colors.white },
   generateBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.brandPrimary, paddingVertical: 16, borderRadius: 12, marginTop: 20, gap: 8 },
   generateBtnText: { color: theme.colors.white, fontSize: 16, fontWeight: '700' },
-  resultCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,185,129,0.15)', padding: 16, borderRadius: 12, marginTop: 16, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' },
+  resultCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,185,129,0.15)', padding: theme.screen.pad(16), borderRadius: 12, marginTop: 16, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' },
   resultTitle: { color: theme.colors.success, fontSize: 15, fontWeight: '700' },
   resultMeta: { color: theme.colors.slate400, fontSize: 12, marginTop: 2 },
-  examCard: { backgroundColor: theme.colors.slate800, padding: 16, borderRadius: 12, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  examCard: { backgroundColor: theme.colors.slate800, padding: theme.screen.pad(16), borderRadius: 12, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   examHeader: { flexDirection: 'row', alignItems: 'center' },
   examTitle: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
   examMeta: { color: theme.colors.slate400, fontSize: 12, marginTop: 2 },
   examFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
   examDate: { color: theme.colors.muted, fontSize: 11 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: theme.colors.slate800, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '85%', padding: 20 },
+  modalContent: { backgroundColor: theme.colors.slate800, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '85%', padding: theme.screen.pad(20) },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   modalTitle: { color: theme.colors.white, fontSize: 18, fontWeight: '700' },
   saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.success, paddingVertical: 14, borderRadius: 12, marginTop: 16, gap: 8, marginBottom: 40 },
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   photoRow: { flexDirection: 'row', gap: 8 },
   photoBtn: { flex: 1, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.slate700, borderRadius: 10, paddingVertical: 12 },
   photoBtnText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
-  photoAttached: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(16,185,129,0.12)', padding: 10, borderRadius: 10, marginTop: 8 },
+  photoAttached: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(16,185,129,0.12)', padding: theme.screen.pad(10), borderRadius: 10, marginTop: 8 },
   photoAttachedText: { color: theme.colors.success, fontSize: 12, fontWeight: '700', flex: 1 },
   removePhotoText: { color: theme.colors.error, fontSize: 12, fontWeight: '700' },
 });

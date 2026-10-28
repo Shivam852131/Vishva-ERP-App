@@ -80,19 +80,19 @@ export default function StudyPlanner() {
               )}
             </PageHeader>
 
-            <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+            <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
               <AsyncView
                 loading={loading && !plans}
                 error={error}
                 onRetry={refresh}
                 loadingNode={
-                  <Card style={{ padding: 24, alignItems: 'center', gap: 8 }}>
+                  <Card style={{ padding: theme.screen.pad(24), alignItems: 'center', gap: 8 }}>
                     <Text style={{ color: theme.colors.muted }}>Loading study plans...</Text>
                   </Card>
                 }
                 empty={!loading && !error && plan.days.length === 0}
                 emptyNode={
-                  <Card style={{ padding: 24, alignItems: 'center', gap: 12 }}>
+                  <Card style={{ padding: theme.screen.pad(24), alignItems: 'center', gap: 12 }}>
                     <BookOpen size={40} color={theme.colors.brand} />
                     <Text style={{ fontWeight: '700', fontSize: 16, color: theme.colors.text }}>No plan generated yet</Text>
                     <Text style={{ fontSize: 13, color: theme.colors.muted, textAlign: 'center' }}>
@@ -102,7 +102,7 @@ export default function StudyPlanner() {
                 }
               >
                 {plan.days.map((day, di) => (
-                <Card key={di} style={{ padding: 16, gap: 10 }}>
+                <Card key={di} style={{ padding: theme.screen.pad(16), gap: 10 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <View>
                       <Text style={{ fontWeight: '800', fontSize: 15, color: theme.colors.text }}>{day.day}</Text>
@@ -132,7 +132,7 @@ export default function StudyPlanner() {
               ))}
 
               {plan.tips.length > 0 && (
-                <Card style={{ padding: 16, gap: 8, backgroundColor: theme.colors.brandTertiary }}>
+                <Card style={{ padding: theme.screen.pad(16), gap: 8, backgroundColor: theme.colors.brandTertiary }}>
                   <Text style={{ fontWeight: '700', color: theme.colors.brand }}>AI Study Tips</Text>
                   {plan.tips.map((tip, i) => (
                     <View key={i} style={{ flexDirection: 'row', gap: 6 }}>
@@ -163,12 +163,12 @@ export default function StudyPlanner() {
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
             {PLAN_TYPES.map((type) => {
               const Icon = type.icon;
               return (
                 <Pressable key={type.id} onPress={() => selectPlanType(type.id)}>
-                  <Card style={{ padding: 16, gap: 10 }}>
+                  <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                       <View style={styles.typeIcon}>
                         <Icon size={24} color={theme.colors.brand} />
@@ -186,17 +186,17 @@ export default function StudyPlanner() {
 
             <SectionTitle>Quick Stats</SectionTitle>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Card style={{ flex: 1, alignItems: 'center', padding: 14, gap: 4 }}>
+              <Card style={{ flex: 1, alignItems: 'center', padding: theme.screen.pad(14), gap: 4 }}>
                 <CalendarCheck size={20} color={theme.colors.brand} />
                 <Text style={{ fontSize: 18, fontWeight: '800', color: theme.colors.text }}>5</Text>
                 <Text style={{ fontSize: 10, color: theme.colors.muted, fontWeight: '600' }}>Active Plans</Text>
               </Card>
-              <Card style={{ flex: 1, alignItems: 'center', padding: 14, gap: 4 }}>
+              <Card style={{ flex: 1, alignItems: 'center', padding: theme.screen.pad(14), gap: 4 }}>
                 <CheckCircle size={20} color={theme.colors.success} />
                 <Text style={{ fontSize: 18, fontWeight: '800', color: theme.colors.text }}>23</Text>
                 <Text style={{ fontSize: 10, color: theme.colors.muted, fontWeight: '600' }}>Tasks Done</Text>
               </Card>
-              <Card style={{ flex: 1, alignItems: 'center', padding: 14, gap: 4 }}>
+              <Card style={{ flex: 1, alignItems: 'center', padding: theme.screen.pad(14), gap: 4 }}>
                 <Target size={20} color={theme.colors.warning} />
                 <Text style={{ fontSize: 18, fontWeight: '800', color: theme.colors.text }}>78%</Text>
                 <Text style={{ fontSize: 10, color: theme.colors.muted, fontWeight: '600' }}>Completion</Text>
@@ -204,7 +204,7 @@ export default function StudyPlanner() {
             </View>
 
             <SectionTitle>Study Streak</SectionTitle>
-            <Card style={{ padding: 16, gap: 8 }}>
+            <Card style={{ padding: theme.screen.pad(16), gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
                 {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => (
                   <View key={i} style={{ alignItems: 'center', gap: 6 }}>
@@ -226,18 +226,18 @@ export default function StudyPlanner() {
 
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  progressWrap: { paddingHorizontal: 16, paddingBottom: 18 },
+  progressWrap: { paddingHorizontal: theme.screen.pad(16), paddingBottom: 18 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   progressBg: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.2)' },
   progressFill: { height: '100%', borderRadius: 4, backgroundColor: theme.colors.white },
   typeIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  taskItem: { flexDirection: 'row', gap: 10, padding: 10, borderRadius: 10, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start' },
+  taskItem: { flexDirection: 'row', gap: 10, padding: theme.screen.pad(10), borderRadius: 10, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start' },
   taskDone: { backgroundColor: theme.colors.successA10, borderColor: theme.colors.successA30 },
   checkbox: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   checkboxDone: { backgroundColor: theme.colors.success, borderColor: theme.colors.success },
   taskText: { fontSize: 13, color: theme.colors.text, lineHeight: 18 },
   taskTextDone: { textDecorationLine: 'line-through', color: theme.colors.muted },
-  taskMeta: { fontSize: 10, color: theme.colors.muted, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden' },
+  taskMeta: { fontSize: 10, color: theme.colors.muted, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 4, paddingHorizontal: theme.screen.pad(6), paddingVertical: 1, overflow: 'hidden' },
   streakDot: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
   streakActive: { backgroundColor: theme.colors.success },
 });

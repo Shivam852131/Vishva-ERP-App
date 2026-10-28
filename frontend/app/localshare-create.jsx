@@ -157,14 +157,14 @@ export default function LocalShareCreate() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.brand },
   content: { flex: 1, backgroundColor: theme.colors.surface },
-  contentContainer: { padding: theme.spacing.lg, paddingBottom: 100 },
+  contentContainer: { padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100 },
   field: { marginBottom: theme.spacing.xl },
   label: { fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.onSurface, marginBottom: theme.spacing.sm },
   input: {
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
     fontSize: theme.font.size.base,
     color: theme.colors.onSurface,
     backgroundColor: theme.colors.surfaceSecondary,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.brandPrimary,
     borderStyle: 'dashed',
     borderRadius: theme.radius.md,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     backgroundColor: theme.colors.brandTertiary,
   },
   uploadText: { fontSize: theme.font.size.base, fontWeight: theme.font.weight.semibold, color: theme.colors.brandPrimary },
@@ -198,5 +198,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
-  footer: { padding: theme.spacing.lg, backgroundColor: theme.colors.surface },
+  footer: { padding: theme.screen.pad(theme.spacing.lg), backgroundColor: theme.colors.surface },
 });

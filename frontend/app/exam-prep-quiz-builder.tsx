@@ -371,7 +371,7 @@ export default function ExamPrepQuizBuilderScreen() {
             <FlatList
               data={filteredQuestions}
               keyExtractor={item => item.id}
-              contentContainerStyle={{ padding: 12, gap: 8 }}
+              contentContainerStyle={{ padding: theme.screen.pad(12), gap: 8 }}
               renderItem={({ item }) => (
                 <SelectableQuestion
                   item={item}
@@ -594,10 +594,10 @@ export default function ExamPrepQuizBuilderScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  publishBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald600, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  publishBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald600, borderRadius: 8, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8 },
   publishBtnText: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
 
-  selectionPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: theme.colors.blue50, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  selectionPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: theme.screen.pad(16), paddingVertical: 8, backgroundColor: theme.colors.blue50, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   selectionText: { fontSize: 13, fontWeight: '600', color: theme.colors.brand },
 
   tabBar: { flexDirection: 'row', backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
@@ -606,30 +606,30 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 12, fontWeight: '600', color: theme.colors.textSecondary },
   tabTextActive: { color: theme.colors.brand },
 
-  searchRow: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8 },
-  searchBox: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  searchRow: { flexDirection: 'row', paddingHorizontal: theme.screen.pad(12), paddingVertical: 8 },
+  searchBox: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8 },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.text },
   subjectScroll: { flexGrow: 0, maxHeight: 44 },
-  subjectScrollContent: { alignItems: 'center', paddingHorizontal: 12, gap: 6 },
-  chip: { height: 30, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 15, borderWidth: 1, borderColor: theme.colors.border, marginRight: 6, backgroundColor: theme.colors.surface, flexShrink: 0 },
+  subjectScrollContent: { alignItems: 'center', paddingHorizontal: theme.screen.pad(12), gap: 6 },
+  chip: { height: 30, justifyContent: 'center', paddingHorizontal: theme.screen.pad(12), borderRadius: 15, borderWidth: 1, borderColor: theme.colors.border, marginRight: 6, backgroundColor: theme.colors.surface, flexShrink: 0 },
   chipActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   chipText: { fontSize: 11, fontWeight: '600', color: theme.colors.textSecondary },
   chipTextActive: { color: theme.colors.white },
 
-  qRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, borderWidth: 1, borderColor: theme.colors.border },
+  qRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: theme.colors.surface, borderRadius: 10, padding: theme.screen.pad(12), borderWidth: 1, borderColor: theme.colors.border },
   qRowSelected: { borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
   qText: { fontSize: 13, fontWeight: '500', color: theme.colors.text, lineHeight: 18 },
   qMeta: { flexDirection: 'row', gap: 8, marginTop: 4 },
   qSubject: { fontSize: 11, color: theme.colors.textSecondary },
   qDiff: { fontSize: 11, fontWeight: '600', textTransform: 'capitalize' },
 
-  emptyList: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 32, gap: 6 },
+  emptyList: { alignItems: 'center', paddingTop: 48, paddingHorizontal: theme.screen.pad(32), gap: 6 },
   emptyListIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   emptyListTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text, textAlign: 'center' },
   emptyListSub: { fontSize: 13, color: theme.colors.textSecondary, textAlign: 'center', lineHeight: 19 },
 
-  configContent: { padding: 16, gap: 14, paddingBottom: 32 },
-  input: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: theme.colors.text, backgroundColor: theme.colors.surface },
+  configContent: { padding: theme.screen.pad(16), gap: 14, paddingBottom: 32 },
+  input: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: theme.screen.pad(12), paddingVertical: 10, fontSize: 14, color: theme.colors.text, backgroundColor: theme.colors.surface },
   textArea: { minHeight: 80, textAlignVertical: 'top' },
   configRow: { flexDirection: 'row', gap: 12 },
   configField: { flex: 1, gap: 6 },
@@ -641,13 +641,13 @@ const styles = StyleSheet.create({
   dtDate: { flex: 2 },
   dtTime: { flex: 1, textAlign: 'center' },
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  presetChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
+  presetChip: { paddingHorizontal: theme.screen.pad(10), paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
   presetClear: { borderColor: theme.colors.red200, backgroundColor: theme.colors.red50 },
   presetText: { fontSize: 11, fontWeight: '600', color: theme.colors.brand },
   hint: { fontSize: 11, color: theme.colors.textSecondary, lineHeight: 15 },
-  windowSummary: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surfaceSecondary, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
+  windowSummary: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surfaceSecondary, paddingHorizontal: theme.screen.pad(10), paddingVertical: 8, borderRadius: 8 },
   windowSummaryText: { flex: 1, fontSize: 11, color: theme.colors.textSecondary, fontWeight: '600' },
-  numInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: theme.colors.text, backgroundColor: theme.colors.surface, textAlign: 'center', fontWeight: '700' },
+  numInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: theme.screen.pad(12), paddingVertical: 10, fontSize: 15, color: theme.colors.text, backgroundColor: theme.colors.surface, textAlign: 'center', fontWeight: '700' },
   switchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   switchLabel: { flex: 1, fontSize: 14, fontWeight: '600', color: theme.colors.text },
   switchSub: { fontSize: 11, color: theme.colors.textSecondary, marginTop: 2 },
@@ -655,14 +655,14 @@ const styles = StyleSheet.create({
   saveBtn: { backgroundColor: theme.colors.brand, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
   publishBtnFull: { backgroundColor: theme.colors.emerald600, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
   saveBtnText: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
-  infoBox: { flexDirection: 'row', gap: 8, backgroundColor: theme.colors.violet50, padding: 12, borderRadius: 10, alignItems: 'flex-start' },
+  infoBox: { flexDirection: 'row', gap: 8, backgroundColor: theme.colors.violet50, padding: theme.screen.pad(12), borderRadius: 10, alignItems: 'flex-start' },
   infoText: { flex: 1, fontSize: 12, color: theme.colors.violet800, lineHeight: 18 },
   sectionLabel: { fontSize: 13, fontWeight: '700', color: theme.colors.text, marginTop: 8, marginBottom: 8 },
 
   // Analytics
   analyticsTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text, marginBottom: 16 },
   analyticsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
-  analyticsCard: { flex: 1, minWidth: '45%', backgroundColor: theme.colors.surface, borderRadius: 12, padding: 14, borderTopWidth: 3, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
+  analyticsCard: { flex: 1, minWidth: '45%', backgroundColor: theme.colors.surface, borderRadius: 12, padding: theme.screen.pad(14), borderTopWidth: 3, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center' },
   analyticsValue: { fontSize: 22, fontWeight: '900' },
   analyticsLabel: { fontSize: 11, color: theme.colors.textSecondary, fontWeight: '500', marginTop: 2 },
   distRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   topRank: { width: 28, fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary },
   topName: { flex: 1, fontSize: 13, fontWeight: '600', color: theme.colors.text },
   topScore: { fontSize: 14, fontWeight: '800' },
-  topBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+  topBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 2, borderRadius: 8 },
   topBadgeText: { fontSize: 10, fontWeight: '700' },
 
   // All-attempts detail table

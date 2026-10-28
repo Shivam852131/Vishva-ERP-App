@@ -76,7 +76,7 @@ export default function CareerAdvisor() {
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
             {step === 'assess' ? (
               <>
                 <SectionTitle>Skills Snapshot</SectionTitle>
@@ -86,7 +86,7 @@ export default function CareerAdvisor() {
                   onRetry={refreshProfile}
                 >
                 {skillSnapshot.map((s: any, i: number) => (
-                  <Card key={i} style={{ padding: 12, gap: 6 }}>
+                  <Card key={i} style={{ padding: theme.screen.pad(12), gap: 6 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ fontSize: 13, fontWeight: '600', color: theme.colors.text }}>{s.name}</Text>
                       <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.brand }}>{s.level}%</Text>
@@ -100,7 +100,7 @@ export default function CareerAdvisor() {
 
                 <SectionTitle>Quick Assessment</SectionTitle>
                 {QUESTIONS.map((q) => (
-                  <Card key={q.key} style={{ padding: 16, gap: 10 }}>
+                  <Card key={q.key} style={{ padding: theme.screen.pad(16), gap: 10 }}>
                     <Text style={{ fontWeight: '700', color: theme.colors.text }}>{q.q}</Text>
                     {q.options.map((opt, oi) => (
                       <Pressable key={oi} onPress={() => handleAnswer(q.key, oi)}
@@ -116,12 +116,12 @@ export default function CareerAdvisor() {
               </>
             ) : (
               <>
-                <Card style={{ padding: 16, alignItems: 'center', gap: 8 }}>
+                <Card style={{ padding: theme.screen.pad(16), alignItems: 'center', gap: 8 }}>
                   <Compass size={32} color={theme.colors.brand} />
                   <Text style={{ fontWeight: '800', fontSize: 16, color: theme.colors.text }}>Top Career Matches</Text>
                   <Text style={{ fontSize: 12, color: theme.colors.muted }}>Based on your skills, interests & preferences</Text>
                   {overallReadiness > 0 && (
-                    <View style={{ backgroundColor: theme.colors.brandTertiary, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, marginTop: 4 }}>
+                    <View style={{ backgroundColor: theme.colors.brandTertiary, borderRadius: 12, paddingHorizontal: theme.screen.pad(12), paddingVertical: 6, marginTop: 4 }}>
                       <Text style={{ fontSize: 13, fontWeight: '700', color: theme.colors.brand }}>Overall Readiness: {overallReadiness}%</Text>
                     </View>
                   )}
@@ -154,7 +154,7 @@ export default function CareerAdvisor() {
 
                     return (
                       <Pressable key={career.id || career.key || i} onPress={() => setSelectedCareer(selectedCareer === title ? null : title)}>
-                        <Card style={{ padding: 16, gap: 10 }}>
+                        <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                             <View style={styles.careerIcon}>
                               <Briefcase size={22} color={theme.colors.brand} />
@@ -210,10 +210,10 @@ export default function CareerAdvisor() {
                   <>
                     <SectionTitle>Skill Gaps to Address</SectionTitle>
                     {skillRecs.map((sr: any, i: number) => (
-                      <Card key={i} style={{ padding: 12, gap: 6 }}>
+                      <Card key={i} style={{ padding: theme.screen.pad(12), gap: 6 }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                           <Text style={{ fontSize: 13, fontWeight: '700', color: theme.colors.text }}>{sr.skill}</Text>
-                          <View style={{ backgroundColor: sr.priority === 'high' ? theme.colors.red100 : sr.priority === 'medium' ? theme.colors.amber100 : theme.colors.green100, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                          <View style={{ backgroundColor: sr.priority === 'high' ? theme.colors.red100 : sr.priority === 'medium' ? theme.colors.amber100 : theme.colors.green100, borderRadius: 8, paddingHorizontal: theme.screen.pad(8), paddingVertical: 3 }}>
                             <Text style={{ fontSize: 10, fontWeight: '700', color: sr.priority === 'high' ? theme.colors.error : sr.priority === 'medium' ? theme.colors.warning : theme.colors.success }}>
                               {sr.priority?.toUpperCase()}
                             </Text>
@@ -243,12 +243,12 @@ const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   progressBar: { height: 6, borderRadius: 3, backgroundColor: theme.colors.surfaceTertiary, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3 },
-  optionBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
+  optionBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: theme.screen.pad(14), borderRadius: 12, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
   optionActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   optionText: { fontSize: 13, color: theme.colors.text, fontWeight: '500', flex: 1 },
   careerIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  matchBadge: { backgroundColor: theme.colors.brand, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 },
+  matchBadge: { backgroundColor: theme.colors.brand, borderRadius: 12, paddingHorizontal: theme.screen.pad(10), paddingVertical: 5 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
-  skillChip: { backgroundColor: theme.colors.brandTertiary, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: theme.colors.brand + '20' },
+  skillChip: { backgroundColor: theme.colors.brandTertiary, borderRadius: 8, paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderWidth: 1, borderColor: theme.colors.brand + '20' },
 });

@@ -74,7 +74,7 @@ export default function AssignmentChecker() {
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <ScrollView contentContainerStyle={{ padding: theme.screen.pad(16), gap: 16 }}>
             {!result ? (
               <>
                 <SectionTitle>Select Subject</SectionTitle>
@@ -131,7 +131,7 @@ export default function AssignmentChecker() {
 
                 <SectionTitle>Score Breakdown</SectionTitle>
                 {result.breakdown.map((b, i) => (
-                  <Card key={i} style={{ padding: 14, gap: 8 }}>
+                  <Card key={i} style={{ padding: theme.screen.pad(14), gap: 8 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ fontSize: 13, fontWeight: '600', color: theme.colors.text }}>{b.label}</Text>
                       <Text style={{ fontSize: 13, fontWeight: '700', color: b.color }}>{b.score}%</Text>
@@ -144,7 +144,7 @@ export default function AssignmentChecker() {
 
                 <SectionTitle>AI Feedback</SectionTitle>
                 {result.comments.map((c, i) => (
-                  <Card key={i} style={{ padding: 12, gap: 6 }}>
+                  <Card key={i} style={{ padding: theme.screen.pad(12), gap: 6 }}>
                     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                       {c.type === 'good' ? <CheckCircle size={16} color={theme.colors.success} /> : <AlertTriangle size={16} color={theme.colors.warning} />}
                       <Text style={{ fontSize: 13, color: theme.colors.text, flex: 1, lineHeight: 18 }}>{c.text}</Text>
@@ -153,7 +153,7 @@ export default function AssignmentChecker() {
                 ))}
 
                 <SectionTitle>Improvement Suggestions</SectionTitle>
-                <Card style={{ padding: 16, gap: 8 }}>
+                <Card style={{ padding: theme.screen.pad(16), gap: 8 }}>
                   {result.suggestions.map((s, i) => (
                     <View key={i} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
                       <Star size={14} color={theme.colors.brand} style={{ marginTop: 2 }} />
@@ -177,14 +177,14 @@ export default function AssignmentChecker() {
                 (!submissions || submissions.length === 0)
               }
               emptyNode={
-                <Card style={{ padding: 20, alignItems: 'center', gap: 8 }}>
+                <Card style={{ padding: theme.screen.pad(20), alignItems: 'center', gap: 8 }}>
                   <FileText size={28} color={theme.colors.muted} />
                   <Text style={{ color: theme.colors.muted, fontSize: 13 }}>No submissions yet</Text>
                 </Card>
               }
             >
               {(submissions || []).map((s: any) => (
-                <Card key={s.id} style={{ padding: 14, gap: 6 }}>
+                <Card key={s.id} style={{ padding: theme.screen.pad(14), gap: 6 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontWeight: '700', color: theme.colors.text }}>{s.title}</Text>
@@ -206,14 +206,14 @@ export default function AssignmentChecker() {
 
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: theme.colors.border },
-  subjectItem: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(16), borderWidth: 1, borderColor: theme.colors.border },
+  subjectItem: { flexDirection: 'row', paddingVertical: 12, paddingHorizontal: theme.screen.pad(16), borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   subjectActive: { backgroundColor: theme.colors.brand },
   subjectText: { fontSize: 14, color: theme.colors.text },
-  input: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 16, fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
+  input: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(16), fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
   uploadArea: { borderWidth: 2, borderStyle: 'dashed', borderColor: theme.colors.border, borderRadius: 16, paddingVertical: 40, alignItems: 'center' },
   uploadedArea: { borderColor: theme.colors.success, backgroundColor: theme.colors.successA08 },
-  scoreCard: { padding: 24, alignItems: 'center', gap: 8 },
+  scoreCard: { padding: theme.screen.pad(24), alignItems: 'center', gap: 8 },
   scoreRing: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: theme.colors.brand, alignItems: 'center', justifyContent: 'center' },
   scoreText: { fontSize: 36, fontWeight: '800', color: theme.colors.brand },
   scoreLabel: { fontSize: 12, color: theme.colors.muted },

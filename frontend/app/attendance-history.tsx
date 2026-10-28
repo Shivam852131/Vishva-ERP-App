@@ -483,7 +483,7 @@ export default function AttendanceHistoryScreen() {
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.surface },
-  content: { padding: theme.spacing.lg, gap: theme.spacing.sm, paddingBottom: theme.spacing.xxl },
+  content: { padding: theme.screen.pad(theme.spacing.lg), gap: theme.spacing.sm, paddingBottom: theme.spacing.xxl },
 
   exportRow: { flexDirection: 'row', gap: theme.spacing.sm },
   statRow: { flexDirection: 'row', gap: theme.spacing.sm },
@@ -493,7 +493,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   sortLabel: { fontSize: 11, fontWeight: '800', color: theme.colors.muted, marginRight: 2 },
@@ -505,7 +505,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.md),
     paddingVertical: 8,
     fontSize: 13,
     color: theme.colors.onSurface,
@@ -524,14 +524,14 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   rowName: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
   rowCode: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
   rowMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   rowCorrected: { fontSize: 11, color: theme.colors.warning, fontWeight: '700', marginTop: 2 },
 
-  statusPill: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: theme.radius.pill },
+  statusPill: { paddingHorizontal: theme.screen.pad(9), paddingVertical: 4, borderRadius: theme.radius.pill },
   statusPillTxt: { fontSize: 11, fontWeight: '800', textTransform: 'capitalize' },
 
   pager: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginTop: theme.spacing.sm },

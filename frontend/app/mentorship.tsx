@@ -152,7 +152,7 @@ function MentorModal({ mentor, visible, onClose, onRequested }: {
           <View style={{ width: 22 }} />
         </View>
 
-        <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 40, gap: 14 }}>
+        <ScrollView contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 40, gap: 14 }}>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <Avatar name={mentor.name} size={62} />
             <View style={{ flex: 1 }}>
@@ -736,7 +736,7 @@ export default function Mentorship() {
               )}
             </View>
             <View style={styles.filterRow}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: theme.spacing.lg }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: theme.screen.pad(theme.spacing.lg) }}>
                 {SORTS.map(s => (
                   <ChipBtn key={s.key} label={s.label} active={sort === s.key} onPress={() => setSort(s.key)} />
                 ))}
@@ -744,7 +744,7 @@ export default function Mentorship() {
             </View>
 
             <ScrollView
-              contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 12 }}
+              contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 12 }}
               refreshControl={renderRefreshControl()}
             >
               <AsyncView
@@ -795,7 +795,7 @@ export default function Mentorship() {
         {/* ── My Mentors tab ── */}
         {tab === 'mine' && (
           <ScrollView
-            contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 12 }}
+            contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 12 }}
             refreshControl={renderRefreshControl()}
           >
             <AsyncView
@@ -833,7 +833,7 @@ export default function Mentorship() {
         {/* ── Sessions tab ── */}
         {tab === 'sessions' && (
           <ScrollView
-            contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 12 }}
+            contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 12 }}
             refreshControl={renderRefreshControl()}
           >
             <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -954,7 +954,7 @@ export default function Mentorship() {
         {/* ── Goals tab ── */}
         {tab === 'goals' && (
           <ScrollView
-            contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 12 }}
+            contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 100, gap: 12 }}
             refreshControl={renderRefreshControl()}
           >
             <Button label="New goal" icon={<Plus size={16} color={theme.colors.white} />} onPress={() => setShowGoal(true)} />
@@ -1037,7 +1037,7 @@ export default function Mentorship() {
 const styles = StyleSheet.create({
   heroStats: {
     flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: theme.radius.lg,
-    padding: theme.spacing.md, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.md), marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg,
   },
   heroStat: { flex: 1, alignItems: 'center' },
   heroStatValue: { fontSize: 19, fontWeight: '800', color: theme.colors.white },
@@ -1051,7 +1051,7 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md,
-    paddingHorizontal: 12, borderRadius: theme.radius.lg,
+    paddingHorizontal: theme.screen.pad(12), borderRadius: theme.radius.lg,
     borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSecondary,
   },
   searchInput: { flex: 1, paddingVertical: 10, fontSize: 14, color: theme.colors.onSurface },
@@ -1069,15 +1069,15 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 13, fontWeight: '800', color: theme.colors.onSurface },
 
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: 9, paddingVertical: 4 },
+  chip: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(9), paddingVertical: 4 },
   chipText: { fontSize: 11, color: theme.colors.onBrandTertiary, fontWeight: '700' },
 
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
+  statusBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
   statusText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.4 },
 
   modalHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingVertical: theme.spacing.md,
     borderBottomWidth: 1, borderBottomColor: theme.colors.border,
   },
   modalHeaderPlain: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: theme.spacing.lg },
@@ -1092,13 +1092,13 @@ const styles = StyleSheet.create({
   sheet: {
     backgroundColor: theme.colors.surfaceSecondary,
     borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl,
-    padding: theme.spacing.xl, maxHeight: '88%',
+    padding: theme.screen.pad(theme.spacing.xl), maxHeight: '88%',
   },
   inputLabel: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   addRowText: { fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
 
-  goalBox: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surface, borderRadius: theme.radius.md, padding: 10 },
+  goalBox: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surface, borderRadius: theme.radius.md, padding: theme.screen.pad(10) },
   goalBoxText: { flex: 1, fontSize: 12, color: theme.colors.onSurface, fontWeight: '600' },
   sessionIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
 

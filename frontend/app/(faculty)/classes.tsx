@@ -421,7 +421,7 @@ export default function FacultyClasses() {
 
 const styles = StyleSheet.create({
   header: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     paddingBottom: 0,
   },
   title: {
@@ -442,17 +442,17 @@ const styles = StyleSheet.create({
   },
   takeTxt: { color: theme.colors.white, fontWeight: '800', fontSize: 14 },
   scrollContent: {
-    padding: theme.spacing.lg,
+    padding: theme.screen.pad(theme.spacing.lg),
     paddingTop: 0,
     paddingBottom: 100,
   },
   sessionsContainer: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     gap: 8,
     marginTop: -theme.spacing.md,
   },
   sessionCard: {
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   sessionRow: {
     flexDirection: 'row',
@@ -496,14 +496,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   coursesContainer: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.screen.pad(theme.spacing.lg),
     gap: 8,
     marginTop: -theme.spacing.md,
   },
   courseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: theme.spacing.md,
+    padding: theme.screen.pad(theme.spacing.md),
   },
   courseAccent: {
     width: 4,
@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSecondary,
     borderTopLeftRadius: theme.radius.lg,
     borderTopRightRadius: theme.radius.lg,
-    padding: theme.spacing.xl,
+    padding: theme.screen.pad(theme.spacing.xl),
     paddingBottom: 40,
   },
   sheetHeader: {
@@ -559,7 +559,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     textTransform: 'uppercase',
   },
-  chipRow: { gap: 8, paddingRight: 8 },
+  chipRow: { gap: 8, paddingRight: theme.screen.pad(8) },
   methodRow: {
     flexDirection: 'row',
     gap: 8,
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
+    paddingHorizontal: theme.screen.pad(14),
     paddingVertical: 10,
     borderRadius: theme.radius.pill,
     borderWidth: 1,
