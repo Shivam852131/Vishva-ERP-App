@@ -135,14 +135,14 @@ const ALL_SCREENS: ScreenEntry[] = [
 const DELAY_MS = 2500;
 
 const GROUP_COLORS: Record<string, string> = {
-  auth: '#6366F1',
-  student: '#10B981',
-  faculty: '#F59E0B',
-  parent: '#EC4899',
-  college_admin: '#3B82F6',
-  super_admin: '#8B5CF6',
-  admin: '#EF4444',
-  shared: '#6B7280',
+  auth: theme.colors.brandPrimary,
+  student: theme.colors.success,
+  faculty: theme.colors.warning,
+  parent: theme.colors.pink500,
+  college_admin: theme.colors.info,
+  super_admin: theme.colors.violet500,
+  admin: theme.colors.error,
+  shared: theme.colors.gray500,
 };
 
 export default function ScreenshotTestScreen() {
@@ -249,12 +249,12 @@ export default function ScreenshotTestScreen() {
         rightAction={
           running ? (
             <Pressable onPress={stopCapture} style={styles.stopBtn}>
-              <Square color="#fff" size={16} />
+              <Square color={theme.colors.white} size={16} />
               <Text style={styles.stopBtnTxt}>Stop</Text>
             </Pressable>
           ) : (
             <Pressable onPress={startCapture} style={styles.startBtn}>
-              <Play color="#fff" size={16} />
+              <Play color={theme.colors.white} size={16} />
               <Text style={styles.startBtnTxt}>Start All</Text>
             </Pressable>
           )
@@ -275,7 +275,7 @@ export default function ScreenshotTestScreen() {
       <ScrollView ref={scrollRef} style={styles.list}>
         {groups.map(group => (
           <View key={group}>
-            <View style={[styles.groupHeader, { borderLeftColor: GROUP_COLORS[group] || '#666' }]}>
+            <View style={[styles.groupHeader, { borderLeftColor: GROUP_COLORS[group] || theme.colors.grayMid }]}>
               <Text style={styles.groupLabel}>{group.toUpperCase()}</Text>
               <Text style={styles.groupCount}>{ALL_SCREENS.filter(s => s.group === group).length}</Text>
             </View>
@@ -287,7 +287,7 @@ export default function ScreenshotTestScreen() {
                 <View key={i} style={[styles.row, isCurrent && styles.rowActive]}>
                   <View style={styles.rowLeft}>
                     {isDone ? (
-                      <CheckCircle2 color="#10B981" size={16} />
+                      <CheckCircle2 color={theme.colors.success} size={16} />
                     ) : isCurrent ? (
                       <Camera color={theme.colors.brandPrimary} size={16} />
                     ) : (
@@ -317,15 +317,15 @@ export default function ScreenshotTestScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A0F0D' },
-  startBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#10B981', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
-  startBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  stopBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EF4444', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
-  stopBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  container: { flex: 1, backgroundColor: theme.colors.darkInk },
+  startBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.success, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
+  startBtnTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
+  stopBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.error, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 },
+  stopBtnTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
 
   progressBar: { height: 28, backgroundColor: 'rgba(255,255,255,0.06)', marginHorizontal: 16, borderRadius: 14, overflow: 'hidden', marginBottom: 8 },
   progressFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(16,185,129,0.3)', borderRadius: 14 },
-  progressText: { color: '#fff', fontSize: 11, fontWeight: '600', textAlign: 'center', lineHeight: 28 },
+  progressText: { color: theme.colors.white, fontSize: 11, fontWeight: '600', textAlign: 'center', lineHeight: 28 },
 
   list: { flex: 1 },
   groupHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 16, borderLeftWidth: 3, marginTop: 8 },
@@ -336,8 +336,8 @@ const styles = StyleSheet.create({
   rowActive: { backgroundColor: 'rgba(99,102,241,0.15)' },
   rowLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 13 },
-  rowLabelActive: { color: '#fff', fontWeight: '700' },
-  rowLabelDone: { color: '#10B981' },
+  rowLabelActive: { color: theme.colors.white, fontWeight: '700' },
+  rowLabelDone: { color: theme.colors.success },
   rowRoute: { color: 'rgba(255,255,255,0.3)', fontSize: 10, fontFamily: 'monospace' },
   rowRouteActive: { color: 'rgba(99,102,241,0.8)' },
 

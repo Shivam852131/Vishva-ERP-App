@@ -48,11 +48,11 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 const STAGE_COLORS: Record<string, string> = {
-  applied: '#3B82F6',
-  shortlisted: '#F59E0B',
-  in_process: '#8B5CF6',
-  offered: '#10B981',
-  rejected: '#EF4444',
+  applied: theme.colors.info,
+  shortlisted: theme.colors.warning,
+  in_process: theme.colors.violet500,
+  offered: theme.colors.success,
+  rejected: theme.colors.error,
 };
 
 function readinessColor(score: number) {
@@ -81,25 +81,25 @@ function readinessMessage(score: number) {
 type QuickAction = { label: string; icon: React.FC<{ size: number; color: string }>; route: string; color: string };
 
 const OVERVIEW_ACTIONS: QuickAction[] = [
-  { label: 'Skill Profile', icon: Sparkles, route: '/skill-profile', color: '#059669' },
-  { label: 'Assessments', icon: ClipboardCheck, route: '/skill-assessment', color: '#7C3AED' },
+  { label: 'Skill Profile', icon: Sparkles, route: '/skill-profile', color: theme.colors.emerald600 },
+  { label: 'Assessments', icon: ClipboardCheck, route: '/skill-assessment', color: theme.colors.violet600 },
 ];
 
 const SKILLS_ACTIONS: QuickAction[] = [
-  { label: 'Skill Profile', icon: Sparkles, route: '/skill-profile', color: '#059669' },
-  { label: 'Assessments', icon: ClipboardCheck, route: '/skill-assessment', color: '#7C3AED' },
+  { label: 'Skill Profile', icon: Sparkles, route: '/skill-profile', color: theme.colors.emerald600 },
+  { label: 'Assessments', icon: ClipboardCheck, route: '/skill-assessment', color: theme.colors.violet600 },
 ];
 
 const CAREERS_ACTIONS: QuickAction[] = [
-  { label: 'Placements', icon: Briefcase, route: '/placement', color: '#4F46E5' },
-  { label: 'Mentorship', icon: Users, route: '/mentorship', color: '#0891B2' },
+  { label: 'Placements', icon: Briefcase, route: '/placement', color: theme.colors.brand },
+  { label: 'Mentorship', icon: Users, route: '/mentorship', color: theme.colors.cyan600 },
 ];
 
 const ACTIVITY_ACTIONS: QuickAction[] = [
-  { label: 'Skill Profile', icon: Sparkles, route: '/skill-profile', color: '#059669' },
-  { label: 'Assessments', icon: ClipboardCheck, route: '/skill-assessment', color: '#7C3AED' },
-  { label: 'Placements', icon: Briefcase, route: '/placement', color: '#4F46E5' },
-  { label: 'Mentorship', icon: Users, route: '/mentorship', color: '#0891B2' },
+  { label: 'Skill Profile', icon: Sparkles, route: '/skill-profile', color: theme.colors.emerald600 },
+  { label: 'Assessments', icon: ClipboardCheck, route: '/skill-assessment', color: theme.colors.violet600 },
+  { label: 'Placements', icon: Briefcase, route: '/placement', color: theme.colors.brand },
+  { label: 'Mentorship', icon: Users, route: '/mentorship', color: theme.colors.cyan600 },
 ];
 
 function QuickActions({ actions }: { actions: QuickAction[] }) {
@@ -167,8 +167,8 @@ function ReadinessRing({ score, size = 130, strokeWidth = 10 }: {
 function TrendIndicator({ value, label }: { value: number; label: string }) {
   const isPositive = value > 0;
   const isNeutral = value === 0;
-  const bgColor = isNeutral ? '#F3F4F6' : isPositive ? '#DCFCE7' : '#FEE2E2';
-  const fgColor = isNeutral ? '#6B7280' : isPositive ? theme.colors.success : theme.colors.error;
+  const bgColor = isNeutral ? theme.colors.gray100 : isPositive ? theme.colors.green100 : theme.colors.red100;
+  const fgColor = isNeutral ? theme.colors.gray500 : isPositive ? theme.colors.success : theme.colors.error;
 
   return (
     <View style={styles.trendCol}>
@@ -245,7 +245,7 @@ function CareerMatchCard({ match }: { match: CareerMatch }) {
 
             {match.gaps.length > 0 && (
               <View style={styles.gapBanner}>
-                <AlertCircle size={14} color="#92400E" />
+                <AlertCircle size={14} color={theme.colors.amber800} />
                 <Text style={styles.gapBannerText}>
                   Focus next on {match.gaps.slice(0, 3).map(g => g.name).join(', ')}
                 </Text>
@@ -382,8 +382,8 @@ function OverviewTab({ data }: { data: CareerDashboard }) {
           label="Verified Skills"
           value={data.stats.verified_skills}
           sub={`${data.stats.assessments_passed} assessments`}
-          color="#7C3AED"
-          icon={<BadgeCheck size={20} color="#7C3AED" />}
+          color={theme.colors.violet600}
+          icon={<BadgeCheck size={20} color={theme.colors.violet600} />}
         />
         <StatCard
           label="Portfolio"
@@ -597,7 +597,7 @@ function ActivityTab({ data }: { data: CareerDashboard }) {
               const isActive = activity.status === 'active' || activity.status === 'completed';
               return (
                 <View key={index} style={[styles.activityItem, index < data.recent_activity.length - 1 && styles.activityBorder]}>
-                  <View style={[styles.activityDot, { backgroundColor: isActive ? theme.colors.success : theme.colors.muted }]} />
+                  <View style={[styles.activityDot, { backgroundColor: isActive ? theme.colors.success : theme.colors.slate500 }]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.activityTitle}>{activity.title}</Text>
                     <Text style={styles.activityTime}>
@@ -605,7 +605,7 @@ function ActivityTab({ data }: { data: CareerDashboard }) {
                     </Text>
                   </View>
                   <View style={[styles.activityStatus, {
-                    backgroundColor: isActive ? '#DCFCE7' : '#F1F5F9',
+                    backgroundColor: isActive ? theme.colors.green100 : theme.colors.surfaceTertiary,
                   }]}>
                     <Text style={[styles.activityStatusText, {
                       color: isActive ? theme.colors.success : theme.colors.muted,
@@ -626,15 +626,15 @@ function ActivityTab({ data }: { data: CareerDashboard }) {
           label="Assessments"
           value={data.stats.assessments_taken}
           sub={`${data.stats.assessments_passed} passed`}
-          color="#7C3AED"
-          icon={<ClipboardCheck size={20} color="#7C3AED" />}
+          color={theme.colors.violet600}
+          icon={<ClipboardCheck size={20} color={theme.colors.violet600} />}
         />
         <StatCard
           label="Mentors"
           value={data.stats.active_mentors}
           sub={`${data.stats.upcoming_sessions} upcoming`}
-          color="#0891B2"
-          icon={<Users size={20} color="#0891B2" />}
+          color={theme.colors.cyan600}
+          icon={<Users size={20} color={theme.colors.cyan600} />}
         />
       </View>
 
@@ -681,7 +681,7 @@ export default function CareerDashboardScreen() {
       <View style={styles.container}>
         {/* Hero */}
         <View style={styles.hero}>
-          <LinearGradient colors={[color, '#4F46E5', '#7C3AED']} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={[color, theme.colors.brand, theme.colors.violet600]} style={StyleSheet.absoluteFill} />
           <SafeAreaView edges={['top']} style={{ flex: 1 }}>
             <PageHeader
               title="Career Dashboard"
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md, gap: 14,
   },
   heroStats: { flex: 1, minWidth: 0 },
-  heroGrade: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  heroGrade: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   heroSubtext: { fontSize: 12, color: 'rgba(255,255,255,0.85)', marginTop: 2, lineHeight: 16 },
   trendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
 
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   matchTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface },
   matchMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   matchBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.md },
-  matchBadgeText: { fontSize: 14, fontWeight: '800', color: '#fff' },
+  matchBadgeText: { fontSize: 14, fontWeight: '800', color: theme.colors.white },
   matchProgressWrap: { paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md },
   matchExpanded: { paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.md, gap: 10 },
   matchDesc: { fontSize: 12, color: theme.colors.muted, lineHeight: 18 },
@@ -869,9 +869,9 @@ const styles = StyleSheet.create({
   // Gap Banner
   gapBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#FEF3C7', borderRadius: theme.radius.md, padding: 10,
+    backgroundColor: theme.colors.amber100, borderRadius: theme.radius.md, padding: 10,
   },
-  gapBannerText: { flex: 1, fontSize: 11, color: '#92400E', fontWeight: '600' },
+  gapBannerText: { flex: 1, fontSize: 11, color: theme.colors.amber800, fontWeight: '600' },
 
   // Pipeline
   pipelineContainer: { gap: 12 },

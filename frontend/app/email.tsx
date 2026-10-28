@@ -23,11 +23,11 @@ const EMAIL_FILTERS = [
 ];
 
 const EMAIL_CATEGORIES: Record<string, { color: string; label: string }> = {
-  exam: { color: '#4F46E5', label: 'Exam' },
-  fee: { color: '#F59E0B', label: 'Finance' },
-  event: { color: '#10B981', label: 'Event' },
-  library: { color: '#06B6D4', label: 'Library' },
-  admin: { color: '#EC4899', label: 'Admin' },
+  exam: { color: theme.colors.brand, label: 'Exam' },
+  fee: { color: theme.colors.warning, label: 'Finance' },
+  event: { color: theme.colors.success, label: 'Event' },
+  library: { color: theme.colors.cyan500, label: 'Library' },
+  admin: { color: theme.colors.pink500, label: 'Admin' },
 };
 
 export default function EmailIntegration() {
@@ -75,7 +75,7 @@ export default function EmailIntegration() {
   const selected = allEmails.find((e: any) => e.id === selectedEmail);
 
   if (selected) {
-    const cat = EMAIL_CATEGORIES[selected.category] || { color: '#64748B', label: 'Other' };
+    const cat = EMAIL_CATEGORIES[selected.category] || { color: theme.colors.muted, label: 'Other' };
     return (
       <ErrorBoundary>
         <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
@@ -129,7 +129,7 @@ export default function EmailIntegration() {
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}><GradientButton label="Reply" onPress={() => {}} /></View>
-                <View style={{ flex: 1 }}><GradientButton label="Forward" onPress={() => {}} colors={['#64748B', '#94A3B8']} /></View>
+                <View style={{ flex: 1 }}><GradientButton label="Forward" onPress={() => {}} colors={[theme.colors.muted, theme.colors.borderStrong]} /></View>
               </View>
             </ScrollView>
           </SafeAreaView>
@@ -146,9 +146,9 @@ export default function EmailIntegration() {
             title="Email Integration"
             subtitle={`${allEmails.filter((e: any) => !e.read).length} unread messages`}
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Mail size={22} color="#fff" /></View>}
-            rightAction={<Pressable style={styles.settingsBtn}><Settings size={18} color="#fff" /></Pressable>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Mail size={22} color={theme.colors.white} /></View>}
+            rightAction={<Pressable style={styles.settingsBtn}><Settings size={18} color={theme.colors.white} /></Pressable>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
@@ -164,10 +164,10 @@ export default function EmailIntegration() {
               return (
                 <Pressable key={f.key} onPress={() => setFilter(f.key)}
                   style={[styles.filterChip, filter === f.key && styles.filterActive]}>
-                  <Icon size={14} color={filter === f.key ? '#fff' : theme.colors.muted} />
-                  <Text style={[styles.filterText, filter === f.key && { color: '#fff' }]}>{f.label}</Text>
+                  <Icon size={14} color={filter === f.key ? theme.colors.white : theme.colors.muted} />
+                  <Text style={[styles.filterText, filter === f.key && { color: theme.colors.white }]}>{f.label}</Text>
                   <View style={[styles.filterBadge, filter === f.key && { backgroundColor: 'rgba(255,255,255,0.3)' }]}>
-                    <Text style={[styles.filterBadgeText, filter === f.key && { color: '#fff' }]}>{f.count}</Text>
+                    <Text style={[styles.filterBadgeText, filter === f.key && { color: theme.colors.white }]}>{f.count}</Text>
                   </View>
                 </Pressable>
               );
@@ -188,7 +188,7 @@ export default function EmailIntegration() {
               }
             >
               {filteredEmails.map(email => {
-              const cat = EMAIL_CATEGORIES[email.category] || { color: '#64748B', label: 'Other' };
+              const cat = EMAIL_CATEGORIES[email.category] || { color: theme.colors.muted, label: 'Other' };
               return (
                 <Pressable key={email.id} onPress={() => markRead(email.id)}>
                   <Card style={[styles.emailCard, !email.read && styles.emailUnread]}>
@@ -211,7 +211,7 @@ export default function EmailIntegration() {
                         </View>
                       </View>
                       <Pressable onPress={() => toggleStar(email.id)}>
-                        <Star size={16} color={email.starred ? '#F59E0B' : theme.colors.border} fill={email.starred ? '#F59E0B' : 'transparent'} />
+                        <Star size={16} color={email.starred ? theme.colors.warning : theme.colors.slate200} fill={email.starred ? theme.colors.warning : 'transparent'} />
                       </Pressable>
                     </View>
                   </Card>
@@ -223,9 +223,9 @@ export default function EmailIntegration() {
             <SectionTitle>Email Preferences</SectionTitle>
             <Card style={{ padding: 16, gap: 10 }}>
               {[
-                { key: 'instantAlerts', label: 'Instant Email Alerts', desc: 'Get notified immediately for important updates', icon: Zap, color: '#4F46E5' },
-                { key: 'dailyDigest', label: 'Daily Digest', desc: 'Summary of all notifications at 6 PM', icon: Clock, color: '#059669' },
-                { key: 'weeklyReport', label: 'Weekly Report', desc: 'Weekly academic progress report', icon: Send, color: '#7C3AED' },
+                { key: 'instantAlerts', label: 'Instant Email Alerts', desc: 'Get notified immediately for important updates', icon: Zap, color: theme.colors.brand },
+                { key: 'dailyDigest', label: 'Daily Digest', desc: 'Summary of all notifications at 6 PM', icon: Clock, color: theme.colors.emerald600 },
+                { key: 'weeklyReport', label: 'Weekly Report', desc: 'Weekly academic progress report', icon: Send, color: theme.colors.violet600 },
               ].map(pref => {
                 const Icon = pref.icon;
                 return (
@@ -236,7 +236,7 @@ export default function EmailIntegration() {
                       <Text style={{ fontSize: 10, color: theme.colors.muted }}>{pref.desc}</Text>
                     </View>
                     <Switch value={(emailPrefs as any)[pref.key]} onValueChange={v => setEmailPrefs(p => ({ ...p, [pref.key]: v }))}
-                      trackColor={{ false: '#E2E8F0', true: pref.color + '60' }} thumbColor="#fff" />
+                      trackColor={{ false: theme.colors.border, true: pref.color + '60' }} thumbColor={theme.colors.white} />
                   </View>
                 );
               })}
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   detailHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 48, paddingBottom: 12, backgroundColor: theme.colors.surfaceSecondary, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   headerIconBtn: { width: 32, height: 32, borderRadius: 8, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
   attachment: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: theme.colors.border },
-  attachIcon: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#FEE2E2', alignItems: 'center', justifyContent: 'center' },
+  attachIcon: { width: 36, height: 36, borderRadius: 8, backgroundColor: theme.colors.red100, alignItems: 'center', justifyContent: 'center' },
   prefRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
   prefIcon: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 });

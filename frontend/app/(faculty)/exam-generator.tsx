@@ -1,3 +1,4 @@
+import { theme } from '@/src/theme';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, TextInput, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +23,7 @@ function EmptyBlock({ icon, title, sub, hint }: { icon: string; title: string; s
   return (
     <View style={styles.emptyWrap}>
       <View style={styles.emptyIconBox}>
-        <Ionicons name={icon as any} size={30} color="#6366f1" />
+        <Ionicons name={icon as any} size={30} color={theme.colors.brandPrimary} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptySub}>{sub}</Text>
@@ -118,7 +119,7 @@ export default function ExamGeneratorScreen() {
     finally { setGenerating(false); }
   };
 
-  const getDiffColor = (d: string) => d === 'easy' ? '#10b981' : d === 'hard' ? '#ef4444' : '#f59e0b';
+  const getDiffColor = (d: string) => d === 'easy' ? theme.colors.success : d === 'hard' ? theme.colors.error : theme.colors.warning;
   const getTypeIcon = (t: string) => t === 'mcq' ? 'radio-button-on' : t === 'true_false' ? 'checkmark-circle' : 'create';
 
   return (
@@ -127,7 +128,7 @@ export default function ExamGeneratorScreen() {
         title="Exam Generator"
         subtitle="Build your question bank and papers"
         tone="dark"
-        backgroundColor="#0f172a"
+        backgroundColor={theme.colors.surfaceInverse}
         testID="back-btn"
       />
 
@@ -151,7 +152,7 @@ export default function ExamGeneratorScreen() {
           { key: 'generate' as const, icon: 'document-text', label: 'Generate' },
           { key: 'generated' as const, icon: 'list', label: 'Generated' }].map((t) => (
           <TouchableOpacity key={t.key} style={[styles.tabBtn, tab === t.key && styles.tabBtnActive]} onPress={() => setTab(t.key)}>
-            <Ionicons name={t.icon as any} size={18} color={tab === t.key ? '#6366f1' : '#64748b'} />
+            <Ionicons name={t.icon as any} size={18} color={tab === t.key ? theme.colors.brandPrimary : theme.colors.muted} />
             <Text style={[styles.tabText, tab === t.key && styles.tabTextActive]}>{t.label}</Text>
           </TouchableOpacity>
         ))}
@@ -169,7 +170,7 @@ export default function ExamGeneratorScreen() {
               </TouchableOpacity>
             ))}
             <TouchableOpacity style={styles.addBtn} onPress={() => setAddModal(true)}>
-              <Ionicons name="add-circle" size={32} color="#6366f1" />
+              <Ionicons name="add-circle" size={32} color={theme.colors.brandPrimary} />
             </TouchableOpacity>
           </View>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
@@ -195,7 +196,7 @@ export default function ExamGeneratorScreen() {
                   </View>
                   <Text style={styles.qMarks}>{q.marks} marks</Text>
                   <TouchableOpacity onPress={() => handleDeleteQuestion(q.id)}>
-                    <Ionicons name="trash" size={18} color="#ef4444" />
+                    <Ionicons name="trash" size={18} color={theme.colors.error} />
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.qText} numberOfLines={3}>{q.question_text}</Text>
@@ -204,7 +205,7 @@ export default function ExamGeneratorScreen() {
                   <Text style={styles.qDot}>·</Text>
                   <Text style={styles.qMetaText}>{q.unit}</Text>
                   <Text style={styles.qDot}>·</Text>
-                  <Ionicons name={getTypeIcon(q.question_type) as any} size={12} color="#94a3b8" />
+                  <Ionicons name={getTypeIcon(q.question_type) as any} size={12} color={theme.colors.slate400} />
                 <Text style={styles.qMetaText}>{q.question_type}</Text>
                   {q.image_url ? <Text style={styles.qMetaText}>· photo</Text> : null}
                 </View>
@@ -252,21 +253,21 @@ export default function ExamGeneratorScreen() {
           </View>
 
           <Text style={styles.label}>Number of Questions</Text>
-          <TextInput style={styles.input} value={String(genForm.total_questions)} onChangeText={(t) => setGenForm({ ...genForm, total_questions: parseInt(t) || 0 })} keyboardType="numeric" placeholder="50" placeholderTextColor="#475569" />
+          <TextInput style={styles.input} value={String(genForm.total_questions)} onChangeText={(t) => setGenForm({ ...genForm, total_questions: parseInt(t) || 0 })} keyboardType="numeric" placeholder="50" placeholderTextColor={theme.colors.slate600} />
 
           <Text style={styles.label}>Total Marks</Text>
-          <TextInput style={styles.input} value={String(genForm.total_marks)} onChangeText={(t) => setGenForm({ ...genForm, total_marks: parseInt(t) || 0 })} keyboardType="numeric" placeholder="100" placeholderTextColor="#475569" />
+          <TextInput style={styles.input} value={String(genForm.total_marks)} onChangeText={(t) => setGenForm({ ...genForm, total_marks: parseInt(t) || 0 })} keyboardType="numeric" placeholder="100" placeholderTextColor={theme.colors.slate600} />
 
           <Text style={styles.label}>Exam Title</Text>
-          <TextInput style={styles.input} value={genForm.title} onChangeText={(t) => setGenForm({ ...genForm, title: t })} placeholder="e.g. Mid-Term Examination" placeholderTextColor="#475569" />
+          <TextInput style={styles.input} value={genForm.title} onChangeText={(t) => setGenForm({ ...genForm, title: t })} placeholder="e.g. Mid-Term Examination" placeholderTextColor={theme.colors.slate600} />
 
           <Text style={styles.label}>Instructions</Text>
-          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={genForm.instructions} onChangeText={(t) => setGenForm({ ...genForm, instructions: t })} multiline placeholder="Answer all questions..." placeholderTextColor="#475569" />
+          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={genForm.instructions} onChangeText={(t) => setGenForm({ ...genForm, instructions: t })} multiline placeholder="Answer all questions..." placeholderTextColor={theme.colors.slate600} />
 
           <TouchableOpacity style={[styles.generateBtn, generating && { opacity: 0.6 }]} onPress={handleGenerate} disabled={generating}>
-            {generating ? <ActivityIndicator color="#fff" /> : (
+            {generating ? <ActivityIndicator color={theme.colors.white} /> : (
               <>
-                <Ionicons name="document-text" size={20} color="#fff" />
+                <Ionicons name="document-text" size={20} color={theme.colors.white} />
                 <Text style={styles.generateBtnText}>Generate Exam Paper</Text>
               </>
             )}
@@ -274,7 +275,7 @@ export default function ExamGeneratorScreen() {
 
           {generatedExam && (
             <View style={styles.resultCard}>
-              <Ionicons name="checkmark-circle" size={32} color="#10b981" />
+              <Ionicons name="checkmark-circle" size={32} color={theme.colors.success} />
               <View style={{ marginLeft: 12, flex: 1 }}>
                 <Text style={styles.resultTitle}>{generatedExam.title}</Text>
                 <Text style={styles.resultMeta}>{generatedExam.total_questions} questions · {generatedExam.total_marks} marks · {generatedExam.difficulty}</Text>
@@ -303,7 +304,7 @@ export default function ExamGeneratorScreen() {
           {(exams || []).map((exam) => (
             <View key={exam.id} style={styles.examCard}>
               <View style={styles.examHeader}>
-                <Ionicons name="document-text" size={24} color="#6366f1" />
+                <Ionicons name="document-text" size={24} color={theme.colors.brandPrimary} />
                 <View style={{ marginLeft: 12, flex: 1 }}>
                   <Text style={styles.examTitle}>{exam.title}</Text>
                   <Text style={styles.examMeta}>{exam.subject} · {exam.total_questions} Q · {exam.total_marks} marks</Text>
@@ -325,18 +326,18 @@ export default function ExamGeneratorScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Question</Text>
               <TouchableOpacity onPress={() => setAddModal(false)}>
-                <Ionicons name="close" size={24} color="#94a3b8" />
+                <Ionicons name="close" size={24} color={theme.colors.slate400} />
               </TouchableOpacity>
             </View>
             <ScrollView>
               <Text style={styles.label}>Subject *</Text>
-              <TextInput style={styles.input} value={newQ.subject} onChangeText={(t) => setNewQ({ ...newQ, subject: t })} placeholder="e.g. Mathematics" placeholderTextColor="#475569" />
+              <TextInput style={styles.input} value={newQ.subject} onChangeText={(t) => setNewQ({ ...newQ, subject: t })} placeholder="e.g. Mathematics" placeholderTextColor={theme.colors.slate600} />
 
               <Text style={styles.label}>Unit</Text>
-              <TextInput style={styles.input} value={newQ.unit} onChangeText={(t) => setNewQ({ ...newQ, unit: t })} placeholder="Unit 1" placeholderTextColor="#475569" />
+              <TextInput style={styles.input} value={newQ.unit} onChangeText={(t) => setNewQ({ ...newQ, unit: t })} placeholder="Unit 1" placeholderTextColor={theme.colors.slate600} />
 
               <Text style={styles.label}>Chapter</Text>
-              <TextInput style={styles.input} value={newQ.chapter} onChangeText={(t) => setNewQ({ ...newQ, chapter: t })} placeholder="Chapter 1" placeholderTextColor="#475569" />
+              <TextInput style={styles.input} value={newQ.chapter} onChangeText={(t) => setNewQ({ ...newQ, chapter: t })} placeholder="Chapter 1" placeholderTextColor={theme.colors.slate600} />
 
               <Text style={styles.label}>Question Type</Text>
               <View style={styles.typeRow}>
@@ -348,22 +349,22 @@ export default function ExamGeneratorScreen() {
               </View>
 
               <Text style={styles.label}>Question Text *</Text>
-              <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={newQ.question_text} onChangeText={(t) => setNewQ({ ...newQ, question_text: t })} multiline placeholder="Enter the question..." placeholderTextColor="#475569" />
+              <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={newQ.question_text} onChangeText={(t) => setNewQ({ ...newQ, question_text: t })} multiline placeholder="Enter the question..." placeholderTextColor={theme.colors.slate600} />
 
               <Text style={styles.label}>Attach Question Photo</Text>
               <View style={styles.photoRow}>
                 <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('camera')}>
-                  <Ionicons name="camera" size={18} color="#fff" />
+                  <Ionicons name="camera" size={18} color={theme.colors.white} />
                   <Text style={styles.photoBtnText}>Camera</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('library')}>
-                  <Ionicons name="image" size={18} color="#fff" />
+                  <Ionicons name="image" size={18} color={theme.colors.white} />
                   <Text style={styles.photoBtnText}>Gallery</Text>
                 </TouchableOpacity>
               </View>
               {newQ.image_base64 ? (
                 <View style={styles.photoAttached}>
-                  <Ionicons name="checkmark-circle" size={16} color="#10b981" />
+                  <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
                   <Text style={styles.photoAttachedText}>Photo attached</Text>
                   <TouchableOpacity onPress={() => setNewQ({ ...newQ, image_base64: '' })}>
                     <Text style={styles.removePhotoText}>Remove</Text>
@@ -375,10 +376,10 @@ export default function ExamGeneratorScreen() {
                 <>
                   <Text style={styles.label}>Options (4)</Text>
                   {newQ.options.map((opt, i) => (
-                    <TextInput key={i} style={styles.input} value={opt} onChangeText={(t) => { const opts = [...newQ.options]; opts[i] = t; setNewQ({ ...newQ, options: opts }); }} placeholder={`Option ${String.fromCharCode(65 + i)}`} placeholderTextColor="#475569" />
+                    <TextInput key={i} style={styles.input} value={opt} onChangeText={(t) => { const opts = [...newQ.options]; opts[i] = t; setNewQ({ ...newQ, options: opts }); }} placeholder={`Option ${String.fromCharCode(65 + i)}`} placeholderTextColor={theme.colors.slate600} />
                   ))}
                   <Text style={styles.label}>Correct Answer</Text>
-                  <TextInput style={styles.input} value={newQ.correct_answer} onChangeText={(t) => setNewQ({ ...newQ, correct_answer: t })} placeholder="e.g. A" placeholderTextColor="#475569" />
+                  <TextInput style={styles.input} value={newQ.correct_answer} onChangeText={(t) => setNewQ({ ...newQ, correct_answer: t })} placeholder="e.g. A" placeholderTextColor={theme.colors.slate600} />
                 </>
               )}
 
@@ -392,10 +393,10 @@ export default function ExamGeneratorScreen() {
               </View>
 
               <Text style={styles.label}>Marks</Text>
-              <TextInput style={styles.input} value={String(newQ.marks)} onChangeText={(t) => setNewQ({ ...newQ, marks: parseInt(t) || 1 })} keyboardType="numeric" placeholder="1" placeholderTextColor="#475569" />
+              <TextInput style={styles.input} value={String(newQ.marks)} onChangeText={(t) => setNewQ({ ...newQ, marks: parseInt(t) || 1 })} keyboardType="numeric" placeholder="1" placeholderTextColor={theme.colors.slate600} />
 
               <TouchableOpacity style={styles.saveBtn} onPress={handleAddQuestion}>
-                <Ionicons name="add-circle" size={20} color="#fff" />
+                <Ionicons name="add-circle" size={20} color={theme.colors.white} />
                 <Text style={styles.saveBtnText}>Add to Question Bank</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -407,77 +408,77 @@ export default function ExamGeneratorScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f172a' },
+  container: { flex: 1, backgroundColor: theme.colors.surfaceInverse },
   statsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 16, marginBottom: 12 },
-  statBox: { alignItems: 'center', backgroundColor: '#1e293b', paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 },
-  statNum: { color: '#6366f1', fontSize: 22, fontWeight: '800' },
-  statLabel: { color: '#94a3b8', fontSize: 11, marginTop: 2 },
+  statBox: { alignItems: 'center', backgroundColor: theme.colors.slate800, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 },
+  statNum: { color: theme.colors.brandPrimary, fontSize: 22, fontWeight: '800' },
+  statLabel: { color: theme.colors.slate400, fontSize: 11, marginTop: 2 },
   tabBar: { flexDirection: 'row', paddingHorizontal: 12, marginBottom: 8, gap: 6 },
-  tabBtn: { flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 2, borderRadius: 10, backgroundColor: '#1e293b' },
-  tabBtnActive: { backgroundColor: '#1e1b4b', borderWidth: 1, borderColor: '#6366f1' },
-  tabText: { color: '#64748b', fontSize: 10, fontWeight: '700', textAlign: 'center' },
-  tabTextActive: { color: '#6366f1' },
+  tabBtn: { flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 2, borderRadius: 10, backgroundColor: theme.colors.slate800 },
+  tabBtnActive: { backgroundColor: theme.colors.indigo950, borderWidth: 1, borderColor: theme.colors.brandPrimary },
+  tabText: { color: theme.colors.muted, fontSize: 10, fontWeight: '700', textAlign: 'center' },
+  tabTextActive: { color: theme.colors.brandPrimary },
   filterRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, gap: 6, flexWrap: 'wrap' },
-  filterBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#1e293b' },
-  filterBtnActive: { backgroundColor: '#6366f1' },
-  filterText: { color: '#94a3b8', fontSize: 11, fontWeight: '600' },
-  filterTextActive: { color: '#fff' },
+  filterBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: theme.colors.slate800 },
+  filterBtnActive: { backgroundColor: theme.colors.brandPrimary },
+  filterText: { color: theme.colors.slate400, fontSize: 11, fontWeight: '600' },
+  filterTextActive: { color: theme.colors.white },
   addBtn: { marginLeft: 'auto' },
-  qCard: { backgroundColor: '#1e293b', marginHorizontal: 12, marginBottom: 8, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  qCard: { backgroundColor: theme.colors.slate800, marginHorizontal: 12, marginBottom: 8, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   qHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 },
   diffBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
   diffText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
-  qMarks: { color: '#94a3b8', fontSize: 11, fontWeight: '600' },
-  qText: { color: '#e2e8f0', fontSize: 13, lineHeight: 18 },
+  qMarks: { color: theme.colors.slate400, fontSize: 11, fontWeight: '600' },
+  qText: { color: theme.colors.slate200, fontSize: 13, lineHeight: 18 },
   qMeta: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 6 },
-  qMetaText: { color: '#64748b', fontSize: 11 },
-  qDot: { color: '#475569', fontSize: 11 },
+  qMetaText: { color: theme.colors.muted, fontSize: 11 },
+  qDot: { color: theme.colors.slate600, fontSize: 11 },
   optionsPreview: { marginTop: 8, gap: 2 },
-  optionText: { color: '#94a3b8', fontSize: 11, paddingLeft: 4 },
+  optionText: { color: theme.colors.slate400, fontSize: 11, paddingLeft: 4 },
   emptyWrap: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 32, gap: 6 },
   emptyIconBox: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(99,102,241,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  emptyTitle: { color: '#e2e8f0', fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  emptySub: { color: '#94a3b8', fontSize: 13, textAlign: 'center', lineHeight: 19 },
-  emptyHint: { color: '#6366f1', fontSize: 12, fontWeight: '600', textAlign: 'center', marginTop: 6 },
-  sectionTitle: { color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 4 },
-  sectionSub: { color: '#94a3b8', fontSize: 12, marginBottom: 20 },
-  label: { color: '#94a3b8', fontSize: 12, fontWeight: '600', marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: '#1e293b', borderRadius: 10, padding: 12, color: '#e2e8f0', fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginBottom: 4 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: '#1e293b', marginRight: 8 },
-  chipActive: { backgroundColor: '#6366f1' },
-  chipText: { color: '#94a3b8', fontSize: 12, fontWeight: '600' },
-  chipTextActive: { color: '#fff' },
+  emptyTitle: { color: theme.colors.slate200, fontSize: 16, fontWeight: '700', textAlign: 'center' },
+  emptySub: { color: theme.colors.slate400, fontSize: 13, textAlign: 'center', lineHeight: 19 },
+  emptyHint: { color: theme.colors.brandPrimary, fontSize: 12, fontWeight: '600', textAlign: 'center', marginTop: 6 },
+  sectionTitle: { color: theme.colors.white, fontSize: 20, fontWeight: '700', marginBottom: 4 },
+  sectionSub: { color: theme.colors.slate400, fontSize: 12, marginBottom: 20 },
+  label: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600', marginBottom: 6, marginTop: 12 },
+  input: { backgroundColor: theme.colors.slate800, borderRadius: 10, padding: 12, color: theme.colors.slate200, fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginBottom: 4 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.colors.slate800, marginRight: 8 },
+  chipActive: { backgroundColor: theme.colors.brandPrimary },
+  chipText: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600' },
+  chipTextActive: { color: theme.colors.white },
   diffRow: { flexDirection: 'row', gap: 8, marginBottom: 4 },
-  diffBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, backgroundColor: '#1e293b', alignItems: 'center' },
-  diffBtnActive: { backgroundColor: '#6366f1' },
-  diffBtnText: { color: '#94a3b8', fontSize: 12, fontWeight: '600' },
-  diffBtnTextActive: { color: '#fff' },
+  diffBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, backgroundColor: theme.colors.slate800, alignItems: 'center' },
+  diffBtnActive: { backgroundColor: theme.colors.brandPrimary },
+  diffBtnText: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600' },
+  diffBtnTextActive: { color: theme.colors.white },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
-  typeBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: '#1e293b' },
-  typeBtnActive: { backgroundColor: '#6366f1' },
-  typeBtnText: { color: '#94a3b8', fontSize: 11, fontWeight: '600', textTransform: 'capitalize' },
-  typeBtnTextActive: { color: '#fff' },
-  generateBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6366f1', paddingVertical: 16, borderRadius: 12, marginTop: 20, gap: 8 },
-  generateBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  typeBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: theme.colors.slate800 },
+  typeBtnActive: { backgroundColor: theme.colors.brandPrimary },
+  typeBtnText: { color: theme.colors.slate400, fontSize: 11, fontWeight: '600', textTransform: 'capitalize' },
+  typeBtnTextActive: { color: theme.colors.white },
+  generateBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.brandPrimary, paddingVertical: 16, borderRadius: 12, marginTop: 20, gap: 8 },
+  generateBtnText: { color: theme.colors.white, fontSize: 16, fontWeight: '700' },
   resultCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,185,129,0.15)', padding: 16, borderRadius: 12, marginTop: 16, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' },
-  resultTitle: { color: '#10b981', fontSize: 15, fontWeight: '700' },
-  resultMeta: { color: '#94a3b8', fontSize: 12, marginTop: 2 },
-  examCard: { backgroundColor: '#1e293b', padding: 16, borderRadius: 12, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  resultTitle: { color: theme.colors.success, fontSize: 15, fontWeight: '700' },
+  resultMeta: { color: theme.colors.slate400, fontSize: 12, marginTop: 2 },
+  examCard: { backgroundColor: theme.colors.slate800, padding: 16, borderRadius: 12, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   examHeader: { flexDirection: 'row', alignItems: 'center' },
-  examTitle: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  examMeta: { color: '#94a3b8', fontSize: 12, marginTop: 2 },
+  examTitle: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
+  examMeta: { color: theme.colors.slate400, fontSize: 12, marginTop: 2 },
   examFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
-  examDate: { color: '#64748b', fontSize: 11 },
+  examDate: { color: theme.colors.muted, fontSize: 11 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#1e293b', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '85%', padding: 20 },
+  modalContent: { backgroundColor: theme.colors.slate800, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '85%', padding: 20 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  modalTitle: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#10b981', paddingVertical: 14, borderRadius: 12, marginTop: 16, gap: 8, marginBottom: 40 },
-  saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  modalTitle: { color: theme.colors.white, fontSize: 18, fontWeight: '700' },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.success, paddingVertical: 14, borderRadius: 12, marginTop: 16, gap: 8, marginBottom: 40 },
+  saveBtnText: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
   photoRow: { flexDirection: 'row', gap: 8 },
-  photoBtn: { flex: 1, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#334155', borderRadius: 10, paddingVertical: 12 },
-  photoBtnText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  photoBtn: { flex: 1, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.slate700, borderRadius: 10, paddingVertical: 12 },
+  photoBtnText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
   photoAttached: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(16,185,129,0.12)', padding: 10, borderRadius: 10, marginTop: 8 },
-  photoAttachedText: { color: '#10b981', fontSize: 12, fontWeight: '700', flex: 1 },
-  removePhotoText: { color: '#ef4444', fontSize: 12, fontWeight: '700' },
+  photoAttachedText: { color: theme.colors.success, fontSize: 12, fontWeight: '700', flex: 1 },
+  removePhotoText: { color: theme.colors.error, fontSize: 12, fontWeight: '700' },
 });

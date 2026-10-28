@@ -71,8 +71,8 @@ export default function CareerAdvisor() {
             title="AI Career Advisor"
             subtitle="Discover your ideal career path"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
@@ -92,7 +92,7 @@ export default function CareerAdvisor() {
                       <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.brand }}>{s.level}%</Text>
                     </View>
                     <View style={styles.progressBar}>
-                      <View style={[styles.progressFill, { width: `${s.level}%`, backgroundColor: s.level >= 80 ? '#10B981' : s.level >= 60 ? '#4F46E5' : '#F59E0B' }]} />
+                      <View style={[styles.progressFill, { width: `${s.level}%`, backgroundColor: s.level >= 80 ? theme.colors.success : s.level >= 60 ? theme.colors.brand : theme.colors.warning }]} />
                     </View>
                   </Card>
                 ))}
@@ -105,8 +105,8 @@ export default function CareerAdvisor() {
                     {q.options.map((opt, oi) => (
                       <Pressable key={oi} onPress={() => handleAnswer(q.key, oi)}
                         style={[styles.optionBtn, answers[q.key] === oi && styles.optionActive]}>
-                        {answers[q.key] === oi && <Check size={14} color="#fff" />}
-                        <Text style={[styles.optionText, answers[q.key] === oi && { color: '#fff' }]}>{opt}</Text>
+                        {answers[q.key] === oi && <Check size={14} color={theme.colors.white} />}
+                        <Text style={[styles.optionText, answers[q.key] === oi && { color: theme.colors.white }]}>{opt}</Text>
                       </Pressable>
                     ))}
                   </Card>
@@ -164,7 +164,7 @@ export default function CareerAdvisor() {
                               {education ? <Text style={{ fontSize: 12, color: theme.colors.muted }}>{education}</Text> : null}
                             </View>
                             <View style={styles.matchBadge}>
-                              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>{matchPct}%</Text>
+                              <Text style={{ color: theme.colors.white, fontWeight: '800', fontSize: 14 }}>{matchPct}%</Text>
                             </View>
                           </View>
 
@@ -180,7 +180,7 @@ export default function CareerAdvisor() {
                                 )}
                                 {growth && (
                                   <View style={styles.metaItem}>
-                                    <TrendingUp size={12} color="#10B981" />
+                                    <TrendingUp size={12} color={theme.colors.success} />
                                     <Text style={styles.metaText}>{growth} growth</Text>
                                   </View>
                                 )}
@@ -213,8 +213,8 @@ export default function CareerAdvisor() {
                       <Card key={i} style={{ padding: 12, gap: 6 }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                           <Text style={{ fontSize: 13, fontWeight: '700', color: theme.colors.text }}>{sr.skill}</Text>
-                          <View style={{ backgroundColor: sr.priority === 'high' ? '#FEE2E2' : sr.priority === 'medium' ? '#FEF3C7' : '#DCFCE7', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                            <Text style={{ fontSize: 10, fontWeight: '700', color: sr.priority === 'high' ? '#EF4444' : sr.priority === 'medium' ? '#F59E0B' : '#10B981' }}>
+                          <View style={{ backgroundColor: sr.priority === 'high' ? theme.colors.red100 : sr.priority === 'medium' ? theme.colors.amber100 : theme.colors.green100, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                            <Text style={{ fontSize: 10, fontWeight: '700', color: sr.priority === 'high' ? theme.colors.error : sr.priority === 'medium' ? theme.colors.warning : theme.colors.success }}>
                               {sr.priority?.toUpperCase()}
                             </Text>
                           </View>
@@ -222,7 +222,7 @@ export default function CareerAdvisor() {
                         <View style={{ flexDirection: 'row', gap: 8 }}>
                           <Text style={{ fontSize: 11, color: theme.colors.muted }}>Current: {sr.currentScore}%</Text>
                           <Text style={{ fontSize: 11, color: theme.colors.muted }}>Target: {sr.targetScore}%</Text>
-                          <Text style={{ fontSize: 11, color: '#EF4444', fontWeight: '600' }}>Gap: {sr.gap}%</Text>
+                          <Text style={{ fontSize: 11, color: theme.colors.error, fontWeight: '600' }}>Gap: {sr.gap}%</Text>
                         </View>
                       </Card>
                     ))}

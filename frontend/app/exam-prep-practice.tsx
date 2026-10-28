@@ -234,7 +234,7 @@ export default function ExamPrepPracticeScreen() {
           title="Practice Session"
           subtitle="Restoring your progress…"
           tone="dark"
-          gradient={['#059669', '#065F46']}
+          gradient={[theme.colors.emerald600, theme.colors.emerald800]}
         />
         <AsyncView
           loading
@@ -257,7 +257,7 @@ export default function ExamPrepPracticeScreen() {
           title="Practice Session"
           subtitle="Untimed · Immediate feedback"
           tone="dark"
-          gradient={['#059669', '#065F46']}
+          gradient={[theme.colors.emerald600, theme.colors.emerald800]}
           rightAction={<Brain size={24} color="rgba(255,255,255,0.7)" />}
         />
 
@@ -336,10 +336,10 @@ export default function ExamPrepPracticeScreen() {
               disabled={starting}
             >
               {starting ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={theme.colors.white} />
               ) : (
                 <>
-                  <BookOpen size={18} color="#fff" />
+                  <BookOpen size={18} color={theme.colors.white} />
                   <Text style={styles.startBtnText}>Start Practice</Text>
                 </>
               )}
@@ -353,13 +353,13 @@ export default function ExamPrepPracticeScreen() {
   // ── Complete screen ────────────────────────────────────────────
   if (sessionState === 'complete' && finalResult) {
     const pct = finalResult.score_percent;
-    const scoreColor = pct >= 80 ? '#10B981' : pct >= 60 ? '#F59E0B' : '#EF4444';
+    const scoreColor = pct >= 80 ? theme.colors.success : pct >= 60 ? theme.colors.warning : theme.colors.error;
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <PageHeader
           title="Session Complete"
           tone="dark"
-          gradient={['#059669', '#065F46']}
+          gradient={[theme.colors.emerald600, theme.colors.emerald800]}
         />
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }}>
@@ -372,14 +372,14 @@ export default function ExamPrepPracticeScreen() {
           {finalResult.breakdown?.map((item: any, i: number) => (
             <Animated.View key={i} entering={FadeInDown.delay(i * 40)} style={[
               styles.reviewCard,
-              { borderLeftColor: item.correct ? '#10B981' : '#EF4444', borderLeftWidth: 4 },
+              { borderLeftColor: item.correct ? theme.colors.success : theme.colors.error, borderLeftWidth: 4 },
             ]}>
               <View style={styles.reviewHeader}>
                 {item.correct
-                  ? <CheckCircle2 size={14} color="#10B981" />
-                  : <XCircle size={14} color="#EF4444" />}
+                  ? <CheckCircle2 size={14} color={theme.colors.success} />
+                  : <XCircle size={14} color={theme.colors.error} />}
                 <Text style={styles.reviewQNum}>Q{i + 1}</Text>
-                <Text style={[styles.reviewDiff, { color: item.difficulty === 'hard' ? '#EF4444' : item.difficulty === 'medium' ? '#F59E0B' : '#10B981' }]}>
+                <Text style={[styles.reviewDiff, { color: item.difficulty === 'hard' ? theme.colors.error : item.difficulty === 'medium' ? theme.colors.warning : theme.colors.success }]}>
                   {item.difficulty}
                 </Text>
               </View>
@@ -390,7 +390,7 @@ export default function ExamPrepPracticeScreen() {
               <Text style={styles.reviewCorrect}>✓ {item.options[item.correct_index]}</Text>
               {item.explanation ? (
                 <View style={styles.explanationBox}>
-                  <Lightbulb size={12} color="#D97706" />
+                  <Lightbulb size={12} color={theme.colors.amber600} />
                   <Text style={styles.explanationText}>{item.explanation}</Text>
                 </View>
               ) : null}
@@ -478,7 +478,7 @@ export default function ExamPrepPracticeScreen() {
         {/* Difficulty chip */}
         <View style={styles.diffChip}>
           <Text style={[styles.diffChipText, {
-            color: q.difficulty === 'hard' ? '#EF4444' : q.difficulty === 'medium' ? '#D97706' : '#059669',
+            color: q.difficulty === 'hard' ? theme.colors.error : q.difficulty === 'medium' ? theme.colors.amber600 : theme.colors.emerald600,
           }]}>
             {q.difficulty}
           </Text>
@@ -498,12 +498,12 @@ export default function ExamPrepPracticeScreen() {
           if (revealed) {
             if (i === result?.correct_index) {
               optStyle = { ...styles.option, ...styles.optionCorrect };
-              textStyle = { ...styles.optionText, color: '#065F46' };
-              icon = <CheckCircle2 size={16} color="#10B981" />;
+              textStyle = { ...styles.optionText, color: theme.colors.emerald800 };
+              icon = <CheckCircle2 size={16} color={theme.colors.success} />;
             } else if (i === currentAnswer?.selected && !result?.correct) {
               optStyle = { ...styles.option, ...styles.optionWrong };
-              textStyle = { ...styles.optionText, color: '#7F1D1D' };
-              icon = <XCircle size={16} color="#EF4444" />;
+              textStyle = { ...styles.optionText, color: theme.colors.red900 };
+              icon = <XCircle size={16} color={theme.colors.error} />;
             }
           }
 
@@ -527,13 +527,13 @@ export default function ExamPrepPracticeScreen() {
         {answered && result && (
           <Animated.View entering={FadeInDown} style={[
             styles.explanationCard,
-            { borderColor: result.correct ? '#10B981' : '#EF4444' },
+            { borderColor: result.correct ? theme.colors.success : theme.colors.error },
           ]}>
             <View style={styles.explanationHeader}>
               {result.correct
-                ? <CheckCircle2 size={18} color="#10B981" />
-                : <XCircle size={18} color="#EF4444" />}
-              <Text style={[styles.explanationResult, { color: result.correct ? '#10B981' : '#EF4444' }]}>
+                ? <CheckCircle2 size={18} color={theme.colors.success} />
+                : <XCircle size={18} color={theme.colors.error} />}
+              <Text style={[styles.explanationResult, { color: result.correct ? theme.colors.success : theme.colors.error }]}>
                 {result.correct ? 'Correct!' : 'Incorrect'}
               </Text>
             </View>
@@ -544,7 +544,7 @@ export default function ExamPrepPracticeScreen() {
             )}
             {result.explanation ? (
               <View style={styles.explanationRow}>
-                <Lightbulb size={14} color="#D97706" />
+                <Lightbulb size={14} color={theme.colors.amber600} />
                 <Text style={styles.explanationText}>{result.explanation}</Text>
               </View>
             ) : null}
@@ -569,7 +569,7 @@ export default function ExamPrepPracticeScreen() {
             onPress={() => setCurrentIndex(i => i + 1)}
           >
             <Text style={styles.nextBtnText}>Next</Text>
-            <ChevronRight size={20} color="#fff" />
+            <ChevronRight size={20} color={theme.colors.white} />
           </Pressable>
         ) : (
           <Pressable
@@ -578,9 +578,9 @@ export default function ExamPrepPracticeScreen() {
             disabled={submitting}
           >
             {submitting
-              ? <ActivityIndicator color="#fff" size="small" />
+              ? <ActivityIndicator color={theme.colors.white} size="small" />
               : <>
-                  <Trophy size={16} color="#fff" />
+                  <Trophy size={16} color={theme.colors.white} />
                   <Text style={styles.nextBtnText}>Finish & Review</Text>
                 </>
             }
@@ -602,12 +602,12 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.bg },
   chipActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   chipText: { fontSize: 13, fontWeight: '600', color: theme.colors.textSecondary },
-  chipTextActive: { color: '#fff' },
-  startBtn: { backgroundColor: '#059669', borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
-  startBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  chipTextActive: { color: theme.colors.white },
+  startBtn: { backgroundColor: theme.colors.emerald600, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
+  startBtnText: { color: theme.colors.white, fontSize: 16, fontWeight: '700' },
 
   progressTrack: { height: 5, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 3, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: '#059669', borderRadius: 3 },
+  progressFill: { height: '100%', backgroundColor: theme.colors.emerald600, borderRadius: 3 },
   progressLabel: { fontSize: 10, color: theme.colors.textSecondary, marginTop: 3, textAlign: 'right' },
 
   activeContent: { padding: 20, gap: 12 },
@@ -616,13 +616,13 @@ const styles = StyleSheet.create({
   questionText: { fontSize: 16, fontWeight: '600', color: theme.colors.text, lineHeight: 24 },
 
   option: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 10, padding: 14, borderWidth: 1.5, borderColor: theme.colors.border, gap: 10 },
-  optionSelected: { borderColor: theme.colors.brand, backgroundColor: '#EFF6FF' },
+  optionSelected: { borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
 
   // Resume loading
   loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 32 },
   loadingText: { fontSize: 14, color: theme.colors.textSecondary, textAlign: 'center' },
-  optionCorrect: { borderColor: '#10B981', backgroundColor: '#F0FDF4' },
-  optionWrong: { borderColor: '#EF4444', backgroundColor: '#FEF2F2' },
+  optionCorrect: { borderColor: theme.colors.success, backgroundColor: theme.colors.green50 },
+  optionWrong: { borderColor: theme.colors.error, backgroundColor: theme.colors.red50 },
   optionLetter: { width: 26, height: 26, borderRadius: 13, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
   optionLetterText: { fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary },
   optionText: { fontSize: 14, color: theme.colors.text, lineHeight: 20 },
@@ -638,8 +638,8 @@ const styles = StyleSheet.create({
   navBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.border },
   navBtnText: { fontSize: 14, fontWeight: '600', color: theme.colors.text },
   nextBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.brand, borderRadius: 10, paddingVertical: 12 },
-  submitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#059669', borderRadius: 10, paddingVertical: 12 },
-  nextBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  submitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.emerald600, borderRadius: 10, paddingVertical: 12 },
+  nextBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
 
   // Complete screen
   scoreCircle: { alignItems: 'center', padding: 30, backgroundColor: theme.colors.surface, borderRadius: 16, marginBottom: 20, borderWidth: 1, borderColor: theme.colors.border },
@@ -651,12 +651,12 @@ const styles = StyleSheet.create({
   reviewQNum: { fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary },
   reviewDiff: { fontSize: 11, fontWeight: '600', textTransform: 'capitalize', marginLeft: 'auto' },
   reviewQuestion: { fontSize: 13, fontWeight: '600', color: theme.colors.text, marginBottom: 6, lineHeight: 18 },
-  reviewWrong: { fontSize: 12, color: '#EF4444', marginBottom: 2 },
-  reviewCorrect: { fontSize: 12, color: '#10B981', fontWeight: '600' },
+  reviewWrong: { fontSize: 12, color: theme.colors.error, marginBottom: 2 },
+  reviewCorrect: { fontSize: 12, color: theme.colors.success, fontWeight: '600' },
   explanationBox: { flexDirection: 'row', gap: 6, marginTop: 6, alignItems: 'flex-start' },
   resultActions: { flexDirection: 'row', gap: 12, marginTop: 20 },
   resetBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderColor: theme.colors.brand, borderRadius: 10, paddingVertical: 12 },
   resetBtnText: { color: theme.colors.brand, fontWeight: '700', fontSize: 14 },
   dashBtn: { flex: 1, backgroundColor: theme.colors.brand, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  dashBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  dashBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 14 },
 });

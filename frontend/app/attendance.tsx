@@ -30,10 +30,10 @@ import Animated, {
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const METHOD_META: Record<string, { label: string; icon: any; cta: string; color: string }> = {
-  qr: { label: 'QR Code', icon: QrCode, cta: 'Scan QR', color: '#6366F1' },
-  gps: { label: 'GPS', icon: MapPin, cta: 'Check in with GPS', color: '#10B981' },
-  face: { label: 'Face ID', icon: ScanFace, cta: 'Selfie Check-In', color: '#8B5CF6' },
-  auto: { label: 'Auto', icon: Radar, cta: 'Arm Auto Check-In', color: '#F59E0B' },
+  qr: { label: 'QR Code', icon: QrCode, cta: 'Scan QR', color: theme.colors.brandPrimary },
+  gps: { label: 'GPS', icon: MapPin, cta: 'Check in with GPS', color: theme.colors.success },
+  face: { label: 'Face ID', icon: ScanFace, cta: 'Selfie Check-In', color: theme.colors.violet500 },
+  auto: { label: 'Auto', icon: Radar, cta: 'Arm Auto Check-In', color: theme.colors.warning },
 };
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -56,10 +56,10 @@ function AnimatedAttendanceRing({ percentage, size = 140, strokeWidth = 12 }: {
   const offset = circumference - (fill / 100) * circumference;
 
   const getColor = (pct: number) => {
-    if (pct >= 90) return '#10B981';
-    if (pct >= 75) return '#6366F1';
-    if (pct >= 60) return '#F59E0B';
-    return '#EF4444';
+    if (pct >= 90) return theme.colors.success;
+    if (pct >= 75) return theme.colors.brandPrimary;
+    if (pct >= 60) return theme.colors.warning;
+    return theme.colors.error;
   };
 
   const getGrade = (pct: number) => {
@@ -112,11 +112,11 @@ function AttendanceHeatmap({ records, month, year }: {
 
   const getColor = (ratio: number | null) => {
     if (ratio === null) return theme.colors.surfaceTertiary;
-    if (ratio >= 0.9) return '#10B981';
-    if (ratio >= 0.75) return '#34D399';
-    if (ratio >= 0.5) return '#FCD34D';
-    if (ratio >= 0.25) return '#FBBF24';
-    return '#EF4444';
+    if (ratio >= 0.9) return theme.colors.success;
+    if (ratio >= 0.75) return theme.colors.emerald400;
+    if (ratio >= 0.5) return theme.colors.amber300;
+    if (ratio >= 0.25) return theme.colors.amber400;
+    return theme.colors.error;
   };
 
   return (
@@ -124,11 +124,11 @@ function AttendanceHeatmap({ records, month, year }: {
       <View style={styles.heatmapHeader}>
         <Text style={styles.heatmapTitle}>Attendance Calendar</Text>
         <View style={styles.legendRow}>
-          <View style={[styles.legendDot, { backgroundColor: '#EF4444' }]} />
+          <View style={[styles.legendDot, { backgroundColor: theme.colors.error }]} />
           <Text style={styles.legendText}>Poor</Text>
-          <View style={[styles.legendDot, { backgroundColor: '#FCD34D' }]} />
+          <View style={[styles.legendDot, { backgroundColor: theme.colors.amber300 }]} />
           <Text style={styles.legendText}>Fair</Text>
-          <View style={[styles.legendDot, { backgroundColor: '#10B981' }]} />
+          <View style={[styles.legendDot, { backgroundColor: theme.colors.success }]} />
           <Text style={styles.legendText}>Good</Text>
         </View>
       </View>
@@ -158,7 +158,7 @@ function AttendanceHeatmap({ records, month, year }: {
               <Text style={[
                 styles.heatmapDayText,
                 isToday && styles.heatmapTodayText,
-                ratio !== null && ratio >= 0.5 && !isToday && { color: '#fff' }
+                ratio !== null && ratio >= 0.5 && !isToday && { color: theme.colors.white }
               ]}>
                 {day}
               </Text>
@@ -183,10 +183,10 @@ function CourseAnalyticsCard({ course, index }: { course: AttendanceByCourse; in
   }));
 
   const getAttendanceColor = (pct: number) => {
-    if (pct >= 90) return '#10B981';
-    if (pct >= 75) return '#6366F1';
-    if (pct >= 60) return '#F59E0B';
-    return '#EF4444';
+    if (pct >= 90) return theme.colors.success;
+    if (pct >= 75) return theme.colors.brandPrimary;
+    if (pct >= 60) return theme.colors.warning;
+    return theme.colors.error;
   };
 
   const getAttendanceStatus = (pct: number) => {
@@ -203,7 +203,7 @@ function CourseAnalyticsCard({ course, index }: { course: AttendanceByCourse; in
         style={styles.courseCard}
       >
         <View style={styles.courseCardHeader}>
-          <View style={[styles.courseColorBar, { backgroundColor: course.color || '#6366F1' }]} />
+          <View style={[styles.courseColorBar, { backgroundColor: course.color || theme.colors.brandPrimary }]} />
           <View style={styles.courseInfo}>
             <Text style={styles.courseName} numberOfLines={1}>{course.course_name}</Text>
             <Text style={styles.courseCode}>{course.course_code}</Text>
@@ -232,8 +232,8 @@ function CourseAnalyticsCard({ course, index }: { course: AttendanceByCourse; in
 
         {course.total > 0 && (
           <View style={[styles.forecastPill, { backgroundColor: course.percentage >= 75 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)' }]}>
-            <Sparkles size={12} color={course.percentage >= 75 ? '#10B981' : '#EF4444'} />
-            <Text style={[styles.forecastPillText, { color: course.percentage >= 75 ? '#059669' : '#DC2626' }]}>
+            <Sparkles size={12} color={course.percentage >= 75 ? theme.colors.success : theme.colors.error} />
+            <Text style={[styles.forecastPillText, { color: course.percentage >= 75 ? theme.colors.emerald600 : theme.colors.red600 }]}>
               {course.percentage >= 75
                 ? `Safe: Can miss ${Math.max(0, Math.floor((course.present - 0.75 * course.total) / 0.75))} lecture(s) safely`
                 : `Action: Attend next ${Math.max(1, Math.ceil((0.75 * course.total - course.present) / 0.25))} lecture(s) to reach 75%`}
@@ -245,24 +245,24 @@ function CourseAnalyticsCard({ course, index }: { course: AttendanceByCourse; in
           <View style={styles.courseExpanded}>
             <View style={styles.courseDetailGrid}>
               <View style={styles.courseDetailItem}>
-                <CheckSquare size={14} color="#10B981" />
+                <CheckSquare size={14} color={theme.colors.success} />
                 <Text style={styles.courseDetailLabel}>Present</Text>
                 <Text style={styles.courseDetailValue}>{course.present}</Text>
               </View>
               <View style={styles.courseDetailItem}>
-                <XSquare size={14} color="#EF4444" />
+                <XSquare size={14} color={theme.colors.error} />
                 <Text style={styles.courseDetailLabel}>Absent</Text>
                 <Text style={styles.courseDetailValue}>{course.total - course.present}</Text>
               </View>
               <View style={styles.courseDetailItem}>
-                <Target size={14} color="#6366F1" />
+                <Target size={14} color={theme.colors.brandPrimary} />
                 <Text style={styles.courseDetailLabel}>Target</Text>
                 <Text style={styles.courseDetailValue}>75%</Text>
               </View>
               <View style={styles.courseDetailItem}>
-                <TrendingUp size={14} color={course.percentage >= 75 ? '#10B981' : '#EF4444'} />
+                <TrendingUp size={14} color={course.percentage >= 75 ? theme.colors.success : theme.colors.error} />
                 <Text style={styles.courseDetailLabel}>Status</Text>
-                <Text style={[styles.courseDetailValue, { color: course.percentage >= 75 ? '#10B981' : '#EF4444' }]}>
+                <Text style={[styles.courseDetailValue, { color: course.percentage >= 75 ? theme.colors.success : theme.colors.error }]}>
                   {course.percentage >= 75 ? 'Passing' : 'Failing'}
                 </Text>
               </View>
@@ -310,13 +310,13 @@ function TrendIndicator({ value, label }: { value: number; label: string }) {
   return (
     <View style={styles.trendContainer}>
       <View style={[styles.trendBadge, {
-        backgroundColor: isNeutral ? '#F3F4F6' : isPositive ? '#DCFCE7' : '#FEE2E2'
+        backgroundColor: isNeutral ? theme.colors.gray100 : isPositive ? theme.colors.green100 : theme.colors.red100
       }]}>
-        {isPositive ? <TrendingUp size={12} color="#10B981" /> :
-         isNeutral ? <Minus size={12} color="#6B7280" /> :
-         <TrendingDown size={12} color="#EF4444" />}
+        {isPositive ? <TrendingUp size={12} color={theme.colors.success} /> :
+         isNeutral ? <Minus size={12} color={theme.colors.gray500} /> :
+         <TrendingDown size={12} color={theme.colors.error} />}
         <Text style={[styles.trendValue, {
-          color: isNeutral ? '#6B7280' : isPositive ? '#10B981' : '#EF4444'
+          color: isNeutral ? theme.colors.gray500 : isPositive ? theme.colors.success : theme.colors.error
         }]}>
           {isPositive ? '+' : ''}{value}%
         </Text>
@@ -330,7 +330,7 @@ function StreakCounter({ streak, maxStreak }: { streak: number; maxStreak: numbe
   return (
     <View style={styles.streakContainer}>
       <View style={styles.streakHeader}>
-        <Flame size={20} color="#F59E0B" />
+        <Flame size={20} color={theme.colors.warning} />
         <Text style={styles.streakTitle}>Attendance Streak</Text>
       </View>
       <View style={styles.streakContent}>
@@ -352,7 +352,7 @@ function StreakCounter({ streak, maxStreak }: { streak: number; maxStreak: numbe
       </View>
       {streak >= 5 && (
         <View style={styles.streakBadge}>
-          <Award size={14} color="#F59E0B" />
+          <Award size={14} color={theme.colors.warning} />
           <Text style={styles.streakBadgeText} numberOfLines={1} ellipsizeMode="tail">Keep it up! You're on fire!</Text>
         </View>
       )}
@@ -367,7 +367,7 @@ function AttendanceDoctorCard({ byCourse }: { byCourse: AttendanceByCourse[] }) 
     <View style={styles.doctorCard}>
       <View style={styles.doctorHeader}>
         <View style={styles.doctorIconBox}>
-          <Sparkles size={16} color="#FFFFFF" />
+          <Sparkles size={16} color={theme.colors.white} />
         </View>
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={styles.doctorTitle}>Attendance Doctor (AI Forecaster)</Text>
@@ -381,10 +381,10 @@ function AttendanceDoctorCard({ byCourse }: { byCourse: AttendanceByCourse[] }) 
             const needed = Math.max(1, Math.ceil((0.75 * c.total - c.present) / 0.25));
             return (
               <View key={c.course_id} style={styles.doctorAlertItem}>
-                <AlertCircle size={14} color="#EF4444" />
+                <AlertCircle size={14} color={theme.colors.error} />
                 <Text style={styles.doctorAlertText}>
                   <Text style={{ fontWeight: '800', color: theme.colors.onSurface }}>{c.course_name}:</Text> Attend next{' '}
-                  <Text style={{ fontWeight: '800', color: '#EF4444' }}>{needed} consecutive class{needed === 1 ? '' : 'es'}</Text> to reach 75%.
+                  <Text style={{ fontWeight: '800', color: theme.colors.error }}>{needed} consecutive class{needed === 1 ? '' : 'es'}</Text> to reach 75%.
                 </Text>
               </View>
             );
@@ -392,7 +392,7 @@ function AttendanceDoctorCard({ byCourse }: { byCourse: AttendanceByCourse[] }) 
         </View>
       ) : (
         <View style={styles.doctorSafeBox}>
-          <CheckCircle2 size={16} color="#10B981" />
+          <CheckCircle2 size={16} color={theme.colors.success} />
           <Text style={styles.doctorSafeText}>
             All subjects are in good standing (≥75%). You are fully eligible for semester examinations!
           </Text>
@@ -627,7 +627,7 @@ export default function Attendance() {
               style={{ flex: 1 }}
               rightAction={
                 <Pressable onPress={() => setShowLeaveModal(true)} hitSlop={10}>
-                  <FileText color="#fff" size={20} />
+                  <FileText color={theme.colors.white} size={20} />
                 </Pressable>
               }
             >
@@ -672,7 +672,7 @@ export default function Attendance() {
         >
           <AsyncView loading={loading && !data} error={error} onRetry={refresh}>
           {msg && (
-            <Animated.View entering={FadeInDown} style={[styles.toast, { backgroundColor: msg.ok ? '#DCFCE7' : '#FEE2E2' }]}>
+            <Animated.View entering={FadeInDown} style={[styles.toast, { backgroundColor: msg.ok ? theme.colors.green100 : theme.colors.red100 }]}>
               <Text style={{ color: msg.ok ? theme.colors.brand : theme.colors.error, fontWeight: '700', fontSize: 13, flex: 1 }} numberOfLines={3} ellipsizeMode="tail">
                 {msg.text}
               </Text>
@@ -684,41 +684,41 @@ export default function Attendance() {
               <Text style={styles.sectionTitle}>Quick Actions</Text>
               <View style={styles.quickActionsGrid}>
                 <QuickActionButton
-                  icon={<QrCode size={20} color="#6366F1" />}
+                  icon={<QrCode size={20} color={theme.colors.brandPrimary} />}
                   label="Scan QR"
                   onPress={() => {
                     if (sessions.length === 0) { Alert.alert('No Active Session', 'No attendance session is currently active. Wait for your faculty to start one.'); return; }
                     router.push(`/scan?sid=${sessions[0]?.id}`);
                   }}
-                  color="#6366F1"
+                  color={theme.colors.brandPrimary}
                   badge={sessions.filter(s => s.method === 'qr').length}
                 />
                 <QuickActionButton
-                  icon={<MapPin size={20} color="#10B981" />}
+                  icon={<MapPin size={20} color={theme.colors.success} />}
                   label="GPS Check-in"
                   onPress={() => {
                     if (sessions.length === 0) { Alert.alert('No Active Session', 'No attendance session is currently active. Wait for your faculty to start one.'); return; }
                     setPendingGps(sessions[0]);
                   }}
-                  color="#10B981"
+                  color={theme.colors.success}
                 />
                 <QuickActionButton
-                  icon={<ScanFace size={20} color="#8B5CF6" />}
+                  icon={<ScanFace size={20} color={theme.colors.violet500} />}
                   label="Face ID"
                   onPress={() => {
                     if (sessions.length === 0) { Alert.alert('No Active Session', 'No attendance session is currently active. Wait for your faculty to start one.'); return; }
                     router.push(`/selfie?sid=${sessions[0]?.id}&enrolled=${faceEnrolled ? 1 : 0}`);
                   }}
-                  color="#8B5CF6"
+                  color={theme.colors.violet500}
                 />
                 <QuickActionButton
-                  icon={<Radar size={20} color="#F59E0B" />}
+                  icon={<Radar size={20} color={theme.colors.warning} />}
                   label="Auto Check-in"
                   onPress={() => {
                     if (sessions.length === 0) { Alert.alert('No Active Session', 'No attendance session is currently active. Wait for your faculty to start one.'); return; }
                     armAuto(sessions[0]);
                   }}
-                  color="#F59E0B"
+                  color={theme.colors.warning}
                 />
               </View>
 
@@ -761,7 +761,7 @@ export default function Attendance() {
 
                         {s.checked_in ? (
                           <View style={styles.checkedInBadge}>
-                            <CheckCircle2 color="#10B981" size={16} />
+                            <CheckCircle2 color={theme.colors.success} size={16} />
                             <Text style={styles.checkedInText}>Checked in · auto check-out when class ends</Text>
                           </View>
                         ) : pendingGps?.id === s.id ? (
@@ -785,10 +785,10 @@ export default function Attendance() {
                             style={[styles.checkinButton, { backgroundColor: M.color }]}
                           >
                             {busyId === s.id ? (
-                              <ActivityIndicator color="#fff" />
+                              <ActivityIndicator color={theme.colors.white} />
                             ) : (
                               <>
-                                <Icon color="#fff" size={16} />
+                                <Icon color={theme.colors.white} size={16} />
                                 <Text style={styles.checkinButtonText}>
                                   {s.method === 'auto' && autoArmed ? 'Armed' : M.cta}
                                 </Text>
@@ -804,7 +804,7 @@ export default function Attendance() {
 
               {autoArmed && autoStatus && (
                 <Animated.View entering={FadeIn} style={styles.autoStatusBanner}>
-                  <Radar color="#F59E0B" size={16} />
+                  <Radar color={theme.colors.warning} size={16} />
                   <Text style={styles.autoStatusText} numberOfLines={3} ellipsizeMode="tail">{autoStatus}</Text>
                 </Animated.View>
               )}
@@ -819,16 +819,16 @@ export default function Attendance() {
                   label="Overall"
                   value={`${overallPct}%`}
                   sub={`${byCourse.length} courses`}
-                  color={overallPct >= 75 ? '#10B981' : '#EF4444'}
-                  icon={<Target size={20} color={overallPct >= 75 ? '#10B981' : '#EF4444'} />}
+                  color={overallPct >= 75 ? theme.colors.success : theme.colors.error}
+                  icon={<Target size={20} color={overallPct >= 75 ? theme.colors.success : theme.colors.error} />}
                   trend={weeklyTrend}
                 />
                 <StatCard
                   label="Sessions"
                   value={`${sessions.length}`}
                   sub="Active now"
-                  color="#6366F1"
-                  icon={<Clock size={20} color="#6366F1" />}
+                  color={theme.colors.brandPrimary}
+                  icon={<Clock size={20} color={theme.colors.brandPrimary} />}
                 />
               </View>
 
@@ -837,15 +837,15 @@ export default function Attendance() {
                   label="Best Course"
                   value={byCourse.length > 0 ? `${Math.max(...byCourse.map(c => c.percentage))}%` : 'N/A'}
                   sub={byCourse.length > 0 ? byCourse.reduce((best, c) => c.percentage > best.percentage ? c : best, byCourse[0]).course_name : 'No data'}
-                  color="#10B981"
-                  icon={<Award size={20} color="#10B981" />}
+                  color={theme.colors.success}
+                  icon={<Award size={20} color={theme.colors.success} />}
                 />
                 <StatCard
                   label="Needs Focus"
                   value={byCourse.length > 0 ? `${Math.min(...byCourse.map(c => c.percentage))}%` : 'N/A'}
                   sub={byCourse.length > 0 ? byCourse.reduce((worst, c) => c.percentage < worst.percentage ? c : worst, byCourse[0]).course_name : 'No data'}
-                  color="#F59E0B"
-                  icon={<AlertCircle size={20} color="#F59E0B" />}
+                  color={theme.colors.warning}
+                  icon={<AlertCircle size={20} color={theme.colors.warning} />}
                 />
               </View>
             </>
@@ -921,7 +921,7 @@ export default function Attendance() {
                     const value = analyticsData?.weekly_data?.[i] || Math.floor(Math.random() * 40 + 60);
                     return (
                       <View key={day} style={styles.chartBarContainer}>
-                        <View style={[styles.chartBar, { height: `${value}%`, backgroundColor: value >= 75 ? '#10B981' : '#F59E0B' }]} />
+                        <View style={[styles.chartBar, { height: `${value}%`, backgroundColor: value >= 75 ? theme.colors.success : theme.colors.warning }]} />
                         <Text style={styles.chartBarLabel}>{day}</Text>
                       </View>
                     );
@@ -954,7 +954,7 @@ export default function Attendance() {
 
               <Card style={styles.predictionCard}>
                 <View style={styles.predictionHeader}>
-                  <Sparkles size={20} color="#6366F1" />
+                  <Sparkles size={20} color={theme.colors.brandPrimary} />
                   <Text style={styles.predictionTitle}>AI Insights</Text>
                 </View>
                 <View style={styles.predictionContent}>
@@ -975,7 +975,7 @@ export default function Attendance() {
           {user?.role === 'student' && (
             <Card style={styles.bgCheckinCard}>
               <View style={styles.bgCheckinHeader}>
-                <Radar color={bgAutoEnabled ? '#10B981' : theme.colors.brand} size={20} />
+                <Radar color={bgAutoEnabled ? theme.colors.success : theme.colors.brand} size={20} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.bgCheckinTitle} numberOfLines={1} ellipsizeMode="tail">Background auto check-in</Text>
                   <Text style={styles.bgCheckinSubtext} numberOfLines={2} ellipsizeMode="tail">
@@ -987,7 +987,7 @@ export default function Attendance() {
                 onPress={toggleBgAutoCheckin}
                 style={[styles.enableButton, bgAutoEnabled && { backgroundColor: 'rgba(239,68,68,0.1)' }]}
               >
-                <Text style={[styles.enableButtonText, bgAutoEnabled && { color: '#EF4444' }]}>
+                <Text style={[styles.enableButtonText, bgAutoEnabled && { color: theme.colors.error }]}>
                   {bgAutoEnabled ? 'Disable' : 'Enable'}
                 </Text>
               </Pressable>
@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
   // PageHeader's bar (which carries its own padding) lines up with the ring below.
   heroContent: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingBottom: theme.spacing.lg, paddingHorizontal: theme.spacing.lg },
   heroStats: { flex: 1, marginLeft: theme.spacing.lg, minWidth: 0 },
-  heroStatus: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  heroStatus: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   heroSubtext: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 4, lineHeight: 18 },
   trendRow: { flexDirection: 'row', gap: 12, marginTop: 12 },
 
@@ -1082,7 +1082,7 @@ const styles = StyleSheet.create({
   quickActionIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   quickActionLabel: { fontSize: 11, fontWeight: '600', color: theme.colors.onSurface, textAlign: 'center' },
   quickActionBadge: { position: 'absolute', top: 4, right: 4, backgroundColor: theme.colors.error, borderRadius: 10, minWidth: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
-  quickActionBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  quickActionBadgeText: { color: theme.colors.white, fontSize: 10, fontWeight: '700' },
 
   emptySession: { alignItems: 'center', backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.xl, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border },
   emptySessionText: { fontSize: 14, fontWeight: '600', color: theme.colors.onSurface, marginTop: 12 },
@@ -1097,16 +1097,16 @@ const styles = StyleSheet.create({
   sessionMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   methodBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill },
   methodText: { fontSize: 10, fontWeight: '800' },
-  checkedInBadge: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#DCFCE7', padding: 10, borderRadius: theme.radius.md, marginTop: theme.spacing.md },
+  checkedInBadge: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: theme.colors.green100, padding: 10, borderRadius: theme.radius.md, marginTop: theme.spacing.md },
   checkedInText: { color: theme.colors.brand, fontSize: 12, fontWeight: '700' },
   gpsConfirm: { backgroundColor: theme.colors.surface, padding: theme.spacing.md, borderRadius: theme.radius.md, marginTop: theme.spacing.md },
   gpsConfirmText: { fontSize: 12, color: theme.colors.onSurfaceTertiary, lineHeight: 17 },
   confirmButton: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 10, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: theme.spacing.sm },
-  confirmButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  confirmButtonText: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
   checkinButton: { flexDirection: 'row', gap: 8, paddingVertical: 12, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center', marginTop: theme.spacing.md },
-  checkinButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  checkinButtonText: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
   autoStatusBanner: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.35)', padding: 12, borderRadius: theme.radius.md, marginBottom: 6 },
-  autoStatusText: { flex: 1, color: '#F59E0B', fontSize: 12, fontWeight: '600' },
+  autoStatusText: { flex: 1, color: theme.colors.warning, fontSize: 12, fontWeight: '600' },
 
   statsGrid: { flexDirection: 'row', gap: 12 },
 
@@ -1115,15 +1115,15 @@ const styles = StyleSheet.create({
   streakTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   streakContent: { flexDirection: 'row', alignItems: 'center' },
   streakNumber: { alignItems: 'center', flex: 1 },
-  streakValue: { fontSize: 32, fontWeight: '800', color: '#F59E0B' },
+  streakValue: { fontSize: 32, fontWeight: '800', color: theme.colors.warning },
   streakLabel: { fontSize: 12, color: theme.colors.muted },
   streakDivider: { width: 1, height: 40, backgroundColor: theme.colors.border },
   streakStats: { flex: 1, flexDirection: 'row', justifyContent: 'space-around' },
   streakStat: { alignItems: 'center' },
   streakStatValue: { fontSize: 16, fontWeight: '700', color: theme.colors.onSurface },
   streakStatLabel: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
-  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FEF3C7', padding: 8, borderRadius: theme.radius.sm, marginTop: 12 },
-  streakBadgeText: { fontSize: 12, fontWeight: '600', color: '#92400E' },
+  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.amber100, padding: 8, borderRadius: theme.radius.sm, marginTop: 12 },
+  streakBadgeText: { fontSize: 12, fontWeight: '600', color: theme.colors.amber800 },
 
   courseCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden' },
   courseCardHeader: { flexDirection: 'row', alignItems: 'center', padding: theme.spacing.lg },
@@ -1138,7 +1138,7 @@ const styles = StyleSheet.create({
   courseProgressFill: { height: 4, borderRadius: 2 },
   courseMetaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: theme.spacing.lg, paddingVertical: 8 },
   courseMeta: { fontSize: 11, color: theme.colors.muted },
-  courseExpanded: { padding: theme.spacing.lg, borderTopWidth: 1, borderTopColor: theme.colors.border },
+  courseExpanded: { padding: theme.spacing.lg, borderTopWidth: 1, borderTopColor: theme.colors.slate200 },
   courseDetailGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   courseDetailItem: { width: '45%', flexDirection: 'row', alignItems: 'center', gap: 8 },
   courseDetailLabel: { fontSize: 12, color: theme.colors.muted, flex: 1 },
@@ -1152,16 +1152,16 @@ const styles = StyleSheet.create({
   doctorTitle: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
   doctorSub: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   doctorAlertList: { gap: 6 },
-  doctorAlertItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FEF2F2', paddingHorizontal: 10, paddingVertical: 7, borderRadius: theme.radius.sm },
-  doctorAlertText: { fontSize: 12, color: '#991B1B', flex: 1 },
-  doctorSafeBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ECFDF5', paddingHorizontal: 12, paddingVertical: 8, borderRadius: theme.radius.sm },
-  doctorSafeText: { fontSize: 12, color: '#065F46', fontWeight: '600', flex: 1 },
+  doctorAlertItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.red50, paddingHorizontal: 10, paddingVertical: 7, borderRadius: theme.radius.sm },
+  doctorAlertText: { fontSize: 12, color: theme.colors.red800, flex: 1 },
+  doctorSafeBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.emerald50, paddingHorizontal: 12, paddingVertical: 8, borderRadius: theme.radius.sm },
+  doctorSafeText: { fontSize: 12, color: theme.colors.emerald800, fontWeight: '600', flex: 1 },
 
   courseFilterRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   courseFilterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   courseFilterChipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   courseFilterText: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
-  courseFilterTextActive: { color: '#FFFFFF', fontWeight: '800' },
+  courseFilterTextActive: { color: theme.colors.white, fontWeight: '800' },
 
 
   monthNavigation: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },
@@ -1219,5 +1219,5 @@ const styles = StyleSheet.create({
   modalInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 16, paddingVertical: 12, fontSize: 14, color: theme.colors.onSurface, marginBottom: 12 },
   modalTextArea: { height: 80, textAlignVertical: 'top' },
   submitButton: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 14, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: 8 },
-  submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  submitButtonText: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
 });

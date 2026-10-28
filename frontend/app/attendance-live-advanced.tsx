@@ -65,10 +65,10 @@ function ProgressRing({ percentage, size = 80, strokeWidth = 8 }: {
   const offset = circumference - (fill / 100) * circumference;
 
   const getColor = (pct: number) => {
-    if (pct >= 90) return '#10B981';
-    if (pct >= 75) return '#6366F1';
-    if (pct >= 60) return '#F59E0B';
-    return '#EF4444';
+    if (pct >= 90) return theme.colors.success;
+    if (pct >= 75) return theme.colors.brandPrimary;
+    if (pct >= 60) return theme.colors.warning;
+    return theme.colors.error;
   };
 
   return (
@@ -109,15 +109,15 @@ function StudentCard({ student, index, onOverride }: {
   }));
 
   const statusColors: Record<string, string> = {
-    present: '#10B981',
-    late: '#F59E0B',
-    absent: '#EF4444',
+    present: theme.colors.success,
+    late: theme.colors.warning,
+    absent: theme.colors.error,
   };
 
   const statusIcons: Record<string, React.ReactNode> = {
-    present: <CheckCircle size={16} color="#10B981" />,
-    late: <Clock size={16} color="#F59E0B" />,
-    absent: <XCircle size={16} color="#EF4444" />,
+    present: <CheckCircle size={16} color={theme.colors.success} />,
+    late: <Clock size={16} color={theme.colors.warning} />,
+    absent: <XCircle size={16} color={theme.colors.error} />,
   };
 
   const getStatusLabel = (status: string) => {
@@ -182,7 +182,7 @@ function StudentCard({ student, index, onOverride }: {
                   style={styles.presentButton}
                   onPress={() => onOverride(student.student_id, 'present')}
                 >
-                  <UserCheck size={14} color="#FFF" />
+                  <UserCheck size={14} color={theme.colors.white} />
                   <Text style={styles.presentButtonText}>Mark Present</Text>
                 </TouchableOpacity>
               )}
@@ -191,7 +191,7 @@ function StudentCard({ student, index, onOverride }: {
                   style={styles.absentButton}
                   onPress={() => onOverride(student.student_id, 'absent')}
                 >
-                  <UserX size={14} color="#EF4444" />
+                  <UserX size={14} color={theme.colors.error} />
                   <Text style={styles.absentButtonText}>Mark Absent</Text>
                 </TouchableOpacity>
               )}
@@ -310,7 +310,7 @@ export default function AdvancedLiveAttendance() {
   }, [data?.students, filter, search]);
 
   const statusColors: Record<string, string> = {
-    present: '#10B981',
+    present: theme.colors.success,
     late: theme.colors.warning,
     absent: theme.colors.error,
   };
@@ -359,22 +359,22 @@ export default function AdvancedLiveAttendance() {
         <AnimatedStatCard
           value={data?.present || 0}
           label="Present"
-          color="#10B981"
-          icon={<CheckCircle size={18} color="#10B981" />}
+          color={theme.colors.success}
+          icon={<CheckCircle size={18} color={theme.colors.success} />}
           delay={0}
         />
         <AnimatedStatCard
           value={data?.late || 0}
           label="Late"
-          color="#F59E0B"
-          icon={<Clock size={18} color="#F59E0B" />}
+          color={theme.colors.warning}
+          icon={<Clock size={18} color={theme.colors.warning} />}
           delay={100}
         />
         <AnimatedStatCard
           value={data?.absent || 0}
           label="Absent"
-          color="#EF4444"
-          icon={<XCircle size={18} color="#EF4444" />}
+          color={theme.colors.error}
+          icon={<XCircle size={18} color={theme.colors.error} />}
           delay={200}
         />
         <AnimatedStatCard
@@ -398,15 +398,15 @@ export default function AdvancedLiveAttendance() {
         </View>
         <View style={styles.progressLegend}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: '#10B981' }]} />
+            <View style={[styles.legendDot, { backgroundColor: theme.colors.success }]} />
             <Text style={styles.legendText}>Present ({data?.present || 0})</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: '#F59E0B' }]} />
+            <View style={[styles.legendDot, { backgroundColor: theme.colors.warning }]} />
             <Text style={styles.legendText}>Late ({data?.late || 0})</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: '#EF4444' }]} />
+            <View style={[styles.legendDot, { backgroundColor: theme.colors.error }]} />
             <Text style={styles.legendText}>Absent ({data?.absent || 0})</Text>
           </View>
         </View>
@@ -439,7 +439,7 @@ export default function AdvancedLiveAttendance() {
               }]}
               onPress={() => setFilter(f)}
             >
-              <Text style={[styles.filterText, filter === f && { color: '#FFF' }]}>
+              <Text style={[styles.filterText, filter === f && { color: theme.colors.white }]}>
                 {f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)} ({data?.[f === 'all' ? 'total_enrolled' : f] || 0})
               </Text>
             </TouchableOpacity>
@@ -488,9 +488,9 @@ export default function AdvancedLiveAttendance() {
           disabled={sending}
         >
           {sending ? (
-            <ActivityIndicator color="#FFF" size="small" />
+            <ActivityIndicator color={theme.colors.white} size="small" />
           ) : (
-            <Send size={18} color="#FFF" />
+            <Send size={18} color={theme.colors.white} />
           )}
           <Text style={styles.notifyBtnText}>
             {sending ? 'Sending...' : `Notify Absent (${data?.absent || 0})`}
@@ -561,9 +561,9 @@ const styles = StyleSheet.create({
 
   // Progress
   progressContainer: { paddingHorizontal: 12, marginBottom: 12 },
-  progressBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: '#FEE2E2' },
-  presentBar: { height: 8, backgroundColor: '#10B981' },
-  lateBar: { height: 8, backgroundColor: '#F59E0B' },
+  progressBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: theme.colors.red100 },
+  presentBar: { height: 8, backgroundColor: theme.colors.success },
+  lateBar: { height: 8, backgroundColor: theme.colors.warning },
   progressLegend: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 8 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
@@ -601,10 +601,10 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   detailText: { fontSize: 12, color: theme.colors.muted },
   studentActions: { flexDirection: 'row', gap: 8 },
-  presentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#10B981', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
-  presentButtonText: { fontSize: 12, fontWeight: '600', color: '#FFF' },
-  absentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#EF4444' },
-  absentButtonText: { fontSize: 12, fontWeight: '600', color: '#EF4444' },
+  presentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.success, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  presentButtonText: { fontSize: 12, fontWeight: '600', color: theme.colors.white },
+  absentButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.error },
+  absentButtonText: { fontSize: 12, fontWeight: '600', color: theme.colors.error },
 
   // Progress Ring
   progressRing: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
   refreshBtnText: { fontSize: 14, fontWeight: '600', color: theme.colors.brand },
   notifyBtn: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brand, borderRadius: 12, padding: 14 },
   notifyBtnDisabled: { opacity: 0.6 },
-  notifyBtnText: { fontSize: 14, fontWeight: '700', color: '#FFF' },
+  notifyBtnText: { fontSize: 14, fontWeight: '700', color: theme.colors.white },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   settingDescription: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   toggle: { width: 50, height: 28, borderRadius: 14, backgroundColor: theme.colors.border, padding: 2 },
   toggleActive: { backgroundColor: theme.colors.brand },
-  toggleDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFF' },
+  toggleDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: theme.colors.white },
   toggleDotActive: { alignSelf: 'flex-end' },
   settingButton: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   settingButtonText: { fontSize: 14, fontWeight: '600', color: theme.colors.brand },

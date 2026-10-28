@@ -144,7 +144,7 @@ export default function Fees() {
                 {pendingCount} pending fee{pendingCount !== 1 ? 's' : ''}
               </Text>
               <View style={styles.securePill}>
-                <ShieldCheck color="#D1FAE5" size={14} />
+                <ShieldCheck color={theme.colors.emerald100} size={14} />
                 <Text style={styles.securePillText}>Live Razorpay checkout enabled</Text>
               </View>
             </LinearGradient>
@@ -206,7 +206,7 @@ export default function Fees() {
                       <GradientButton
                         label="Pay Now"
                         onPress={() => setPay(f)}
-                        icon={<CreditCard color="#fff" size={16} />}
+                        icon={<CreditCard color={theme.colors.white} size={16} />}
                         style={{ minWidth: 120 }}
                       />
                     )}
@@ -311,14 +311,14 @@ const styles = StyleSheet.create({
     padding: theme.spacing.xl, borderRadius: theme.radius.lg, ...theme.shadow.lg,
   },
   summaryLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '600' },
-  summaryAmt: { color: '#fff', fontSize: 36, fontWeight: '800', marginTop: 4 },
+  summaryAmt: { color: theme.colors.white, fontSize: 36, fontWeight: '800', marginTop: 4 },
   summarySub: { color: 'rgba(255,255,255,0.7)', fontSize: 12, marginTop: 4 },
   securePill: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: theme.radius.pill,
     paddingHorizontal: 10, paddingVertical: 5, marginTop: 14,
   },
-  securePillText: { color: '#D1FAE5', fontSize: 11, fontWeight: '800' },
+  securePillText: { color: theme.colors.emerald100, fontSize: 11, fontWeight: '800' },
 
   miniRow: { flexDirection: 'row', gap: 10, marginTop: theme.spacing.md },
   miniCard: {
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   },
   miniIconWrap: {
     width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#DCFCE7', marginBottom: 8,
+    backgroundColor: theme.colors.green100, marginBottom: 8,
   },
   miniLabel: { color: theme.colors.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   miniValue: { color: theme.colors.brand, fontSize: 17, fontWeight: '900', marginTop: 4 },
@@ -343,13 +343,13 @@ const styles = StyleSheet.create({
 
   paidPill: {
     flexDirection: 'row', gap: 4, alignItems: 'center',
-    backgroundColor: '#DCFCE7', paddingHorizontal: 10, paddingVertical: 4,
+    backgroundColor: theme.colors.green100, paddingHorizontal: 10, paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
   paidTxt: { color: theme.colors.success, fontSize: 11, fontWeight: '700' },
   duePill: {
     flexDirection: 'row', gap: 4, alignItems: 'center',
-    backgroundColor: '#FEF3C7', paddingHorizontal: 10, paddingVertical: 4,
+    backgroundColor: theme.colors.amber100, paddingHorizontal: 10, paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
   dueTxt: { color: theme.colors.warning, fontSize: 11, fontWeight: '700' },
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
 
   secureBox: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: '#ECFDF5', borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.emerald50, borderRadius: theme.radius.md,
     padding: theme.spacing.md, marginBottom: theme.spacing.md,
   },
   secureBoxText: { flex: 1, color: theme.colors.brand, fontSize: 12, lineHeight: 17, fontWeight: '700' },

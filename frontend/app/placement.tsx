@@ -41,13 +41,13 @@ const APP_FILTERS = [
 ];
 
 const STATUS_STYLES: Record<string, { bg: string; fg: string; label: string; dot: string }> = {
-  applied: { bg: '#EFF6FF', fg: '#2563EB', label: 'Applied', dot: '#3B82F6' },
-  shortlisted: { bg: '#FFFBEB', fg: '#D97706', label: 'Shortlisted', dot: '#F59E0B' },
-  in_process: { bg: '#F5F3FF', fg: '#7C3AED', label: 'In Process', dot: '#8B5CF6' },
-  offered: { bg: '#F0FDF4', fg: '#16A34A', label: 'Offered', dot: '#22C55E' },
-  accepted: { bg: '#F0FDF4', fg: '#15803D', label: 'Accepted', dot: '#16A34A' },
-  rejected: { bg: '#FEF2F2', fg: '#DC2626', label: 'Rejected', dot: '#EF4444' },
-  withdrawn: { bg: '#F8FAFC', fg: '#64748B', label: 'Withdrawn', dot: '#94A3B8' },
+  applied: { bg: theme.colors.onInfo, fg: theme.colors.blue600, label: 'Applied', dot: theme.colors.info },
+  shortlisted: { bg: theme.colors.amber50, fg: theme.colors.amber600, label: 'Shortlisted', dot: theme.colors.warning },
+  in_process: { bg: theme.colors.violet50, fg: theme.colors.violet600, label: 'In Process', dot: theme.colors.violet500 },
+  offered: { bg: theme.colors.green50, fg: theme.colors.green600, label: 'Offered', dot: theme.colors.green500 },
+  accepted: { bg: theme.colors.green50, fg: theme.colors.green700, label: 'Accepted', dot: theme.colors.green600 },
+  rejected: { bg: theme.colors.red50, fg: theme.colors.red600, label: 'Rejected', dot: theme.colors.error },
+  withdrawn: { bg: theme.colors.bg, fg: theme.colors.muted, label: 'Withdrawn', dot: theme.colors.borderStrong },
 };
 
 const ADMIN_STATUS_OPTIONS = ['applied', 'shortlisted', 'in_process', 'offered', 'accepted', 'rejected'] as const;
@@ -472,7 +472,7 @@ export default function Placement() {
         <PageHeader
           title="Placement Management"
           tone="dark"
-          gradient={['#1E1B4B', '#312E81', '#4338CA']}
+          gradient={[theme.colors.onBrandSecondary, theme.colors.indigo900, theme.colors.indigo700]}
           rightAction={
             <Pressable onPress={refreshAll} hitSlop={12}>
               <RefreshCw color="rgba(255,255,255,0.7)" size={18} />
@@ -564,13 +564,13 @@ export default function Placement() {
                       {drive.applied
                         ? <StatusBadge status={drive.application_status || 'applied'} size="small" />
                         : drive.eligibility.eligible
-                          ? <View style={[erpStyles.miniBadge, { backgroundColor: '#F0FDF4' }]}>
-                              <CheckCircle2 size={12} color="#16A34A" />
-                              <Text style={[erpStyles.miniBadgeText, { color: '#15803D' }]}>Eligible</Text>
+                          ? <View style={[erpStyles.miniBadge, { backgroundColor: theme.colors.green50 }]}>
+                              <CheckCircle2 size={12} color={theme.colors.green600} />
+                              <Text style={[erpStyles.miniBadgeText, { color: theme.colors.green700 }]}>Eligible</Text>
                             </View>
-                           : <View style={[erpStyles.miniBadge, { backgroundColor: '#FEF2F2' }]}>
-                              <XCircle size={12} color="#DC2626" />
-                              <Text style={[erpStyles.miniBadgeText, { color: '#DC2626' }]}>Ineligible</Text>
+                           : <View style={[erpStyles.miniBadge, { backgroundColor: theme.colors.red50 }]}>
+                              <XCircle size={12} color={theme.colors.red600} />
+                              <Text style={[erpStyles.miniBadgeText, { color: theme.colors.red600 }]}>Ineligible</Text>
                             </View>
                       }
                     </View>
@@ -686,7 +686,7 @@ export default function Placement() {
               <View style={{ padding: 40, alignItems: 'center' }}>
                 <Text style={{ color: theme.colors.error, fontSize: 14, fontWeight: '600' }}>{statsError}</Text>
                 <Pressable onPress={refreshStats} style={{ marginTop: 12, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: theme.colors.brandPrimary, borderRadius: theme.radius.md }}>
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>Retry</Text>
+                  <Text style={{ color: theme.colors.white, fontWeight: '700', fontSize: 13 }}>Retry</Text>
                 </Pressable>
               </View>
             ) : stats ? (
@@ -696,7 +696,7 @@ export default function Placement() {
                   <StatCard label="Offers Received" value={stats.offers} color={theme.colors.success} icon={<Award size={20} color={theme.colors.success} />} />
                 </View>
                 <View style={erpStyles.statsGrid}>
-                  <StatCard label="Conversion Rate" value={`${stats.conversion_rate}%`} color="#7C3AED" icon={<TrendingUp size={20} color="#7C3AED" />} />
+                  <StatCard label="Conversion Rate" value={`${stats.conversion_rate}%`} color={theme.colors.violet600} icon={<TrendingUp size={20} color={theme.colors.violet600} />} />
                   <StatCard label="Highest Package" value={stats.highest_package ? `${stats.highest_package} LPA` : '—'} color={theme.colors.warning} icon={<BarChart3 size={20} color={theme.colors.warning} />} />
                 </View>
 
@@ -772,7 +772,7 @@ const erpStyles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   headerStatItem: { flex: 1, alignItems: 'center' },
-  headerStatVal: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  headerStatVal: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   headerStatLabel: { fontSize: 9, color: 'rgba(255,255,255,0.65)', marginTop: 2, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.3 },
 
   // Tabs
@@ -902,7 +902,7 @@ const erpStyles = StyleSheet.create({
 
   // Skill Tags
   skillTag: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: 8, paddingVertical: 4 },
-  skillTagGap: { backgroundColor: '#FEF3C7' },
+  skillTagGap: { backgroundColor: theme.colors.amber100 },
   skillTagText: { fontSize: 11, fontWeight: '700', color: theme.colors.onBrandTertiary },
 
   // Round Steps
@@ -984,11 +984,11 @@ const erpStyles = StyleSheet.create({
   modalBodyText: { fontSize: 12, color: theme.colors.muted, lineHeight: 18 },
   modalAppliedBox: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#F0FDF4', padding: 14, borderRadius: theme.radius.md,
-    borderWidth: 1, borderColor: '#BBF7D0',
+    backgroundColor: theme.colors.green50, padding: 14, borderRadius: theme.radius.md,
+    borderWidth: 1, borderColor: theme.colors.green200,
   },
-  modalAppliedText: { fontSize: 13, fontWeight: '600', color: '#15803D' },
-  modalIneligibleBox: { backgroundColor: '#FEF2F2', padding: 14, borderRadius: theme.radius.md, borderWidth: 1, borderColor: '#FECACA', gap: 4 },
-  modalIneligibleTitle: { fontSize: 13, fontWeight: '700', color: '#DC2626' },
-  modalIneligibleReason: { fontSize: 12, color: '#991B1B', lineHeight: 18 },
+  modalAppliedText: { fontSize: 13, fontWeight: '600', color: theme.colors.green700 },
+  modalIneligibleBox: { backgroundColor: theme.colors.red50, padding: 14, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.red200, gap: 4 },
+  modalIneligibleTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.red600 },
+  modalIneligibleReason: { fontSize: 12, color: theme.colors.red800, lineHeight: 18 },
 });

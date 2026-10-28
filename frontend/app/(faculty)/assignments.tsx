@@ -97,7 +97,7 @@ export default function FacultyAssignments() {
             onPress={() => setOpen(true)}
             style={styles.addBtn}
           >
-            <Plus color="#fff" size={20} />
+            <Plus color={theme.colors.white} size={20} />
           </Pressable>
         </View>
 
@@ -129,7 +129,7 @@ export default function FacultyAssignments() {
                       {
                         backgroundColor:
                           new Date(a.due_date) < new Date()
-                            ? '#FEE2E2'
+                            ? theme.colors.red100
                             : theme.colors.brandTertiary,
                       },
                     ]}
@@ -280,7 +280,7 @@ export default function FacultyAssignments() {
                   onPress={create}
                   loading={creating}
                   disabled={!isFormValid || creating}
-                  icon={<FileText size={18} color="#fff" />}
+                  icon={<FileText size={18} color={theme.colors.white} />}
                 />
               </View>
             </View>

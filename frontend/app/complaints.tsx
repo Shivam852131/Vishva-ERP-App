@@ -12,12 +12,12 @@ import {
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 
 const CATEGORIES = [
-  { key: 'maintenance', label: 'Maintenance', icon: Wrench, color: '#F59E0B' },
-  { key: 'network', label: 'Network', icon: Wifi, color: '#3B82F6' },
-  { key: 'plumbing', label: 'Plumbing', icon: Droplets, color: '#06B6D4' },
-  { key: 'electrical', label: 'Electrical', icon: Zap, color: '#8B5CF6' },
-  { key: 'security', label: 'Security', icon: Shield, color: '#EF4444' },
-  { key: 'other', label: 'Other', icon: MessageSquare, color: '#64748B' },
+  { key: 'maintenance', label: 'Maintenance', icon: Wrench, color: theme.colors.warning },
+  { key: 'network', label: 'Network', icon: Wifi, color: theme.colors.info },
+  { key: 'plumbing', label: 'Plumbing', icon: Droplets, color: theme.colors.cyan500 },
+  { key: 'electrical', label: 'Electrical', icon: Zap, color: theme.colors.violet500 },
+  { key: 'security', label: 'Security', icon: Shield, color: theme.colors.error },
+  { key: 'other', label: 'Other', icon: MessageSquare, color: theme.colors.muted },
 ];
 
 export default function ComplaintManagement() {
@@ -72,20 +72,20 @@ export default function ComplaintManagement() {
             title="Complaint Management"
             subtitle="Raise, track & resolve issues"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
             onBack={() => activeTab === 'detail' ? setActiveTab('list') : router.back()}
-            badge={<View style={styles.heroIcon}><AlertTriangle size={22} color="#fff" /></View>}
+            badge={<View style={styles.heroIcon}><AlertTriangle size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           >
             <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
               <View style={styles.heroStats}>
                 <View style={styles.heroStat}><Text style={styles.heroStatVal}>{stats.total}</Text><Text style={styles.heroStatLabel}>Total</Text></View>
                 <View style={styles.heroStatDivider} />
-                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: '#F59E0B' }]}>{stats.pending}</Text><Text style={styles.heroStatLabel}>Pending</Text></View>
+                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: theme.colors.warning }]}>{stats.pending}</Text><Text style={styles.heroStatLabel}>Pending</Text></View>
                 <View style={styles.heroStatDivider} />
-                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: '#3B82F6' }]}>{stats.inProgress}</Text><Text style={styles.heroStatLabel}>In Progress</Text></View>
+                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: theme.colors.info }]}>{stats.inProgress}</Text><Text style={styles.heroStatLabel}>In Progress</Text></View>
                 <View style={styles.heroStatDivider} />
-                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: '#10B981' }]}>{stats.resolved}</Text><Text style={styles.heroStatLabel}>Resolved</Text></View>
+                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: theme.colors.success }]}>{stats.resolved}</Text><Text style={styles.heroStatLabel}>Resolved</Text></View>
               </View>
             </View>
           </PageHeader>
@@ -94,7 +94,7 @@ export default function ComplaintManagement() {
             <View style={styles.tabs}>
               {(['list', 'new'] as const).map(t => (
                 <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]}>
-                  <Text style={[styles.tabTxt, activeTab === t && { color: '#fff' }]}>{t === 'list' ? 'My Complaints' : 'New Complaint'}</Text>
+                  <Text style={[styles.tabTxt, activeTab === t && { color: theme.colors.white }]}>{t === 'list' ? 'My Complaints' : 'New Complaint'}</Text>
                 </Pressable>
               ))}
             </View>
@@ -107,7 +107,7 @@ export default function ComplaintManagement() {
                   {['all', 'pending', 'in_progress', 'resolved'].map(f => (
                     <Pressable key={f} onPress={() => setFilter(f)}
                       style={[styles.filterChip, filter === f && styles.filterActive]}>
-                      <Text style={[styles.filterText, filter === f && { color: '#fff' }]}>{f === 'all' ? 'All' : f.replace('_', ' ')}</Text>
+                      <Text style={[styles.filterText, filter === f && { color: theme.colors.white }]}>{f === 'all' ? 'All' : f.replace('_', ' ')}</Text>
                     </Pressable>
                   ))}
                 </ScrollView>
@@ -131,20 +131,20 @@ export default function ComplaintManagement() {
                       <Pressable key={c.id} onPress={() => { setSelectedComplaint(c.id); setActiveTab('detail'); }}>
                         <Card style={{ padding: 14, gap: 8 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                            <View style={[styles.catIcon, { backgroundColor: (cat?.color || '#64748B') + '15' }]}>
-                              <Icon size={18} color={cat?.color || '#64748B'} />
+                            <View style={[styles.catIcon, { backgroundColor: (cat?.color || theme.colors.slate500) + '15' }]}>
+                              <Icon size={18} color={cat?.color || theme.colors.muted} />
                             </View>
                             <View style={{ flex: 1 }}>
                               <Text style={{ fontWeight: '700', color: theme.colors.text, fontSize: 13 }}>{c.title}</Text>
                               <Text style={{ fontSize: 11, color: theme.colors.muted }}>{c.ticketId} · {c.date}</Text>
                             </View>
                             <View style={[styles.statusBadge, c.status === 'resolved' ? styles.statusResolved : c.status === 'in_progress' ? styles.statusProgress : styles.statusPending]}>
-                              <Text style={{ fontSize: 10, fontWeight: '700', color: c.status === 'resolved' ? '#10B981' : c.status === 'in_progress' ? '#3B82F6' : '#F59E0B' }}>{c.status.replace('_', ' ')}</Text>
+                              <Text style={{ fontSize: 10, fontWeight: '700', color: c.status === 'resolved' ? theme.colors.success : c.status === 'in_progress' ? theme.colors.info : theme.colors.warning }}>{c.status.replace('_', ' ')}</Text>
                             </View>
                           </View>
                           <View style={{ flexDirection: 'row', gap: 8, marginLeft: 44 }}>
                             <View style={[styles.priorityBadge, c.priority === 'high' ? styles.priHigh : c.priority === 'medium' ? styles.priMed : styles.priLow]}>
-                              <Text style={{ fontSize: 9, fontWeight: '700', color: c.priority === 'high' ? '#EF4444' : c.priority === 'medium' ? '#F59E0B' : '#10B981' }}>{c.priority}</Text>
+                              <Text style={{ fontSize: 9, fontWeight: '700', color: c.priority === 'high' ? theme.colors.error : c.priority === 'medium' ? theme.colors.warning : theme.colors.success }}>{c.priority}</Text>
                             </View>
                             <Text style={{ fontSize: 11, color: theme.colors.muted }}>{c.updates?.length || 0} updates</Text>
                           </View>
@@ -177,7 +177,7 @@ export default function ComplaintManagement() {
                   {['low', 'medium', 'high'].map(p => (
                     <Pressable key={p} onPress={() => setNewComplaint(prev => ({ ...prev, priority: p }))}
                       style={[styles.priorityBtn, newComplaint.priority === p && (p === 'high' ? styles.priBtnHigh : p === 'medium' ? styles.priBtnMed : styles.priBtnLow)]}>
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: newComplaint.priority === p ? '#fff' : theme.colors.muted }}>{p}</Text>
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: newComplaint.priority === p ? theme.colors.white : theme.colors.muted }}>{p}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -199,7 +199,7 @@ export default function ComplaintManagement() {
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Text style={{ fontSize: 12, color: theme.colors.muted }}>{detail.ticketId}</Text>
                     <View style={[styles.statusBadge, detail.status === 'resolved' ? styles.statusResolved : detail.status === 'in_progress' ? styles.statusProgress : styles.statusPending]}>
-                      <Text style={{ fontSize: 10, fontWeight: '700', color: detail.status === 'resolved' ? '#10B981' : detail.status === 'in_progress' ? '#3B82F6' : '#F59E0B' }}>{detail.status.replace('_', ' ')}</Text>
+                      <Text style={{ fontSize: 10, fontWeight: '700', color: detail.status === 'resolved' ? theme.colors.success : detail.status === 'in_progress' ? theme.colors.info : theme.colors.warning }}>{detail.status.replace('_', ' ')}</Text>
                     </View>
                   </View>
                 </Card>
@@ -208,7 +208,7 @@ export default function ComplaintManagement() {
                 {(detail.updates || []).map((u: any, i: number) => (
                   <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
                     <View style={{ width: 20, alignItems: 'center' }}>
-                      <View style={[styles.timelineDot, u.type === 'success' ? { backgroundColor: '#10B981' } : u.type === 'warning' ? { backgroundColor: '#F59E0B' } : { backgroundColor: theme.colors.brand }]} />
+                      <View style={[styles.timelineDot, u.type === 'success' ? { backgroundColor: theme.colors.success } : u.type === 'warning' ? { backgroundColor: theme.colors.warning } : { backgroundColor: theme.colors.brand }]} />
                       {i < (detail.updates || []).length - 1 && <View style={styles.timelineLine} />}
                     </View>
                     <Card style={{ flex: 1, padding: 12, gap: 4 }}>
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
   heroStat: { alignItems: 'center' },
-  heroStatVal: { color: '#fff', fontSize: 18, fontWeight: '800' },
+  heroStatVal: { color: theme.colors.white, fontSize: 18, fontWeight: '800' },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 10, marginTop: 2 },
   heroStatDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.2)' },
   tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 3, marginHorizontal: 16, marginVertical: 12 },
@@ -243,17 +243,17 @@ const styles = StyleSheet.create({
   catIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   catCard: { width: '30%', alignItems: 'center', gap: 4, padding: 12, borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: theme.colors.surfaceTertiary },
-  statusResolved: { backgroundColor: '#10B98115' },
-  statusProgress: { backgroundColor: '#3B82F615' },
-  statusPending: { backgroundColor: '#F59E0B15' },
+  statusResolved: { backgroundColor: theme.colors.successA15 },
+  statusProgress: { backgroundColor: theme.colors.infoA15 },
+  statusPending: { backgroundColor: theme.colors.warningA15 },
   priorityBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: theme.colors.surfaceTertiary },
-  priHigh: { backgroundColor: '#EF444415' },
-  priMed: { backgroundColor: '#F59E0B15' },
-  priLow: { backgroundColor: '#10B98115' },
+  priHigh: { backgroundColor: theme.colors.errorA15 },
+  priMed: { backgroundColor: theme.colors.warningA15 },
+  priLow: { backgroundColor: theme.colors.successA15 },
   priorityBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
-  priBtnHigh: { backgroundColor: '#EF4444', borderColor: '#EF4444' },
-  priBtnMed: { backgroundColor: '#F59E0B', borderColor: '#F59E0B' },
-  priBtnLow: { backgroundColor: '#10B981', borderColor: '#10B981' },
+  priBtnHigh: { backgroundColor: theme.colors.error, borderColor: theme.colors.error },
+  priBtnMed: { backgroundColor: theme.colors.warning, borderColor: theme.colors.warning },
+  priBtnLow: { backgroundColor: theme.colors.success, borderColor: theme.colors.success },
   input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
   timelineDot: { width: 10, height: 10, borderRadius: 5, marginTop: 4 },
   timelineLine: { width: 2, flex: 1, backgroundColor: theme.colors.border, marginTop: 4 },

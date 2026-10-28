@@ -16,10 +16,10 @@ import {
 } from 'lucide-react-native';
 
 const FEATURE_CARDS = [
-  { key: 'progress', title: 'Child Progress', icon: BarChart3, color: '#4F46E5', desc: 'CGPA, grades & trends' },
-  { key: 'alerts', title: 'Attendance Alerts', icon: Bell, color: '#F59E0B', desc: 'Low attendance warnings' },
-  { key: 'fees', title: 'Fee Status', icon: Wallet, color: '#10B981', desc: 'Pending payments & dues' },
-  { key: 'chat', title: 'Smart Chat', icon: MessageSquare, color: '#3B82F6', desc: 'Ask anything about your child' },
+  { key: 'progress', title: 'Child Progress', icon: BarChart3, color: theme.colors.brand, desc: 'CGPA, grades & trends' },
+  { key: 'alerts', title: 'Attendance Alerts', icon: Bell, color: theme.colors.warning, desc: 'Low attendance warnings' },
+  { key: 'fees', title: 'Fee Status', icon: Wallet, color: theme.colors.success, desc: 'Pending payments & dues' },
+  { key: 'chat', title: 'Smart Chat', icon: MessageSquare, color: theme.colors.info, desc: 'Ask anything about your child' },
 ];
 
 export default function ParentAI() {
@@ -96,7 +96,7 @@ export default function ParentAI() {
             )}
             {chatMessages.map((m, i) => (
               <View key={i} style={[styles.chatBubble, m.role === 'user' ? styles.chatBubbleUser : styles.chatBubbleAI]}>
-                <Text style={{ color: m.role === 'user' ? '#fff' : theme.colors.text, fontSize: 14, lineHeight: 20 }}>{m.text}</Text>
+                <Text style={{ color: m.role === 'user' ? theme.colors.white : theme.colors.text, fontSize: 14, lineHeight: 20 }}>{m.text}</Text>
               </View>
             ))}
             {sending && (
@@ -108,7 +108,7 @@ export default function ParentAI() {
           <View style={styles.chatInputRow}>
             <TextInput style={styles.chatInput} value={chatInput} onChangeText={setChatInput} placeholder="Ask about your child..." placeholderTextColor={theme.colors.muted} />
             <Pressable onPress={() => handleSend()} style={styles.sendBtn}>
-              <Send size={18} color="#fff" />
+              <Send size={18} color={theme.colors.white} />
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -121,10 +121,10 @@ export default function ParentAI() {
       <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
         <SafeAreaView edges={['top']} style={{ flex: 1 }}>
           <View style={styles.hero}>
-            <LinearGradient colors={[theme.colors.brand, '#6366F1']} style={styles.heroGrad}>
+            <LinearGradient colors={[theme.colors.brand, theme.colors.brandPrimary]} style={styles.heroGrad}>
               <View style={styles.heroContent}>
                 <View style={styles.aiIcon}>
-                  <Sparkles size={24} color="#fff" />
+                  <Sparkles size={24} color={theme.colors.white} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.heroTitle}>AI Parent Assistant</Text>
@@ -181,7 +181,7 @@ export default function ParentAI() {
                 <Card key={a.id} style={styles.alertCard}>
                   <View style={styles.alertHeader}>
                     <View style={[styles.alertBadge, a.priority === 'high' ? styles.badgeHigh : a.priority === 'medium' ? styles.badgeMed : styles.badgeLow]}>
-                      {a.priority === 'high' ? <AlertTriangle size={12} color="#fff" /> : <Clock size={12} color="#fff" />}
+                      {a.priority === 'high' ? <AlertTriangle size={12} color={theme.colors.white} /> : <Clock size={12} color={theme.colors.white} />}
                       <Text style={styles.badgeText}>{a.priority === 'high' ? 'Urgent' : a.priority === 'medium' ? 'Soon' : 'Info'}</Text>
                     </View>
                     <Text style={styles.alertTime}>{a.time}</Text>
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   heroGrad: { paddingHorizontal: 20, paddingVertical: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   heroContent: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   aiIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { color: '#fff', fontSize: 22, fontWeight: '800' },
+  heroTitle: { color: theme.colors.white, fontSize: 22, fontWeight: '800' },
   heroSub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 2 },
   statsRow: { flexDirection: 'row', gap: 8 },
   statCard: { flex: 1, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, gap: 4 },
@@ -217,10 +217,10 @@ const styles = StyleSheet.create({
   alertCard: { padding: 16, gap: 8 },
   alertHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   alertBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  badgeHigh: { backgroundColor: '#EF4444' },
-  badgeMed: { backgroundColor: '#F59E0B' },
-  badgeLow: { backgroundColor: '#3B82F6' },
-  badgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  badgeHigh: { backgroundColor: theme.colors.error },
+  badgeMed: { backgroundColor: theme.colors.warning },
+  badgeLow: { backgroundColor: theme.colors.info },
+  badgeText: { color: theme.colors.white, fontSize: 10, fontWeight: '700' },
   alertTime: { fontSize: 11, color: theme.colors.muted },
   alertTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.text },
   alertBody: { fontSize: 13, color: theme.colors.muted, lineHeight: 18 },

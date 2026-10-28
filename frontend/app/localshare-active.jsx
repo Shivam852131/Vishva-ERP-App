@@ -245,7 +245,7 @@ export default function LocalShareActive() {
         <View style={styles.footer}>
           <GradientButton
             label="Send Files"
-            icon={<Send size={18} color="#fff" />}
+            icon={<Send size={18} color={theme.colors.white} />}
             onPress={handleSendFiles}
             disabled={!rtc.isConnected}
             style={{ flex: 1 }}

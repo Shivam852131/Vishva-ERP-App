@@ -33,8 +33,8 @@ type GoogleStatus = {
 function StatusPill({ ok, label }: { ok: boolean; label: string }) {
   return (
     <View style={[styles.pill, ok ? styles.pillOk : styles.pillWarn]}>
-      <View style={[styles.pillDot, { backgroundColor: ok ? '#16A34A' : '#D97706' }]} />
-      <Text style={[styles.pillTxt, { color: ok ? '#15803D' : '#B45309' }]}>{label}</Text>
+      <View style={[styles.pillDot, { backgroundColor: ok ? theme.colors.green600 : theme.colors.amber600 }]} />
+      <Text style={[styles.pillTxt, { color: ok ? theme.colors.green700 : theme.colors.amber700 }]}>{label}</Text>
     </View>
   );
 }
@@ -141,7 +141,7 @@ export default function GoogleSettingsScreen() {
           testID="back-btn"
           rightAction={
             <View style={styles.headerIcon}>
-              <Sheet size={20} color="#2563EB" />
+              <Sheet size={20} color={theme.colors.blue600} />
             </View>
           }
           style={{
@@ -194,7 +194,7 @@ export default function GoogleSettingsScreen() {
                   value={sheetUrl}
                   onChangeText={setSheetUrl}
                   placeholder="https://docs.google.com/spreadsheets/d/…"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={theme.colors.slate400}
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="url"
@@ -202,7 +202,7 @@ export default function GoogleSettingsScreen() {
                   testID="sheet-url-input"
                 />
                 <TouchableOpacity onPress={connect} style={[styles.primaryBtn, working && { opacity: 0.6 }]} disabled={working}>
-                  {working ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnTxt}>Connect my spreadsheet</Text>}
+                  {working ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.primaryBtnTxt}>Connect my spreadsheet</Text>}
                 </TouchableOpacity>
                 {!sheets?.configured ? (
                   <Text style={styles.warnTxt}>
@@ -250,14 +250,14 @@ export default function GoogleSettingsScreen() {
                   <Switch
                     value={sheets.enabled}
                     onValueChange={toggleEnabled}
-                    trackColor={{ true: '#2563EB55', false: '#E2E8F0' }}
-                    thumbColor={sheets.enabled ? '#2563EB' : '#94A3B8'}
+                    trackColor={{ true: theme.colors.blue600A55, false: theme.colors.border }}
+                    thumbColor={sheets.enabled ? theme.colors.blue600 : theme.colors.borderStrong}
                   />
                 </View>
 
                 <View style={styles.btnRow}>
                   <TouchableOpacity onPress={syncNow} style={[styles.primaryBtn, { flex: 1 }, busy === 'sync' && { opacity: 0.6 }]} disabled={!!busy}>
-                    {busy === 'sync' ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnTxt}>Sync now</Text>}
+                    {busy === 'sync' ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.primaryBtnTxt}>Sync now</Text>}
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() =>
@@ -301,42 +301,42 @@ export default function GoogleSettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F8FAFC' },
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  safe: { flex: 1, backgroundColor: theme.colors.bg },
+  container: { flex: 1, backgroundColor: theme.colors.bg },
   content: { padding: 16, paddingBottom: 40 },
-  headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
-  section: { backgroundColor: '#fff', borderRadius: 16, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: '#E2E8F0', ...theme.shadow.xs },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
-  sectionSub: { fontSize: 12, color: '#64748B', marginTop: 2, marginBottom: 12 },
+  headerIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.blue50, alignItems: 'center', justifyContent: 'center' },
+  section: { backgroundColor: theme.colors.white, borderRadius: 16, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.xs },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.text },
+  sectionSub: { fontSize: 12, color: theme.colors.muted, marginTop: 2, marginBottom: 12 },
   sectionBody: { gap: 12 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
-  pillOk: { backgroundColor: '#DCFCE7' },
-  pillWarn: { backgroundColor: '#FEF3C7' },
+  pillOk: { backgroundColor: theme.colors.green100 },
+  pillWarn: { backgroundColor: theme.colors.amber100 },
   pillDot: { width: 7, height: 7, borderRadius: 4 },
   pillTxt: { fontSize: 11, fontWeight: '700' },
-  hint: { fontSize: 11, color: '#94A3B8', lineHeight: 16 },
-  emptyTxt: { fontSize: 13, color: '#475569', lineHeight: 19 },
-  stepsBox: { backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, gap: 6, borderWidth: 1, borderColor: '#E2E8F0' },
-  stepTxt: { fontSize: 12, color: '#334155', lineHeight: 18 },
-  emailChip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: '#EFF6FF', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: '#BFDBFE' },
-  emailTxt: { flex: 1, fontSize: 11, color: '#1D4ED8', fontWeight: '600' },
-  emailHint: { fontSize: 10, color: '#2563EB', fontWeight: '700' },
-  input: { height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: '#E2E8F0', paddingHorizontal: 12, fontSize: 13, color: '#0F172A', backgroundColor: '#fff' },
-  warnTxt: { fontSize: 11, color: '#B45309', lineHeight: 16 },
-  primaryBtn: { height: 46, borderRadius: 12, backgroundColor: '#2563EB', alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
-  primaryBtnTxt: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  secondaryBtn: { height: 46, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#2563EB', alignItems: 'center', justifyContent: 'center' },
-  secondaryBtnTxt: { color: '#2563EB', fontSize: 14, fontWeight: '700' },
+  hint: { fontSize: 11, color: theme.colors.slate400, lineHeight: 16 },
+  emptyTxt: { fontSize: 13, color: theme.colors.slate600, lineHeight: 19 },
+  stepsBox: { backgroundColor: theme.colors.bg, borderRadius: 12, padding: 12, gap: 6, borderWidth: 1, borderColor: theme.colors.border },
+  stepTxt: { fontSize: 12, color: theme.colors.onSurfaceTertiary, lineHeight: 18 },
+  emailChip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: theme.colors.blue50, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.blue200 },
+  emailTxt: { flex: 1, fontSize: 11, color: theme.colors.blue700, fontWeight: '600' },
+  emailHint: { fontSize: 10, color: theme.colors.blue600, fontWeight: '700' },
+  input: { height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: theme.colors.border, paddingHorizontal: 12, fontSize: 13, color: theme.colors.text, backgroundColor: theme.colors.white },
+  warnTxt: { fontSize: 11, color: theme.colors.amber700, lineHeight: 16 },
+  primaryBtn: { height: 46, borderRadius: 12, backgroundColor: theme.colors.blue600, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
+  primaryBtnTxt: { color: theme.colors.white, fontSize: 14, fontWeight: '700' },
+  secondaryBtn: { height: 46, borderRadius: 12, backgroundColor: theme.colors.white, borderWidth: 1.5, borderColor: theme.colors.blue600, alignItems: 'center', justifyContent: 'center' },
+  secondaryBtnTxt: { color: theme.colors.blue600, fontSize: 14, fontWeight: '700' },
   btnRow: { flexDirection: 'row', gap: 10 },
-  sheetCard: { backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, gap: 8, borderWidth: 1, borderColor: '#E2E8F0' },
+  sheetCard: { backgroundColor: theme.colors.bg, borderRadius: 12, padding: 12, gap: 8, borderWidth: 1, borderColor: theme.colors.border },
   sheetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  sheetLabel: { fontSize: 12, color: '#64748B', fontWeight: '600' },
-  sheetValue: { fontSize: 12, color: '#0F172A', fontWeight: '700', flexShrink: 1, textAlign: 'right' },
+  sheetLabel: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
+  sheetValue: { fontSize: 12, color: theme.colors.text, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
-  switchTitle: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  switchSub: { fontSize: 11, color: '#64748B', marginTop: 1 },
+  switchTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.text },
+  switchSub: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   typeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  typeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#2563EB', marginTop: 6 },
-  typeTxt: { flex: 1, fontSize: 12, color: '#334155', lineHeight: 17 },
+  typeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.blue600, marginTop: 6 },
+  typeTxt: { flex: 1, fontSize: 12, color: theme.colors.onSurfaceTertiary, lineHeight: 17 },
 });

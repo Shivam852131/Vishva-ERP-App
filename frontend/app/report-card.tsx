@@ -71,8 +71,8 @@ export default function ReportCardAnalysis() {
                   title="AI Report Card Analysis"
                   subtitle="Deep insights into academic performance"
                   tone="dark"
-                  gradient={['#4F46E5', '#7C3AED']}
-                  badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+                  gradient={[theme.colors.brand, theme.colors.violet600]}
+                  badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
                   style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
                 />
                 <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
@@ -178,11 +178,11 @@ export default function ReportCardAnalysis() {
             title="AI Report Card Analysis"
             subtitle="Deep insights into academic performance"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             rightAction={
               <Pressable onPress={downloadOfficialTranscript} style={styles.exportBtn}>
-                <Download size={14} color="#fff" />
+                <Download size={14} color={theme.colors.white} />
                 <Text style={styles.exportTxt}>PDF</Text>
               </Pressable>
             }
@@ -193,7 +193,7 @@ export default function ReportCardAnalysis() {
             {semesters.map((s, i) => (
               <Pressable key={i} onPress={() => setSelectedSem(i)}
                 style={[styles.semTab, selectedSem === i && styles.semTabActive]}>
-                <Text style={[styles.semTabText, selectedSem === i && { color: '#fff' }]}>{s.name}</Text>
+                <Text style={[styles.semTabText, selectedSem === i && { color: theme.colors.white }]}>{s.name}</Text>
               </Pressable>
             ))}
           </View>
@@ -206,12 +206,12 @@ export default function ReportCardAnalysis() {
                 <Text style={styles.statLabel}>CGPA</Text>
               </Card>
               <Card style={styles.statCard}>
-                <BarChart3 size={20} color="#10B981" />
+                <BarChart3 size={20} color={theme.colors.success} />
                 <Text style={styles.statValue}>{avgMarks}%</Text>
                 <Text style={styles.statLabel}>Avg Marks</Text>
               </Card>
               <Card style={styles.statCard}>
-                <Target size={20} color="#F59E0B" />
+                <Target size={20} color={theme.colors.warning} />
                 <Text style={styles.statValue}>{current.attendance || '—'}%</Text>
                 <Text style={styles.statLabel}>Attendance</Text>
               </Card>
@@ -223,7 +223,7 @@ export default function ReportCardAnalysis() {
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Text style={{ fontWeight: '700', color: theme.colors.text }}>{sub.name || sub.subject}</Text>
                   <View style={styles.gradeBadge}>
-                    <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>{sub.grade || '—'}</Text>
+                    <Text style={{ color: theme.colors.white, fontWeight: '800', fontSize: 12 }}>{sub.grade || '—'}</Text>
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -233,7 +233,7 @@ export default function ReportCardAnalysis() {
                 <View style={styles.progressBar}>
                   <View style={[styles.progressFill, {
                     width: `${sub.marks || 0}%`,
-                    backgroundColor: (sub.marks || 0) >= 90 ? '#10B981' : (sub.marks || 0) >= 75 ? '#4F46E5' : (sub.marks || 0) >= 60 ? '#F59E0B' : '#EF4444',
+                    backgroundColor: (sub.marks || 0) >= 90 ? theme.colors.success : (sub.marks || 0) >= 75 ? theme.colors.brand : (sub.marks || 0) >= 60 ? theme.colors.warning : theme.colors.error,
                   }]} />
                 </View>
               </Card>
@@ -258,10 +258,10 @@ export default function ReportCardAnalysis() {
             {insights && insights.length > 0 ? insights.map((ins: any, i: number) => (
               <Card key={i} style={{ padding: 14, gap: 6 }}>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-                  {ins.type === 'strength' ? <TrendingUp size={16} color="#10B981" /> :
-                   ins.type === 'improvement' ? <AlertTriangle size={16} color="#F59E0B" /> :
-                   ins.type === 'warning' ? <TrendingDown size={16} color="#EF4444" /> :
-                   <TrendingUp size={16} color="#3B82F6" />}
+                  {ins.type === 'strength' ? <TrendingUp size={16} color={theme.colors.success} /> :
+                   ins.type === 'improvement' ? <AlertTriangle size={16} color={theme.colors.warning} /> :
+                   ins.type === 'warning' ? <TrendingDown size={16} color={theme.colors.error} /> :
+                   <TrendingUp size={16} color={theme.colors.info} />}
                   <Text style={{ fontSize: 13, color: theme.colors.text, flex: 1, lineHeight: 18 }}>{ins.text}</Text>
                 </View>
               </Card>
@@ -281,10 +281,10 @@ export default function ReportCardAnalysis() {
               </Text>
             </Card>
 
-            <Card style={{ padding: 16, gap: 8, backgroundColor: '#FEF3C7', borderColor: '#F59E0B30' }}>
+            <Card style={{ padding: 16, gap: 8, backgroundColor: theme.colors.amber100, borderColor: theme.colors.warningA30 }}>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <AlertTriangle size={16} color="#F59E0B" />
-                <Text style={{ fontWeight: '700', color: '#B45309' }}>Needs Focus</Text>
+                <AlertTriangle size={16} color={theme.colors.warning} />
+                <Text style={{ fontWeight: '700', color: theme.colors.amber700 }}>Needs Focus</Text>
               </View>
               <Text style={{ fontSize: 13, color: theme.colors.text }}>
                 {worstSubject.name || worstSubject.subject} — {worstSubject.marks || 0} marks ({worstSubject.grade || '—'}). Consider allocating extra study time here.
@@ -300,7 +300,7 @@ export default function ReportCardAnalysis() {
 const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   exportBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
-  exportTxt: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  exportTxt: { color: theme.colors.white, fontSize: 11, fontWeight: '800' },
   semTabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
   semTab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   semTabActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },

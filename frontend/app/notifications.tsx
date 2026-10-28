@@ -39,14 +39,14 @@ interface Prefs {
 }
 
 const CATEGORY_MAP: Record<string, { color: string; icon: React.ReactNode; label: string }> = {
-  attendance: { color: '#EF4444', icon: <GraduationCap size={14} color="#EF4444" />, label: 'Attendance' },
-  fee: { color: '#F59E0B', icon: <CreditCard size={14} color="#F59E0B" />, label: 'Fees' },
-  exam: { color: '#6366F1', icon: <BookOpen size={14} color="#6366F1" />, label: 'Exams' },
-  event: { color: '#10B981', icon: <Calendar size={14} color="#10B981" />, label: 'Events' },
-  assignment: { color: '#8B5CF6', icon: <Award size={14} color="#8B5CF6" />, label: 'Assignments' },
-  library: { color: '#06B6D4', icon: <BookOpen size={14} color="#06B6D4" />, label: 'Library' },
-  hostel: { color: '#EC4899', icon: <Home size={14} color="#EC4899" />, label: 'Hostel' },
-  general: { color: '#64748B', icon: <Bell size={14} color="#64748B" />, label: 'General' },
+  attendance: { color: theme.colors.error, icon: <GraduationCap size={14} color={theme.colors.error} />, label: 'Attendance' },
+  fee: { color: theme.colors.warning, icon: <CreditCard size={14} color={theme.colors.warning} />, label: 'Fees' },
+  exam: { color: theme.colors.brandPrimary, icon: <BookOpen size={14} color={theme.colors.brandPrimary} />, label: 'Exams' },
+  event: { color: theme.colors.success, icon: <Calendar size={14} color={theme.colors.success} />, label: 'Events' },
+  assignment: { color: theme.colors.violet500, icon: <Award size={14} color={theme.colors.violet500} />, label: 'Assignments' },
+  library: { color: theme.colors.cyan500, icon: <BookOpen size={14} color={theme.colors.cyan500} />, label: 'Library' },
+  hostel: { color: theme.colors.pink500, icon: <Home size={14} color={theme.colors.pink500} />, label: 'Hostel' },
+  general: { color: theme.colors.muted, icon: <Bell size={14} color={theme.colors.muted} />, label: 'General' },
 };
 
 function detectCategory(title: string, body: string): string {
@@ -340,8 +340,8 @@ export default function NotificationsScreen() {
                             <Pressable onPress={() => toggleStar(n.id)} hitSlop={8}>
                               <Star
                                 size={14}
-                                color={n._isStarred ? '#F59E0B' : theme.colors.border}
-                                fill={n._isStarred ? '#F59E0B' : 'transparent'}
+                                color={n._isStarred ? theme.colors.warning : theme.colors.slate200}
+                                fill={n._isStarred ? theme.colors.warning : 'transparent'}
                               />
                             </Pressable>
                           </View>
@@ -382,8 +382,8 @@ export default function NotificationsScreen() {
                 <Text style={styles.prefSectionTitle}>Delivery Channels</Text>
                 {([
                   { key: 'push', label: 'Push Notifications', desc: 'Receive on your phone', icon: <Smartphone size={16} color={theme.colors.brandPrimary} /> },
-                  { key: 'email', label: 'Email Alerts', desc: 'Sent to registered email', icon: <Mail size={16} color="#F59E0B" /> },
-                  { key: 'whatsapp', label: 'WhatsApp Messages', desc: 'Receive on WhatsApp', icon: <MessageCircle size={16} color="#10B981" /> },
+                  { key: 'email', label: 'Email Alerts', desc: 'Sent to registered email', icon: <Mail size={16} color={theme.colors.warning} /> },
+                  { key: 'whatsapp', label: 'WhatsApp Messages', desc: 'Receive on WhatsApp', icon: <MessageCircle size={16} color={theme.colors.success} /> },
                 ] as const).map(item => (
                   <View key={item.key} style={styles.prefRow}>
                     <View style={styles.prefRowLeft}>
@@ -396,19 +396,19 @@ export default function NotificationsScreen() {
                     <Switch
                       value={prefs[item.key]}
                       onValueChange={v => setPrefs(p => ({ ...p, [item.key]: v }))}
-                      trackColor={{ false: '#E2E8F0', true: '#818CF8' }}
-                      thumbColor="#fff"
+                      trackColor={{ false: theme.colors.border, true: theme.colors.brandSecondary }}
+                      thumbColor={theme.colors.white}
                     />
                   </View>
                 ))}
 
                 <Text style={styles.prefSectionTitle}>Categories</Text>
                 {([
-                  { key: 'attendance', label: 'Attendance Alerts', desc: 'Below 75% threshold', icon: <GraduationCap size={16} color="#EF4444" /> },
-                  { key: 'fees', label: 'Fee Reminders', desc: 'Before due dates', icon: <CreditCard size={16} color="#F59E0B" /> },
-                  { key: 'exams', label: 'Exam Updates', desc: 'Results & schedules', icon: <BookOpen size={16} color="#6366F1" /> },
-                  { key: 'events', label: 'Campus Events', desc: 'Meetings & activities', icon: <Calendar size={16} color="#10B981" /> },
-                  { key: 'assignments', label: 'Assignments', desc: 'Due dates & submissions', icon: <Award size={16} color="#8B5CF6" /> },
+                  { key: 'attendance', label: 'Attendance Alerts', desc: 'Below 75% threshold', icon: <GraduationCap size={16} color={theme.colors.error} /> },
+                  { key: 'fees', label: 'Fee Reminders', desc: 'Before due dates', icon: <CreditCard size={16} color={theme.colors.warning} /> },
+                  { key: 'exams', label: 'Exam Updates', desc: 'Results & schedules', icon: <BookOpen size={16} color={theme.colors.brandPrimary} /> },
+                  { key: 'events', label: 'Campus Events', desc: 'Meetings & activities', icon: <Calendar size={16} color={theme.colors.success} /> },
+                  { key: 'assignments', label: 'Assignments', desc: 'Due dates & submissions', icon: <Award size={16} color={theme.colors.violet500} /> },
                 ] as const).map(item => (
                   <View key={item.key} style={styles.prefRow}>
                     <View style={styles.prefRowLeft}>
@@ -421,8 +421,8 @@ export default function NotificationsScreen() {
                     <Switch
                       value={prefs[item.key as keyof Prefs]}
                       onValueChange={v => setPrefs(p => ({ ...p, [item.key]: v }))}
-                      trackColor={{ false: '#E2E8F0', true: '#818CF8' }}
-                      thumbColor="#fff"
+                      trackColor={{ false: theme.colors.border, true: theme.colors.brandSecondary }}
+                      thumbColor={theme.colors.white}
                     />
                   </View>
                 ))}
@@ -455,7 +455,7 @@ export default function NotificationsScreen() {
                         <Text style={[styles.detailCatTxt, { color: catInfo.color }]}>{catInfo.label}</Text>
                         {selectedNotif._priority === 'high' && (
                           <View style={styles.detailHighBadge}>
-                            <AlertTriangle size={10} color="#EF4444" />
+                            <AlertTriangle size={10} color={theme.colors.error} />
                             <Text style={styles.detailHighTxt}>Urgent</Text>
                           </View>
                         )}
@@ -477,7 +477,7 @@ export default function NotificationsScreen() {
                       style={styles.detailActionBtn}
                       onPress={() => { toggleStar(selectedNotif.id); }}
                     >
-                      <Star size={16} color={selectedNotif._isStarred ? '#F59E0B' : theme.colors.muted} fill={selectedNotif._isStarred ? '#F59E0B' : 'transparent'} />
+                      <Star size={16} color={selectedNotif._isStarred ? theme.colors.warning : theme.colors.muted} fill={selectedNotif._isStarred ? theme.colors.warning : 'transparent'} />
                       <Text style={styles.detailActionTxt}>{selectedNotif._isStarred ? 'Starred' : 'Star'}</Text>
                     </Pressable>
                     <Pressable
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
 
   unreadBadge: { backgroundColor: theme.colors.brandPrimary, borderRadius: 10, minWidth: 20, height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  unreadBadgeTxt: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  unreadBadgeTxt: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
   headerActions: { flexDirection: 'row', gap: 4 },
   headerBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceTertiary },
 
@@ -514,11 +514,11 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', height: 34, gap: 4, paddingHorizontal: 12, borderRadius: 17, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   chipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   chipText: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
-  chipTextActive: { color: '#FFF' },
+  chipTextActive: { color: theme.colors.white },
   chipCount: { backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, minWidth: 18, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   chipCountActive: { backgroundColor: 'rgba(255,255,255,0.3)' },
   chipCountTxt: { fontSize: 9, fontWeight: '700', color: theme.colors.muted },
-  chipCountTxtActive: { color: '#FFF' },
+  chipCountTxtActive: { color: theme.colors.white },
 
   listScroll: { flex: 1 },
   listContent: { paddingHorizontal: 16, paddingBottom: 32 },
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   notifContent: { flex: 1, minWidth: 0 },
   notifTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
   notifTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, minWidth: 0 },
-  highDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444', flexShrink: 0 },
+  highDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.error, flexShrink: 0 },
   notifTitle: { fontSize: 13, fontWeight: '600', color: theme.colors.text, flex: 1 },
   notifTitleUnread: { fontWeight: '800' },
   notifBody: { fontSize: 12, color: theme.colors.muted, lineHeight: 17, marginBottom: 6 },
@@ -571,12 +571,12 @@ const styles = StyleSheet.create({
   prefLabel: { fontSize: 13, fontWeight: '600', color: theme.colors.text },
   prefDesc: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   prefDoneBtn: { marginTop: 16, paddingVertical: 14, borderRadius: 10, backgroundColor: theme.colors.brandPrimary, alignItems: 'center' },
-  prefDoneTxt: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  prefDoneTxt: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
 
   detailCatBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, alignSelf: 'flex-start', marginBottom: 12 },
   detailCatTxt: { fontSize: 12, fontWeight: '600' },
   detailHighBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: 8, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(239,68,68,0.1)' },
-  detailHighTxt: { fontSize: 10, fontWeight: '700', color: '#EF4444' },
+  detailHighTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.error },
   detailTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.text, marginBottom: 8 },
   detailMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 16 },
   detailTime: { fontSize: 12, color: theme.colors.muted },

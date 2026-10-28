@@ -21,19 +21,19 @@ const TABS = [
 ];
 
 const LEVEL_COLORS: Record<string, string> = {
-  novice: '#94A3B8',
-  beginner: '#F59E0B',
-  intermediate: '#3B82F6',
-  advanced: '#10B981',
-  expert: '#7C3AED',
+  novice: theme.colors.borderStrong,
+  beginner: theme.colors.warning,
+  intermediate: theme.colors.info,
+  advanced: theme.colors.success,
+  expert: theme.colors.violet600,
 };
 
 const LEVEL_BG: Record<string, string> = {
-  novice: '#F1F5F9',
-  beginner: '#FFFBEB',
-  intermediate: '#EFF6FF',
-  advanced: '#ECFDF5',
-  expert: '#F5F3FF',
+  novice: theme.colors.surfaceTertiary,
+  beginner: theme.colors.amber50,
+  intermediate: theme.colors.onInfo,
+  advanced: theme.colors.emerald50,
+  expert: theme.colors.violet50,
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -63,11 +63,11 @@ const RATING_STEPS = [
 ];
 
 function getScoreColor(score: number): string {
-  if (score >= 88) return '#7C3AED';
-  if (score >= 70) return '#10B981';
-  if (score >= 45) return '#3B82F6';
-  if (score >= 25) return '#F59E0B';
-  return '#94A3B8';
+  if (score >= 88) return theme.colors.violet600;
+  if (score >= 70) return theme.colors.success;
+  if (score >= 45) return theme.colors.info;
+  if (score >= 25) return theme.colors.warning;
+  return theme.colors.borderStrong;
 }
 
 function getLevelIcon(level: string): string {
@@ -83,10 +83,10 @@ function getLevelIcon(level: string): string {
 // ─── Stat Grid Component ────────────────────────────────────────
 function StatGrid({ summary }: { summary: any }) {
   const stats = [
-    { label: 'AVG SCORE', value: `${summary?.average_score ?? 0}%`, color: '#6366F1', icon: Target },
-    { label: 'SKILLS', value: summary?.total_skills ?? 0, color: '#10B981', icon: BarChart3 },
-    { label: 'VERIFIED', value: summary?.verified_skills ?? 0, color: '#3B82F6', icon: Shield },
-    { label: 'ENDORSED', value: summary?.endorsements ?? 0, color: '#F59E0B', icon: ThumbsUp },
+    { label: 'AVG SCORE', value: `${summary?.average_score ?? 0}%`, color: theme.colors.brandPrimary, icon: Target },
+    { label: 'SKILLS', value: summary?.total_skills ?? 0, color: theme.colors.success, icon: BarChart3 },
+    { label: 'VERIFIED', value: summary?.verified_skills ?? 0, color: theme.colors.info, icon: Shield },
+    { label: 'ENDORSED', value: summary?.endorsements ?? 0, color: theme.colors.warning, icon: ThumbsUp },
   ];
 
   return (
@@ -113,7 +113,7 @@ function SkillRow({ skill, onRemove }: { skill: SkillEntry; onRemove: () => void
   return (
     <View style={styles.skillRow}>
       <View style={styles.skillRowLeft}>
-        <View style={[styles.skillLevelIcon, { backgroundColor: LEVEL_BG[skill.level] || '#F1F5F9' }]}>
+        <View style={[styles.skillLevelIcon, { backgroundColor: LEVEL_BG[skill.level] || theme.colors.surfaceTertiary }]}>
           <Text style={{ fontSize: 14 }}>{getLevelIcon(skill.level)}</Text>
         </View>
         <View style={styles.skillInfo}>
@@ -133,7 +133,7 @@ function SkillRow({ skill, onRemove }: { skill: SkillEntry; onRemove: () => void
         <View style={[styles.scoreBadge, { backgroundColor: scoreColor + '15' }]}>
           <Text style={[styles.scoreText, { color: scoreColor }]}>{skill.score}%</Text>
         </View>
-        <View style={[styles.levelPill, { backgroundColor: LEVEL_BG[skill.level] || '#F1F5F9' }]}>
+        <View style={[styles.levelPill, { backgroundColor: LEVEL_BG[skill.level] || theme.colors.surfaceTertiary }]}>
           <Text style={[styles.levelText, { color: LEVEL_COLORS[skill.level] || theme.colors.muted }]}>
             {skill.level_label}
           </Text>
@@ -238,7 +238,7 @@ function AddSkillModal({ visible, existing, onClose, onSaved }: {
                     </View>
                     {selected?.skill_key === option.skill_key && (
                       <View style={styles.checkCircle}>
-                        <Text style={{ color: '#fff', fontSize: 10, fontWeight: '800' }}>✓</Text>
+                        <Text style={{ color: theme.colors.white, fontSize: 10, fontWeight: '800' }}>✓</Text>
                       </View>
                     )}
                   </View>
@@ -258,7 +258,7 @@ function AddSkillModal({ visible, existing, onClose, onSaved }: {
                     onPress={() => setRating(step.value)}
                     style={[styles.ratingChip, rating === step.value && styles.ratingChipOn]}
                   >
-                    <Text style={[styles.ratingChipText, rating === step.value && { color: '#fff' }]}>{step.label}</Text>
+                    <Text style={[styles.ratingChipText, rating === step.value && { color: theme.colors.white }]}>{step.label}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -508,12 +508,12 @@ export default function SkillProfileScreen() {
             <View style={styles.readinessCard}>
               <View style={styles.readinessHeader}>
                 <View style={styles.readinessTitleRow}>
-                  <Zap size={14} color="#6366F1" />
+                  <Zap size={14} color={theme.colors.brandPrimary} />
                   <Text style={styles.readinessTitle}>Skill Readiness</Text>
                 </View>
                 <Text style={styles.readinessPct}>{verifiedPct}%</Text>
               </View>
-              <ProgressBar value={verifiedPct} max={100} height={6} color="#6366F1" />
+              <ProgressBar value={verifiedPct} max={100} height={6} color={theme.colors.brandPrimary} />
               <Text style={styles.readinessMeta}>
                 {summary?.verified_skills || 0} of {skillCount} skills verified via assessment
               </Text>
@@ -541,7 +541,7 @@ export default function SkillProfileScreen() {
                 <View style={styles.toolbar}>
                   <Text style={styles.toolbarTitle}>Skill Registry</Text>
                   <Pressable onPress={() => setShowSkill(true)} style={styles.addBtn}>
-                    <Plus size={14} color="#fff" />
+                    <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.addBtnText}>Add Skill</Text>
                   </Pressable>
                 </View>
@@ -612,7 +612,7 @@ export default function SkillProfileScreen() {
                 <View style={styles.toolbar}>
                   <Text style={styles.toolbarTitle}>Project Portfolio</Text>
                   <Pressable onPress={() => setShowProject(true)} style={styles.addBtn}>
-                    <Plus size={14} color="#fff" />
+                    <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.addBtnText}>Add Project</Text>
                   </Pressable>
                 </View>
@@ -628,7 +628,7 @@ export default function SkillProfileScreen() {
                     <View key={project.id} style={styles.projectCard}>
                       <View style={styles.projectHeader}>
                         <View style={styles.projectIconWrap}>
-                          <FolderGit2 size={16} color="#6366F1" />
+                          <FolderGit2 size={16} color={theme.colors.brandPrimary} />
                         </View>
                         <View style={styles.projectInfo}>
                           <Text style={styles.projectTitle}>{project.title}</Text>
@@ -658,7 +658,7 @@ export default function SkillProfileScreen() {
                 <View style={styles.toolbar}>
                   <Text style={styles.toolbarTitle}>Credentials & Certifications</Text>
                   <Pressable onPress={() => setShowCert(true)} style={styles.addBtn}>
-                    <Plus size={14} color="#fff" />
+                    <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.addBtnText}>Add Cert</Text>
                   </Pressable>
                 </View>
@@ -674,7 +674,7 @@ export default function SkillProfileScreen() {
                     <View key={certification.id} style={styles.certCard}>
                       <View style={styles.certLeft}>
                         <View style={[styles.certIconWrap, certification.source === 'assessment' && styles.certIconVerified]}>
-                          <Award size={16} color={certification.source === 'assessment' ? '#fff' : '#6366F1'} />
+                          <Award size={16} color={certification.source === 'assessment' ? theme.colors.white : theme.colors.brandPrimary} />
                         </View>
                         <View style={styles.certInfo}>
                           <Text style={styles.certTitle}>{certification.title}</Text>
@@ -716,7 +716,7 @@ export default function SkillProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: theme.colors.bg },
 
   // ── Header ──
   badgeCount: {
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
-  badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  badgeText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
 
   // ── Scroll ──
   scrollContainer: { flex: 1 },
@@ -775,7 +775,7 @@ const styles = StyleSheet.create({
   readinessHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   readinessTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   readinessTitle: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
-  readinessPct: { fontSize: 14, fontWeight: '800', color: '#6366F1' },
+  readinessPct: { fontSize: 14, fontWeight: '800', color: theme.colors.brandPrimary },
   readinessMeta: { fontSize: 11, color: theme.colors.muted },
 
   // ── Tabs ──
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.sm,
     ...theme.shadow.xs,
   },
-  addBtnText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  addBtnText: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
 
   // ── Category Group ──
   categoryGroup: {
@@ -949,7 +949,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: theme.radius.sm,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: theme.colors.brandTertiary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -976,22 +976,22 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: theme.radius.sm,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: theme.colors.brandTertiary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  certIconVerified: { backgroundColor: '#10B981' },
+  certIconVerified: { backgroundColor: theme.colors.success },
   certInfo: { flex: 1 },
   certTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   certIssuer: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   certDate: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
   verifiedBadge: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: theme.colors.green100,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: theme.radius.xs,
   },
-  verifiedBadgeText: { fontSize: 8, fontWeight: '800', color: '#16A34A', letterSpacing: 0.5 },
+  verifiedBadgeText: { fontSize: 8, fontWeight: '800', color: theme.colors.green600, letterSpacing: 0.5 },
 
   // ── Modals ──
   sheetBackdrop: { flex: 1, backgroundColor: theme.colors.overlay, justifyContent: 'flex-end' },

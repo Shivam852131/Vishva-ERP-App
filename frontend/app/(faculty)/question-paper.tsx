@@ -111,16 +111,16 @@ ${qsHTML}</body></html>`;
             title="AI Question Paper Generator"
             subtitle="Create exams with smart question selection"
             tone="dark"
-            gradient={[theme.colors.brand, '#4338CA']}
+            gradient={[theme.colors.brand, theme.colors.indigo700]}
             testID="back-btn"
-            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
           <View style={styles.tabs}>
             {(['generate', 'history'] as const).map(t => (
               <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]}>
-                <Text style={[styles.tabTxt, activeTab === t && { color: '#fff' }]}>{t === 'generate' ? 'Generate' : 'History'}</Text>
+                <Text style={[styles.tabTxt, activeTab === t && { color: theme.colors.white }]}>{t === 'generate' ? 'Generate' : 'History'}</Text>
               </Pressable>
             ))}
           </View>
@@ -148,8 +148,8 @@ ${qsHTML}</body></html>`;
                     {(subjects || []).map(s => (
                       <Pressable key={s} onPress={() => { setSubject(s); setShowSubjects(false); }}
                         style={[styles.subjectItem, subject === s && styles.subjectActive]}>
-                        <Text style={[styles.subjectText, subject === s && { color: '#fff', fontWeight: '700' }]}>{s}</Text>
-                        {subject === s && <Check size={16} color="#fff" />}
+                        <Text style={[styles.subjectText, subject === s && { color: theme.colors.white, fontWeight: '700' }]}>{s}</Text>
+                        {subject === s && <Check size={16} color={theme.colors.white} />}
                       </Pressable>
                     ))}
                     </AsyncView>
@@ -161,7 +161,7 @@ ${qsHTML}</body></html>`;
                   {DIFFICULTIES.map(d => (
                     <Pressable key={d} onPress={() => setDifficulty(d)}
                       style={[styles.chip, difficulty === d && styles.chipActive]}>
-                      <Text style={[styles.chipText, difficulty === d && { color: '#fff' }]}>{d}</Text>
+                      <Text style={[styles.chipText, difficulty === d && { color: theme.colors.white }]}>{d}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -171,7 +171,7 @@ ${qsHTML}</body></html>`;
                   {QUESTION_COUNTS.map(n => (
                     <Pressable key={n} onPress={() => setQuestionCount(n)}
                       style={[styles.chip, questionCount === n && styles.chipActive]}>
-                      <Text style={[styles.chipText, questionCount === n && { color: '#fff' }]}>{n}</Text>
+                      <Text style={[styles.chipText, questionCount === n && { color: theme.colors.white }]}>{n}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -181,7 +181,7 @@ ${qsHTML}</body></html>`;
                   {MARKS_OPTIONS.map(m => (
                     <Pressable key={m} onPress={() => setTotalMarks(m)}
                       style={[styles.chip, totalMarks === m && styles.chipActive]}>
-                      <Text style={[styles.chipText, totalMarks === m && { color: '#fff' }]}>{m}</Text>
+                      <Text style={[styles.chipText, totalMarks === m && { color: theme.colors.white }]}>{m}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -191,7 +191,7 @@ ${qsHTML}</body></html>`;
                   {Q_TYPES.map(t => (
                     <Pressable key={t.key} onPress={() => toggleType(t.key)}
                       style={[styles.chip, selectedTypes.includes(t.key) && styles.chipActive]}>
-                      <Text style={[styles.chipText, selectedTypes.includes(t.key) && { color: '#fff' }]}>{t.label}</Text>
+                      <Text style={[styles.chipText, selectedTypes.includes(t.key) && { color: theme.colors.white }]}>{t.label}</Text>
                     </Pressable>
                   ))}
                 </View>

@@ -68,7 +68,7 @@ export default function LocalShareHome() {
           gradient={[theme.colors.brand, theme.colors.brandSecondary]}
           rightAction={
             <Pressable onPress={() => router.push('/localshare-history')}>
-              <History color="#fff" size={20} />
+              <History color={theme.colors.white} size={20} />
             </Pressable>
           }
         />
@@ -79,7 +79,7 @@ export default function LocalShareHome() {
               <View style={styles.actionsRow}>
                 <GradientButton
                   label="New Session"
-                  icon={<Plus size={18} color="#fff" />}
+                  icon={<Plus size={18} color={theme.colors.white} />}
                   onPress={() => router.push('/localshare-create')}
                   style={styles.flexBtn}
                 />
@@ -94,7 +94,7 @@ export default function LocalShareHome() {
             ) : (
               <GradientButton
                 label="Join Session"
-                icon={<Share size={18} color="#fff" />}
+                icon={<Share size={18} color={theme.colors.white} />}
                 onPress={() => setShowJoin(true)}
               />
             )}
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   filterActive: { backgroundColor: theme.colors.brand },
   filterText: { fontSize: theme.font.size.sm, color: theme.colors.muted, fontWeight: theme.font.weight.medium },
-  filterTextActive: { color: '#fff' },
+  filterTextActive: { color: theme.colors.white },
   scrollContent: {
     paddingBottom: theme.spacing.xxl,
   },

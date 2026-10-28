@@ -184,7 +184,7 @@ export default function ParentAttendanceScreen() {
             style={styles.applyLeaveBtn}
             accessibilityLabel="Apply Leave for Ward"
           >
-            <Plus size={16} color="#FFFFFF" />
+            <Plus size={16} color={theme.colors.white} />
             <Text style={styles.applyLeaveBtnText}>Apply Leave</Text>
           </Pressable>
         </View>
@@ -203,7 +203,7 @@ export default function ParentAttendanceScreen() {
           {/* Ward Identification Banner */}
           <AsyncView loading={parentLoading && !parentData} error={parentError} onRetry={refreshParent}>
           <LinearGradient
-            colors={isEligible ? ['#065F46', '#047857', '#10B981'] : ['#991B1B', '#B91C1C', '#EF4444']}
+            colors={isEligible ? [theme.colors.emerald800, theme.colors.emerald700, theme.colors.success] : [theme.colors.red800, theme.colors.red700, theme.colors.error]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.wardCard}
@@ -223,7 +223,7 @@ export default function ParentAttendanceScreen() {
                 </Text>
               </View>
               <View style={[styles.statusBadge, { backgroundColor: isEligible ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.3)' }]}>
-                <ShieldCheck size={14} color="#FFFFFF" />
+                <ShieldCheck size={14} color={theme.colors.white} />
                 <Text style={styles.statusBadgeText}>
                   {isEligible ? 'Eligible' : 'Defaulter'}
                 </Text>
@@ -233,7 +233,7 @@ export default function ParentAttendanceScreen() {
             {/* Attendance Circular Dial & Health Metrics */}
             <View style={styles.wardGaugeRow}>
               <View style={styles.dialContainer}>
-                <View style={[styles.dialOuter, { borderColor: isEligible ? '#34D399' : '#FCA5A5' }]}>
+                <View style={[styles.dialOuter, { borderColor: isEligible ? theme.colors.emerald400 : theme.colors.red300 }]}>
                   <Text style={styles.dialValue}>{overallPercentage}%</Text>
                   <Text style={styles.dialLabel}>Aggregate</Text>
                 </View>
@@ -247,12 +247,12 @@ export default function ParentAttendanceScreen() {
                 <View style={styles.metricDivider} />
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Present</Text>
-                  <Text style={[styles.metricValue, { color: '#D1FAE5' }]}>{attendedClasses}</Text>
+                  <Text style={[styles.metricValue, { color: theme.colors.emerald100 }]}>{attendedClasses}</Text>
                 </View>
                 <View style={styles.metricDivider} />
                 <View style={styles.metricItem}>
                   <Text style={styles.metricLabel}>Missed</Text>
-                  <Text style={[styles.metricValue, { color: '#FEE2E2' }]}>{absentClasses}</Text>
+                  <Text style={[styles.metricValue, { color: theme.colors.red100 }]}>{absentClasses}</Text>
                 </View>
               </View>
             </View>
@@ -261,15 +261,15 @@ export default function ParentAttendanceScreen() {
             <View style={styles.thresholdBanner}>
               {isEligible ? (
                 <View style={styles.thresholdRow}>
-                  <CheckCircle2 size={16} color="#A7F3D0" />
+                  <CheckCircle2 size={16} color={theme.colors.emerald200} />
                   <Text style={styles.thresholdText}>
                     Exceeds minimum 75% university examination criteria.
                   </Text>
                 </View>
               ) : (
                 <View style={styles.thresholdRow}>
-                  <AlertTriangle size={16} color="#FEF08A" />
-                  <Text style={[styles.thresholdText, { color: '#FEF08A' }]}>
+                  <AlertTriangle size={16} color={theme.colors.yellow200} />
+                  <Text style={[styles.thresholdText, { color: theme.colors.yellow200 }]}>
                     Attention: Ward attendance is below the 75% mandatory threshold.
                   </Text>
                 </View>
@@ -358,9 +358,9 @@ export default function ParentAttendanceScreen() {
                         ]}
                       >
                         {isPresent ? (
-                          <CheckCircle2 size={16} color="#FFFFFF" />
+                          <CheckCircle2 size={16} color={theme.colors.white} />
                         ) : (
-                          <XCircle size={16} color="#FFFFFF" />
+                          <XCircle size={16} color={theme.colors.white} />
                         )}
                       </View>
                       <View style={styles.timelineBody}>
@@ -403,7 +403,7 @@ export default function ParentAttendanceScreen() {
                     style={styles.advisorMsgBtn}
                     accessibilityLabel="Message Class Advisor"
                   >
-                    <MessageCircle size={14} color="#FFFFFF" />
+                    <MessageCircle size={14} color={theme.colors.white} />
                     <Text style={styles.advisorMsgBtnText}>Send Message</Text>
                   </Pressable>
                 </View>
@@ -701,10 +701,10 @@ export default function ParentAttendanceScreen() {
                   style={styles.submitBtn}
                 >
                   {submittingLeave ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <ActivityIndicator color={theme.colors.white} size="small" />
                   ) : (
                     <>
-                      <Send size={16} color="#FFFFFF" />
+                      <Send size={16} color={theme.colors.white} />
                       <Text style={styles.submitBtnText}>Submit to Faculty Advisor</Text>
                     </>
                   )}
@@ -756,7 +756,7 @@ const styles = StyleSheet.create({
     ...theme.shadow.sm,
   },
   applyLeaveBtnText: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -785,14 +785,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   wardAvatarText: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontSize: 20,
     fontWeight: '800',
   },
   wardName: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: theme.colors.white,
   },
   wardMeta: {
     fontSize: 12,
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   statusBadgeText: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -834,7 +834,7 @@ const styles = StyleSheet.create({
   dialValue: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: theme.colors.white,
   },
   dialLabel: {
     fontSize: 10,
@@ -864,7 +864,7 @@ const styles = StyleSheet.create({
   metricValue: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: theme.colors.white,
     marginTop: 2,
   },
   metricDivider: {
@@ -885,7 +885,7 @@ const styles = StyleSheet.create({
   },
   thresholdText: {
     fontSize: 12,
-    color: '#A7F3D0',
+    color: theme.colors.emerald200,
     fontWeight: '600',
     flex: 1,
   },
@@ -1051,7 +1051,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.md,
   },
   advisorMsgBtnText: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -1282,7 +1282,7 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   courseChipTextActive: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontWeight: '700',
   },
   submitBtn: {
@@ -1297,7 +1297,7 @@ const styles = StyleSheet.create({
     ...theme.shadow.md,
   },
   submitBtnText: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontSize: 15,
     fontWeight: '700',
   },

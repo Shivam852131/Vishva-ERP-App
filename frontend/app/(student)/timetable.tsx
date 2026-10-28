@@ -14,7 +14,7 @@ import { ErrorBoundary } from '@/src/ErrorBoundary';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const { width } = Dimensions.get('window');
-const COLORS = [theme.colors.brand, theme.colors.brandPrimary, '#10B981', '#065F46', '#0F766E'];
+const COLORS = [theme.colors.brand, theme.colors.brandPrimary, theme.colors.success, theme.colors.emerald800, theme.colors.teal700];
 
 const normalizeDay = (d?: string) => {
   if (!d) return '';
@@ -128,7 +128,7 @@ export default function Timetable() {
 
 const styles = StyleSheet.create({
   header: { padding: theme.spacing.xl, paddingTop: theme.spacing.md },
-  title: { color: '#fff', fontSize: 24, fontWeight: '800' },
+  title: { color: theme.colors.white, fontSize: 24, fontWeight: '800' },
   sub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 4 },
   dayScroll: {
     height: 52,

@@ -1,3 +1,4 @@
+import { theme } from '@/src/theme';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Animated } from 'react-native';
 import { router } from '@/src/navigation/router';
@@ -78,7 +79,7 @@ export default function Index() {
         <Animated.Text style={[styles.appName, { opacity: fadeAnim }]}>
           Vishva ERP
         </Animated.Text>
-        <ActivityIndicator color="#0EA5E9" size="small" style={styles.spinner} />
+        <ActivityIndicator color={theme.colors.sky500} size="small" style={styles.spinner} />
       </View>
     </ErrorBoundary>
   );
@@ -87,7 +88,7 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#020617',
+    backgroundColor: theme.colors.slate950,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   appName: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 28,
     fontWeight: '900',
     letterSpacing: -0.5,

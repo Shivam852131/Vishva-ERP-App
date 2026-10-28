@@ -173,7 +173,7 @@ export default function PhoneOTPLogin() {
     return (
       <ErrorBoundary>
         <StatusBar barStyle="light-content" />
-        <View style={[styles.container, { backgroundColor: '#0A1612' }]}>
+        <View style={[styles.container, { backgroundColor: theme.colors.darkForest }]}>
           <View style={styles.hero}>
             <Image source={{ uri: 'https://images.unsplash.com/photo-1562774053-701939374585?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200' }}
               style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -182,7 +182,7 @@ export default function PhoneOTPLogin() {
 
             <View style={styles.successContent}>
               <Animated.View style={[styles.successCircle, { transform: [{ scale: successAnim }] }]}>
-                <Check size={48} color="#fff" />
+                <Check size={48} color={theme.colors.white} />
               </Animated.View>
               <Animated.Text style={[styles.successTitle, { opacity: successAnim }]}>Verified!</Animated.Text>
               <Animated.Text style={[styles.successSub, { opacity: successAnim }]}>Phone number verified successfully</Animated.Text>
@@ -206,7 +206,7 @@ export default function PhoneOTPLogin() {
         style={{ flex: 1 }}
       >
         <ScrollView
-          style={{ flex: 1, backgroundColor: '#0A1612' }}
+          style={{ flex: 1, backgroundColor: theme.colors.darkForest }}
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -241,7 +241,7 @@ export default function PhoneOTPLogin() {
                   <View key={s} style={styles.stepRow}>
                     <View style={[styles.stepDot, (step === 'phone' && i === 0) || (step === 'otp' && i <= 1) || (step === 'role' && i <= 2) ? styles.stepDotActive : styles.stepDotInactive]}>
                       {((step === 'otp' && i === 0) || (step === 'role' && i <= 1)) ?
-                        <Check size={10} color="#fff" /> :
+                        <Check size={10} color={theme.colors.white} /> :
                         <Text style={styles.stepNumber}>{i + 1}</Text>}
                     </View>
                     {i < 2 && <View style={[styles.stepLine, (step === 'otp' && i === 0) || step === 'role' ? styles.stepLineActive : styles.stepLineInactive]} />}
@@ -253,7 +253,7 @@ export default function PhoneOTPLogin() {
                 <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
                   <View style={styles.stepHeader}>
                     <View style={styles.stepIconWrap}>
-                      <Smartphone size={24} color="#4F46E5" />
+                      <Smartphone size={24} color={theme.colors.brand} />
                     </View>
                     <Text style={styles.stepTitle}>Sign in with Phone</Text>
                     <Text style={styles.stepSub}>Enter your registered phone number to receive a one-time password</Text>
@@ -273,12 +273,12 @@ export default function PhoneOTPLogin() {
                         keyboardType="phone-pad"
                         maxLength={10}
                         style={styles.phoneInput}
-                        placeholderTextColor="#475569"
+                        placeholderTextColor={theme.colors.slate600}
                       />
                     </View>
                     {phone.length > 0 && phone.length < 10 && (
                       <View style={styles.phoneHint}>
-                        <AlertCircle size={12} color="#F59E0B" />
+                        <AlertCircle size={12} color={theme.colors.warning} />
                         <Text style={styles.phoneHintText}>{10 - phone.length} more digits needed</Text>
                       </View>
                     )}
@@ -286,7 +286,7 @@ export default function PhoneOTPLogin() {
 
                   {error ? (
                     <View style={styles.errorBox}>
-                      <AlertCircle size={14} color="#EF4444" />
+                      <AlertCircle size={14} color={theme.colors.error} />
                       <Text style={styles.errorText}>{error}</Text>
                     </View>
                   ) : null}
@@ -294,23 +294,23 @@ export default function PhoneOTPLogin() {
                   <Pressable onPress={handleSendOTP} disabled={loading || phone.length < 10}
                     style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, phone.length < 10 && styles.submitBtnDisabled]}>
                     <LinearGradient
-                      colors={loading ? ['#475569', '#64748B'] : ['#2563EB', '#0EA5E9', '#06B6D4']}
+                      colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
                       style={styles.submitGradient}>
                       {loading ? (
                         <View style={styles.loadingDots}><View style={styles.loadingDot} /><View style={[styles.loadingDot, { opacity: 0.6 }]} /><View style={[styles.loadingDot, { opacity: 0.3 }]} /></View>
                       ) : (
                         <>
-                          <MessageSquare size={18} color="#fff" />
+                          <MessageSquare size={18} color={theme.colors.white} />
                           <Text style={styles.submitText}>Send OTP</Text>
-                          <ChevronRight size={18} color="#fff" />
+                          <ChevronRight size={18} color={theme.colors.white} />
                         </>
                       )}
                     </LinearGradient>
                   </Pressable>
 
                   <View style={styles.securityNote}>
-                    <Shield size={14} color="#10B981" />
+                    <Shield size={14} color={theme.colors.success} />
                     <Text style={styles.securityText}>Your phone number is secure and encrypted. We never share it with third parties.</Text>
                   </View>
                 </Animated.View>
@@ -320,7 +320,7 @@ export default function PhoneOTPLogin() {
                 <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
                   <View style={styles.stepHeader}>
                     <View style={styles.stepIconWrap}>
-                      <KeyRound size={24} color="#4F46E5" />
+                      <KeyRound size={24} color={theme.colors.brand} />
                     </View>
                     <Text style={styles.stepTitle}>Enter OTP</Text>
                     <Text style={styles.stepSub}>We've sent a 6-digit code to {maskedPhone}</Text>
@@ -337,7 +337,7 @@ export default function PhoneOTPLogin() {
                           maxLength={1}
                           secureTextEntry={false}
                           style={[styles.otpBox, { width: otpBoxWidth, height: Math.round(otpBoxWidth * 1.25) }, digit ? styles.otpBoxFilled : null, error ? styles.otpBoxError : null]}
-                          placeholderTextColor="#475569"
+                          placeholderTextColor={theme.colors.slate600}
                         />
                         {digit ? <View style={styles.otpDot} /> : null}
                       </Animated.View>
@@ -345,13 +345,13 @@ export default function PhoneOTPLogin() {
                   </View>
 
                   <View style={styles.otpHint}>
-                    <Clock size={14} color={canResend ? '#10B981' : '#64748B'} />
-                    <Text style={[styles.otpHintText, canResend && { color: '#10B981' }]}>
+                    <Clock size={14} color={canResend ? theme.colors.success : theme.colors.muted} />
+                    <Text style={[styles.otpHintText, canResend && { color: theme.colors.success }]}>
                       {canResend ? 'Resend OTP' : `Resend in ${resendTimer}s`}
                     </Text>
                     {canResend && (
                       <Pressable onPress={handleResend} style={styles.resendBtn}>
-                        <RefreshCw size={14} color="#4F46E5" />
+                        <RefreshCw size={14} color={theme.colors.brand} />
                         <Text style={styles.resendText}>Resend</Text>
                       </Pressable>
                     )}
@@ -359,7 +359,7 @@ export default function PhoneOTPLogin() {
 
                   {error ? (
                     <View style={styles.errorBox}>
-                      <AlertCircle size={14} color="#EF4444" />
+                      <AlertCircle size={14} color={theme.colors.error} />
                       <Text style={styles.errorText}>{error}</Text>
                     </View>
                   ) : null}
@@ -367,23 +367,23 @@ export default function PhoneOTPLogin() {
                   <Pressable onPress={handleVerifyOTP} disabled={loading || otp.join('').length !== 6}
                     style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, otp.join('').length !== 6 && styles.submitBtnDisabled]}>
                     <LinearGradient
-                      colors={loading ? ['#475569', '#64748B'] : ['#2563EB', '#0EA5E9', '#06B6D4']}
+                      colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
                       style={styles.submitGradient}>
                       {loading ? (
                         <View style={styles.loadingDots}><View style={styles.loadingDot} /><View style={[styles.loadingDot, { opacity: 0.6 }]} /><View style={[styles.loadingDot, { opacity: 0.3 }]} /></View>
                       ) : (
                         <>
-                          <Fingerprint size={18} color="#fff" />
+                          <Fingerprint size={18} color={theme.colors.white} />
                           <Text style={styles.submitText}>Verify OTP</Text>
-                          <Check size={18} color="#fff" />
+                          <Check size={18} color={theme.colors.white} />
                         </>
                       )}
                     </LinearGradient>
                   </Pressable>
 
                   <Pressable onPress={() => { setStep('phone'); setOtp(['', '', '', '', '', '']); setError(''); }} style={styles.changePhoneBtn}>
-                    <ArrowLeft size={14} color="#4F46E5" />
+                    <ArrowLeft size={14} color={theme.colors.brand} />
                     <Text style={styles.changePhoneText}>Change phone number</Text>
                   </Pressable>
                 </Animated.View>
@@ -406,89 +406,89 @@ const styles = StyleSheet.create({
   hero: { height: 280, overflow: 'hidden', justifyContent: 'flex-end' },
   heroContent: { paddingHorizontal: 24, paddingBottom: 20, alignItems: 'center' },
   logoContainer: { marginBottom: 16 },
-  brandName: { color: '#fff', fontSize: 28, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
+  brandName: { color: theme.colors.white, fontSize: 28, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
   brandSub: { color: 'rgba(255,255,255,0.7)', fontSize: 13, textAlign: 'center', marginTop: 4 },
 
   cardSection: { flex: 1, marginTop: -20, paddingHorizontal: 20 },
   card: {
-    backgroundColor: '#1E293B', borderRadius: 24, paddingHorizontal: 16, paddingVertical: 24,
-    borderWidth: 1, borderColor: '#334155',
+    backgroundColor: theme.colors.slate800, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 24,
+    borderWidth: 1, borderColor: theme.colors.slate700,
   },
 
   // Step Indicator
   stepIndicator: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 24, gap: 0 },
   stepRow: { flexDirection: 'row', alignItems: 'center' },
   stepDot: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  stepDotActive: { backgroundColor: '#4F46E5' },
-  stepDotInactive: { backgroundColor: '#334155' },
-  stepNumber: { color: '#64748B', fontSize: 11, fontWeight: '700' },
+  stepDotActive: { backgroundColor: theme.colors.brand },
+  stepDotInactive: { backgroundColor: theme.colors.slate700 },
+  stepNumber: { color: theme.colors.muted, fontSize: 11, fontWeight: '700' },
   stepLine: { width: 40, height: 2, borderRadius: 1 },
-  stepLineActive: { backgroundColor: '#4F46E5' },
-  stepLineInactive: { backgroundColor: '#334155' },
+  stepLineActive: { backgroundColor: theme.colors.brand },
+  stepLineInactive: { backgroundColor: theme.colors.slate700 },
 
   // Step Header
   stepHeader: { alignItems: 'center', marginBottom: 24, gap: 8 },
-  stepIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#4F46E515', borderWidth: 1, borderColor: '#4F46E530', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  stepTitle: { color: '#fff', fontSize: 22, fontWeight: '800', textAlign: 'center' },
-  stepSub: { color: '#94A3B8', fontSize: 13, textAlign: 'center', lineHeight: 18 },
+  stepIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandA15, borderWidth: 1, borderColor: theme.colors.brandA30, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  stepTitle: { color: theme.colors.white, fontSize: 22, fontWeight: '800', textAlign: 'center' },
+  stepSub: { color: theme.colors.slate400, fontSize: 13, textAlign: 'center', lineHeight: 18 },
 
   // Phone Input
   fieldGroup: { marginBottom: 16 },
-  fieldLabel: { color: '#94A3B8', fontSize: 12, fontWeight: '700', letterSpacing: 0.5, marginBottom: 8 },
-  phoneInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0F172A', borderRadius: 14, borderWidth: 1.5, borderColor: '#334155', overflow: 'hidden' },
-  countryCode: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 14, backgroundColor: '#1E293B', borderRightWidth: 1, borderRightColor: '#334155' },
+  fieldLabel: { color: theme.colors.slate400, fontSize: 12, fontWeight: '700', letterSpacing: 0.5, marginBottom: 8 },
+  phoneInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surfaceInverse, borderRadius: 14, borderWidth: 1.5, borderColor: theme.colors.slate700, overflow: 'hidden' },
+  countryCode: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 14, backgroundColor: theme.colors.slate800, borderRightWidth: 1, borderRightColor: theme.colors.slate700 },
   countryFlag: { fontSize: 16 },
-  countryCodeText: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  phoneInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 14, color: '#fff', fontSize: 16, fontWeight: '600', letterSpacing: 2 },
+  countryCodeText: { color: theme.colors.white, fontSize: 14, fontWeight: '700' },
+  phoneInput: { flex: 1, paddingHorizontal: 14, paddingVertical: 14, color: theme.colors.white, fontSize: 16, fontWeight: '600', letterSpacing: 2 },
   phoneHint: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
-  phoneHintText: { color: '#F59E0B', fontSize: 11, fontWeight: '500' },
+  phoneHintText: { color: theme.colors.warning, fontSize: 11, fontWeight: '500' },
 
   // OTP Input
   otpContainer: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 16 },
   otpBoxWrapper: { position: 'relative' },
   otpBox: {
-    width: 42, height: 52, borderRadius: 12, borderWidth: 2, borderColor: '#334155',
-    backgroundColor: '#0F172A', color: '#fff', fontSize: 20, fontWeight: '800',
+    width: 42, height: 52, borderRadius: 12, borderWidth: 2, borderColor: theme.colors.slate700,
+    backgroundColor: theme.colors.surfaceInverse, color: theme.colors.white, fontSize: 20, fontWeight: '800',
     textAlign: 'center', textAlignVertical: 'center',
   },
-  otpBoxFilled: { borderColor: '#4F46E5', backgroundColor: '#4F46E510' },
-  otpBoxError: { borderColor: '#EF4444' },
-  otpDot: { position: 'absolute', bottom: 12, width: 6, height: 6, borderRadius: 3, backgroundColor: '#4F46E5' },
+  otpBoxFilled: { borderColor: theme.colors.brand, backgroundColor: theme.colors.brandA10 },
+  otpBoxError: { borderColor: theme.colors.error },
+  otpDot: { position: 'absolute', bottom: 12, width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.brand },
 
   otpHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 16 },
-  otpHintText: { color: '#64748B', fontSize: 12 },
+  otpHintText: { color: theme.colors.muted, fontSize: 12 },
   resendBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  resendText: { color: '#4F46E5', fontSize: 12, fontWeight: '700' },
+  resendText: { color: theme.colors.brand, fontSize: 12, fontWeight: '700' },
 
   changePhoneBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 12 },
-  changePhoneText: { color: '#4F46E5', fontSize: 13, fontWeight: '600' },
+  changePhoneText: { color: theme.colors.brand, fontSize: 13, fontWeight: '600' },
 
   // Error
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EF444415', borderRadius: 10, padding: 10, marginBottom: 12, borderWidth: 1, borderColor: '#EF444430' },
-  errorText: { color: '#EF4444', fontSize: 12, fontWeight: '600', flex: 1 },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.errorA15, borderRadius: 10, padding: 10, marginBottom: 12, borderWidth: 1, borderColor: theme.colors.errorA30 },
+  errorText: { color: theme.colors.error, fontSize: 12, fontWeight: '600', flex: 1 },
 
   // Submit Button
   submitBtn: { borderRadius: 14, overflow: 'hidden', marginBottom: 16 },
   submitBtnPressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
   submitBtnDisabled: { opacity: 0.5 },
   submitGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16 },
-  submitText: { color: '#fff', fontSize: 16, fontWeight: '800', letterSpacing: 0.5 },
+  submitText: { color: theme.colors.white, fontSize: 16, fontWeight: '800', letterSpacing: 0.5 },
 
   // Loading
   loadingDots: { flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center' },
-  loadingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' },
+  loadingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.white },
 
   // Security
-  securityNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#10B98110', borderRadius: 10, padding: 10, borderWidth: 1, borderColor: '#10B98120' },
-  securityText: { color: '#94A3B8', fontSize: 11, flex: 1, lineHeight: 16 },
+  securityNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: theme.colors.successA10, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: theme.colors.successA20 },
+  securityText: { color: theme.colors.slate400, fontSize: 11, flex: 1, lineHeight: 16 },
 
   // Success
   successContent: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-  successCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#10B981', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
-  successTitle: { color: '#fff', fontSize: 28, fontWeight: '900', marginBottom: 8 },
+  successCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: theme.colors.success, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  successTitle: { color: theme.colors.white, fontSize: 28, fontWeight: '900', marginBottom: 8 },
   successSub: { color: 'rgba(255,255,255,0.7)', fontSize: 14 },
 
   // Footer
   footer: { paddingVertical: 16, alignItems: 'center' },
-  footerText: { color: '#64748B', fontSize: 10, textAlign: 'center', lineHeight: 14 },
+  footerText: { color: theme.colors.muted, fontSize: 10, textAlign: 'center', lineHeight: 14 },
 });

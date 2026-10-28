@@ -22,7 +22,7 @@ const TIME_SLOTS = [
   '16:00', '16:30', '17:00', '17:30',
 ];
 
-const COURSE_COLORS = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444', '#06B6D4', '#EC4899', '#84CC16'];
+const COURSE_COLORS = [theme.colors.info, theme.colors.violet500, theme.colors.success, theme.colors.warning, theme.colors.error, theme.colors.cyan500, theme.colors.pink500, theme.colors.lime500];
 
 export default function Academics() {
   const router = useRouter();
@@ -291,7 +291,7 @@ export default function Academics() {
               onPress={() => setTab('courses')}
               style={[styles.tabBtn, tab === 'courses' && styles.tabActive]}
             >
-              <BookOpen color={tab === 'courses' ? '#fff' : theme.colors.muted} size={15} />
+              <BookOpen color={tab === 'courses' ? theme.colors.white : theme.colors.muted} size={15} />
               <Text style={[styles.tabTxt, tab === 'courses' && styles.tabTxtActive]}>Courses</Text>
             </Pressable>
             <Pressable
@@ -299,7 +299,7 @@ export default function Academics() {
               onPress={() => setTab('timetable')}
               style={[styles.tabBtn, tab === 'timetable' && styles.tabActive]}
             >
-              <Clock color={tab === 'timetable' ? '#fff' : theme.colors.muted} size={15} />
+              <Clock color={tab === 'timetable' ? theme.colors.white : theme.colors.muted} size={15} />
               <Text style={[styles.tabTxt, tab === 'timetable' && styles.tabTxtActive]}>Timetable</Text>
             </Pressable>
             <Pressable
@@ -307,7 +307,7 @@ export default function Academics() {
               onPress={() => setTab('analytics')}
               style={[styles.tabBtn, tab === 'analytics' && styles.tabActive]}
             >
-              <Zap color={tab === 'analytics' ? '#fff' : theme.colors.muted} size={15} />
+              <Zap color={tab === 'analytics' ? theme.colors.white : theme.colors.muted} size={15} />
               <Text style={[styles.tabTxt, tab === 'analytics' && styles.tabTxtActive]}>Analytics</Text>
             </Pressable>
           </View>
@@ -417,7 +417,7 @@ export default function Academics() {
                         onPress={() => deleteSlot(s.id)}
                         style={[styles.slotDel, confirmSlot === s.id && { backgroundColor: theme.colors.error }]}
                       >
-                        <Trash2 color={confirmSlot === s.id ? '#fff' : theme.colors.error} size={15} />
+                        <Trash2 color={confirmSlot === s.id ? theme.colors.white : theme.colors.error} size={15} />
                       </Pressable>
                     </View>
                   </Pressable>
@@ -488,7 +488,7 @@ export default function Academics() {
           onPress={() => (tab === 'courses' ? openCourse(null) : openSlot())}
           style={styles.fab}
         >
-          <Plus color="#fff" size={26} />
+          <Plus color={theme.colors.white} size={26} />
         </Pressable>
 
         {/* Course Modal */}
@@ -530,7 +530,7 @@ export default function Academics() {
                 </View>
                 {cErr ? <Text style={styles.err}>{cErr}</Text> : null}
                 <Pressable testID="course-save" onPress={saveCourse} disabled={cBusy} style={styles.cta}>
-                  {cBusy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaTxt}>{cEdit ? 'Save Changes' : 'Create Course'}</Text>}
+                  {cBusy ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>{cEdit ? 'Save Changes' : 'Create Course'}</Text>}
                 </Pressable>
                 {cEdit && (
                   <Pressable
@@ -539,8 +539,8 @@ export default function Academics() {
                     disabled={cBusy}
                     style={[styles.delBtn, cDel && { backgroundColor: theme.colors.error }]}
                   >
-                    <Trash2 color={cDel ? '#fff' : theme.colors.error} size={16} />
-                    <Text style={[styles.delTxt, cDel && { color: '#fff' }]}>{cDel ? 'Tap again to confirm delete' : 'Delete course'}</Text>
+                    <Trash2 color={cDel ? theme.colors.white : theme.colors.error} size={16} />
+                    <Text style={[styles.delTxt, cDel && { color: theme.colors.white }]}>{cDel ? 'Tap again to confirm delete' : 'Delete course'}</Text>
                   </Pressable>
                 )}
                 <View style={{ height: 20 }} />
@@ -600,7 +600,7 @@ export default function Academics() {
                 <TextInput testID="slot-room" value={sf.room} onChangeText={v => setSf(p => ({ ...p, room: v }))} placeholder="Room 204" placeholderTextColor={theme.colors.muted} style={styles.input} />
                 {sErr ? <Text style={styles.err}>{sErr}</Text> : null}
                 <Pressable testID="slot-save" onPress={saveSlot} disabled={sBusy} style={styles.cta}>
-                  {sBusy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaTxt}>{editSlot ? 'Save Changes' : 'Add to Timetable'}</Text>}
+                  {sBusy ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>{editSlot ? 'Save Changes' : 'Add to Timetable'}</Text>}
                 </Pressable>
                 <View style={{ height: 20 }} />
               </ScrollView>
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   tabBtn: { flex: 1, flexDirection: 'column', gap: 3, paddingVertical: 8, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brand },
   tabTxt: { color: theme.colors.muted, fontWeight: '700', fontSize: 11, textAlign: 'center' },
-  tabTxtActive: { color: '#fff' },
+  tabTxtActive: { color: theme.colors.white },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, margin: theme.spacing.lg, marginBottom: 0, height: 44 },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.onSurface },
   courseCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   weekDay: { width: 30, fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
   weekCount: { minWidth: 24, fontSize: 12, fontWeight: '700', color: theme.colors.onSurface, textAlign: 'right' },
-  fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', shadowColor: theme.colors.black, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, maxHeight: '85%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm },
@@ -704,7 +704,7 @@ const styles = StyleSheet.create({
   chipTxtActive: { color: theme.colors.brand },
   err: { color: theme.colors.error, marginTop: 12, fontSize: 13 },
   cta: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, marginTop: theme.spacing.lg, alignItems: 'center' },
-  ctaTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  ctaTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
   delBtn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 13, borderRadius: theme.radius.md, borderWidth: 1.5, borderColor: theme.colors.error, marginTop: theme.spacing.md },
   delTxt: { color: theme.colors.error, fontWeight: '700', fontSize: 13 },
 });

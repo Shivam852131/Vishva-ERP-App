@@ -124,7 +124,7 @@ export default function ParentDashboard() {
           {/* Child Info Card */}
           {child ? (
             <LinearGradient
-              colors={['#047857', '#059669', '#10B981']}
+              colors={[theme.colors.emerald700, theme.colors.emerald600, theme.colors.success]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.childCard}
@@ -319,7 +319,7 @@ export default function ParentDashboard() {
               <View
                 style={[
                   styles.qaIcon,
-                  { backgroundColor: '#DCFCE7' },
+                  { backgroundColor: theme.colors.green100 },
                 ]}
               >
                 <TrendingUp size={20} color={theme.colors.brand} />
@@ -337,7 +337,7 @@ export default function ParentDashboard() {
               <View
                 style={[
                   styles.qaIcon,
-                  { backgroundColor: '#FEF3C7' },
+                  { backgroundColor: theme.colors.amber100 },
                 ]}
               >
                 <CreditCard size={20} color={theme.colors.warning} />
@@ -355,7 +355,7 @@ export default function ParentDashboard() {
               <View
                 style={[
                   styles.qaIcon,
-                  { backgroundColor: '#DBEAFE' },
+                  { backgroundColor: theme.colors.blue100 },
                 ]}
               >
                 <BookOpen size={20} color={theme.colors.info} />
@@ -373,10 +373,10 @@ export default function ParentDashboard() {
               <View
                 style={[
                   styles.qaIcon,
-                  { backgroundColor: '#EDE9FE' },
+                  { backgroundColor: theme.colors.violet100 },
                 ]}
               >
-                <Sparkles size={20} color="#7C3AED" />
+                <Sparkles size={20} color={theme.colors.violet600} />
               </View>
               <Text style={styles.qaTxt}>AI Assist</Text>
             </Pressable>
@@ -385,10 +385,10 @@ export default function ParentDashboard() {
           <SectionTitle title="Communication" />
           <View style={{ paddingHorizontal: theme.spacing.lg, gap: 8 }}>
             {[
-              { icon: Bell, label: 'Notifications', route: '/notifications', color: '#4F46E5', bg: '#EEF2FF' },
-              { icon: Bell, label: 'Push Alerts', route: '/push-notifications', color: '#059669', bg: '#ECFDF5' },
-              { icon: Mail, label: 'Email', route: '/email', color: '#7C3AED', bg: '#F5F3FF' },
-              { icon: MessageCircle, label: 'WhatsApp', route: '/whatsapp', color: '#25D366', bg: '#F0FDF4' },
+              { icon: Bell, label: 'Notifications', route: '/notifications', color: theme.colors.brand, bg: theme.colors.brandTertiary },
+              { icon: Bell, label: 'Push Alerts', route: '/push-notifications', color: theme.colors.emerald600, bg: theme.colors.emerald50 },
+              { icon: Mail, label: 'Email', route: '/email', color: theme.colors.violet600, bg: theme.colors.violet50 },
+              { icon: MessageCircle, label: 'WhatsApp', route: '/whatsapp', color: theme.colors.whatsapp, bg: theme.colors.green50 },
             ].map((item, i) => {
               const Icon = item.icon;
               return (
@@ -478,9 +478,9 @@ const styles = StyleSheet.create({
   childAvatarTxt: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#fff',
+    color: theme.colors.white,
   },
-  childName: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  childName: { color: theme.colors.white, fontSize: 20, fontWeight: '800' },
   childMeta: {
     color: 'rgba(255,255,255,0.85)',
     fontSize: 11,
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
   },
   childStat: { flex: 1, alignItems: 'center', gap: 4 },
-  childStatVal: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  childStatVal: { color: theme.colors.white, fontSize: 20, fontWeight: '800' },
   childStatLbl: {
     color: 'rgba(255,255,255,0.85)',
     fontSize: 11,
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignItems: 'center',
   },
-  dueTxt: { color: '#FCA5A5', fontSize: 12, fontWeight: '700' },
+  dueTxt: { color: theme.colors.red300, fontSize: 12, fontWeight: '700' },
   statRow: {
     flexDirection: 'row',
     gap: 12,

@@ -79,7 +79,7 @@ export default function LiveSession() {
 
                 {s.method === 'qr' && active ? (
                   <Animated.View style={[styles.qrBox, pulseStyle]}>
-                    <QRCode value={qrValue} size={190} backgroundColor="#FFFFFF" color="#0A0F0D" />
+                    <QRCode value={qrValue} size={190} backgroundColor={theme.colors.white} color={theme.colors.darkInk} />
                   </Animated.View>
                 ) : MethodIcon && active ? (
                   <View style={styles.iconBig}><MethodIcon color={theme.colors.brandSecondary} size={64} /></View>
@@ -121,9 +121,9 @@ export default function LiveSession() {
                 </ScrollView>
                 {active ? (
                   <Pressable testID="close-session" onPress={closeSession} disabled={closing} style={styles.closeBtn} accessibilityLabel="End session">
-                    {closing ? <ActivityIndicator color="#fff" /> : (
+                    {closing ? <ActivityIndicator color={theme.colors.white} /> : (
                       <>
-                        <StopCircle color="#fff" size={18} />
+                        <StopCircle color={theme.colors.white} size={18} />
                         <Text style={styles.closeTxt}>End Session & Check Out Everyone</Text>
                       </>
                     )}
@@ -145,9 +145,9 @@ export default function LiveSession() {
 
 const styles = StyleSheet.create({
   top: { alignItems: 'center', paddingHorizontal: theme.spacing.lg },
-  course: { fontSize: 20, fontWeight: '800', color: '#fff' },
+  course: { fontSize: 20, fontWeight: '800', color: theme.colors.white },
   meta: { fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 4 },
-  qrBox: { backgroundColor: '#fff', padding: 18, borderRadius: 24, marginTop: theme.spacing.lg },
+  qrBox: { backgroundColor: theme.colors.white, padding: 18, borderRadius: 24, marginTop: theme.spacing.lg },
   iconBig: { width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(16,185,129,0.1)', borderWidth: 2, borderColor: 'rgba(16,185,129,0.35)', alignItems: 'center', justifyContent: 'center', marginTop: theme.spacing.lg },
   codeRow: { alignItems: 'center', marginTop: theme.spacing.md },
   codeLbl: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '600' },
@@ -161,5 +161,5 @@ const styles = StyleSheet.create({
   rollName: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   rollMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   closeBtn: { flexDirection: 'row', gap: 8, backgroundColor: theme.colors.error, paddingVertical: 15, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center', marginTop: theme.spacing.md },
-  closeTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  closeTxt: { color: theme.colors.white, fontWeight: '800', fontSize: 14 },
 });

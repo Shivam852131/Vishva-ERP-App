@@ -59,7 +59,7 @@ function OptionInput({ label, value, onChange, isCorrect, onMarkCorrect }: {
   return (
     <View style={styles.optionRow}>
       <Pressable style={[styles.optionBadge, isCorrect && styles.optionBadgeCorrect]} onPress={onMarkCorrect}>
-        <Text style={[styles.optionBadgeText, isCorrect && { color: '#fff' }]}>{label}</Text>
+        <Text style={[styles.optionBadgeText, isCorrect && { color: theme.colors.white }]}>{label}</Text>
       </Pressable>
       <TextInput
         style={[styles.optionInput, isCorrect && styles.optionInputCorrect]}
@@ -193,7 +193,7 @@ function ManualTab({ onSaved }: { onSaved: () => void }) {
       </View>
 
       <Pressable style={[styles.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
-        {saving ? <ActivityIndicator color="#fff" /> : <><Save size={16} color="#fff" /><Text style={styles.saveBtnText}>Save Question</Text></>}
+        {saving ? <ActivityIndicator color={theme.colors.white} /> : <><Save size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Save Question</Text></>}
       </Pressable>
     </ScrollView>
   );
@@ -323,12 +323,12 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
       {/* Mode toggle */}
       <View style={styles.modeToggle}>
         <Pressable style={[styles.modeBtn, mode === 'topic' && styles.modeBtnActive]} onPress={() => setMode('topic')}>
-          <Brain size={14} color={mode === 'topic' ? '#fff' : theme.colors.textSecondary} />
-          <Text style={[styles.modeBtnText, mode === 'topic' && { color: '#fff' }]}>From Topic</Text>
+          <Brain size={14} color={mode === 'topic' ? theme.colors.white : theme.colors.textSecondary} />
+          <Text style={[styles.modeBtnText, mode === 'topic' && { color: theme.colors.white }]}>From Topic</Text>
         </Pressable>
         <Pressable style={[styles.modeBtn, mode === 'image' && styles.modeBtnActive]} onPress={() => setMode('image')}>
-          <FileText size={14} color={mode === 'image' ? '#fff' : theme.colors.textSecondary} />
-          <Text style={[styles.modeBtnText, mode === 'image' && { color: '#fff' }]}>From Image/PDF</Text>
+          <FileText size={14} color={mode === 'image' ? theme.colors.white : theme.colors.textSecondary} />
+          <Text style={[styles.modeBtnText, mode === 'image' && { color: theme.colors.white }]}>From Image/PDF</Text>
         </Pressable>
       </View>
 
@@ -366,7 +366,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
 
             {pickedImage && (
               <View style={styles.imageChosen}>
-                <Check size={14} color="#059669" />
+                <Check size={14} color={theme.colors.emerald600} />
                 <Text style={styles.imageChosenText} numberOfLines={1}>Image ready — it will be read directly.</Text>
                 <Pressable onPress={() => setPickedImage(null)} hitSlop={8}>
                   <Text style={styles.imageClear}>Remove</Text>
@@ -395,7 +395,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
       </View>
 
       <Pressable style={[styles.generateBtn, generating && { opacity: 0.6 }]} onPress={generate} disabled={generating}>
-        {generating ? <ActivityIndicator color="#fff" /> : <><Zap size={16} color="#fff" /><Text style={styles.generateBtnText}>Generate with AI</Text></>}
+        {generating ? <ActivityIndicator color={theme.colors.white} /> : <><Zap size={16} color={theme.colors.white} /><Text style={styles.generateBtnText}>Generate with AI</Text></>}
       </Pressable>
 
       {generatedQs.length > 0 && (
@@ -413,7 +413,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
                 const ns = new Set(s); ns.has(i) ? ns.delete(i) : ns.add(i); return ns;
               })}>
                 <View style={[styles.checkbox, selected.has(i) && styles.checkboxChecked]}>
-                  {selected.has(i) && <Check size={12} color="#fff" />}
+                  {selected.has(i) && <Check size={12} color={theme.colors.white} />}
                 </View>
                 <Text style={styles.genQ} numberOfLines={3}>{q.question}</Text>
               </Pressable>
@@ -429,7 +429,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
           ))}
 
           <Pressable style={[styles.saveBtn, saving && { opacity: 0.6 }]} onPress={saveSelected} disabled={saving}>
-            {saving ? <ActivityIndicator color="#fff" /> : <><Save size={16} color="#fff" /><Text style={styles.saveBtnText}>Save {selected.size} Selected to Bank</Text></>}
+            {saving ? <ActivityIndicator color={theme.colors.white} /> : <><Save size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Save {selected.size} Selected to Bank</Text></>}
           </Pressable>
         </>
       )}
@@ -546,7 +546,7 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
       <View style={styles.formSection}>
         <Text style={styles.sectionLabel}>Import from file</Text>
         <View style={styles.infoBox}>
-          <FileText size={14} color='#2563EB' />
+          <FileText size={14} color={theme.colors.blue600} />
           <Text style={styles.infoText}>
             Upload an .xlsx, .csv or .pdf. Columns are matched by header — question, option_a…option_d, answer, subject, topic, difficulty, explanation.
             The answer may be a 0-based index, a letter (A–D), or the option text itself.
@@ -554,13 +554,13 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
         </View>
         <Pressable style={[styles.saveBtn, uploading && { opacity: 0.6 }]} onPress={pickAndUpload} disabled={uploading}>
           {uploading
-            ? <ActivityIndicator color="#fff" />
-            : <><Upload size={16} color="#fff" /><Text style={styles.saveBtnText}>Choose file to import</Text></>}
+            ? <ActivityIndicator color={theme.colors.white} />
+            : <><Upload size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Choose file to import</Text></>}
         </Pressable>
 
         {result && (
           <View style={[styles.infoBox, result.errors?.length ? styles.warnBox : styles.okBox]}>
-            <Check size={14} color={result.errors?.length ? '#D97706' : '#059669'} />
+            <Check size={14} color={result.errors?.length ? theme.colors.amber600 : theme.colors.emerald600} />
             <View style={{ flex: 1 }}>
               <Text style={styles.infoText}>
                 {result.inserted} imported
@@ -578,7 +578,7 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
 
       {/* ── JSON paste ── */}
       <View style={styles.infoBox}>
-        <AlertCircle size={14} color='#2563EB' />
+        <AlertCircle size={14} color={theme.colors.blue600} />
         <Text style={styles.infoText}>
           Or paste a JSON array of questions below. Each question must have: question, options (array), answer (0-based index), difficulty.
         </Text>
@@ -622,7 +622,7 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
           <Text style={styles.parseBtnText}>Parse & Validate</Text>
         </Pressable>
         <Pressable style={[styles.saveBtn, { flex: 1 }, (!parsed.length || saving) && { opacity: 0.5 }]} onPress={handleImport} disabled={!parsed.length || saving}>
-          {saving ? <ActivityIndicator color="#fff" /> : <><Upload size={16} color="#fff" /><Text style={styles.saveBtnText}>Import {parsed.length > 0 ? parsed.length : ''}</Text></>}
+          {saving ? <ActivityIndicator color={theme.colors.white} /> : <><Upload size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Import {parsed.length > 0 ? parsed.length : ''}</Text></>}
         </Pressable>
       </View>
     </ScrollView>
@@ -676,8 +676,8 @@ export default function ExamPrepQuestionManagerScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  savedBadge: { backgroundColor: '#DCFCE7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
-  savedBadgeText: { fontSize: 11, fontWeight: '700', color: '#059669' },
+  savedBadge: { backgroundColor: theme.colors.green100, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+  savedBadgeText: { fontSize: 11, fontWeight: '700', color: theme.colors.emerald600 },
 
   tabBar: { flexDirection: 'row', backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   tab: { flex: 1, paddingVertical: 12, alignItems: 'center' },
@@ -695,57 +695,57 @@ const styles = StyleSheet.create({
 
   optionRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   optionBadge: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: theme.colors.border, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.colors.bg },
-  optionBadgeCorrect: { backgroundColor: '#059669', borderColor: '#059669' },
+  optionBadgeCorrect: { backgroundColor: theme.colors.emerald600, borderColor: theme.colors.emerald600 },
   optionBadgeText: { fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary },
   optionInput: { flex: 1, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: theme.colors.text, backgroundColor: theme.colors.surface },
-  optionInputCorrect: { borderColor: '#059669', backgroundColor: '#F0FDF4' },
+  optionInputCorrect: { borderColor: theme.colors.emerald600, backgroundColor: theme.colors.green50 },
 
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.bg },
   chipActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   chipText: { fontSize: 12, fontWeight: '600', color: theme.colors.textSecondary },
-  chipTextActive: { color: '#fff' },
+  chipTextActive: { color: theme.colors.white },
 
   saveBtn: { backgroundColor: theme.colors.brand, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  saveBtnText: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
 
   // AI Generate
   modeToggle: { flexDirection: 'row', backgroundColor: theme.colors.surfaceSecondary, borderRadius: 10, padding: 4, gap: 4 },
   modeBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: 8 },
   modeBtnActive: { backgroundColor: theme.colors.brand },
   modeBtnText: { fontSize: 12, fontWeight: '600', color: theme.colors.textSecondary },
-  generateBtn: { backgroundColor: '#7C3AED', borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  generateBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  generateBtn: { backgroundColor: theme.colors.violet600, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  generateBtnText: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
   imagePickBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.colors.brand, borderRadius: 10, paddingVertical: 12, justifyContent: 'center' },
   imagePickText: { color: theme.colors.brand, fontSize: 13, fontWeight: '600' },
-  imagePickBtnActive: { borderStyle: 'solid', borderColor: '#059669', backgroundColor: '#F0FDF4' },
-  imageChosen: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, backgroundColor: '#F0FDF4' },
-  imageChosenText: { flex: 1, fontSize: 12, color: '#047857' },
-  imageClear: { fontSize: 12, fontWeight: '700', color: '#DC2626' },
+  imagePickBtnActive: { borderStyle: 'solid', borderColor: theme.colors.emerald600, backgroundColor: theme.colors.green50 },
+  imageChosen: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, backgroundColor: theme.colors.green50 },
+  imageChosenText: { flex: 1, fontSize: 12, color: theme.colors.emerald700 },
+  imageClear: { fontSize: 12, fontWeight: '700', color: theme.colors.red600 },
   generatedHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
   generatedTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.text },
   selectAll: { fontSize: 13, color: theme.colors.brand, fontWeight: '600' },
   genCard: { backgroundColor: theme.colors.surface, borderRadius: 12, padding: 12, borderWidth: 1.5, borderColor: theme.colors.border },
-  genCardSelected: { borderColor: theme.colors.brand, backgroundColor: '#EFF6FF' },
+  genCardSelected: { borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
   genCardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: theme.colors.border, justifyContent: 'center', alignItems: 'center', marginTop: 2 },
   checkboxChecked: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   genQ: { flex: 1, fontSize: 13, fontWeight: '600', color: theme.colors.text, lineHeight: 19 },
   genOptions: { marginTop: 8, gap: 3, paddingLeft: 32 },
   genOpt: { fontSize: 12, color: theme.colors.textSecondary },
-  genOptCorrect: { color: '#059669', fontWeight: '700' },
-  genExp: { fontSize: 11, color: '#D97706', marginTop: 6, paddingLeft: 32, fontStyle: 'italic' },
+  genOptCorrect: { color: theme.colors.emerald600, fontWeight: '700' },
+  genExp: { fontSize: 11, color: theme.colors.amber600, marginTop: 6, paddingLeft: 32, fontStyle: 'italic' },
 
   // Import tab
-  infoBox: { flexDirection: 'row', gap: 8, backgroundColor: '#EFF6FF', padding: 12, borderRadius: 10, alignItems: 'flex-start' },
-  infoText: { flex: 1, fontSize: 12, color: '#1E40AF', lineHeight: 18 },
-  okBox: { backgroundColor: '#F0FDF4' },
-  warnBox: { backgroundColor: '#FFFBEB' },
-  rowError: { fontSize: 11, color: '#B45309', lineHeight: 16, marginTop: 3 },
+  infoBox: { flexDirection: 'row', gap: 8, backgroundColor: theme.colors.blue50, padding: 12, borderRadius: 10, alignItems: 'flex-start' },
+  infoText: { flex: 1, fontSize: 12, color: theme.colors.blue800, lineHeight: 18 },
+  okBox: { backgroundColor: theme.colors.green50 },
+  warnBox: { backgroundColor: theme.colors.amber50 },
+  rowError: { fontSize: 11, color: theme.colors.amber700, lineHeight: 16, marginTop: 3 },
   templateHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   templateLink: { fontSize: 12, color: theme.colors.brand, fontWeight: '600' },
-  parseError: { fontSize: 12, color: '#DC2626', fontWeight: '500' },
-  parseSuccess: { fontSize: 12, color: '#059669', fontWeight: '600' },
+  parseError: { fontSize: 12, color: theme.colors.red600, fontWeight: '500' },
+  parseSuccess: { fontSize: 12, color: theme.colors.emerald600, fontWeight: '600' },
   importActions: { flexDirection: 'row', gap: 10 },
   parseBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1.5, borderColor: theme.colors.brand, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12 },
   parseBtnText: { color: theme.colors.brand, fontWeight: '700', fontSize: 14 },

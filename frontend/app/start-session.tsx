@@ -137,9 +137,9 @@ export default function StartSession() {
                     accessibilityLabel={`Select ${m.label} method`}
                   >
                     <View style={[styles.iconCircle, active && { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
-                      <Icon color={active ? '#fff' : theme.colors.brandPrimary} size={22} />
+                      <Icon color={active ? theme.colors.white : theme.colors.brandPrimary} size={22} />
                     </View>
-                    <Text style={[styles.methodLbl, active && { color: '#fff' }]}>{m.label}</Text>
+                    <Text style={[styles.methodLbl, active && { color: theme.colors.white }]}>{m.label}</Text>
                     <Text style={[styles.methodDesc, active && { color: 'rgba(255,255,255,0.8)' }]}>{m.desc}</Text>
                   </Pressable>
                 );
@@ -181,9 +181,9 @@ export default function StartSession() {
                     {locBusy ? (
                       <ActivityIndicator size="small" color={theme.colors.brandPrimary} />
                     ) : (
-                      <LocateFixed color={myLoc ? '#10B981' : theme.colors.brandPrimary} size={18} />
+                      <LocateFixed color={myLoc ? theme.colors.success : theme.colors.brandPrimary} size={18} />
                     )}
-                    <Text style={[styles.locTxt, !!myLoc && { color: '#10B981', fontWeight: '700' }]}>
+                    <Text style={[styles.locTxt, !!myLoc && { color: theme.colors.success, fontWeight: '700' }]}>
                       {myLoc ? `Location Set (${myLoc.lat.toFixed(4)}, ${myLoc.lng.toFixed(4)})` : 'Detect Current Classroom Location'}
                     </Text>
                   </Pressable>
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     ...theme.shadow.sm,
   },
   chipTxt: { fontSize: 14, color: theme.colors.onSurface, fontWeight: '800' },
-  chipTxtActive: { color: '#fff' },
+  chipTxtActive: { color: theme.colors.white },
   chipSub: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   methodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   methodCard: {
@@ -278,13 +278,13 @@ const styles = StyleSheet.create({
     ...theme.shadow.sm,
   },
   durTxt: { fontSize: 13, color: theme.colors.onSurface, fontWeight: '700' },
-  durTxtActive: { color: '#fff' },
+  durTxtActive: { color: theme.colors.white },
   locBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   locBtnActive: {},
   locTxt: { fontSize: 13, color: theme.colors.onSurface, fontWeight: '600' },
   errBox: {
     marginTop: theme.spacing.md,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: theme.colors.red100,
     padding: 12,
     borderRadius: theme.radius.md,
   },

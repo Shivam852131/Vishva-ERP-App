@@ -12,7 +12,7 @@ import { theme } from '@/src/theme';
 import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, ChipBtn, PageHeader } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: '#F59E0B', active: '#10B981', completed: '#3B82F6', cancelled: '#EF4444',
+  pending: theme.colors.warning, active: theme.colors.success, completed: theme.colors.info, cancelled: theme.colors.error,
 };
 
 export default function MentorshipAdmin() {
@@ -136,29 +136,29 @@ export default function MentorshipAdmin() {
                 onPress={() => setBookSessionModal(true)}
                 style={[styles.iconBtn, { marginHorizontal: theme.spacing.lg }]}
               >
-                <Plus color="#fff" size={16} />
-                <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Book Session</Text>
+                <Plus color={theme.colors.white} size={16} />
+                <Text style={{ color: theme.colors.white, fontSize: 12, fontWeight: '700' }}>Book Session</Text>
               </Pressable>
             </PageHeader>
 
             <View style={styles.statsRow}>
               <View style={styles.statMini}>
-                <Users size={14} color="#3B82F6" />
+                <Users size={14} color={theme.colors.info} />
                 <Text style={styles.statMiniVal}>{stats.activeMentors}</Text>
                 <Text style={styles.statMiniLabel}>Mentors</Text>
               </View>
               <View style={styles.statMini}>
-                <UserCheck size={14} color="#10B981" />
+                <UserCheck size={14} color={theme.colors.success} />
                 <Text style={styles.statMiniVal}>{stats.activeConnections}</Text>
                 <Text style={styles.statMiniLabel}>Active</Text>
               </View>
               <View style={styles.statMini}>
-                <Clock size={14} color="#F59E0B" />
+                <Clock size={14} color={theme.colors.warning} />
                 <Text style={styles.statMiniVal}>{stats.pendingRequests}</Text>
                 <Text style={styles.statMiniLabel}>Pending</Text>
               </View>
               <View style={styles.statMini}>
-                <Calendar size={14} color="#8B5CF6" />
+                <Calendar size={14} color={theme.colors.violet500} />
                 <Text style={styles.statMiniVal}>{stats.completedSessions}</Text>
                 <Text style={styles.statMiniLabel}>Sessions</Text>
               </View>
@@ -173,7 +173,7 @@ export default function MentorshipAdmin() {
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
                   >
-                    <Icon size={14} color={active ? '#fff' : theme.colors.muted} />
+                    <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
                 );
@@ -205,11 +205,11 @@ export default function MentorshipAdmin() {
                   <Text style={styles.statsGridLabel}>Total</Text>
                 </Card>
                 <Card style={styles.statsGridItem}>
-                  <Text style={[styles.statsGridVal, { color: '#10B981' }]}>{stats.completedSessions}</Text>
+                  <Text style={[styles.statsGridVal, { color: theme.colors.success }]}>{stats.completedSessions}</Text>
                   <Text style={styles.statsGridLabel}>Completed</Text>
                 </Card>
                 <Card style={styles.statsGridItem}>
-                  <Text style={[styles.statsGridVal, { color: '#F59E0B' }]}>{stats.totalSessions - stats.completedSessions}</Text>
+                  <Text style={[styles.statsGridVal, { color: theme.colors.warning }]}>{stats.totalSessions - stats.completedSessions}</Text>
                   <Text style={styles.statsGridLabel}>Upcoming</Text>
                 </Card>
               </View>
@@ -240,13 +240,13 @@ export default function MentorshipAdmin() {
                           <Text style={styles.mentorHeadline} numberOfLines={1}>{m.headline} · {m.company}</Text>
                           <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
                             <View style={styles.ratingRow}>
-                              <Star size={12} color="#F59E0B" fill="#F59E0B" />
+                              <Star size={12} color={theme.colors.warning} fill={theme.colors.warning} />
                               <Text style={styles.ratingTxt}>{m.rating?.toFixed(1) || '—'}</Text>
                             </View>
                             <View style={styles.metaTag}>
                               <Text style={styles.metaTagTxt}>{m.sessions_completed || 0} sessions</Text>
                             </View>
-                            <View style={[styles.statusDot, { backgroundColor: m.is_active ? '#10B981' : '#EF4444' }]} />
+                            <View style={[styles.statusDot, { backgroundColor: m.is_active ? theme.colors.success : theme.colors.error }]} />
                           </View>
                           {m.expertise?.length > 0 && (
                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
@@ -290,8 +290,8 @@ export default function MentorshipAdmin() {
                         <Text style={styles.connMeta}>Student: {c.student_name}</Text>
                         <Text style={styles.connMeta} numberOfLines={1}>Goal: {c.goal}</Text>
                         <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-                          <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[c.status] || '#6B7280') + '15' }]}>
-                            <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[c.status] || '#6B7280' }]}>{c.status}</Text>
+                          <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[c.status] || theme.colors.gray500) + '15' }]}>
+                            <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[c.status] || theme.colors.gray500 }]}>{c.status}</Text>
                           </View>
                           <Text style={styles.connMeta}>{c.sessions_count || 0} sessions</Text>
                         </View>
@@ -299,12 +299,12 @@ export default function MentorshipAdmin() {
                       <View style={{ gap: 6 }}>
                         {c.status === 'pending' && (
                           <Pressable onPress={() => acceptConnection(c.id)} style={styles.actionBtn}>
-                            <CheckCircle size={14} color="#10B981" />
+                            <CheckCircle size={14} color={theme.colors.success} />
                           </Pressable>
                         )}
                         {c.status === 'active' && (
                           <Pressable onPress={() => completeConnection(c.id)} style={styles.actionBtn}>
-                            <Award size={14} color="#3B82F6" />
+                            <Award size={14} color={theme.colors.info} />
                           </Pressable>
                         )}
                       </View>
@@ -334,12 +334,12 @@ export default function MentorshipAdmin() {
                         <Text style={styles.sessionMeta} numberOfLines={1}>{s.mentor_name} → {s.student_name}</Text>
                         <Text style={styles.sessionMeta}>{new Date(s.scheduled_at).toLocaleString()}</Text>
                         <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-                          <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[s.status] || '#6B7280') + '15' }]}>
-                            <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[s.status] || '#6B7280' }]}>{s.status}</Text>
+                          <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[s.status] || theme.colors.gray500) + '15' }]}>
+                            <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[s.status] || theme.colors.gray500 }]}>{s.status}</Text>
                           </View>
                           {s.rating && (
                             <View style={styles.ratingRow}>
-                              <Star size={12} color="#F59E0B" fill="#F59E0B" />
+                              <Star size={12} color={theme.colors.warning} fill={theme.colors.warning} />
                               <Text style={styles.ratingTxt}>{s.rating}</Text>
                             </View>
                           )}
@@ -376,7 +376,7 @@ export default function MentorshipAdmin() {
 
                   <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
                     <View style={styles.ratingRow}>
-                      <Star size={14} color="#F59E0B" fill="#F59E0B" />
+                      <Star size={14} color={theme.colors.warning} fill={theme.colors.warning} />
                       <Text style={[styles.ratingTxt, { fontSize: 14 }]}>{selected.rating?.toFixed(1) || '—'}</Text>
                     </View>
                     <Text style={styles.detailMeta}>{selected.experience_years}yr exp</Text>
@@ -404,7 +404,7 @@ export default function MentorshipAdmin() {
                           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                             <Text style={styles.reviewName}>{r.student_name}</Text>
                             <View style={styles.ratingRow}>
-                              <Star size={10} color="#F59E0B" fill="#F59E0B" />
+                              <Star size={10} color={theme.colors.warning} fill={theme.colors.warning} />
                               <Text style={styles.ratingTxt}>{r.rating}</Text>
                             </View>
                           </View>
@@ -447,7 +447,7 @@ export default function MentorshipAdmin() {
                 <Text style={styles.label}>Agenda</Text>
                 <TextInput value={sessionForm.agenda} onChangeText={v => setSessionForm(p => ({ ...p, agenda: v }))} placeholder="What to discuss..." placeholderTextColor={theme.colors.muted} style={[styles.input, { height: 80, textAlignVertical: 'top' }]} multiline />
                 <Pressable onPress={bookSession} disabled={sessionSaving} style={[styles.cta, sessionSaving && { opacity: 0.6 }]}>
-                  {sessionSaving ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaTxt}>Book Session</Text>}
+                  {sessionSaving ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>Book Session</Text>}
                 </Pressable>
                 <View style={{ height: 20 }} />
               </ScrollView>
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
-  tabTxtActive: { color: '#fff' },
+  tabTxtActive: { color: theme.colors.white },
   cardTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.onSurface, marginBottom: 8 },
   goalLabel: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurface },
   goalVal: { fontSize: 13, fontWeight: '800', color: theme.colors.brandPrimary },
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   mentorHeadline: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   mentorBio: { fontSize: 13, color: theme.colors.onSurfaceTertiary, lineHeight: 20, marginTop: 8 },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  ratingTxt: { fontSize: 12, fontWeight: '700', color: '#F59E0B' },
+  ratingTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.warning },
   metaTag: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   metaTagTxt: { fontSize: 10, color: theme.colors.muted },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
@@ -524,5 +524,5 @@ const styles = StyleSheet.create({
   chipTxtActive: { color: theme.colors.brand },
   input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: 12, fontSize: 14, color: theme.colors.onSurface },
   cta: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, marginTop: theme.spacing.lg, alignItems: 'center' },
-  ctaTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  ctaTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
 });

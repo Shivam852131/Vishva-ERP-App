@@ -151,7 +151,7 @@ export default function CollegeAdminAttendanceScreen() {
             style={[styles.headerIconBtn, styles.headerAlertBtn]}
             accessibilityLabel="Notify Absentees"
           >
-            <Bell size={18} color="#FFFFFF" />
+            <Bell size={18} color={theme.colors.white} />
           </TouchableOpacity>
         </View>
       </View>
@@ -281,7 +281,7 @@ function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyRepor
     <View style={styles.section}>
       {/* Executive Hero Banner */}
       <LinearGradient
-        colors={['#1E1B4B', '#312E81', '#4338CA']}
+        colors={[theme.colors.onBrandSecondary, theme.colors.indigo900, theme.colors.indigo700]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.heroBanner}
@@ -292,7 +292,7 @@ function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyRepor
             <Text style={styles.heroTitle}>Overall Attendance Rate</Text>
           </View>
           <View style={styles.heroBadge}>
-            <TrendingUp size={14} color="#10B981" />
+            <TrendingUp size={14} color={theme.colors.success} />
             <Text style={styles.heroBadgeText}>+1.8% vs last week</Text>
           </View>
         </View>
@@ -470,7 +470,7 @@ function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyRepor
           style={styles.broadcastBtn}
           accessibilityLabel="Broadcast Attendance Alerts"
         >
-          <Send size={15} color="#FFFFFF" />
+          <Send size={15} color={theme.colors.white} />
           <Text style={styles.broadcastBtnText}>Broadcast Absentee Alerts</Text>
         </TouchableOpacity>
       </View>
@@ -511,7 +511,7 @@ function ClassroomsTab({ classrooms, loading, error, onRetry, onAdd }: any) {
           <Text style={styles.sectionSub}>Geofence radius, Bluetooth beacons & WiFi</Text>
         </View>
         <TouchableOpacity style={styles.addBtn} onPress={onAdd}>
-          <Plus size={16} color="#FFF" />
+          <Plus size={16} color={theme.colors.white} />
           <Text style={styles.addBtnText}>Add Room</Text>
         </TouchableOpacity>
       </View>
@@ -587,7 +587,7 @@ function SchedulesTab({ schedules, loading, error, onRetry, days, dayLabels, sel
           <Text style={styles.sectionSub}>Automated attendance schedules & rules</Text>
         </View>
         <TouchableOpacity style={styles.addBtn} onPress={onAdd}>
-          <Plus size={16} color="#FFF" />
+          <Plus size={16} color={theme.colors.white} />
           <Text style={styles.addBtnText}>Add Slot</Text>
         </TouchableOpacity>
       </View>
@@ -708,7 +708,7 @@ function LiveTab({ liveData, loading, error, router, onRefresh }: any) {
 
               <View style={styles.liveDetailStats}>
                 <View style={styles.liveStat}>
-                  <CheckCircle2 size={14} color="#10B981" />
+                  <CheckCircle2 size={14} color={theme.colors.success} />
                   <Text style={styles.liveStatText}>{cls.checked_in || 0} present</Text>
                 </View>
                 <View style={styles.liveStat}>
@@ -797,8 +797,8 @@ function ReportsTab({ reports, loading, error, onRetry }: any) {
                     style={[
                       styles.patternBadge,
                       {
-                        backgroundColor: p.severity === 'high' ? '#FEE2E2' : '#FEF3C7',
-                        color: p.severity === 'high' ? '#DC2626' : '#D97706',
+                        backgroundColor: p.severity === 'high' ? theme.colors.red100 : theme.colors.amber100,
+                        color: p.severity === 'high' ? theme.colors.red600 : theme.colors.amber600,
                       },
                     ]}
                   >
@@ -931,7 +931,7 @@ function ClassroomModal({ onClose, onSubmit }: any) {
           />
 
           <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitBtnText}>Save Classroom</Text>}
+            {loading ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Save Classroom</Text>}
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -1090,7 +1090,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
           />
 
           <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitBtnText}>Create Schedule</Text>}
+            {loading ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Create Schedule</Text>}
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -1141,7 +1141,7 @@ function NotificationModal({ onClose, onSend }: any) {
 
           {result && (
             <View style={styles.notifResultCard}>
-              <CheckCircle2 size={22} color="#059669" />
+              <CheckCircle2 size={22} color={theme.colors.emerald600} />
               <Text style={styles.notifResultText}>
                 Dispatched {result.notifications_sent} absentee notifications successfully.
               </Text>
@@ -1149,7 +1149,7 @@ function NotificationModal({ onClose, onSend }: any) {
           )}
 
           <TouchableOpacity style={styles.submitBtn} onPress={handleSend} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFF" /> : <Send size={18} color="#FFF" />}
+            {loading ? <ActivityIndicator color={theme.colors.white} /> : <Send size={18} color={theme.colors.white} />}
             <Text style={styles.submitBtnText}>{loading ? 'Dispatching Broadcast...' : 'Broadcast Notices Now'}</Text>
           </TouchableOpacity>
         </View>
@@ -1282,7 +1282,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: theme.colors.white,
     marginTop: 2,
   },
   heroBadge: {
@@ -1295,7 +1295,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   heroBadgeText: {
-    color: '#A7F3D0',
+    color: theme.colors.emerald200,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1307,7 +1307,7 @@ const styles = StyleSheet.create({
   heroBigNumber: {
     fontSize: 44,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: theme.colors.white,
   },
   heroStatsCol: {
     marginLeft: 16,
@@ -1319,7 +1319,7 @@ const styles = StyleSheet.create({
   },
   heroStatBold: {
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: theme.colors.white,
   },
   heroStatSub: {
     fontSize: 12,
@@ -1364,7 +1364,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#10B981',
+    backgroundColor: theme.colors.success,
   },
   emptyCard: {
     alignItems: 'center',
@@ -1392,7 +1392,7 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
     marginBottom: 10,
     borderLeftWidth: 4,
-    borderLeftColor: '#10B981',
+    borderLeftColor: theme.colors.success,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -1421,7 +1421,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   livePctText: {
-    color: '#059669',
+    color: theme.colors.emerald600,
     fontSize: 13,
     fontWeight: '800',
   },
@@ -1548,7 +1548,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   broadcastBtnText: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -1586,7 +1586,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   addBtnText: {
-    color: '#FFF',
+    color: theme.colors.white,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1648,7 +1648,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
+    borderTopColor: theme.colors.slate200,
   },
   roomCoords: {
     fontSize: 11,
@@ -1676,7 +1676,7 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   dayChipTextActive: {
-    color: '#FFF',
+    color: theme.colors.white,
     fontWeight: '800',
   },
   scheduleCard: {
@@ -1776,7 +1776,7 @@ const styles = StyleSheet.create({
   livePercentValue: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#059669',
+    color: theme.colors.emerald600,
   },
   liveDetailStats: {
     flexDirection: 'row',
@@ -1842,17 +1842,17 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   lowAttCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: theme.colors.red50,
     borderRadius: theme.radius.lg,
     padding: theme.spacing.md,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: theme.colors.red200,
   },
   lowAttTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#DC2626',
+    color: theme.colors.red600,
     marginBottom: 8,
   },
   lowAttRow: {
@@ -1860,21 +1860,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#FECACA',
+    borderBottomColor: theme.colors.red200,
   },
   lowAttName: {
     fontSize: 13,
-    color: '#991B1B',
+    color: theme.colors.red800,
     fontWeight: '600',
   },
   lowAttPct: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#DC2626',
+    color: theme.colors.red600,
   },
   lowAttMore: {
     fontSize: 11,
-    color: '#DC2626',
+    color: theme.colors.red600,
     marginTop: 6,
     textAlign: 'center',
     fontWeight: '600',
@@ -2039,7 +2039,7 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   chipBtnTextActive: {
-    color: '#FFF',
+    color: theme.colors.white,
     fontWeight: '800',
   },
   methodRow: {
@@ -2085,7 +2085,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#FFF',
+    color: theme.colors.white,
   },
   notifInfoCard: {
     backgroundColor: theme.colors.surfaceSecondary,
@@ -2129,7 +2129,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: theme.colors.emerald100,
     borderRadius: theme.radius.md,
     padding: theme.spacing.md,
     marginBottom: 16,
@@ -2137,7 +2137,7 @@ const styles = StyleSheet.create({
   notifResultText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#065F46',
+    color: theme.colors.emerald800,
     flex: 1,
   },
 });

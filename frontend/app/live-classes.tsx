@@ -59,7 +59,7 @@ function StatusBadge({ status }: { status: string }) {
   }
   return (
     <View style={[styles.badge, styles.badgeScheduled]}>
-      <PlayCircle size={10} color="#2563EB" />
+      <PlayCircle size={10} color={theme.colors.blue600} />
       <Text style={styles.badgeScheduledText}>SCHEDULED</Text>
     </View>
   );
@@ -133,7 +133,7 @@ function SessionCard({ session, onDelete, onHost }: {
           <Text style={styles.metaText}>{session.duration_minutes}m</Text>
         </View>
         <View style={styles.metaItem}>
-          <Users size={11} color={isLive ? '#DC2626' : theme.colors.muted} />
+          <Users size={11} color={isLive ? theme.colors.red600 : theme.colors.muted} />
           <Text style={[styles.metaText, isLive && styles.metaLive]}>
             {isLive ? session.active_count || 0 : session.participant_count || 0}
           </Text>
@@ -171,7 +171,7 @@ function SessionCard({ session, onDelete, onHost }: {
       {/* Google Meet badge */}
       {session.meeting_url ? (
         <View style={styles.meetBadge}>
-          <Video size={10} color="#15803D" />
+          <Video size={10} color={theme.colors.green700} />
           <Text style={styles.meetBadgeText}>Google Meet available</Text>
         </View>
       ) : null}
@@ -181,7 +181,7 @@ function SessionCard({ session, onDelete, onHost }: {
         <View style={styles.cardEnter}>
           <View style={styles.enterPulse} />
           <Text style={styles.enterText}>Enter Class</Text>
-          <ChevronRight size={14} color="#DC2626" />
+          <ChevronRight size={14} color={theme.colors.red600} />
         </View>
       )}
     </Pressable>
@@ -308,7 +308,7 @@ function CreateClassModal({ visible, onClose, onCreated }: {
               accessibilityLabel="Create a Google Meet link for this class"
             >
               <View style={[styles.meetCheckbox, createMeet && styles.meetCheckboxActive]}>
-                {createMeet ? <CheckCircle2 size={14} color="#fff" /> : <View style={styles.meetCheckboxEmpty} />}
+                {createMeet ? <CheckCircle2 size={14} color={theme.colors.white} /> : <View style={styles.meetCheckboxEmpty} />}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.meetToggleTitle}>Create a Google Meet link</Text>
@@ -423,11 +423,11 @@ export default function LiveClasses() {
           title="Live Classes"
           subtitle="Real-time teaching sessions"
           tone="dark"
-          gradient={['#4F46E5', '#6366F1']}
+          gradient={[theme.colors.brand, theme.colors.brandPrimary]}
           rightAction={
             canHost ? (
               <Pressable onPress={() => setShowCreate(true)} style={styles.addBtn} accessibilityLabel="Schedule class">
-                <Plus color="#fff" size={20} />
+                <Plus color={theme.colors.white} size={20} />
               </Pressable>
             ) : undefined
           }
@@ -436,19 +436,19 @@ export default function LiveClasses() {
         <View style={styles.content}>
           {/* Stats */}
           <View style={styles.statsRow}>
-            <View style={[styles.statCard, { borderLeftColor: '#6366F1' }]}>
+            <View style={[styles.statCard, { borderLeftColor: theme.colors.brandPrimary }]}>
               <Text style={styles.statValue}>{stats.total}</Text>
               <Text style={styles.statLabel}>Total</Text>
             </View>
-            <View style={[styles.statCard, { borderLeftColor: '#DC2626' }]}>
-              <Text style={[styles.statValue, { color: '#DC2626' }]}>{stats.live}</Text>
+            <View style={[styles.statCard, { borderLeftColor: theme.colors.red600 }]}>
+              <Text style={[styles.statValue, { color: theme.colors.red600 }]}>{stats.live}</Text>
               <Text style={styles.statLabel}>Live</Text>
             </View>
-            <View style={[styles.statCard, { borderLeftColor: '#2563EB' }]}>
-              <Text style={[styles.statValue, { color: '#2563EB' }]}>{stats.upcoming}</Text>
+            <View style={[styles.statCard, { borderLeftColor: theme.colors.blue600 }]}>
+              <Text style={[styles.statValue, { color: theme.colors.blue600 }]}>{stats.upcoming}</Text>
               <Text style={styles.statLabel}>Upcoming</Text>
             </View>
-            <View style={[styles.statCard, { borderLeftColor: '#64748B' }]}>
+            <View style={[styles.statCard, { borderLeftColor: theme.colors.muted }]}>
               <Text style={styles.statValue}>{stats.past}</Text>
               <Text style={styles.statLabel}>Past</Text>
             </View>
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
 
   // Card
   card: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.lg, gap: theme.spacing.sm, ...theme.shadow.sm },
-  cardLive: { borderColor: '#FCA5A5', backgroundColor: '#FFFBFB' },
+  cardLive: { borderColor: theme.colors.red300, backgroundColor: theme.colors.warmWhite },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, lineHeight: 20 },
   cardDesc: { fontSize: 12, color: theme.colors.muted, lineHeight: 16 },
@@ -573,26 +573,26 @@ const styles = StyleSheet.create({
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaHost: { fontSize: 12, color: theme.colors.onSurface, fontWeight: '600' },
   metaText: { fontSize: 11, color: theme.colors.muted, fontWeight: '500' },
-  metaLive: { color: '#DC2626', fontWeight: '700' },
+  metaLive: { color: theme.colors.red600, fontWeight: '700' },
   cardSchedule: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   scheduleText: { fontSize: 11, color: theme.colors.muted },
   cardTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 2 },
   tag: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: 6, paddingVertical: 2 },
   tagText: { fontSize: 10, color: theme.colors.onBrandTertiary, fontWeight: '600' },
   tagMore: { fontSize: 10, color: theme.colors.muted, fontWeight: '600', alignSelf: 'center' },
-  cardEnter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#FEF2F2', borderRadius: theme.radius.md, paddingVertical: 8, marginTop: theme.spacing.xs, borderWidth: 1, borderColor: '#FECACA' },
-  enterPulse: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#DC2626' },
-  enterText: { fontSize: 13, fontWeight: '700', color: '#DC2626' },
+  cardEnter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.red50, borderRadius: theme.radius.md, paddingVertical: 8, marginTop: theme.spacing.xs, borderWidth: 1, borderColor: theme.colors.red200 },
+  enterPulse: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.red600 },
+  enterText: { fontSize: 13, fontWeight: '700', color: theme.colors.red600 },
 
   // Badge
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
-  badgeLive: { backgroundColor: '#FEE2E2' },
-  badgeLiveText: { fontSize: 10, fontWeight: '800', color: '#DC2626', letterSpacing: 0.5 },
+  badgeLive: { backgroundColor: theme.colors.red100 },
+  badgeLiveText: { fontSize: 10, fontWeight: '800', color: theme.colors.red600, letterSpacing: 0.5 },
   badgeEnded: { backgroundColor: theme.colors.surfaceTertiary },
   badgeEndedText: { fontSize: 10, fontWeight: '800', color: theme.colors.muted, letterSpacing: 0.5 },
-  badgeScheduled: { backgroundColor: '#DBEAFE' },
-  badgeScheduledText: { fontSize: 10, fontWeight: '800', color: '#2563EB', letterSpacing: 0.5 },
-  liveDotPulse: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#DC2626' },
+  badgeScheduled: { backgroundColor: theme.colors.blue100 },
+  badgeScheduledText: { fontSize: 10, fontWeight: '800', color: theme.colors.blue600, letterSpacing: 0.5 },
+  liveDotPulse: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.red600 },
 
   // Actions
   actionsWrap: { position: 'relative' },
@@ -615,15 +615,15 @@ const styles = StyleSheet.create({
   textArea: { minHeight: 80, textAlignVertical: 'top' },
   row: { flexDirection: 'row', gap: theme.spacing.md },
   meetToggle: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
-  meetToggleActive: { borderColor: '#34A853', backgroundColor: '#F0FDF4' },
+  meetToggleActive: { borderColor: theme.colors.googleGreen, backgroundColor: theme.colors.green50 },
   meetCheckbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surface },
-  meetCheckboxActive: { backgroundColor: '#34A853', borderColor: '#34A853' },
+  meetCheckboxActive: { backgroundColor: theme.colors.googleGreen, borderColor: theme.colors.googleGreen },
   meetCheckboxEmpty: { width: 8, height: 8, borderRadius: 2, backgroundColor: theme.colors.border },
   meetToggleTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   meetToggleSub: { fontSize: 11, color: theme.colors.muted, marginTop: 2, lineHeight: 15 },
-  meetBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm, backgroundColor: '#DCFCE7' },
-  meetBadgeText: { fontSize: 10, fontWeight: '700', color: '#15803D' },
-  errorBanner: { backgroundColor: '#FEF2F2', borderRadius: theme.radius.sm, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, borderWidth: 1, borderColor: '#FECACA' },
+  meetBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm, backgroundColor: theme.colors.green100 },
+  meetBadgeText: { fontSize: 10, fontWeight: '700', color: theme.colors.green700 },
+  errorBanner: { backgroundColor: theme.colors.red50, borderRadius: theme.radius.sm, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, borderWidth: 1, borderColor: theme.colors.red200 },
   errorText: { color: theme.colors.error, fontSize: 12, fontWeight: '600' },
   modalActions: { flexDirection: 'row', gap: theme.spacing.md, paddingTop: theme.spacing.sm },
 });

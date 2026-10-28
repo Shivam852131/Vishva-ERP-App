@@ -96,7 +96,7 @@ export default function Exams() {
               accessibilityRole="button"
               accessibilityLabel="AI Prep Hub"
             >
-              <Sparkles size={16} color="#6366F1" />
+              <Sparkles size={16} color={theme.colors.brandPrimary} />
               <Text style={styles.prepBadgeTxt}>Prep Hub</Text>
             </Pressable>
           }
@@ -137,10 +137,10 @@ export default function Exams() {
           {activeTab === 'schedule' ? (
             <>
               {/* Exam Prep Banner */}
-              <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.heroPromo}>
+              <LinearGradient colors={[theme.colors.brand, theme.colors.violet600]} style={styles.heroPromo}>
                 <View style={{ flex: 1 }}>
                   <View style={styles.heroBadgeRow}>
-                    <Sparkles size={14} color="#FDE047" />
+                    <Sparkles size={14} color={theme.colors.yellow300} />
                     <Text style={styles.heroBadgeTxt}>AI-POWERED PREPARATION</Text>
                   </View>
                   <Text style={styles.heroPromoTitle}>Practice with Smart MCQs</Text>
@@ -153,7 +153,7 @@ export default function Exams() {
                     accessibilityRole="button"
                   >
                     <Text style={styles.heroPromoBtnTxt}>Explore Prep Hub</Text>
-                    <ChevronRight size={14} color="#4F46E5" />
+                    <ChevronRight size={14} color={theme.colors.brand} />
                   </Pressable>
                 </View>
               </LinearGradient>
@@ -169,7 +169,7 @@ export default function Exams() {
                       accessibilityLabel="Download Hall Ticket"
                       accessibilityRole="button"
                     >
-                      <Download color="#fff" size={16} />
+                      <Download color={theme.colors.white} size={16} />
                       <Text style={styles.ticketDownloadTxt}>Download</Text>
                     </Pressable>
                   </View>
@@ -246,8 +246,8 @@ export default function Exams() {
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-dashboard' as any)}
                 >
-                  <View style={[styles.gridIconWrap, { backgroundColor: '#EEF2FF' }]}>
-                    <Brain size={22} color="#4F46E5" />
+                  <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.brandTertiary }]}>
+                    <Brain size={22} color={theme.colors.brand} />
                   </View>
                   <Text style={styles.gridTitle}>AI Dashboard</Text>
                   <Text style={styles.gridDesc}>Mastery, stats & advice</Text>
@@ -258,8 +258,8 @@ export default function Exams() {
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-practice' as any)}
                 >
-                  <View style={[styles.gridIconWrap, { backgroundColor: '#ECFDF5' }]}>
-                    <Zap size={22} color="#10B981" />
+                  <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.emerald50 }]}>
+                    <Zap size={22} color={theme.colors.success} />
                   </View>
                   <Text style={styles.gridTitle}>Practice Mode</Text>
                   <Text style={styles.gridDesc}>Untimed MCQ training</Text>
@@ -270,8 +270,8 @@ export default function Exams() {
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-question-bank' as any)}
                 >
-                  <View style={[styles.gridIconWrap, { backgroundColor: '#FEF3C7' }]}>
-                    <BookOpen size={22} color="#D97706" />
+                  <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.amber100 }]}>
+                    <BookOpen size={22} color={theme.colors.amber600} />
                   </View>
                   <Text style={styles.gridTitle}>Question Bank</Text>
                   <Text style={styles.gridDesc}>Explore all subjects</Text>
@@ -282,8 +282,8 @@ export default function Exams() {
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-bookmarks' as any)}
                 >
-                  <View style={[styles.gridIconWrap, { backgroundColor: '#FDF2F8' }]}>
-                    <Bookmark size={22} color="#DB2777" />
+                  <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.pink50 }]}>
+                    <Bookmark size={22} color={theme.colors.pink600} />
                   </View>
                   <Text style={styles.gridTitle}>Bookmarks</Text>
                   <Text style={styles.gridDesc}>Saved review items</Text>
@@ -307,7 +307,7 @@ export default function Exams() {
                       style={styles.facultyBtnPrimary}
                       onPress={() => router.push('/exam-prep-question-manager' as any)}
                     >
-                      <Plus size={16} color="#fff" />
+                      <Plus size={16} color={theme.colors.white} />
                       <Text style={styles.facultyBtnPrimaryTxt}>Question Manager</Text>
                     </Pressable>
                     <Pressable
@@ -359,7 +359,7 @@ export default function Exams() {
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                             <Badge
                               count={quiz.is_practice ? 'PRACTICE' : 'TIMED EXAM'}
-                              color={quiz.is_practice ? '#2563EB' : '#D97706'}
+                              color={quiz.is_practice ? theme.colors.blue600 : theme.colors.amber600}
                             />
                             <Badge
                               count={(quiz.difficulty || 'medium').toUpperCase()}
@@ -392,7 +392,7 @@ export default function Exams() {
 
                       {quiz.window_start || quiz.window_end ? (
                         <View style={styles.windowInfoRow}>
-                          <Calendar size={12} color="#64748B" />
+                          <Calendar size={12} color={theme.colors.muted} />
                           <Text style={styles.windowInfoTxt}>
                             {winStart && now < winStart
                               ? `Opens on ${winStart.toLocaleDateString()}`
@@ -423,7 +423,7 @@ export default function Exams() {
                             router.push('/exam-prep-attempt' as any, { quizId: quiz.id } as any);
                           }}
                         >
-                          <Play size={15} color="#fff" />
+                          <Play size={15} color={theme.colors.white} />
                           <Text style={styles.quizPrimaryBtnTxt}>
                             {quiz.is_practice ? 'Start Practice' : 'Start Exam'}
                           </Text>
@@ -446,22 +446,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: theme.colors.brandTertiary,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: theme.colors.indigo200,
   },
   prepBadgeTxt: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: theme.colors.brand,
   },
   tabBar: {
     flexDirection: 'row',
     marginHorizontal: theme.spacing.lg,
-    backgroundColor: theme.colors.surfaceVariant || '#F1F5F9',
+    backgroundColor: theme.colors.surfaceVariant || theme.colors.surfaceTertiary,
     borderRadius: theme.radius.pill,
     padding: 4,
     marginBottom: theme.spacing.sm,
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   tabItemActive: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
     ...theme.shadow.sm,
   },
   tabText: {
@@ -502,13 +502,13 @@ const styles = StyleSheet.create({
   heroBadgeTxt: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#FDE047',
+    color: theme.colors.yellow300,
     letterSpacing: 0.5,
   },
   heroPromoTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#fff',
+    color: theme.colors.white,
   },
   heroPromoDesc: {
     fontSize: 12,
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: theme.radius.pill,
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   heroPromoBtnTxt: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: theme.colors.brand,
   },
   ticketCard: {
     padding: theme.spacing.lg,
@@ -553,12 +553,12 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   ticketDownloadTxt: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 11,
     fontWeight: '700',
   },
   ticketName: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 20,
     fontWeight: '800',
     marginTop: 8,
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   ticketBadgeTxt: {
-    color: '#fff',
+    color: theme.colors.white,
     fontWeight: '800',
     fontSize: 10,
     letterSpacing: 0.5,
@@ -650,9 +650,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: theme.colors.bg,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: theme.colors.border,
     paddingVertical: 7,
     paddingHorizontal: 10,
     borderRadius: theme.radius.md,
@@ -671,11 +671,11 @@ const styles = StyleSheet.create({
   },
   gridCard: {
     width: (width - theme.spacing.lg * 2 - 10) / 2,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
     borderRadius: theme.radius.lg,
     padding: theme.spacing.md,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: theme.colors.border,
     ...theme.shadow.sm,
   },
   gridIconWrap: {
@@ -697,9 +697,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   facultyBox: {
-    backgroundColor: '#FAF5FF',
+    backgroundColor: theme.colors.purple50,
     borderWidth: 1,
-    borderColor: '#E9D5FF',
+    borderColor: theme.colors.purple200,
     borderRadius: theme.radius.lg,
     padding: theme.spacing.md,
   },
@@ -708,24 +708,24 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   facultyPill: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: theme.colors.violet500,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: theme.radius.pill,
   },
   facultyPillTxt: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 10,
     fontWeight: '800',
   },
   facultyTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#581C87',
+    color: theme.colors.purple900,
   },
   facultyDesc: {
     fontSize: 12,
-    color: '#7E22CE',
+    color: theme.colors.purple700,
     marginTop: 2,
     lineHeight: 16,
   },
@@ -740,12 +740,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#7C3AED',
+    backgroundColor: theme.colors.violet600,
     paddingVertical: 8,
     borderRadius: theme.radius.md,
   },
   facultyBtnPrimaryTxt: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -755,14 +755,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
     borderWidth: 1,
-    borderColor: '#C084FC',
+    borderColor: theme.colors.purple400,
     paddingVertical: 8,
     borderRadius: theme.radius.md,
   },
   facultyBtnSecondaryTxt: {
-    color: '#6B21A8',
+    color: theme.colors.purple800,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -802,7 +802,7 @@ const styles = StyleSheet.create({
   },
   windowInfoTxt: {
     fontSize: 11,
-    color: '#64748B',
+    color: theme.colors.muted,
   },
   quizActionsRow: {
     flexDirection: 'row',
@@ -820,7 +820,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.md,
   },
   quizPrimaryBtnTxt: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -830,9 +830,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: theme.colors.brandTertiary,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: theme.colors.indigo200,
     paddingVertical: 8,
     borderRadius: theme.radius.md,
   },
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   emptyActionTxt: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 13,
     fontWeight: '700',
   },

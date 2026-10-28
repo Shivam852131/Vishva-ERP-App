@@ -114,9 +114,9 @@ export default function SelfieScreen() {
 
   const getStatusColor = () => {
     switch (status) {
-      case 'liveness_ok': return '#10B981';
+      case 'liveness_ok': return theme.colors.success;
       case 'verifying': return theme.colors.brandSecondary;
-      case 'success': return '#10B981';
+      case 'success': return theme.colors.success;
       case 'failed': return theme.colors.error;
       default: return theme.colors.brandSecondary;
     }
@@ -157,7 +157,7 @@ export default function SelfieScreen() {
           /* Success State */
           <View style={styles.successBox}>
             <Animated.View style={styles.successIconWrap}>
-              <CheckCircle2 color="#10B981" size={72} />
+              <CheckCircle2 color={theme.colors.success} size={72} />
             </Animated.View>
             <Text style={styles.successTitle}>{result.msg}</Text>
             {result.detail ? <Text style={styles.successSub}>{result.detail}</Text> : null}
@@ -170,7 +170,7 @@ export default function SelfieScreen() {
             {/* Enrollment Notice */}
             {!isEnrolled && (
               <View style={styles.notice}>
-                <Sparkles color="#10B981" size={16} />
+                <Sparkles color={theme.colors.success} size={16} />
                 <Text style={styles.noticeTxt}>First time? This selfie becomes your reference photo for future AI face verification.</Text>
               </View>
             )}
@@ -186,12 +186,12 @@ export default function SelfieScreen() {
                   <Text style={styles.permSub}>Take a quick selfie so AI can verify it&apos;s really you checking in.</Text>
                   {permission.canAskAgain ? (
                     <Pressable testID="grant-camera" onPress={requestPermission} style={styles.cta} accessibilityLabel="Allow camera">
-                      <Camera color="#fff" size={16} />
+                      <Camera color={theme.colors.white} size={16} />
                       <Text style={styles.ctaTxt}>Allow Camera</Text>
                     </Pressable>
                   ) : (
                     <Pressable testID="open-settings" onPress={() => Linking.openSettings()} style={styles.cta} accessibilityLabel="Open settings">
-                      <Settings color="#fff" size={16} />
+                      <Settings color={theme.colors.white} size={16} />
                       <Text style={styles.ctaTxt}>Open Settings</Text>
                     </Pressable>
                   )}
@@ -220,7 +220,7 @@ export default function SelfieScreen() {
               {/* Verifying overlay */}
               {status === 'verifying' && (
                 <View style={styles.verifyOverlay}>
-                  <ActivityIndicator color="#10B981" size="large" />
+                  <ActivityIndicator color={theme.colors.success} size="large" />
                   <Text style={styles.verifyTxt}>AI is verifying your face...</Text>
                 </View>
               )}
@@ -229,11 +229,11 @@ export default function SelfieScreen() {
               {livenessResult && status === 'liveness_ok' && (
                 <View style={styles.livenessBadges}>
                   <View style={[styles.badge, { backgroundColor: 'rgba(16,185,129,0.15)' }]}>
-                    <Eye color="#10B981" size={12} />
+                    <Eye color={theme.colors.success} size={12} />
                     <Text style={styles.badgeTxt}>Live: {livenessResult.confidence}%</Text>
                   </View>
                   <View style={[styles.badge, { backgroundColor: 'rgba(16,185,129,0.15)' }]}>
-                    <Shield color="#10B981" size={12} />
+                    <Shield color={theme.colors.success} size={12} />
                     <Text style={styles.badgeTxt}>Spoof: Clear</Text>
                   </View>
                 </View>
@@ -269,13 +269,13 @@ export default function SelfieScreen() {
                     style={[styles.cta, { flex: 1, opacity: status !== 'liveness_ok' ? 0.5 : 1 }]}
                     accessibilityLabel={isEnrolled ? 'Verify and check in' : 'Enroll and check in'}
                   >
-                    <Shield color="#fff" size={16} />
+                    <Shield color={theme.colors.white} size={16} />
                     <Text style={styles.ctaTxt}>{isEnrolled ? 'Verify & Check In' : 'Enroll & Check In'}</Text>
                   </Pressable>
                 </>
               ) : permission?.granted ? (
                 <Pressable testID="selfie-capture" onPress={capture} style={[styles.cta, { flex: 1 }]} accessibilityLabel="Capture selfie">
-                  <ScanFace color="#fff" size={18} />
+                  <ScanFace color={theme.colors.white} size={18} />
                   <Text style={styles.ctaTxt}>Capture Selfie</Text>
                 </Pressable>
               ) : null}
@@ -287,11 +287,11 @@ export default function SelfieScreen() {
                 {Object.entries(livenessResult.checks).map(([key, passed]) => (
                   <View key={key} style={styles.checkItem}>
                     {passed ? (
-                      <CheckCircle2 color="#10B981" size={12} />
+                      <CheckCircle2 color={theme.colors.success} size={12} />
                     ) : (
                       <XCircle color={theme.colors.error} size={12} />
                     )}
-                    <Text style={[styles.checkTxt, { color: passed ? '#10B981' : theme.colors.error }]}>
+                    <Text style={[styles.checkTxt, { color: passed ? theme.colors.success : theme.colors.error }]}>
                       {key.charAt(0).toUpperCase() + key.slice(1)}
                     </Text>
                   </View>
@@ -310,27 +310,27 @@ const styles = StyleSheet.create({
   statusBar: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: theme.spacing.lg, marginBottom: 8, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.03)' },
   statusText: { fontSize: 12, fontWeight: '600' },
   notice: { flexDirection: 'row', gap: 8, alignItems: 'center', marginHorizontal: theme.spacing.lg, backgroundColor: 'rgba(16,185,129,0.1)', borderRadius: theme.radius.md, padding: 10, borderWidth: 1, borderColor: 'rgba(16,185,129,0.25)' },
-  noticeTxt: { flex: 1, color: '#10B981', fontSize: 11, lineHeight: 16 },
-  camWrap: { flex: 1, margin: theme.spacing.lg, borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: '#0A0F0D', alignItems: 'center', justifyContent: 'center' },
+  noticeTxt: { flex: 1, color: theme.colors.success, fontSize: 11, lineHeight: 16 },
+  camWrap: { flex: 1, margin: theme.spacing.lg, borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: theme.colors.darkInk, alignItems: 'center', justifyContent: 'center' },
   faceFrame: { width: 220, height: 280, borderRadius: 140, borderWidth: 2, borderColor: theme.colors.brandSecondary, position: 'absolute' },
-  corner: { position: 'absolute', width: 24, height: 24, borderColor: '#fff' },
+  corner: { position: 'absolute', width: 24, height: 24, borderColor: theme.colors.white },
   cornerTL: { top: '25%', left: '20%', borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 8 },
   cornerTR: { top: '25%', right: '20%', borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 8 },
   cornerBL: { bottom: '35%', left: '20%', borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 8 },
   cornerBR: { bottom: '35%', right: '20%', borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 8 },
   scanOverlay: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
-  scanLine: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: '#10B981', shadowColor: '#10B981', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 4, elevation: 4 },
+  scanLine: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: theme.colors.success, shadowColor: theme.colors.success, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 4, elevation: 4 },
   verifyOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,15,13,0.8)', alignItems: 'center', justifyContent: 'center', gap: 12 },
-  verifyTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  verifyTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 14 },
   livenessBadges: { position: 'absolute', bottom: 12, left: 12, right: 12, flexDirection: 'row', gap: 6 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  badgeTxt: { color: '#10B981', fontSize: 10, fontWeight: '600' },
+  badgeTxt: { color: theme.colors.success, fontSize: 10, fontWeight: '600' },
   permBox: { alignItems: 'center', padding: theme.spacing.xl, gap: 10 },
-  permTitle: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  permTitle: { color: theme.colors.white, fontSize: 17, fontWeight: '800' },
   permSub: { color: 'rgba(255,255,255,0.6)', fontSize: 13, textAlign: 'center', lineHeight: 19 },
   actions: { flexDirection: 'row', gap: 10, padding: theme.spacing.lg, paddingBottom: 16 },
   cta: { flexDirection: 'row', gap: 8, backgroundColor: theme.colors.brandPrimary, paddingHorizontal: 24, paddingVertical: 14, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center' },
-  ctaTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  ctaTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 14 },
   secondary: { flexDirection: 'row', gap: 8, borderWidth: 1.5, borderColor: theme.colors.brandSecondary, paddingHorizontal: 18, paddingVertical: 14, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center' },
   secondaryTxt: { color: theme.colors.brandSecondary, fontWeight: '700', fontSize: 14 },
   errorBar: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: theme.spacing.lg, marginBottom: 8, padding: 10, backgroundColor: 'rgba(239,68,68,0.1)', borderRadius: 8, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
@@ -340,6 +340,6 @@ const styles = StyleSheet.create({
   checkTxt: { fontSize: 10, fontWeight: '600' },
   successBox: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: theme.spacing.xl },
   successIconWrap: { marginBottom: 8 },
-  successTitle: { color: '#fff', fontSize: 22, fontWeight: '800', textAlign: 'center' },
+  successTitle: { color: theme.colors.white, fontSize: 22, fontWeight: '800', textAlign: 'center' },
   successSub: { color: 'rgba(255,255,255,0.6)', fontSize: 13, textAlign: 'center' },
 });

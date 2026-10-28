@@ -1,3 +1,4 @@
+import { theme } from '@/src/theme';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@/src/components/Ionicons';
@@ -46,7 +47,7 @@ export default function SubscriptionScreen() {
         name: 'Vishva ERP Subscription',
         description: `${plan?.name || planId} Plan - ${plan?.duration || ''}`,
         prefill: { name: user?.name, email: user?.email, contact: user?.phone },
-        themeColor: '#6366f1',
+        themeColor: theme.colors.brandPrimary,
       });
 
       if (payment.openedExternal) {
@@ -79,7 +80,7 @@ export default function SubscriptionScreen() {
       <PageHeader
         title="Subscription"
         tone="dark"
-        backgroundColor="#0f172a"
+        backgroundColor={theme.colors.surfaceInverse}
         testID="back-btn"
         style={{ paddingTop: 50 }}
       />
@@ -88,7 +89,7 @@ export default function SubscriptionScreen() {
         <>
       {isActive && (
         <View style={styles.activeBanner}>
-          <Ionicons name="checkmark-circle" size={24} color="#10b981" />
+          <Ionicons name="checkmark-circle" size={24} color={theme.colors.success} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={styles.activeText}>Active Subscription</Text>
             <Text style={styles.activeSubtext} numberOfLines={1}>
@@ -98,7 +99,7 @@ export default function SubscriptionScreen() {
                 : ''}
             </Text>
           </View>
-          <Ionicons name="shield-checkmark" size={28} color="#10b981" />
+          <Ionicons name="shield-checkmark" size={28} color={theme.colors.success} />
         </View>
       )}
 
@@ -126,7 +127,7 @@ export default function SubscriptionScreen() {
             <View style={styles.planFeatures}>
               {plan.features.map((f, i) => (
                 <View key={i} style={styles.featureRow}>
-                  <Ionicons name="checkmark-circle" size={16} color="#10b981" />
+                  <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
                   <Text style={styles.featureText}>{f}</Text>
                 </View>
               ))}
@@ -142,10 +143,10 @@ export default function SubscriptionScreen() {
                 disabled={loading}
               >
                 {loading && selectedPlan === plan.id ? (
-                  <ActivityIndicator color="#fff" size="small" />
+                  <ActivityIndicator color={theme.colors.white} size="small" />
                 ) : (
                   <>
-                    <Ionicons name="card" size={18} color="#fff" />
+                    <Ionicons name="card" size={18} color={theme.colors.white} />
                     <Text style={styles.subscribeText}>Subscribe with Razorpay</Text>
                   </>
                 )}
@@ -156,7 +157,7 @@ export default function SubscriptionScreen() {
       })}
 
       <View style={styles.infoCard}>
-        <Ionicons name="information-circle" size={20} color="#6366f1" />
+        <Ionicons name="information-circle" size={20} color={theme.colors.brandPrimary} />
         <Text style={styles.infoText}>
           All plans include a 7-day free trial. Payments are processed securely via Razorpay. Cancel anytime from your dashboard.
         </Text>
@@ -168,30 +169,30 @@ export default function SubscriptionScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f172a' },
+  container: { flex: 1, backgroundColor: theme.colors.surfaceInverse },
   activeBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,185,129,0.15)', margin: 16, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' },
-  activeText: { color: '#10b981', fontSize: 16, fontWeight: '700' },
-  activeSubtext: { color: '#94a3b8', fontSize: 12, marginTop: 2 },
-  sectionTitle: { color: '#fff', fontSize: 22, fontWeight: '700', textAlign: 'center', marginTop: 20, paddingHorizontal: 16 },
-  sectionSub: { color: '#94a3b8', fontSize: 13, textAlign: 'center', marginTop: 4, paddingHorizontal: 16, marginBottom: 20 },
-  planCard: { backgroundColor: '#1e293b', marginHorizontal: 16, marginBottom: 16, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' },
-  planCardSelected: { borderColor: '#6366f1', backgroundColor: '#1e1b4b' },
-  planCardCurrent: { borderColor: '#10b981' },
-  popularBadge: { backgroundColor: '#6366f1', paddingVertical: 4, alignItems: 'center' },
-  popularText: { color: '#fff', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  activeText: { color: theme.colors.success, fontSize: 16, fontWeight: '700' },
+  activeSubtext: { color: theme.colors.slate400, fontSize: 12, marginTop: 2 },
+  sectionTitle: { color: theme.colors.white, fontSize: 22, fontWeight: '700', textAlign: 'center', marginTop: 20, paddingHorizontal: 16 },
+  sectionSub: { color: theme.colors.slate400, fontSize: 13, textAlign: 'center', marginTop: 4, paddingHorizontal: 16, marginBottom: 20 },
+  planCard: { backgroundColor: theme.colors.slate800, marginHorizontal: 16, marginBottom: 16, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' },
+  planCardSelected: { borderColor: theme.colors.brandPrimary, backgroundColor: theme.colors.indigo950 },
+  planCardCurrent: { borderColor: theme.colors.success },
+  popularBadge: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 4, alignItems: 'center' },
+  popularText: { color: theme.colors.white, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   planHeader: { padding: 20 },
-  planName: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  planName: { color: theme.colors.white, fontSize: 20, fontWeight: '700' },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', marginTop: 8 },
-  priceCurrency: { color: '#94a3b8', fontSize: 18, fontWeight: '600' },
-  priceAmount: { color: '#fff', fontSize: 32, fontWeight: '800', marginHorizontal: 2 },
-  priceDuration: { color: '#94a3b8', fontSize: 14 },
+  priceCurrency: { color: theme.colors.slate400, fontSize: 18, fontWeight: '600' },
+  priceAmount: { color: theme.colors.white, fontSize: 32, fontWeight: '800', marginHorizontal: 2 },
+  priceDuration: { color: theme.colors.slate400, fontSize: 14 },
   planFeatures: { paddingHorizontal: 20, paddingBottom: 16 },
   featureRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
-  featureText: { color: '#cbd5e1', fontSize: 13, marginLeft: 8 },
-  subscribeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6366f1', marginHorizontal: 20, marginBottom: 20, paddingVertical: 14, borderRadius: 12, gap: 8 },
-  subscribeText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  featureText: { color: theme.colors.slate300, fontSize: 13, marginLeft: 8 },
+  subscribeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.brandPrimary, marginHorizontal: 20, marginBottom: 20, paddingVertical: 14, borderRadius: 12, gap: 8 },
+  subscribeText: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
   currentBadge: { backgroundColor: 'rgba(16,185,129,0.2)', marginHorizontal: 20, marginBottom: 20, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
-  currentBadgeText: { color: '#10b981', fontSize: 14, fontWeight: '700' },
+  currentBadgeText: { color: theme.colors.success, fontSize: 14, fontWeight: '700' },
   infoCard: { flexDirection: 'row', backgroundColor: 'rgba(99,102,241,0.1)', margin: 16, padding: 16, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(99,102,241,0.2)' },
-  infoText: { color: '#94a3b8', fontSize: 12, marginLeft: 10, flex: 1, lineHeight: 18 },
+  infoText: { color: theme.colors.slate400, fontSize: 12, marginLeft: 10, flex: 1, lineHeight: 18 },
 });

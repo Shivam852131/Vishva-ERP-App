@@ -165,7 +165,7 @@ export default function PaymentsScreen() {
 
         {/* Gateway Banner */}
         <View style={styles.gatewayBanner}>
-          <CheckCircle size={14} color="#10B981" />
+          <CheckCircle size={14} color={theme.colors.success} />
           <Text style={styles.gatewayText} numberOfLines={1}>Payments via Razorpay (College Account)</Text>
           <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)}>
             <Text style={styles.gatewayLink}>Settings</Text>
@@ -182,7 +182,7 @@ export default function PaymentsScreen() {
                 style={[styles.tabBtn, active && styles.tabBtnActive]}
                 onPress={() => setTab(key as any)}
               >
-                <Icon size={14} color={active ? '#fff' : theme.colors.muted} />
+                <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                 <Text style={[styles.tabText, active && styles.tabTextActive]}>{label}</Text>
               </TouchableOpacity>
             );
@@ -199,12 +199,12 @@ export default function PaymentsScreen() {
         {tab === 'overview' && (
           <View style={{ padding: theme.spacing.lg }}>
             <View style={styles.statsRow}>
-              <StatCard label="Total Collected" value={`₹${(stats.totalPaid / 100).toLocaleString()}`} color="#10B981" icon={<ArrowUpRight size={18} color="#10B981" />} />
-              <StatCard label="Pending" value={`₹${(stats.totalPending / 100).toLocaleString()}`} color="#F59E0B" icon={<Clock size={18} color="#F59E0B" />} />
+              <StatCard label="Total Collected" value={`₹${(stats.totalPaid / 100).toLocaleString()}`} color={theme.colors.success} icon={<ArrowUpRight size={18} color={theme.colors.success} />} />
+              <StatCard label="Pending" value={`₹${(stats.totalPending / 100).toLocaleString()}`} color={theme.colors.warning} icon={<Clock size={18} color={theme.colors.warning} />} />
             </View>
             <View style={styles.statsRow}>
-              <StatCard label="Collection Rate" value={`${stats.collectionRate}%`} color="#3B82F6" icon={<TrendingUp size={18} color="#3B82F6" />} />
-              <StatCard label="Overdue" value={stats.overdueCount} color="#EF4444" icon={<AlertTriangle size={18} color="#EF4444" />} />
+              <StatCard label="Collection Rate" value={`${stats.collectionRate}%`} color={theme.colors.info} icon={<TrendingUp size={18} color={theme.colors.info} />} />
+              <StatCard label="Overdue" value={stats.overdueCount} color={theme.colors.error} icon={<AlertTriangle size={18} color={theme.colors.error} />} />
             </View>
 
             <SectionTitle title="Collection Progress" />
@@ -212,12 +212,12 @@ export default function PaymentsScreen() {
               <ProgressBar value={stats.collectionRate} max={100} label="Overall Collection" showPct height={10} />
               <View style={styles.breakdown}>
                 <View style={styles.breakItem}>
-                  <View style={[styles.breakDot, { backgroundColor: '#10B981' }]} />
+                  <View style={[styles.breakDot, { backgroundColor: theme.colors.success }]} />
                   <Text style={styles.breakLabel}>Collected</Text>
                   <Text style={styles.breakVal}>₹{(stats.totalPaid / 100).toLocaleString()}</Text>
                 </View>
                 <View style={styles.breakItem}>
-                  <View style={[styles.breakDot, { backgroundColor: '#F59E0B' }]} />
+                  <View style={[styles.breakDot, { backgroundColor: theme.colors.warning }]} />
                   <Text style={styles.breakLabel}>Pending</Text>
                   <Text style={styles.breakVal}>₹{(stats.totalPending / 100).toLocaleString()}</Text>
                 </View>
@@ -227,22 +227,22 @@ export default function PaymentsScreen() {
             <SectionTitle title="Quick Actions" />
             <View style={styles.actionsRow}>
               <TouchableOpacity style={styles.actionCard} onPress={() => setShowCreateFee(true)}>
-                <View style={[styles.actionIcon, { backgroundColor: '#10B98115' }]}>
-                  <Plus size={20} color="#10B981" />
+                <View style={[styles.actionIcon, { backgroundColor: theme.colors.successA15 }]}>
+                  <Plus size={20} color={theme.colors.success} />
                 </View>
                 <Text style={styles.actionTitle}>Create Fee</Text>
                 <Text style={styles.actionSub}>Add new record</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.actionCard} onPress={handleBulkRemind}>
-                <View style={[styles.actionIcon, { backgroundColor: '#F59E0B15' }]}>
-                  <Bell size={20} color="#F59E0B" />
+                <View style={[styles.actionIcon, { backgroundColor: theme.colors.warningA15 }]}>
+                  <Bell size={20} color={theme.colors.warning} />
                 </View>
                 <Text style={styles.actionTitle}>Bulk Remind</Text>
                 <Text style={styles.actionSub}>{stats.pendingCount} pending</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.actionCard} onPress={exportFees}>
-                <View style={[styles.actionIcon, { backgroundColor: '#3B82F615' }]}>
-                  <Download size={20} color="#3B82F6" />
+                <View style={[styles.actionIcon, { backgroundColor: theme.colors.infoA15 }]}>
+                  <Download size={20} color={theme.colors.info} />
                 </View>
                 <Text style={styles.actionTitle}>Export</Text>
                 <Text style={styles.actionSub}>CSV report</Text>
@@ -258,7 +258,7 @@ export default function PaymentsScreen() {
             {(receipts || []).slice(0, 5).map((r) => (
               <Card key={r.id} style={{ marginBottom: 8 }}>
                 <View style={styles.receiptRow}>
-                  <View style={[styles.statusDot, { backgroundColor: r.status === 'paid' ? '#10B981' : '#F59E0B' }]} />
+                  <View style={[styles.statusDot, { backgroundColor: r.status === 'paid' ? theme.colors.success : theme.colors.warning }]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.receiptType} numberOfLines={1}>{r.type === 'subscription' ? 'Subscription' : 'Fee Payment'}</Text>
                     <Text style={styles.receiptDate}>{new Date(r.created_at).toLocaleDateString()}</Text>
@@ -315,11 +315,11 @@ export default function PaymentsScreen() {
           <View style={{ padding: theme.spacing.lg }}>
             <View style={styles.feeActionBar}>
               <TouchableOpacity style={styles.createBtn} onPress={() => setShowCreateFee(true)}>
-                <Plus size={16} color="#fff" />
+                <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.createBtnText}>Create Fee</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.bulkRemindBtn} onPress={handleBulkRemind}>
-                <Send size={14} color="#F59E0B" />
+                <Send size={14} color={theme.colors.warning} />
                 <Text style={styles.bulkRemindTxt}>Remind All ({stats.pendingCount})</Text>
               </TouchableOpacity>
             </View>
@@ -381,8 +381,8 @@ export default function PaymentsScreen() {
                         disabled={sendingReminders.has(f.id)}
                       >
                         {sendingReminders.has(f.id)
-                          ? <ActivityIndicator size={12} color="#F59E0B" />
-                          : <Send size={12} color="#F59E0B" />}
+                          ? <ActivityIndicator size={12} color={theme.colors.warning} />
+                          : <Send size={12} color={theme.colors.warning} />}
                         <Text style={styles.remindBtnText}>Remind</Text>
                       </TouchableOpacity>
                     )}
@@ -437,9 +437,9 @@ export default function PaymentsScreen() {
 
 const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  gatewayBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#DCFCE7', marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#A7F3D0' },
-  gatewayText: { color: '#065F46', fontSize: 11, fontWeight: '700', flex: 1 },
-  gatewayLink: { color: '#3B82F6', fontSize: 11, fontWeight: '700' },
+  gatewayBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.green100, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.emerald200 },
+  gatewayText: { color: theme.colors.emerald800, fontSize: 11, fontWeight: '700', flex: 1 },
+  gatewayLink: { color: theme.colors.info, fontSize: 11, fontWeight: '700' },
   tabBar: { flexDirection: 'row', paddingHorizontal: theme.spacing.lg, gap: 6, marginTop: theme.spacing.md },
   tabBtn: {
     flex: 1,
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabText: { color: theme.colors.muted, fontSize: 10, fontWeight: '700', textAlign: 'center' },
-  tabTextActive: { color: '#fff' },
+  tabTextActive: { color: theme.colors.white },
   statsRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   breakdown: { flexDirection: 'row', justifyContent: 'space-around', marginTop: theme.spacing.md },
   breakItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -477,17 +477,17 @@ const styles = StyleSheet.create({
   receiptId: { color: theme.colors.muted, fontSize: 10 },
   receiptStatus: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   feeActionBar: { flexDirection: 'row', gap: 10, marginBottom: 12 },
-  createBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#10B981', paddingVertical: 12, borderRadius: 10 },
-  createBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  bulkRemindBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FEF3C7', paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: '#FDE68A' },
-  bulkRemindTxt: { color: '#92400E', fontSize: 12, fontWeight: '700' },
+  createBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.success, paddingVertical: 12, borderRadius: 10 },
+  createBtnText: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
+  bulkRemindBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.amber100, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.amber200 },
+  bulkRemindTxt: { color: theme.colors.amber800, fontSize: 12, fontWeight: '700' },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, height: 44, marginBottom: 12 },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.onSurface },
   filterRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   filterBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   filterBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   filterBtnTxt: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
-  filterBtnTxtActive: { color: '#fff' },
+  filterBtnTxtActive: { color: theme.colors.white },
   feeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   feeTypeBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   feeTypeText: { fontSize: 11, fontWeight: '700' },
@@ -496,8 +496,8 @@ const styles = StyleSheet.create({
   feeMetaText: { color: theme.colors.muted, fontSize: 11 },
   feeFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   feeStatus: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
-  remindBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FEF3C7', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
-  remindBtnText: { color: '#92400E', fontSize: 11, fontWeight: '600' },
+  remindBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.amber100, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  remindBtnText: { color: theme.colors.amber800, fontSize: 11, fontWeight: '600' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', padding: theme.spacing.xl },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
   typeBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
   typeBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   typeBtnText: { color: theme.colors.muted, fontSize: 11, fontWeight: '600' },
-  typeBtnTextActive: { color: '#fff' },
+  typeBtnTextActive: { color: theme.colors.white },
   saveBtn: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 14, borderRadius: 12, alignItems: 'center', marginTop: 20, marginBottom: 30 },
-  saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  saveBtnText: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
 });

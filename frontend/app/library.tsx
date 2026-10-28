@@ -353,7 +353,7 @@ export default function LibraryScreen() {
                 onPress={handleOpenAddBook}
                 style={styles.headerActionBtn}
               >
-                <Plus size={18} color="#FFFFFF" />
+                <Plus size={18} color={theme.colors.white} />
                 <Text style={styles.headerActionText}>Add Book</Text>
               </Pressable>
             ) : null
@@ -370,7 +370,7 @@ export default function LibraryScreen() {
               <View style={styles.kpiGrid}>
                 <View style={[styles.kpiCard, { borderColor: 'rgba(99, 102, 241, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(99, 102, 241, 0.1)' }]}>
-                    <BookOpen size={18} color="#6366F1" />
+                    <BookOpen size={18} color={theme.colors.brandPrimary} />
                   </View>
                   <Text style={styles.kpiValue}>{stats?.total_titles ?? booksSafe.length}</Text>
                   <Text style={styles.kpiLabel}>Book Titles</Text>
@@ -378,7 +378,7 @@ export default function LibraryScreen() {
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(16, 185, 129, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(16, 185, 129, 0.1)' }]}>
-                    <Layers size={18} color="#10B981" />
+                    <Layers size={18} color={theme.colors.success} />
                   </View>
                   <Text style={styles.kpiValue}>{stats?.available_copies ?? booksSafe.reduce((s, b) => s + (b.available ?? b.available_copies ?? 0), 0)}</Text>
                   <Text style={styles.kpiLabel}>Available Copies</Text>
@@ -386,7 +386,7 @@ export default function LibraryScreen() {
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(59, 130, 246, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(59, 130, 246, 0.1)' }]}>
-                    <UserCheck size={18} color="#3B82F6" />
+                    <UserCheck size={18} color={theme.colors.info} />
                   </View>
                   <Text style={styles.kpiValue}>{stats?.issued_count ?? activeAllIssues.length}</Text>
                   <Text style={styles.kpiLabel}>Active Loans</Text>
@@ -394,9 +394,9 @@ export default function LibraryScreen() {
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(239, 68, 68, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(239, 68, 68, 0.1)' }]}>
-                    <AlertTriangle size={18} color="#EF4444" />
+                    <AlertTriangle size={18} color={theme.colors.error} />
                   </View>
-                  <Text style={[styles.kpiValue, { color: '#EF4444' }]}>{stats?.overdue_count ?? overdueAllIssues.length}</Text>
+                  <Text style={[styles.kpiValue, { color: theme.colors.error }]}>{stats?.overdue_count ?? overdueAllIssues.length}</Text>
                   <Text style={styles.kpiLabel}>Overdue Defaulters</Text>
                 </View>
               </View>
@@ -407,14 +407,14 @@ export default function LibraryScreen() {
           {!isAdmin && !isParent && (
             <Animated.View entering={FadeInUp.duration(350)}>
               <LinearGradient
-                colors={['#1E1B4B', '#312E81', '#4338CA']}
+                colors={[theme.colors.onBrandSecondary, theme.colors.indigo900, theme.colors.indigo700]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.heroDigitalCard}
               >
                 <View style={styles.heroCardHeader}>
                   <View style={styles.libraryBadgePill}>
-                    <ShieldCheck size={14} color="#A5B4FC" />
+                    <ShieldCheck size={14} color={theme.colors.indigo300} />
                     <Text style={styles.libraryBadgeText}>{isFaculty ? 'FACULTY PRIVILEGE' : 'STUDENT CARD'}</Text>
                   </View>
                   <Text style={styles.libraryCardId}>ID: {user?.student_id || user?.id?.slice(-6).toUpperCase() || 'LIB-2026'}</Text>
@@ -435,7 +435,7 @@ export default function LibraryScreen() {
                   </View>
                   <View style={styles.heroCardMetricDivider} />
                   <View style={styles.heroCardMetricItem}>
-                    <Text style={[styles.heroMetricVal, { color: overdueMyIssues.length > 0 ? '#FCA5A5' : '#86EFAC' }]}>
+                    <Text style={[styles.heroMetricVal, { color: overdueMyIssues.length > 0 ? theme.colors.red300 : theme.colors.green300 }]}>
                       {overdueMyIssues.length > 0 ? `${overdueMyIssues.length} Overdue` : 'Clear Standing'}
                     </Text>
                     <Text style={styles.heroMetricLbl}>Account Status</Text>
@@ -450,7 +450,7 @@ export default function LibraryScreen() {
             <Animated.View entering={FadeInUp.duration(350)}>
               <View style={styles.parentWardCard}>
                 <View style={styles.parentWardAvatar}>
-                  <GraduationCap size={24} color="#6366F1" />
+                  <GraduationCap size={24} color={theme.colors.brandPrimary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.parentWardLabel}>Ward Library Profile</Text>
@@ -470,7 +470,7 @@ export default function LibraryScreen() {
           {/* 4. OVERDUE FINE BANNER (IF ANY) */}
           {(overdueMyIssues.length > 0 || totalMyFines > 0) && (
             <View style={styles.overdueBanner}>
-              <AlertTriangle size={18} color="#DC2626" />
+              <AlertTriangle size={18} color={theme.colors.red600} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.overdueBannerTitle}>
                   {overdueMyIssues.length} Overdue Book(s) • Fine Due: ₹{totalMyFines}
@@ -611,7 +611,7 @@ export default function LibraryScreen() {
                     }}
                     style={styles.adminIssueBtn}
                   >
-                    <Bookmark size={16} color="#FFFFFF" />
+                    <Bookmark size={16} color={theme.colors.white} />
                     <Text style={styles.adminIssueBtnText}>Issue Book to Student</Text>
                   </Pressable>
                 </View>
@@ -635,7 +635,7 @@ export default function LibraryScreen() {
                         <View style={styles.bookCard}>
                           <View style={styles.bookCardContent}>
                             <View style={styles.bookIconWrap}>
-                              <BookOpen size={22} color="#4F46E5" />
+                              <BookOpen size={22} color={theme.colors.brand} />
                             </View>
 
                             <View style={{ flex: 1, marginRight: 8 }}>
@@ -666,7 +666,7 @@ export default function LibraryScreen() {
                                 <Text
                                   style={[
                                     styles.stockBadgeText,
-                                    { color: isAvailable ? '#059669' : '#DC2626' },
+                                    { color: isAvailable ? theme.colors.emerald600 : theme.colors.red600 },
                                   ]}
                                 >
                                   {isAvailable ? `${book.available} in stock` : 'Checked Out'}
@@ -689,7 +689,7 @@ export default function LibraryScreen() {
                                   }}
                                   style={[styles.actionBtnOutline, !isAvailable && { opacity: 0.5 }]}
                                 >
-                                  <Bookmark size={14} color="#6366F1" />
+                                  <Bookmark size={14} color={theme.colors.brandPrimary} />
                                   <Text style={styles.actionBtnOutlineText}>Issue</Text>
                                 </Pressable>
 
@@ -704,7 +704,7 @@ export default function LibraryScreen() {
                                   onPress={() => handleDeleteBook(book)}
                                   style={styles.actionBtnIcon}
                                 >
-                                  <Trash2 size={15} color="#EF4444" />
+                                  <Trash2 size={15} color={theme.colors.error} />
                                 </Pressable>
                               </View>
                             ) : (
@@ -718,7 +718,7 @@ export default function LibraryScreen() {
                                     !isAvailable && { backgroundColor: theme.colors.surfaceTertiary },
                                   ]}
                                 >
-                                  <Sparkles size={14} color={isAvailable ? '#FFFFFF' : theme.colors.muted} />
+                                  <Sparkles size={14} color={isAvailable ? theme.colors.white : theme.colors.muted} />
                                   <Text style={[styles.reserveBtnText, !isAvailable && { color: theme.colors.muted }]}>
                                     {isAvailable ? 'Reserve Book' : 'Out of Stock'}
                                   </Text>
@@ -755,7 +755,7 @@ export default function LibraryScreen() {
                   }}
                   style={styles.adminIssueBtnSmall}
                 >
-                  <Plus size={14} color="#FFFFFF" />
+                  <Plus size={14} color={theme.colors.white} />
                   <Text style={styles.adminIssueBtnTextSmall}>New Issue</Text>
                 </Pressable>
               </View>
@@ -786,9 +786,9 @@ export default function LibraryScreen() {
                             </Text>
                           </View>
 
-                          <View style={[styles.dueBadge, { backgroundColor: isLate ? '#FEF2F2' : '#F0FDF4' }]}>
-                            <Clock size={12} color={isLate ? '#DC2626' : '#16A34A'} />
-                            <Text style={[styles.dueBadgeText, { color: isLate ? '#DC2626' : '#16A34A' }]}>
+                          <View style={[styles.dueBadge, { backgroundColor: isLate ? theme.colors.red50 : theme.colors.green50 }]}>
+                            <Clock size={12} color={isLate ? theme.colors.red600 : theme.colors.green600} />
+                            <Text style={[styles.dueBadgeText, { color: isLate ? theme.colors.red600 : theme.colors.green600 }]}>
                               {isLate ? `${Math.abs(days)}d Overdue` : `${days}d left`}
                             </Text>
                           </View>
@@ -799,7 +799,7 @@ export default function LibraryScreen() {
                             onPress={() => handleProcessReturn(issue, false)}
                             style={styles.returnBtn}
                           >
-                            <RotateCcw size={14} color="#047857" />
+                            <RotateCcw size={14} color={theme.colors.emerald700} />
                             <Text style={styles.returnBtnText}>Process Return</Text>
                           </Pressable>
 
@@ -870,7 +870,7 @@ export default function LibraryScreen() {
                             onPress={() => handleSendReminder(issue)}
                             style={styles.remindBtn}
                           >
-                            <Send size={13} color="#FFFFFF" />
+                            <Send size={13} color={theme.colors.white} />
                             <Text style={styles.remindBtnText}>Send Due Alert</Text>
                           </Pressable>
 
@@ -878,7 +878,7 @@ export default function LibraryScreen() {
                             onPress={() => handleProcessReturn(issue, false)}
                             style={styles.quickReturnBtn}
                           >
-                            <RotateCcw size={13} color="#047857" />
+                            <RotateCcw size={13} color={theme.colors.emerald700} />
                             <Text style={styles.quickReturnBtnText}>Return Now</Text>
                           </Pressable>
                         </View>
@@ -928,7 +928,7 @@ export default function LibraryScreen() {
                       <View key={issue._id} style={styles.myBookCard}>
                         <View style={styles.myBookTop}>
                           <View style={styles.myBookIconWrap}>
-                            <BookOpen size={20} color="#4F46E5" />
+                            <BookOpen size={20} color={theme.colors.brand} />
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={styles.myBookTitle}>{bTitle}</Text>
@@ -936,9 +936,9 @@ export default function LibraryScreen() {
                             <Text style={styles.myBookShelf}>Shelf: {bShelf}</Text>
                           </View>
 
-                          <View style={[styles.dueCountdownBadge, { backgroundColor: isLate ? '#FEF2F2' : '#EFF6FF' }]}>
-                            <Clock size={12} color={isLate ? '#DC2626' : '#2563EB'} />
-                            <Text style={[styles.dueCountdownText, { color: isLate ? '#DC2626' : '#2563EB' }]}>
+                          <View style={[styles.dueCountdownBadge, { backgroundColor: isLate ? theme.colors.red50 : theme.colors.blue50 }]}>
+                            <Clock size={12} color={isLate ? theme.colors.red600 : theme.colors.blue600} />
+                            <Text style={[styles.dueCountdownText, { color: isLate ? theme.colors.red600 : theme.colors.blue600 }]}>
                               {isLate ? `${Math.abs(days)}d OVERDUE` : `${days} days left`}
                             </Text>
                           </View>
@@ -952,7 +952,7 @@ export default function LibraryScreen() {
                         {/* Fine accrued pill */}
                         {isLate && (
                           <View style={styles.fineWarningPill}>
-                            <AlertTriangle size={13} color="#DC2626" />
+                            <AlertTriangle size={13} color={theme.colors.red600} />
                             <Text style={styles.fineWarningText}>
                               Late Penalty: ₹{Math.abs(days) * 10} accrued (₹10/day)
                             </Text>
@@ -993,7 +993,7 @@ export default function LibraryScreen() {
                             </Text>
                           </View>
                           <View style={styles.historyStatusPill}>
-                            <CheckCircle2 size={13} color="#059669" />
+                            <CheckCircle2 size={13} color={theme.colors.emerald600} />
                             <Text style={styles.historyStatusText}>Returned</Text>
                           </View>
                         </View>
@@ -1015,7 +1015,7 @@ export default function LibraryScreen() {
                           </Text>
                         </View>
                         <View style={styles.historyStatusPill}>
-                          <CheckCircle2 size={13} color="#059669" />
+                          <CheckCircle2 size={13} color={theme.colors.emerald600} />
                           <Text style={styles.historyStatusText}>Completed</Text>
                         </View>
                       </View>
@@ -1115,7 +1115,7 @@ export default function LibraryScreen() {
                 style={styles.submitBtn}
               >
                 {savingBook ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={theme.colors.white} />
                 ) : (
                   <Text style={styles.submitBtnText}>{editingBookId ? 'Save Changes' : 'Publish Book'}</Text>
                 )}
@@ -1182,7 +1182,7 @@ export default function LibraryScreen() {
                 style={styles.submitBtn}
               >
                 {issuingBook ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={theme.colors.white} />
                 ) : (
                   <Text style={styles.submitBtnText}>Confirm Loan & Handover</Text>
                 )}
@@ -1206,7 +1206,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: theme.radius.pill,
   },
-  headerActionText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  headerActionText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
   scrollContent: { padding: theme.spacing.lg, paddingBottom: 48 },
 
   // KPI Grid (Admin)
@@ -1232,14 +1232,14 @@ const styles = StyleSheet.create({
   },
   heroCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   libraryBadgePill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill },
-  libraryBadgeText: { color: '#C7D2FE', fontSize: 10, fontWeight: '800' },
-  libraryCardId: { color: '#A5B4FC', fontSize: 12, fontWeight: '700' },
-  heroCardName: { fontSize: 20, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.2 },
-  heroCardDept: { fontSize: 12, color: '#C7D2FE', marginTop: 2 },
+  libraryBadgeText: { color: theme.colors.indigo200, fontSize: 10, fontWeight: '800' },
+  libraryCardId: { color: theme.colors.indigo300, fontSize: 12, fontWeight: '700' },
+  heroCardName: { fontSize: 20, fontWeight: '900', color: theme.colors.white, letterSpacing: 0.2 },
+  heroCardDept: { fontSize: 12, color: theme.colors.indigo200, marginTop: 2 },
   heroCardMetricsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)' },
   heroCardMetricItem: { alignItems: 'center', flex: 1 },
-  heroMetricVal: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
-  heroMetricLbl: { fontSize: 10, color: '#C7D2FE', marginTop: 2 },
+  heroMetricVal: { fontSize: 15, fontWeight: '800', color: theme.colors.white },
+  heroMetricLbl: { fontSize: 10, color: theme.colors.indigo200, marginTop: 2 },
   heroCardMetricDivider: { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.15)' },
 
   // Parent Ward Card
@@ -1259,24 +1259,24 @@ const styles = StyleSheet.create({
   parentWardLabel: { fontSize: 10, color: theme.colors.muted, textTransform: 'uppercase', fontWeight: '700' },
   parentWardName: { fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
   parentWardMeta: { fontSize: 12, color: theme.colors.muted, marginTop: 1 },
-  parentActiveLoansPill: { alignItems: 'center', backgroundColor: '#EEF2FF', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.md },
-  parentActiveLoansVal: { fontSize: 16, fontWeight: '900', color: '#4F46E5' },
-  parentActiveLoansTxt: { fontSize: 9, color: '#4F46E5', fontWeight: '700' },
+  parentActiveLoansPill: { alignItems: 'center', backgroundColor: theme.colors.brandTertiary, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.md },
+  parentActiveLoansVal: { fontSize: 16, fontWeight: '900', color: theme.colors.brand },
+  parentActiveLoansTxt: { fontSize: 9, color: theme.colors.brand, fontWeight: '700' },
 
   // Overdue Banner
   overdueBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: theme.colors.red50,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: theme.colors.red300,
     borderRadius: theme.radius.md,
     padding: theme.spacing.md,
     marginBottom: 16,
   },
-  overdueBannerTitle: { fontSize: 13, fontWeight: '800', color: '#991B1B' },
-  overdueBannerSub: { fontSize: 11, color: '#B91C1C', marginTop: 1 },
+  overdueBannerTitle: { fontSize: 13, fontWeight: '800', color: theme.colors.red800 },
+  overdueBannerSub: { fontSize: 11, color: theme.colors.red700, marginTop: 1 },
 
   // Segmented Tabs
   tabBar: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 4, marginBottom: 16 },
@@ -1303,11 +1303,11 @@ const styles = StyleSheet.create({
   deptChip: { paddingHorizontal: 14, height: 32, maxHeight: 32, justifyContent: 'center', alignItems: 'center', borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, marginRight: 8 },
   deptChipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   deptChipText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
-  deptChipTextActive: { color: '#FFFFFF', fontWeight: '800' },
+  deptChipTextActive: { color: theme.colors.white, fontWeight: '800' },
 
   adminQuickBar: { marginBottom: 14 },
   adminIssueBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.brandPrimary, paddingVertical: 10, borderRadius: theme.radius.md },
-  adminIssueBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  adminIssueBtnText: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
 
   bookList: { gap: 12 },
   bookCard: {
@@ -1332,12 +1332,12 @@ const styles = StyleSheet.create({
 
   bookCardFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   adminActionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
-  actionBtnOutline: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#6366F1', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
-  actionBtnOutlineText: { color: '#6366F1', fontSize: 12, fontWeight: '700' },
+  actionBtnOutline: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: theme.colors.brandPrimary, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  actionBtnOutlineText: { color: theme.colors.brandPrimary, fontSize: 12, fontWeight: '700' },
   actionBtnIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
   studentActionRow: { alignItems: 'flex-end' },
   reserveBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.brandPrimary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: theme.radius.pill },
-  reserveBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  reserveBtnText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
 
   // Circulation Desk (Admin)
   circulationHeaderBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
@@ -1345,7 +1345,7 @@ const styles = StyleSheet.create({
   sectionHeaderTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
   sectionHeaderSub: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   adminIssueBtnSmall: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.brandPrimary, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.pill },
-  adminIssueBtnTextSmall: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  adminIssueBtnTextSmall: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
 
   issueList: { gap: 12 },
   issueCard: {
@@ -1363,9 +1363,9 @@ const styles = StyleSheet.create({
   dueBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
   dueBadgeText: { fontSize: 11, fontWeight: '700' },
   issueCardFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
-  returnBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ECFDF5', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
-  returnBtnText: { color: '#047857', fontSize: 12, fontWeight: '700' },
-  waiveBtn: { backgroundColor: '#F3F4F6', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  returnBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.emerald50, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  returnBtnText: { color: theme.colors.emerald700, fontSize: 12, fontWeight: '700' },
+  waiveBtn: { backgroundColor: theme.colors.gray100, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
   waiveBtnText: { color: theme.colors.muted, fontSize: 12, fontWeight: '600' },
 
   // Overdue Defaulter Card (Admin)
@@ -1374,21 +1374,21 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
     padding: theme.spacing.lg,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: theme.colors.red300,
     ...theme.shadow.xs,
   },
   overdueCardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   overdueBookTitle: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
-  overdueStudentName: { fontSize: 12, fontWeight: '600', color: '#B91C1C', marginTop: 3 },
+  overdueStudentName: { fontSize: 12, fontWeight: '600', color: theme.colors.red700, marginTop: 3 },
   overdueContactText: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
-  fineBox: { alignItems: 'center', backgroundColor: '#FEF2F2', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.md },
-  fineBoxAmt: { fontSize: 16, fontWeight: '900', color: '#DC2626' },
-  fineBoxLbl: { fontSize: 9, color: '#DC2626', fontWeight: '700' },
+  fineBox: { alignItems: 'center', backgroundColor: theme.colors.red50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.md },
+  fineBoxAmt: { fontSize: 16, fontWeight: '900', color: theme.colors.red600 },
+  fineBoxLbl: { fontSize: 9, color: theme.colors.red600, fontWeight: '700' },
   overdueCardActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
-  remindBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#DC2626', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
-  remindBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  quickReturnBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#ECFDF5', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
-  quickReturnBtnText: { color: '#047857', fontSize: 11, fontWeight: '700' },
+  remindBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.red600, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  remindBtnText: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
+  quickReturnBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald50, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  quickReturnBtnText: { color: theme.colors.emerald700, fontSize: 11, fontWeight: '700' },
 
   // My Books (Student / Parent)
   myBookCard: {
@@ -1408,8 +1408,8 @@ const styles = StyleSheet.create({
   dueCountdownText: { fontSize: 10, fontWeight: '800' },
   myBookDatesBar: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: theme.colors.border },
   dateLabel: { fontSize: 11, color: theme.colors.muted },
-  fineWarningPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FEF2F2', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm, marginTop: 8 },
-  fineWarningText: { fontSize: 11, color: '#DC2626', fontWeight: '700' },
+  fineWarningPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.red50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm, marginTop: 8 },
+  fineWarningText: { fontSize: 11, color: theme.colors.red600, fontWeight: '700' },
 
   // History Card
   historyCard: {
@@ -1424,8 +1424,8 @@ const styles = StyleSheet.create({
   historyBookTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   historyBorrower: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   historyDateText: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
-  historyStatusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.pill },
-  historyStatusText: { fontSize: 10, color: '#059669', fontWeight: '700' },
+  historyStatusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald50, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.pill },
+  historyStatusText: { fontSize: 10, color: theme.colors.emerald600, fontWeight: '700' },
 
   // Modals
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
@@ -1453,11 +1453,11 @@ const styles = StyleSheet.create({
   modalDeptChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceTertiary, marginRight: 6 },
   modalDeptChipActive: { backgroundColor: theme.colors.brandPrimary },
   modalDeptChipText: { fontSize: 11, color: theme.colors.muted },
-  modalDeptChipTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  modalDeptChipTextActive: { color: theme.colors.white, fontWeight: '700' },
   modalBookChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm, backgroundColor: theme.colors.surfaceTertiary, marginRight: 8, borderWidth: 1, borderColor: theme.colors.border },
-  modalBookChipActive: { backgroundColor: '#EEF2FF', borderColor: theme.colors.brandPrimary },
+  modalBookChipActive: { backgroundColor: theme.colors.brandTertiary, borderColor: theme.colors.brandPrimary },
   modalBookChipText: { fontSize: 11, color: theme.colors.onSurface },
   modalBookChipTextActive: { color: theme.colors.brandPrimary, fontWeight: '700' },
   submitBtn: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 12, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: 8 },
-  submitBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  submitBtnText: { color: theme.colors.white, fontSize: 14, fontWeight: '800' },
 });

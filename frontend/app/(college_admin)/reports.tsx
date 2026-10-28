@@ -164,7 +164,7 @@ export default function Reports() {
                   onPress={() => setActiveTab(key as any)}
                   style={[styles.tabBtn, active && styles.tabBtnActive]}
                 >
-                  <Icon size={14} color={active ? '#fff' : theme.colors.muted} />
+                  <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                 </Pressable>
               );
@@ -180,16 +180,16 @@ export default function Reports() {
                   testID="stat-students"
                   label="Students"
                   value={dash.students || 0}
-                  color="#3B82F6"
-                  icon={<GraduationCap size={18} color="#3B82F6" />}
+                  color={theme.colors.info}
+                  icon={<GraduationCap size={18} color={theme.colors.info} />}
                   trend={5}
                 />
                 <StatCard
                   testID="stat-faculty"
                   label="Faculty"
                   value={dash.faculty || 0}
-                  color="#8B5CF6"
-                  icon={<UserCheck size={18} color="#8B5CF6" />}
+                  color={theme.colors.violet500}
+                  icon={<UserCheck size={18} color={theme.colors.violet500} />}
                   trend={2}
                 />
               </View>
@@ -198,15 +198,15 @@ export default function Reports() {
                   testID="stat-courses"
                   label="Courses"
                   value={dash.courses || 0}
-                  color="#06B6D4"
-                  icon={<BookOpen size={18} color="#06B6D4" />}
+                  color={theme.colors.cyan500}
+                  icon={<BookOpen size={18} color={theme.colors.cyan500} />}
                 />
                 <StatCard
                   testID="stat-fees"
                   label="Pending Fees"
                   value={`₹${((dash.pending_fees || 0) / 100).toLocaleString()}`}
-                  color="#F59E0B"
-                  icon={<Wallet size={18} color="#F59E0B" />}
+                  color={theme.colors.warning}
+                  icon={<Wallet size={18} color={theme.colors.warning} />}
                   trend={-3}
                 />
               </View>
@@ -216,16 +216,16 @@ export default function Reports() {
                     testID="stat-attendance"
                     label="Attendance"
                     value={`${analytics.attendance_rate || 0}%`}
-                    color="#10B981"
-                    icon={<TrendingUp size={18} color="#10B981" />}
+                    color={theme.colors.success}
+                    icon={<TrendingUp size={18} color={theme.colors.success} />}
                     trend={analytics.attendance_rate >= 75 ? 3 : -5}
                   />
                   <StatCard
                     testID="stat-ratio"
                     label="Student:Faculty"
                     value={`${analytics.student_faculty_ratio || 0}:1`}
-                    color="#EC4899"
-                    icon={<Users size={18} color="#EC4899" />}
+                    color={theme.colors.pink500}
+                    icon={<Users size={18} color={theme.colors.pink500} />}
                   />
                 </View>
               )}
@@ -234,9 +234,9 @@ export default function Reports() {
               <SectionTitle title="User Distribution" />
               <Card style={{ marginBottom: theme.spacing.md }}>
                 {[
-                  { label: 'Students', val: dash.students || 0, pct: studentPct, color: '#3B82F6' },
-                  { label: 'Faculty', val: dash.faculty || 0, pct: facultyPct, color: '#8B5CF6' },
-                  { label: 'Parents', val: dash.parents || 0, pct: parentPct, color: '#F59E0B' },
+                  { label: 'Students', val: dash.students || 0, pct: studentPct, color: theme.colors.info },
+                  { label: 'Faculty', val: dash.faculty || 0, pct: facultyPct, color: theme.colors.violet500 },
+                  { label: 'Parents', val: dash.parents || 0, pct: parentPct, color: theme.colors.warning },
                 ].map(r => (
                   <View key={r.label} style={{ marginTop: 12 }}>
                     <ProgressBar value={r.pct} max={100} label={`${r.label} (${r.val})`} showPct color={r.color} />
@@ -250,12 +250,12 @@ export default function Reports() {
                 <Card style={styles.feeCard}>
                   <Text style={styles.feeBigNum}>₹{(feeStats.paid / 100).toLocaleString()}</Text>
                   <Text style={styles.feeCardSub}>Collected</Text>
-                  <ProgressBar value={feeStats.collectionRate} max={100} color="#10B981" />
+                  <ProgressBar value={feeStats.collectionRate} max={100} color={theme.colors.success} />
                 </Card>
                 <Card style={styles.feeCard}>
-                  <Text style={[styles.feeBigNum, { color: '#F59E0B' }]}>₹{(feeStats.pending / 100).toLocaleString()}</Text>
+                  <Text style={[styles.feeBigNum, { color: theme.colors.warning }]}>₹{(feeStats.pending / 100).toLocaleString()}</Text>
                   <Text style={styles.feeCardSub}>Pending</Text>
-                  <ProgressBar value={100 - feeStats.collectionRate} max={100} color="#F59E0B" />
+                  <ProgressBar value={100 - feeStats.collectionRate} max={100} color={theme.colors.warning} />
                 </Card>
               </View>
 
@@ -282,7 +282,7 @@ export default function Reports() {
               <SectionTitle title="AI Insights" />
               <Card>
                 <View style={styles.insightRow}>
-                  <Zap size={16} color="#F59E0B" />
+                  <Zap size={16} color={theme.colors.warning} />
                   <Text style={styles.insightTitle}>Smart Recommendations</Text>
                 </View>
                 <Text style={styles.insight}>
@@ -311,8 +311,8 @@ export default function Reports() {
             <>
               <SectionTitle title="Attendance Analytics" />
               <View style={styles.statRow}>
-                <StatCard label="Overall Rate" value={`${analytics?.attendance_rate || 0}%`} color="#10B981" icon={<TrendingUp size={18} color="#10B981" />} />
-                <StatCard label="Total Sessions" value={attendanceReport?.total_sessions || 0} color="#3B82F6" icon={<Clock size={18} color="#3B82F6" />} />
+                <StatCard label="Overall Rate" value={`${analytics?.attendance_rate || 0}%`} color={theme.colors.success} icon={<TrendingUp size={18} color={theme.colors.success} />} />
+                <StatCard label="Total Sessions" value={attendanceReport?.total_sessions || 0} color={theme.colors.info} icon={<Clock size={18} color={theme.colors.info} />} />
               </View>
 
               {attendanceReport?.by_course?.length > 0 && (
@@ -325,8 +325,8 @@ export default function Reports() {
                           <Text style={styles.courseName} numberOfLines={1}>{c.course_name}</Text>
                           <Text style={styles.courseCode}>{c.course_code}</Text>
                         </View>
-                        <View style={[styles.attBadge, { backgroundColor: c.percentage >= 75 ? '#DCFCE7' : c.percentage >= 50 ? '#FEF3C7' : '#FEE2E2' }]}>
-                          <Text style={[styles.attBadgeTxt, { color: c.percentage >= 75 ? '#10B981' : c.percentage >= 50 ? '#F59E0B' : '#EF4444' }]}>
+                        <View style={[styles.attBadge, { backgroundColor: c.percentage >= 75 ? theme.colors.green100 : c.percentage >= 50 ? theme.colors.amber100 : theme.colors.red100 }]}>
+                          <Text style={[styles.attBadgeTxt, { color: c.percentage >= 75 ? theme.colors.success : c.percentage >= 50 ? theme.colors.warning : theme.colors.error }]}>
                             {c.percentage}%
                           </Text>
                         </View>
@@ -344,14 +344,14 @@ export default function Reports() {
                   {attendanceReport.low_attendance.slice(0, 5).map((s: any) => (
                     <Card key={s.student_id} style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                        <View style={[styles.alertDot, { backgroundColor: s.percentage < 50 ? '#EF4444' : '#F59E0B' }]}>
-                          <AlertTriangle size={14} color="#fff" />
+                        <View style={[styles.alertDot, { backgroundColor: s.percentage < 50 ? theme.colors.error : theme.colors.warning }]}>
+                          <AlertTriangle size={14} color={theme.colors.white} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <Text style={styles.alertName}>{s.student_name}</Text>
                           <Text style={styles.alertMeta} numberOfLines={1}>{s.student_code} · {s.email}</Text>
                         </View>
-                        <Text style={[styles.alertPct, { color: s.percentage < 50 ? '#EF4444' : '#F59E0B' }]}>{s.percentage}%</Text>
+                        <Text style={[styles.alertPct, { color: s.percentage < 50 ? theme.colors.error : theme.colors.warning }]}>{s.percentage}%</Text>
                       </View>
                     </Card>
                   ))}
@@ -365,10 +365,10 @@ export default function Reports() {
                     <Card key={i} style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <View style={[styles.patternBadge, {
-                          backgroundColor: p.severity === 'high' ? '#FEE2E2' : p.severity === 'medium' ? '#FEF3C7' : '#DCFCE7'
+                          backgroundColor: p.severity === 'high' ? theme.colors.red100 : p.severity === 'medium' ? theme.colors.amber100 : theme.colors.green100
                         }]}>
                           <Text style={[styles.patternTxt, {
-                            color: p.severity === 'high' ? '#EF4444' : p.severity === 'medium' ? '#F59E0B' : '#10B981'
+                            color: p.severity === 'high' ? theme.colors.error : p.severity === 'medium' ? theme.colors.warning : theme.colors.success
                           }]}>{p.severity.toUpperCase()}</Text>
                         </View>
                         <Text style={styles.patternDesc}>{p.description}</Text>
@@ -385,12 +385,12 @@ export default function Reports() {
             <>
               <SectionTitle title="Financial Overview" />
               <View style={styles.statRow}>
-                <StatCard label="Total Revenue" value={`₹${(feeStats.total / 100).toLocaleString()}`} color="#10B981" icon={<Wallet size={18} color="#10B981" />} />
-                <StatCard label="Collection Rate" value={`${feeStats.collectionRate}%`} color="#3B82F6" icon={<Target size={18} color="#3B82F6" />} />
+                <StatCard label="Total Revenue" value={`₹${(feeStats.total / 100).toLocaleString()}`} color={theme.colors.success} icon={<Wallet size={18} color={theme.colors.success} />} />
+                <StatCard label="Collection Rate" value={`${feeStats.collectionRate}%`} color={theme.colors.info} icon={<Target size={18} color={theme.colors.info} />} />
               </View>
               <View style={styles.statRow}>
-                <StatCard label="Collected" value={`₹${(feeStats.paid / 100).toLocaleString()}`} color="#10B981" icon={<CheckCircle size={18} color="#10B981" />} />
-                <StatCard label="Pending" value={`₹${(feeStats.pending / 100).toLocaleString()}`} color="#F59E0B" icon={<Clock size={18} color="#F59E0B" />} />
+                <StatCard label="Collected" value={`₹${(feeStats.paid / 100).toLocaleString()}`} color={theme.colors.success} icon={<CheckCircle size={18} color={theme.colors.success} />} />
+                <StatCard label="Pending" value={`₹${(feeStats.pending / 100).toLocaleString()}`} color={theme.colors.warning} icon={<Clock size={18} color={theme.colors.warning} />} />
               </View>
 
               <SectionTitle title="Collection Progress" />
@@ -398,12 +398,12 @@ export default function Reports() {
                 <ProgressBar value={feeStats.collectionRate} max={100} label="Overall Collection" showPct height={12} />
                 <View style={styles.feeBreakdown}>
                   <View style={styles.feeBreakItem}>
-                    <View style={[styles.feeBreakDot, { backgroundColor: '#10B981' }]} />
+                    <View style={[styles.feeBreakDot, { backgroundColor: theme.colors.success }]} />
                     <Text style={styles.feeBreakLabel}>Collected</Text>
                     <Text style={styles.feeBreakVal}>₹{(feeStats.paid / 100).toLocaleString()}</Text>
                   </View>
                   <View style={styles.feeBreakItem}>
-                    <View style={[styles.feeBreakDot, { backgroundColor: '#F59E0B' }]} />
+                    <View style={[styles.feeBreakDot, { backgroundColor: theme.colors.warning }]} />
                     <Text style={styles.feeBreakLabel}>Pending</Text>
                     <Text style={styles.feeBreakVal}>₹{(feeStats.pending / 100).toLocaleString()}</Text>
                   </View>
@@ -417,17 +417,17 @@ export default function Reports() {
             <>
               <SectionTitle title="User Analytics" />
               <View style={styles.statRow}>
-                <StatCard label="Total Users" value={userStats.total} color="#3B82F6" icon={<Users size={18} color="#3B82F6" />} />
-                <StatCard label="Active Rate" value={`${userStats.activeRate}%`} color="#10B981" icon={<Activity size={18} color="#10B981" />} />
+                <StatCard label="Total Users" value={userStats.total} color={theme.colors.info} icon={<Users size={18} color={theme.colors.info} />} />
+                <StatCard label="Active Rate" value={`${userStats.activeRate}%`} color={theme.colors.success} icon={<Activity size={18} color={theme.colors.success} />} />
               </View>
 
               <SectionTitle title="User Breakdown" />
               <Card>
                 {[
-                  { label: 'Students', val: userStats.byRole.student, color: '#3B82F6', icon: '🎓' },
-                  { label: 'Faculty', val: userStats.byRole.faculty, color: '#8B5CF6', icon: '👨‍🏫' },
-                  { label: 'Parents', val: userStats.byRole.parent, color: '#F59E0B', icon: '👪' },
-                  { label: 'Admins', val: userStats.byRole.admin, color: '#10B981', icon: '🏛️' },
+                  { label: 'Students', val: userStats.byRole.student, color: theme.colors.info, icon: '🎓' },
+                  { label: 'Faculty', val: userStats.byRole.faculty, color: theme.colors.violet500, icon: '👨‍🏫' },
+                  { label: 'Parents', val: userStats.byRole.parent, color: theme.colors.warning, icon: '👪' },
+                  { label: 'Admins', val: userStats.byRole.admin, color: theme.colors.success, icon: '🏛️' },
                 ].map(item => (
                   <View key={item.label} style={styles.userBreakRow}>
                     <Text style={styles.userBreakIcon}>{item.icon}</Text>
@@ -443,8 +443,8 @@ export default function Reports() {
               {userStats.suspended > 0 && (
                 <Card style={{ marginTop: 8 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <AlertTriangle size={16} color="#EF4444" />
-                    <Text style={{ color: '#EF4444', fontWeight: '700', fontSize: 13 }}>{userStats.suspended} suspended accounts</Text>
+                    <AlertTriangle size={16} color={theme.colors.error} />
+                    <Text style={{ color: theme.colors.error, fontWeight: '700', fontSize: 13 }}>{userStats.suspended} suspended accounts</Text>
                   </View>
                   <Text style={{ color: theme.colors.muted, fontSize: 12, marginTop: 4 }}>Review and reactivate as needed</Text>
                 </Card>
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   dateOption: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
   dateOptionActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   dateOptionTxt: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
-  dateOptionTxtActive: { color: '#fff' },
+  dateOptionTxtActive: { color: theme.colors.white },
   tabBar: { flexDirection: 'row', gap: 6, marginTop: theme.spacing.md, marginBottom: theme.spacing.sm },
   tabBtn: {
     flex: 1,
@@ -484,11 +484,11 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
-  tabTxtActive: { color: '#fff' },
+  tabTxtActive: { color: theme.colors.white },
   statRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   feeOverview: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   feeCard: { flex: 1, alignItems: 'center' },
-  feeBigNum: { fontSize: 22, fontWeight: '800', color: '#10B981' },
+  feeBigNum: { fontSize: 22, fontWeight: '800', color: theme.colors.success },
   feeCardSub: { color: theme.colors.muted, fontSize: 12, marginTop: 4, marginBottom: 8 },
   bigNum: { fontSize: 28, fontWeight: '800', color: theme.colors.brand, marginTop: 8 },
   cardSub: { color: theme.colors.muted, fontSize: 13, marginTop: 4 },
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
   feeBreakDot: { width: 8, height: 8, borderRadius: 4 },
   feeBreakLabel: { fontSize: 12, color: theme.colors.muted },
   feeBreakVal: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
-  userBreakRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  userBreakRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.slate200 },
   userBreakIcon: { fontSize: 16, width: 24 },
   userBreakLabel: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurface, minWidth: 60, flex: 1 },
   userBreakVal: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface, minWidth: 40, textAlign: 'right' },

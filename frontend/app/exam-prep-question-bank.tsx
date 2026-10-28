@@ -27,7 +27,7 @@ import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 const DIFFICULTIES = ['all', 'easy', 'medium', 'hard'];
 
 function diffColor(d: string) {
-  return d === 'easy' ? '#10B981' : d === 'hard' ? '#EF4444' : '#F59E0B';
+  return d === 'easy' ? theme.colors.success : d === 'hard' ? theme.colors.error : theme.colors.warning;
 }
 
 function QuestionItem({
@@ -66,8 +66,8 @@ function QuestionItem({
           {item.subject ? <Text style={styles.qSubject}>{item.subject}</Text> : null}
           {item.topic ? <Text style={styles.qTopic}>· {item.topic}</Text> : null}
           <View style={{ flex: 1 }} />
-          <View style={[styles.sourceBadge, { backgroundColor: item.source === 'ai' ? '#EFF6FF' : '#F0FDF4' }]}>
-            <Text style={[styles.sourceText, { color: item.source === 'ai' ? '#2563EB' : '#059669' }]}>
+          <View style={[styles.sourceBadge, { backgroundColor: item.source === 'ai' ? theme.colors.blue50 : theme.colors.green50 }]}>
+            <Text style={[styles.sourceText, { color: item.source === 'ai' ? theme.colors.blue600 : theme.colors.emerald600 }]}>
               {item.source}
             </Text>
           </View>
@@ -86,14 +86,14 @@ function QuestionItem({
               <Text style={styles.optText}>{opt}</Text>
               {/* For faculty, show answer marker */}
               {canManage && item.answer === i && (
-                <Check size={14} color="#10B981" />
+                <Check size={14} color={theme.colors.success} />
               )}
             </View>
           ))}
 
           {canManage && item.explanation ? (
             <View style={styles.explanationBox}>
-              <Lightbulb size={12} color="#D97706" />
+              <Lightbulb size={12} color={theme.colors.amber600} />
               <Text style={styles.explanationText}>{item.explanation}</Text>
             </View>
           ) : null}
@@ -122,7 +122,7 @@ function QuestionItem({
               <Edit2 size={14} color={theme.colors.textSecondary} />
             </Pressable>
             <Pressable style={styles.actionBtn} onPress={() => onDelete?.(item.id)}>
-              <Trash2 size={14} color="#EF4444" />
+              <Trash2 size={14} color={theme.colors.error} />
             </Pressable>
           </>
         )}
@@ -258,7 +258,7 @@ export default function ExamPrepQuestionBankScreen() {
           ) : null}
         </View>
         <Pressable style={[styles.filterBtn, showFilters && styles.filterBtnActive]} onPress={() => setShowFilters(f => !f)}>
-          <Filter size={16} color={showFilters ? '#fff' : theme.colors.textSecondary} />
+          <Filter size={16} color={showFilters ? theme.colors.white : theme.colors.textSecondary} />
         </Pressable>
       </View>
 
@@ -316,7 +316,7 @@ export default function ExamPrepQuestionBankScreen() {
             </Text>
             {canManage && (
               <Pressable style={styles.addQuestionBtn} onPress={() => router.push('/exam-prep-question-manager' as any)}>
-                <Plus size={16} color="#fff" />
+                <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addQuestionBtnText}>Add Questions</Text>
               </Pressable>
             )}
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, height: 32, maxHeight: 32, justifyContent: 'center', alignItems: 'center', borderRadius: 16, borderWidth: 1, borderColor: theme.colors.border, marginRight: 6, backgroundColor: theme.colors.bg },
   chipActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   chipText: { fontSize: 12, fontWeight: '600', color: theme.colors.textSecondary },
-  chipTextActive: { color: '#fff' },
+  chipTextActive: { color: theme.colors.white },
 
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   list: { padding: 12, gap: 10 },
@@ -385,8 +385,8 @@ const styles = StyleSheet.create({
   optLetterText: { fontSize: 11, fontWeight: '700', color: theme.colors.textSecondary },
   optText: { flex: 1, fontSize: 13, color: theme.colors.text, lineHeight: 18 },
 
-  explanationBox: { flexDirection: 'row', gap: 6, marginTop: 8, backgroundColor: '#FFFBEB', padding: 8, borderRadius: 8, alignItems: 'flex-start' },
-  explanationText: { flex: 1, fontSize: 12, color: '#92400E', lineHeight: 17 },
+  explanationBox: { flexDirection: 'row', gap: 6, marginTop: 8, backgroundColor: theme.colors.amber50, padding: 8, borderRadius: 8, alignItems: 'flex-start' },
+  explanationText: { flex: 1, fontSize: 12, color: theme.colors.amber800, lineHeight: 17 },
 
   qActions: { flexDirection: 'row', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border, gap: 8 },
   bookmarkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 },
@@ -397,5 +397,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text },
   emptyBody: { fontSize: 13, color: theme.colors.textSecondary, textAlign: 'center', lineHeight: 19 },
   addQuestionBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.brand, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10, marginTop: 4 },
-  addQuestionBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  addQuestionBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 14 },
 });

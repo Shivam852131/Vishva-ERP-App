@@ -53,11 +53,11 @@ export default function AnalyticsScreen() {
                 : 'Institution-wide insights'
           }
           tone="dark"
-          gradient={['#4F46E5', '#7C3AED']}
+          gradient={[theme.colors.brand, theme.colors.violet600]}
           testID="analytics-back"
           rightAction={
             <View style={styles.headerIcon}>
-              <BarChart3 size={20} color="#fff" />
+              <BarChart3 size={20} color={theme.colors.white} />
             </View>
           }
         />
@@ -85,15 +85,15 @@ export default function AnalyticsScreen() {
                   <ProgressBar value={studentData.attendance || 0} height={6} label="Attendance" showPct />
                 </View>
                 <View style={styles.ringCard}>
-                  <Text style={[styles.ringValue, { color: '#8B5CF6' }]}>{studentData.cgpa || 0}</Text>
-                  <ProgressBar value={(studentData.cgpa || 0) * 10} max={100} height={6} label="CGPA" color="#8B5CF6" showPct />
+                  <Text style={[styles.ringValue, { color: theme.colors.violet500 }]}>{studentData.cgpa || 0}</Text>
+                  <ProgressBar value={(studentData.cgpa || 0) * 10} max={100} height={6} label="CGPA" color={theme.colors.violet500} showPct />
                 </View>
               </View>
 
               <SectionTitle title="Performance" />
               <View style={styles.statRow}>
-                <StatCard label="Avg Marks" value={studentData.avg_marks || 0} color="#0EA5E9" icon={<BarChart3 size={18} color="#0EA5E9" />} />
-                <StatCard label="Books" value={studentData.books_issued || 0} color="#8B5CF6" icon={<BookOpen size={18} color="#8B5CF6" />} />
+                <StatCard label="Avg Marks" value={studentData.avg_marks || 0} color={theme.colors.sky500} icon={<BarChart3 size={18} color={theme.colors.sky500} />} />
+                <StatCard label="Books" value={studentData.books_issued || 0} color={theme.colors.violet500} icon={<BookOpen size={18} color={theme.colors.violet500} />} />
               </View>
 
               <View style={styles.statRow}>
@@ -112,7 +112,7 @@ export default function AnalyticsScreen() {
                           height={8}
                           label={`${c.code} — ${c.course}`}
                           showPct
-                          color={c.percentage >= 75 ? '#10B981' : c.percentage >= 60 ? theme.colors.warning : theme.colors.error}
+                          color={c.percentage >= 75 ? theme.colors.success : c.percentage >= 60 ? theme.colors.warning : theme.colors.error}
                         />
                       </View>
                     ))}
@@ -127,15 +127,15 @@ export default function AnalyticsScreen() {
             <>
               <SectionTitle title="Faculty Overview" />
               <View style={styles.statRow}>
-                <StatCard label="Courses" value={facultyData.total_courses || 0} color="#0EA5E9" icon={<BookOpen size={18} color="#0EA5E9" />} />
-                <StatCard label="Students" value={facultyData.total_students || 0} color="#10B981" icon={<Users size={18} color="#10B981" />} />
+                <StatCard label="Courses" value={facultyData.total_courses || 0} color={theme.colors.sky500} icon={<BookOpen size={18} color={theme.colors.sky500} />} />
+                <StatCard label="Students" value={facultyData.total_students || 0} color={theme.colors.success} icon={<Users size={18} color={theme.colors.success} />} />
               </View>
               <View style={styles.statRow}>
-                <StatCard label="Assignments" value={facultyData.total_assignments || 0} color="#8B5CF6" icon={<GraduationCap size={18} color="#8B5CF6" />} />
+                <StatCard label="Assignments" value={facultyData.total_assignments || 0} color={theme.colors.violet500} icon={<GraduationCap size={18} color={theme.colors.violet500} />} />
                 <StatCard label="Submissions" value={facultyData.total_submissions || 0} color={theme.colors.warning} icon={<CheckCircle size={18} color={theme.colors.warning} />} />
               </View>
               <View style={styles.statRow}>
-                <StatCard label="Total Classes" value={facultyData.total_classes || 0} color="#06B6D4" icon={<Clock size={18} color="#06B6D4" />} />
+                <StatCard label="Total Classes" value={facultyData.total_classes || 0} color={theme.colors.cyan500} icon={<Clock size={18} color={theme.colors.cyan500} />} />
               </View>
 
               {facultyData.courses?.length > 0 && (
@@ -144,7 +144,7 @@ export default function AnalyticsScreen() {
                   {facultyData.courses.map((c: any, i: number) => (
                     <Card key={i} style={{ marginBottom: 8, marginHorizontal: 0 }}>
                       <View style={styles.courseRow}>
-                        <View style={[styles.courseDot, { backgroundColor: c.color || '#0EA5E9' }]} />
+                        <View style={[styles.courseDot, { backgroundColor: c.color || theme.colors.sky500 }]} />
                         <View style={{ flex: 1 }}>
                           <Text style={styles.courseName}>{c.name}</Text>
                           <Text style={styles.courseCode}>{c.code} • {c.credits} credits</Text>
@@ -162,12 +162,12 @@ export default function AnalyticsScreen() {
             <>
               <SectionTitle title="Institution Overview" />
               <View style={styles.statRow}>
-                <StatCard label="Students" value={adminData.students || 0} color="#0EA5E9" icon={<Users size={18} color="#0EA5E9" />} />
-                <StatCard label="Faculty" value={adminData.faculty || 0} color="#10B981" icon={<GraduationCap size={18} color="#10B981" />} />
+                <StatCard label="Students" value={adminData.students || 0} color={theme.colors.sky500} icon={<Users size={18} color={theme.colors.sky500} />} />
+                <StatCard label="Faculty" value={adminData.faculty || 0} color={theme.colors.success} icon={<GraduationCap size={18} color={theme.colors.success} />} />
               </View>
               <View style={styles.statRow}>
-                <StatCard label="Courses" value={adminData.courses || 0} color="#8B5CF6" icon={<BookOpen size={18} color="#8B5CF6" />} />
-                <StatCard label="Colleges" value={adminData.colleges || 0} color="#06B6D4" icon={<Building2 size={18} color="#06B6D4" />} />
+                <StatCard label="Courses" value={adminData.courses || 0} color={theme.colors.violet500} icon={<BookOpen size={18} color={theme.colors.violet500} />} />
+                <StatCard label="Colleges" value={adminData.colleges || 0} color={theme.colors.cyan500} icon={<Building2 size={18} color={theme.colors.cyan500} />} />
               </View>
 
               <SectionTitle title="Operations" />
@@ -176,7 +176,7 @@ export default function AnalyticsScreen() {
                 <StatCard label="Issued" value={adminData.books_issued || 0} color={theme.colors.error} icon={<TrendingDown size={18} color={theme.colors.error} />} />
               </View>
               <View style={styles.statRow}>
-                <StatCard label="Hostel Occupants" value={adminData.hostel_occupants || 0} color="#8B5CF6" icon={<Building2 size={18} color="#8B5CF6" />} />
+                <StatCard label="Hostel Occupants" value={adminData.hostel_occupants || 0} color={theme.colors.violet500} icon={<Building2 size={18} color={theme.colors.violet500} />} />
                 <StatCard label="Pending Fees" value={adminData.pending_fees || 0} color={theme.colors.error} icon={<DollarSign size={18} color={theme.colors.error} />} />
               </View>
 
@@ -185,7 +185,7 @@ export default function AnalyticsScreen() {
                   <Text style={styles.metricLabel}>Attendance Rate</Text>
                   <Text style={styles.metricValue}>{adminData.attendance_rate || 0}%</Text>
                 </View>
-                <ProgressBar value={adminData.attendance_rate || 0} height={8} showPct color="#10B981" />
+                <ProgressBar value={adminData.attendance_rate || 0} height={8} showPct color={theme.colors.success} />
                 <View style={[styles.metricRow, { marginTop: 16 }]}>
                   <Text style={styles.metricLabel}>Student:Faculty Ratio</Text>
                   <Text style={styles.metricValue}>{adminData.student_faculty_ratio || 0}:1</Text>
@@ -193,7 +193,7 @@ export default function AnalyticsScreen() {
               </Card>
 
               {adminData.open_grievances > 0 && (
-                <Card style={{ marginHorizontal: 0, marginTop: 8, borderColor: '#FEF3C7' }}>
+                <Card style={{ marginHorizontal: 0, marginTop: 8, borderColor: theme.colors.amber100 }}>
                   <View style={styles.alertRow}>
                     <AlertTriangle size={18} color={theme.colors.warning} />
                     <Text style={styles.alertText}>{adminData.open_grievances} open grievances need attention</Text>
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
     ...theme.shadow.xs,
   },
-  ringValue: { color: '#0EA5E9', fontSize: 28, fontWeight: '900', marginBottom: 8 },
+  ringValue: { color: theme.colors.sky500, fontSize: 28, fontWeight: '900', marginBottom: 8 },
 
   statRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
 

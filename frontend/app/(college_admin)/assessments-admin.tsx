@@ -10,7 +10,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
 import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, ChipBtn, PageHeader } from '@/src/ui';
 
-const DIFF_COLORS: Record<string, string> = { easy: '#10B981', medium: '#F59E0B', hard: '#EF4444' };
+const DIFF_COLORS: Record<string, string> = { easy: theme.colors.success, medium: theme.colors.warning, hard: theme.colors.error };
 
 export default function AssessmentsAdmin() {
   const { data: assessments = [], loading, error, refresh } = useFetch<any[]>('/assessments');
@@ -129,11 +129,11 @@ export default function AssessmentsAdmin() {
                 <Text style={styles.statMiniLabel}>Attempts</Text>
               </View>
               <View style={styles.statMini}>
-                <Text style={[styles.statMiniVal, { color: '#10B981' }]}>{stats.passed}</Text>
+                <Text style={[styles.statMiniVal, { color: theme.colors.success }]}>{stats.passed}</Text>
                 <Text style={styles.statMiniLabel}>Passed</Text>
               </View>
               <View style={styles.statMini}>
-                <Text style={[styles.statMiniVal, { color: '#3B82F6' }]}>{stats.avgScore}%</Text>
+                <Text style={[styles.statMiniVal, { color: theme.colors.info }]}>{stats.avgScore}%</Text>
                 <Text style={styles.statMiniLabel}>Avg Score</Text>
               </View>
             </View>
@@ -147,7 +147,7 @@ export default function AssessmentsAdmin() {
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
                   >
-                    <Icon size={14} color={active ? '#fff' : theme.colors.muted} />
+                    <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
                 );
@@ -183,8 +183,8 @@ export default function AssessmentsAdmin() {
                           <Text style={styles.assessTitle} numberOfLines={1}>{a.title}</Text>
                           <Text style={styles.assessMeta} numberOfLines={1}>{a.skill_name} · {a.total_questions} questions</Text>
                           <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-                            <View style={[styles.diffBadge, { backgroundColor: (DIFF_COLORS[a.difficulty] || '#6B7280') + '15' }]}>
-                              <Text style={[styles.diffBadgeTxt, { color: DIFF_COLORS[a.difficulty] || '#6B7280' }]}>{a.difficulty}</Text>
+                            <View style={[styles.diffBadge, { backgroundColor: (DIFF_COLORS[a.difficulty] || theme.colors.gray500) + '15' }]}>
+                              <Text style={[styles.diffBadgeTxt, { color: DIFF_COLORS[a.difficulty] || theme.colors.gray500 }]}>{a.difficulty}</Text>
                             </View>
                             <View style={styles.metaTag}>
                               <Clock size={10} color={theme.colors.muted} />
@@ -197,14 +197,14 @@ export default function AssessmentsAdmin() {
                           </View>
                         </View>
                         <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                          {a.passed && <CheckCircle size={16} color="#10B981" />}
+                          {a.passed && <CheckCircle size={16} color={theme.colors.success} />}
                           <Text style={styles.attemptsTxt}>{a.attempts || 0} attempts</Text>
                           {a.best_score !== null && <Text style={styles.bestTxt}>Best: {a.best_score}%</Text>}
                           <Pressable
                             onPress={(e) => { e.stopPropagation(); doDeleteAssessment(a.id); }}
-                            style={[styles.deleteBtn, confirmDelId === a.id && { backgroundColor: '#EF4444' }]}
+                            style={[styles.deleteBtn, confirmDelId === a.id && { backgroundColor: theme.colors.error }]}
                           >
-                            <Trash2 size={12} color={confirmDelId === a.id ? '#fff' : '#EF4444'} />
+                            <Trash2 size={12} color={confirmDelId === a.id ? theme.colors.white : theme.colors.error} />
                           </Pressable>
                         </View>
                       </View>
@@ -235,7 +235,7 @@ export default function AssessmentsAdmin() {
                         <Text style={styles.resultMeta}>{new Date(h.submitted_at).toLocaleDateString()}</Text>
                       </View>
                       <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={[styles.resultScore, { color: h.passed ? '#10B981' : '#EF4444' }]}>{h.score_percent}%</Text>
+                        <Text style={[styles.resultScore, { color: h.passed ? theme.colors.success : theme.colors.error }]}>{h.score_percent}%</Text>
                         <Text style={styles.resultDetail}>{h.correct}/{h.total}</Text>
                       </View>
                     </View>
@@ -260,8 +260,8 @@ export default function AssessmentsAdmin() {
                 {leaderboard.map((l: any) => (
                   <Card key={l.student_id} style={{ marginBottom: 8 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                      <View style={[styles.rankBadge, { backgroundColor: l.rank <= 3 ? '#F59E0B' : theme.colors.surfaceTertiary }]}>
-                        <Text style={[styles.rankTxt, { color: l.rank <= 3 ? '#fff' : theme.colors.onSurface }]}>#{l.rank}</Text>
+                      <View style={[styles.rankBadge, { backgroundColor: l.rank <= 3 ? theme.colors.warning : theme.colors.surfaceTertiary }]}>
+                        <Text style={[styles.rankTxt, { color: l.rank <= 3 ? theme.colors.white : theme.colors.onSurface }]}>#{l.rank}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.leaderName}>{l.student_name}</Text>
@@ -287,11 +287,11 @@ export default function AssessmentsAdmin() {
               </Card>
               <View style={styles.statsGrid}>
                 <Card style={styles.statsGridItem}>
-                  <Text style={[styles.statsGridVal, { color: '#10B981' }]}>{stats.passed}</Text>
+                  <Text style={[styles.statsGridVal, { color: theme.colors.success }]}>{stats.passed}</Text>
                   <Text style={styles.statsGridLabel}>Passed</Text>
                 </Card>
                 <Card style={styles.statsGridItem}>
-                  <Text style={[styles.statsGridVal, { color: '#EF4444' }]}>{stats.totalAttempts - stats.passed}</Text>
+                  <Text style={[styles.statsGridVal, { color: theme.colors.error }]}>{stats.totalAttempts - stats.passed}</Text>
                   <Text style={styles.statsGridLabel}>Failed</Text>
                 </Card>
               </View>
@@ -317,7 +317,7 @@ export default function AssessmentsAdmin() {
         {/* FAB */}
         {tab === 'catalog' && (
           <Pressable onPress={() => setCreateModal(true)} style={styles.fab}>
-            <Plus color="#fff" size={26} />
+            <Plus color={theme.colors.white} size={26} />
           </Pressable>
         )}
 
@@ -360,13 +360,13 @@ export default function AssessmentsAdmin() {
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {['easy', 'medium', 'hard'].map(d => (
                     <Pressable key={d} onPress={() => setForm(p => ({ ...p, difficulty: d }))} style={[styles.chip, form.difficulty === d && { backgroundColor: DIFF_COLORS[d] }]}>
-                      <Text style={[styles.chipTxt, form.difficulty === d && { color: '#fff' }]}>{d}</Text>
+                      <Text style={[styles.chipTxt, form.difficulty === d && { color: theme.colors.white }]}>{d}</Text>
                     </Pressable>
                   ))}
                 </View>
                 {formErr ? <Text style={styles.err}>{formErr}</Text> : null}
                 <Pressable onPress={saveAssessment} disabled={saving} style={styles.cta}>
-                  {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaTxt}>Create Assessment</Text>}
+                  {saving ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>Create Assessment</Text>}
                 </Pressable>
                 <View style={{ height: 30 }} />
               </ScrollView>
@@ -391,8 +391,8 @@ export default function AssessmentsAdmin() {
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailKey}>Difficulty</Text>
-                    <View style={[styles.diffBadge, { backgroundColor: (DIFF_COLORS[selected.difficulty] || '#6B7280') + '15' }]}>
-                      <Text style={[styles.diffBadgeTxt, { color: DIFF_COLORS[selected.difficulty] || '#6B7280' }]}>{selected.difficulty}</Text>
+                    <View style={[styles.diffBadge, { backgroundColor: (DIFF_COLORS[selected.difficulty] || theme.colors.gray500) + '15' }]}>
+                      <Text style={[styles.diffBadgeTxt, { color: DIFF_COLORS[selected.difficulty] || theme.colors.gray500 }]}>{selected.difficulty}</Text>
                     </View>
                   </View>
                   <View style={styles.detailRow}>
@@ -414,7 +414,7 @@ export default function AssessmentsAdmin() {
                   {selected.best_score !== null && (
                     <View style={styles.detailRow}>
                       <Text style={styles.detailKey}>Best Score</Text>
-                      <Text style={[styles.detailVal, { color: selected.passed ? '#10B981' : '#EF4444' }]}>{selected.best_score}%</Text>
+                      <Text style={[styles.detailVal, { color: selected.passed ? theme.colors.success : theme.colors.error }]}>{selected.best_score}%</Text>
                     </View>
                   )}
                   <View style={{ height: 30 }} />
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
-  tabTxtActive: { color: '#fff' },
+  tabTxtActive: { color: theme.colors.white },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, height: 40, marginBottom: 12 },
   searchInput: { flex: 1, fontSize: 13, color: theme.colors.onSurface },
   assessTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
   metaTagTxt: { fontSize: 10, color: theme.colors.muted },
   attemptsTxt: { fontSize: 11, color: theme.colors.muted },
   bestTxt: { fontSize: 11, fontWeight: '700', color: theme.colors.brandPrimary },
-  deleteBtn: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  deleteBtn: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.error, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   resultTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   resultMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   resultScore: { fontSize: 18, fontWeight: '800' },
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   chipTxtActive: { color: theme.colors.brand },
   err: { color: theme.colors.error, marginTop: 12, fontSize: 13 },
   cta: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, marginTop: theme.spacing.lg, alignItems: 'center' },
-  ctaTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  ctaTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
   detailDesc: { fontSize: 13, color: theme.colors.muted, lineHeight: 20, marginBottom: 12 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   detailKey: { fontSize: 13, color: theme.colors.muted },

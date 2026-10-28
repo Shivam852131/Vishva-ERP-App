@@ -76,7 +76,7 @@ export default function Grievances() {
               accessibilityRole="button"
               accessibilityLabel="Raise a grievance"
             >
-              <Plus color="#fff" size={18} />
+              <Plus color={theme.colors.white} size={18} />
             </Pressable>
           }
         />
@@ -172,7 +172,7 @@ export default function Grievances() {
                 accessibilityLabel="Toggle anonymous submission"
               >
                 <View style={[styles.checkbox, anonymous && styles.checkboxActive]}>
-                  {anonymous && <CheckCircle2 size={14} color="#fff" />}
+                  {anonymous && <CheckCircle2 size={14} color={theme.colors.white} />}
                 </View>
                 <Text style={styles.anonTxt}>Submit anonymously</Text>
               </Pressable>
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   catChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
   catActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   catTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600', textTransform: 'capitalize' },
-  catTxtActive: { color: '#fff' },
+  catTxtActive: { color: theme.colors.white },
   anonRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: theme.spacing.md },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center' },
   checkboxActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },

@@ -39,36 +39,36 @@ const ROLE_THEMES: Record<string, RoleTheme> = {
   student: {
     label: 'STUDENT',
     idLabel: 'Student ID',
-    accent: '#0D7377',
-    gradient: ['#0D7377', '#14919B', '#0D7377'],
+    accent: theme.colors.idCardTeal,
+    gradient: [theme.colors.idCardTeal, theme.colors.idCardTealLight, theme.colors.idCardTeal],
     Icon: GraduationCap,
   },
   faculty: {
     label: 'FACULTY',
     idLabel: 'Faculty ID',
-    accent: '#1D4ED8',
-    gradient: ['#1E3A8A', '#2563EB', '#1E3A8A'],
+    accent: theme.colors.blue700,
+    gradient: [theme.colors.blue900, theme.colors.blue600, theme.colors.blue900],
     Icon: BookOpen,
   },
   parent: {
     label: 'PARENT / GUARDIAN',
     idLabel: 'Guardian ID',
-    accent: '#6D28D9',
-    gradient: ['#5B21B6', '#7C3AED', '#5B21B6'],
+    accent: theme.colors.violet700,
+    gradient: [theme.colors.violet800, theme.colors.violet600, theme.colors.violet800],
     Icon: Users,
   },
   college_admin: {
     label: 'COLLEGE ADMIN',
     idLabel: 'Staff ID',
-    accent: '#B45309',
-    gradient: ['#92400E', '#D97706', '#92400E'],
+    accent: theme.colors.amber700,
+    gradient: [theme.colors.amber800, theme.colors.amber600, theme.colors.amber800],
     Icon: Building2,
   },
   super_admin: {
     label: 'SUPER ADMIN',
     idLabel: 'Admin ID',
-    accent: '#BE123C',
-    gradient: ['#9F1239', '#E11D48', '#9F1239'],
+    accent: theme.colors.rose700,
+    gradient: [theme.colors.rose800, theme.colors.rose600, theme.colors.rose800],
     Icon: Crown,
   },
 };
@@ -171,7 +171,7 @@ const holoStyles = StyleSheet.create({
     height: CARD_HEIGHT + 200,
     backgroundColor: 'transparent',
     transform: [{ skewX: '-20deg' }],
-    shadowColor: '#fff',
+    shadowColor: theme.colors.white,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.15,
     shadowRadius: 40,
@@ -201,7 +201,7 @@ function FrontCard({
       <View style={s.whiteHeader}>
         <View style={s.headerLogoRow}>
           <View style={[s.instituteMark, { backgroundColor: roleTheme.accent }]}>
-            <RoleIcon size={16} color="#fff" />
+            <RoleIcon size={16} color={theme.colors.white} />
           </View>
           <Text style={s.universityHeaderText} numberOfLines={1}>{collegeName.toUpperCase()}</Text>
         </View>
@@ -230,7 +230,7 @@ function FrontCard({
                 <Image source={{ uri: user.avatar }} style={s.photoImage} contentFit="cover" />
               ) : (
                 <View style={s.photoPlaceholder}>
-                  <User size={40} color="#475569" />
+                  <User size={40} color={theme.colors.slate600} />
                 </View>
               )}
             </View>
@@ -294,7 +294,7 @@ function BackCard({
         <View style={s.backHeader}>
           <View style={s.backLogoRow}>
             <View style={[s.instituteMarkSmall, { backgroundColor: roleTheme.accent }]}>
-              <RoleIcon size={12} color="#fff" />
+              <RoleIcon size={12} color={theme.colors.white} />
             </View>
             <Text style={s.backHeaderText} numberOfLines={1}>{collegeName.toUpperCase()}</Text>
           </View>
@@ -315,7 +315,7 @@ function BackCard({
                 c: collegeName,
               })}
               size={120}
-              backgroundColor="#fff"
+              backgroundColor={theme.colors.white}
               color={roleTheme.accent}
             />
           </View>
@@ -356,7 +356,7 @@ function BackCard({
 
         {/* Terms */}
         <View style={s.backFooter}>
-          <Lock size={8} color="#94A3B8" />
+          <Lock size={8} color={theme.colors.slate400} />
           <Text style={s.termsText}>
             This card is property of {collegeName}. If found, return to admin office.
             Non-transferable. Must present upon request.
@@ -789,9 +789,9 @@ export default function IdCardScreen() {
               accessibilityLabel="Download ID card"
             >
               {downloading ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={theme.colors.white} />
               ) : (
-                <Download size={16} color="#fff" />
+                <Download size={16} color={theme.colors.white} />
               )}
               <Text style={s.downloadBtnText} numberOfLines={1}>
                 {downloading ? 'Saving...' : 'Download'}
@@ -947,7 +947,7 @@ export default function IdCardScreen() {
                   <QRCode
                     value={JSON.stringify({ v: user?.collegeCode || user?.collegeId || 'ID', id: user?.id, n: user?.name, s: displayId, r: user?.role, c: collegeName })}
                     size={200}
-                    backgroundColor="#fff"
+                    backgroundColor={theme.colors.white}
                     color={accent}
                   />
                 </View>
@@ -958,7 +958,7 @@ export default function IdCardScreen() {
 
               <View style={s.verifyBadgeRow}>
                 <View style={[s.verifiedBadge, { backgroundColor: accent }]}>
-                  <Check size={14} color="#fff" />
+                  <Check size={14} color={theme.colors.white} />
                   <Text style={s.verifiedBadgeText}>ID VERIFIED</Text>
                 </View>
               </View>
@@ -984,7 +984,7 @@ const s = StyleSheet.create({
   cardWrapper: { position: 'absolute', width: CARD_WIDTH, backfaceVisibility: 'hidden' },
   cardBackWrapper: { transform: [{ rotateY: '180deg' }] },
   cardShadow: {
-    shadowColor: '#0D7377',
+    shadowColor: theme.colors.idCardTeal,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 24,
@@ -995,17 +995,17 @@ const s = StyleSheet.create({
     height: CARD_HEIGHT,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
   },
 
   // White Header
   whiteHeader: {
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: theme.colors.border,
   },
   headerLogoRow: {
     flexDirection: 'row',
@@ -1030,7 +1030,7 @@ const s = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '900',
-    color: '#1E293B',
+    color: theme.colors.onSurfaceSecondary,
     letterSpacing: 1,
   },
   roleBadge: {
@@ -1045,7 +1045,7 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   roleBadgeText: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1.5,
@@ -1101,20 +1101,20 @@ const s = StyleSheet.create({
     flex: 1,
     borderRadius: 42,
     overflow: 'hidden',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: theme.colors.border,
   },
   photoImage: { width: '100%', height: '100%' },
   photoPlaceholder: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#CBD5E1',
+    backgroundColor: theme.colors.slate300,
   },
 
   studentName: {
     fontSize: 20,
     fontWeight: '900',
-    color: '#fff',
+    color: theme.colors.white,
     letterSpacing: 1.5,
     textAlign: 'center',
     marginBottom: 6,
@@ -1128,7 +1128,7 @@ const s = StyleSheet.create({
   studentIdNumber: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#fff',
+    color: theme.colors.white,
     letterSpacing: 2,
     textAlign: 'center',
     marginTop: 2,
@@ -1138,28 +1138,28 @@ const s = StyleSheet.create({
   detailsSection: {
     marginHorizontal: 16,
     marginTop: 16,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: theme.colors.bg,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: theme.colors.border,
     padding: 14,
   },
   detailRow: {
     flexDirection: 'row',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: theme.colors.border,
   },
   detailLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: theme.colors.slate600,
     width: 90,
   },
   detailValue: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#1E293B',
+    color: theme.colors.onSurfaceSecondary,
     flex: 1,
     textTransform: 'uppercase',
   },
@@ -1177,12 +1177,12 @@ const s = StyleSheet.create({
     height: 36,
   },
   barcodeLine: {
-    backgroundColor: '#1E293B',
+    backgroundColor: theme.colors.slate800,
     height: 36,
     borderRadius: 0.5,
   },
   barcodeNumber: {
-    color: '#1E293B',
+    color: theme.colors.onSurfaceSecondary,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 3,
@@ -1192,31 +1192,31 @@ const s = StyleSheet.create({
   hintText: { color: theme.colors.muted, fontSize: 11, textAlign: 'center', marginTop: 14, marginBottom: 8, letterSpacing: 0.5 },
 
   // Back Card
-  backContainer: { flex: 1, backgroundColor: '#F8FAFC', padding: 16 },
+  backContainer: { flex: 1, backgroundColor: theme.colors.bg, padding: 16 },
   backHeader: {
     alignItems: 'center',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: theme.colors.border,
     marginBottom: 12,
   },
   backLogoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  backHeaderText: { fontSize: 14, fontWeight: '900', color: '#1E293B', letterSpacing: 1 },
-  backSubText: { fontSize: 9, fontWeight: '700', color: '#64748B', letterSpacing: 2, marginTop: 4 },
+  backHeaderText: { fontSize: 14, fontWeight: '900', color: theme.colors.onSurfaceSecondary, letterSpacing: 1 },
+  backSubText: { fontSize: 9, fontWeight: '700', color: theme.colors.muted, letterSpacing: 2, marginTop: 4 },
   backQrSection: { alignItems: 'center', marginVertical: 12 },
   backQrBorder: {
     padding: 12,
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#0D7377',
+    borderColor: theme.colors.idCardTeal,
   },
   backInfo: { gap: 6, marginBottom: 12 },
   backInfoRow: { flexDirection: 'row', gap: 8 },
-  backInfoLabel: { color: '#64748B', fontSize: 9, fontWeight: '700', width: 50, letterSpacing: 0.5 },
-  backInfoValue: { color: '#1E293B', fontSize: 9, fontWeight: '600', flex: 1 },
+  backInfoLabel: { color: theme.colors.muted, fontSize: 9, fontWeight: '700', width: 50, letterSpacing: 0.5 },
+  backInfoValue: { color: theme.colors.onSurfaceSecondary, fontSize: 9, fontWeight: '600', flex: 1 },
   magneticStripe: {
-    backgroundColor: '#1E293B',
+    backgroundColor: theme.colors.slate800,
     height: 32,
     marginHorizontal: -16,
     justifyContent: 'center',
@@ -1229,10 +1229,10 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 4,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: theme.colors.border,
     paddingTop: 8,
   },
-  termsText: { color: '#94A3B8', fontSize: 7, lineHeight: 11, flex: 1 },
+  termsText: { color: theme.colors.slate400, fontSize: 7, lineHeight: 11, flex: 1 },
 
   // Actions
   actions: { flexDirection: 'row', gap: 10, marginTop: 8 },
@@ -1242,11 +1242,11 @@ const s = StyleSheet.create({
   },
   btnPressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
   shareBtn: { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border },
-  shareBtnText: { color: '#0D7377', fontWeight: '700', fontSize: 12 },
-  downloadBtn: { backgroundColor: '#0D7377', borderColor: '#0D7377' },
-  downloadBtnText: { color: '#fff', fontWeight: '700', fontSize: 12 },
+  shareBtnText: { color: theme.colors.idCardTeal, fontWeight: '700', fontSize: 12 },
+  downloadBtn: { backgroundColor: theme.colors.idCardTeal, borderColor: theme.colors.idCardTeal },
+  downloadBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 12 },
   verifyBtn: { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border },
-  verifyBtnText: { color: '#0D7377', fontWeight: '700', fontSize: 12 },
+  verifyBtnText: { color: theme.colors.idCardTeal, fontWeight: '700', fontSize: 12 },
 
   // Details Card
   detailsCard: { marginTop: 20 },
@@ -1260,7 +1260,7 @@ const s = StyleSheet.create({
   detailInfoValue: { color: theme.colors.text, fontSize: 12, fontWeight: '700', textTransform: 'capitalize', flex: 1, textAlign: 'right', marginLeft: 12 },
 
   // Security Card
-  securityCard: { marginTop: 12, borderColor: '#CCFBF1', backgroundColor: '#F0FDFA' },
+  securityCard: { marginTop: 12, borderColor: theme.colors.teal100, backgroundColor: theme.colors.teal50 },
   securityHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   securityTitle: { color: theme.colors.text, fontSize: 14, fontWeight: '800' },
   securityGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -1284,23 +1284,23 @@ const s = StyleSheet.create({
   verifyModalHeader: { padding: 24, alignItems: 'center' },
   verifyIconWrap: {
     width: 56, height: 56, borderRadius: 28,
-    backgroundColor: '#CCFBF1', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
+    backgroundColor: theme.colors.teal100, alignItems: 'center', justifyContent: 'center', marginBottom: 12,
   },
   verifyModalTitle: { color: theme.colors.text, fontSize: 20, fontWeight: '900' },
   verifyModalSub: { color: theme.colors.muted, fontSize: 12, marginTop: 4 },
   verifyQrContainer: {
-    alignSelf: 'center', padding: 16, backgroundColor: '#fff',
-    borderRadius: 16, marginVertical: 20, borderWidth: 3, borderColor: '#0D7377',
+    alignSelf: 'center', padding: 16, backgroundColor: theme.colors.white,
+    borderRadius: 16, marginVertical: 20, borderWidth: 3, borderColor: theme.colors.idCardTeal,
   },
   verifyQrBorder: { overflow: 'hidden' },
   verifyUserName: { color: theme.colors.text, fontSize: 18, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
-  verifyUserId: { color: '#0D7377', fontSize: 14, fontWeight: '700', textAlign: 'center', marginTop: 4, letterSpacing: 2 },
+  verifyUserId: { color: theme.colors.idCardTeal, fontSize: 14, fontWeight: '700', textAlign: 'center', marginTop: 4, letterSpacing: 2 },
   verifyBadgeRow: { alignItems: 'center', marginTop: 16 },
   verifiedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#0D7377', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
+    backgroundColor: theme.colors.idCardTeal, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
   },
-  verifiedBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  verifiedBadgeText: { color: theme.colors.white, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   verifyCloseBtn: {
     margin: 20, paddingVertical: 12, borderRadius: 12,
     backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center',

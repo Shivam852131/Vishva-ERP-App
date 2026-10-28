@@ -84,11 +84,11 @@ export default function AdmissionScreen() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'accepted': return '#10B981';
-      case 'shortlisted': return '#3B82F6';
-      case 'under_review': return '#F59E0B';
-      case 'rejected': return '#EF4444';
-      default: return '#6B7280';
+      case 'accepted': return theme.colors.success;
+      case 'shortlisted': return theme.colors.info;
+      case 'under_review': return theme.colors.warning;
+      case 'rejected': return theme.colors.error;
+      default: return theme.colors.gray500;
     }
   };
 
@@ -100,9 +100,9 @@ export default function AdmissionScreen() {
           title="Student Admissions"
           subtitle="Prospective Student Portal & Admission Tracker"
           tone="dark"
-          gradient={['#059669', '#047857']}
+          gradient={[theme.colors.emerald600, theme.colors.emerald700]}
           testID="back-btn"
-          rightAction={<GraduationCap color="#FFFFFF" size={24} />}
+          rightAction={<GraduationCap color={theme.colors.white} size={24} />}
           style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
         >
           <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
@@ -127,7 +127,7 @@ export default function AdmissionScreen() {
               <TextInput
                 style={styles.textInput}
                 placeholder="e.g. Rahul Sharma"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={theme.colors.gray400}
                 value={applicantName}
                 onChangeText={setApplicantName}
               />
@@ -137,7 +137,7 @@ export default function AdmissionScreen() {
                 style={styles.textInput}
                 placeholder="e.g. rahul.sharma@gmail.com"
                 keyboardType="email-address"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={theme.colors.gray400}
                 value={email}
                 onChangeText={setEmail}
               />
@@ -147,7 +147,7 @@ export default function AdmissionScreen() {
                 style={styles.textInput}
                 placeholder="e.g. +91 9876543210"
                 keyboardType="phone-pad"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={theme.colors.gray400}
                 value={phone}
                 onChangeText={setPhone}
               />
@@ -171,13 +171,13 @@ export default function AdmissionScreen() {
               <TextInput
                 style={styles.textInput}
                 placeholder="e.g. 88% in 12th Board / 8.5 CGPA"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={theme.colors.gray400}
                 value={previousMarks}
                 onChangeText={setPreviousMarks}
               />
 
               <View style={styles.infoBox}>
-                <Sparkles size={18} color="#059669" />
+                <Sparkles size={18} color={theme.colors.emerald600} />
                 <Text style={styles.infoBoxText}>
                   Upon submission, an instant Application ID will be generated for counseling and status tracking.
                 </Text>
@@ -198,12 +198,12 @@ export default function AdmissionScreen() {
                   <TextInput
                     style={[styles.textInput, styles.searchInput]}
                     placeholder="e.g. ADM-883921"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={theme.colors.gray400}
                     value={searchAppNo}
                     onChangeText={setSearchAppNo}
                   />
                   <Pressable style={styles.searchBtn} onPress={handleTrack}>
-                    <Search color="#FFFFFF" size={18} />
+                    <Search color={theme.colors.white} size={18} />
                   </Pressable>
                 </View>
               </Card>
@@ -225,19 +225,19 @@ export default function AdmissionScreen() {
 
                   <Text style={styles.timelineTitle}>Admission Timeline Progress:</Text>
                   <View style={styles.timelineItem}>
-                    <CheckCircle2 size={18} color="#10B981" />
+                    <CheckCircle2 size={18} color={theme.colors.success} />
                     <Text style={styles.timelineText}>1. Application Received & Registered</Text>
                   </View>
                   <View style={styles.timelineItem}>
-                    <Clock size={18} color="#F59E0B" />
+                    <Clock size={18} color={theme.colors.warning} />
                     <Text style={styles.timelineText}>2. Document Verification & Merit Assessment</Text>
                   </View>
                   <View style={styles.timelineItem}>
-                    <Award size={18} color="#9CA3AF" />
+                    <Award size={18} color={theme.colors.gray400} />
                     <Text style={styles.timelineTextDisabled}>3. Merit List Shortlisting & Counseling Slot</Text>
                   </View>
                   <View style={styles.timelineItem}>
-                    <GraduationCap size={18} color="#9CA3AF" />
+                    <GraduationCap size={18} color={theme.colors.gray400} />
                     <Text style={styles.timelineTextDisabled}>4. Seat Confirmation & Fee Payment</Text>
                   </View>
                 </Card>
@@ -250,8 +250,8 @@ export default function AdmissionScreen() {
                 <Card key={idx} style={styles.courseCard}>
                   <Text style={styles.courseTitle}>{c.title}</Text>
                   <View style={styles.courseMetaRow}>
-                    <BadgePill label={`Duration: ${c.duration}`} color="#059669" />
-                    <BadgePill label={`Seats: ${c.seats}`} color="#3B82F6" />
+                    <BadgePill label={`Duration: ${c.duration}`} color={theme.colors.emerald600} />
+                    <BadgePill label={`Seats: ${c.seats}`} color={theme.colors.info} />
                   </View>
                   <Text style={styles.courseFeeText}>Academic Fee: {c.fee}</Text>
                 </Card>
@@ -267,7 +267,7 @@ export default function AdmissionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: theme.colors.gray50,
   },
   content: {
     flex: 1,
@@ -282,43 +282,43 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: theme.colors.gray700,
     marginTop: 10,
     marginBottom: 6,
   },
   textInput: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: theme.colors.gray100,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   courseChipScroll: {
     marginVertical: 4,
   },
   courseChip: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: theme.colors.gray200,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
     marginRight: 8,
   },
   courseChipActive: {
-    backgroundColor: '#059669',
+    backgroundColor: theme.colors.emerald600,
   },
   courseChipText: {
     fontSize: 12,
-    color: '#374151',
+    color: theme.colors.gray700,
     fontWeight: '500',
   },
   courseChipTextActive: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontWeight: '700',
   },
   infoBox: {
     flexDirection: 'row',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: theme.colors.emerald50,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   infoBoxText: {
     flex: 1,
     fontSize: 12,
-    color: '#065F46',
+    color: theme.colors.emerald800,
     lineHeight: 16,
   },
   searchRow: {
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchBtn: {
-    backgroundColor: '#059669',
+    backgroundColor: theme.colors.emerald600,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 8,
@@ -353,23 +353,23 @@ const styles = StyleSheet.create({
   appNoText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   appCourseText: {
     fontSize: 13,
-    color: '#059669',
+    color: theme.colors.emerald600,
     fontWeight: '600',
     marginTop: 2,
   },
   divider: {
     height: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: theme.colors.gray200,
     marginVertical: 12,
   },
   timelineTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: theme.colors.gray700,
     marginBottom: 10,
   },
   timelineItem: {
@@ -380,12 +380,12 @@ const styles = StyleSheet.create({
   },
   timelineText: {
     fontSize: 13,
-    color: '#1F2937',
+    color: theme.colors.gray800,
     fontWeight: '500',
   },
   timelineTextDisabled: {
     fontSize: 13,
-    color: '#9CA3AF',
+    color: theme.colors.gray400,
   },
   courseCard: {
     marginBottom: 10,
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   courseTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   courseMetaRow: {
     flexDirection: 'row',
@@ -404,6 +404,6 @@ const styles = StyleSheet.create({
   courseFeeText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#059669',
+    color: theme.colors.emerald600,
   },
 });

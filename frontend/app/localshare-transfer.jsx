@@ -167,7 +167,7 @@ export default function LocalShareTransfer() {
           )}
           <GradientButton
             label={`Download All${activeCount > 0 ? ` (${activeCount} active)` : ''}`}
-            icon={<Download size={18} color="#fff" />}
+            icon={<Download size={18} color={theme.colors.white} />}
             onPress={handleDownloadAll}
             disabled={!rtc.isConnected || !session.files?.length}
             style={{ flex: 1 }}
@@ -188,8 +188,8 @@ export default function LocalShareTransfer() {
                   <Pressable key={s} onPress={() => setFeedbackRating(s)}>
                     <Star
                       size={32}
-                      color={s <= feedbackRating ? '#F59E0B' : theme.colors.border}
-                      fill={s <= feedbackRating ? '#F59E0B' : 'transparent'}
+                      color={s <= feedbackRating ? theme.colors.warning : theme.colors.slate200}
+                      fill={s <= feedbackRating ? theme.colors.warning : 'transparent'}
                     />
                   </Pressable>
                 ))}
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.sm,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: theme.colors.amber50,
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     marginBottom: theme.spacing.lg,
@@ -243,14 +243,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.sm,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: theme.colors.emerald50,
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     marginBottom: theme.spacing.lg,
   },
   connectedText: { fontSize: theme.font.size.sm, color: theme.colors.success, fontWeight: theme.font.weight.medium },
   disconnectCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: theme.colors.red50,
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     marginBottom: theme.spacing.lg,
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.sm,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: theme.colors.emerald50,
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     marginBottom: theme.spacing.lg,

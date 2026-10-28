@@ -149,8 +149,8 @@ export default function ResumeBuilder() {
             title="AI Resume Builder"
             subtitle="Create a professional resume in minutes"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 

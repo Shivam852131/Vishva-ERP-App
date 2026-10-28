@@ -134,8 +134,8 @@ export default function AdminDashboard() {
       <ErrorBoundary>
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
           <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 40 }}>
-            <LinearGradient colors={['#1e1b4b', '#312e81']} style={styles.lockHero}>
-              <ShieldCheck color="#fff" size={30} />
+            <LinearGradient colors={[theme.colors.onBrandSecondary, theme.colors.indigo900]} style={styles.lockHero}>
+              <ShieldCheck color={theme.colors.white} size={30} />
               <Text style={styles.lockTitle}>Activate Subscription</Text>
               <Text style={styles.lockSub}>
                 Your institution needs an active subscription before college admin tools are unlocked.
@@ -163,38 +163,38 @@ export default function AdminDashboard() {
   }
 
   const stats = [
-    { icon: <GraduationCap size={20} color="#fff" />, label: 'Students', value: dash?.students || 0, color: '#065F46' },
-    { icon: <UserCheck size={20} color="#fff" />, label: 'Faculty', value: dash?.faculty || 0, color: '#059669' },
-    { icon: <BookOpen size={20} color="#fff" />, label: 'Courses', value: dash?.courses || 0, color: '#10B981' },
-    { icon: <Wallet size={20} color="#fff" />, label: 'Fees Due', value: dash?.pending_fees || 0, color: '#D97706' },
-    { icon: <Library size={20} color="#fff" />, label: 'Books', value: analytics?.books || 0, color: '#047857' },
-    { icon: <Home size={20} color="#fff" />, label: 'Hostel', value: analytics?.hostel_occupants || 0, color: '#0F766E' },
+    { icon: <GraduationCap size={20} color={theme.colors.white} />, label: 'Students', value: dash?.students || 0, color: theme.colors.emerald800 },
+    { icon: <UserCheck size={20} color={theme.colors.white} />, label: 'Faculty', value: dash?.faculty || 0, color: theme.colors.emerald600 },
+    { icon: <BookOpen size={20} color={theme.colors.white} />, label: 'Courses', value: dash?.courses || 0, color: theme.colors.success },
+    { icon: <Wallet size={20} color={theme.colors.white} />, label: 'Fees Due', value: dash?.pending_fees || 0, color: theme.colors.amber600 },
+    { icon: <Library size={20} color={theme.colors.white} />, label: 'Books', value: analytics?.books || 0, color: theme.colors.emerald700 },
+    { icon: <Home size={20} color={theme.colors.white} />, label: 'Hostel', value: analytics?.hostel_occupants || 0, color: theme.colors.teal700 },
   ];
 
   const quickLinks = [
-    { icon: <Users size={18} color="#fff" />, label: 'Users', color: '#047857', route: '/(college_admin)/users' },
-    { icon: <Building size={18} color="#fff" />, label: 'Academics', color: '#059669', route: '/(college_admin)/academics' },
-    { icon: <Activity size={18} color="#fff" />, label: 'Attendance', color: '#EF4444', route: '/(college_admin)/attendance' },
-    { icon: <CreditCard size={18} color="#fff" />, label: 'Payments', color: '#0891b2', route: '/(college_admin)/payments' },
-    { icon: <ShieldCheck size={18} color="#fff" />, label: 'Subscription', color: '#7c3aed', route: '/(college_admin)/subscription' },
-    { icon: <BarChart3 size={18} color="#fff" />, label: 'Reports', color: '#047857', route: '/(college_admin)/reports' },
-    { icon: <UserCheck size={18} color="#fff" />, label: 'Visitors', color: '#4F46E5', route: '/visitor' },
-    { icon: <Home size={18} color="#fff" />, label: 'Hostel', color: '#065F46', route: '/(college_admin)/hostel-admin' },
-    { icon: <Library size={18} color="#fff" />, label: 'Library', color: '#10B981', route: '/library' },
-    { icon: <Bus size={18} color="#fff" />, label: 'Transport', color: '#0F766E', route: '/transport' },
-    { icon: <MessageSquare size={18} color="#fff" />, label: 'Grievances', color: '#059669', route: '/grievances' },
-    { icon: <Briefcase size={18} color="#fff" />, label: 'Placements', color: '#3B82F6', route: '/(college_admin)/placements' },
-    { icon: <Zap size={18} color="#fff" />, label: 'Career Hub', color: '#4F46E5', route: '/(college_admin)/career-hub' },
-    { icon: <Target size={18} color="#fff" />, label: 'Assessments', color: '#8B5CF6', route: '/(college_admin)/assessments-admin' },
-    { icon: <Users size={18} color="#fff" />, label: 'Mentorship', color: '#EC4899', route: '/(college_admin)/mentorship-admin' },
-    { icon: <Star size={18} color="#fff" />, label: 'Skills', color: '#10B981', route: '/(college_admin)/skill-admin' },
-    { icon: <Globe size={18} color="#fff" />, label: 'Google Workspace', color: '#EA4335', route: '/(college_admin)/google-settings' },
-    { icon: <Bell size={18} color="#fff" />, label: 'Notifications', color: '#8B5CF6', route: '/notifications' },
+    { icon: <Users size={18} color={theme.colors.white} />, label: 'Users', color: theme.colors.emerald700, route: '/(college_admin)/users' },
+    { icon: <Building size={18} color={theme.colors.white} />, label: 'Academics', color: theme.colors.emerald600, route: '/(college_admin)/academics' },
+    { icon: <Activity size={18} color={theme.colors.white} />, label: 'Attendance', color: theme.colors.error, route: '/(college_admin)/attendance' },
+    { icon: <CreditCard size={18} color={theme.colors.white} />, label: 'Payments', color: theme.colors.cyan600, route: '/(college_admin)/payments' },
+    { icon: <ShieldCheck size={18} color={theme.colors.white} />, label: 'Subscription', color: theme.colors.violet600, route: '/(college_admin)/subscription' },
+    { icon: <BarChart3 size={18} color={theme.colors.white} />, label: 'Reports', color: theme.colors.emerald700, route: '/(college_admin)/reports' },
+    { icon: <UserCheck size={18} color={theme.colors.white} />, label: 'Visitors', color: theme.colors.brand, route: '/visitor' },
+    { icon: <Home size={18} color={theme.colors.white} />, label: 'Hostel', color: theme.colors.emerald800, route: '/(college_admin)/hostel-admin' },
+    { icon: <Library size={18} color={theme.colors.white} />, label: 'Library', color: theme.colors.success, route: '/library' },
+    { icon: <Bus size={18} color={theme.colors.white} />, label: 'Transport', color: theme.colors.teal700, route: '/transport' },
+    { icon: <MessageSquare size={18} color={theme.colors.white} />, label: 'Grievances', color: theme.colors.emerald600, route: '/grievances' },
+    { icon: <Briefcase size={18} color={theme.colors.white} />, label: 'Placements', color: theme.colors.info, route: '/(college_admin)/placements' },
+    { icon: <Zap size={18} color={theme.colors.white} />, label: 'Career Hub', color: theme.colors.brand, route: '/(college_admin)/career-hub' },
+    { icon: <Target size={18} color={theme.colors.white} />, label: 'Assessments', color: theme.colors.violet500, route: '/(college_admin)/assessments-admin' },
+    { icon: <Users size={18} color={theme.colors.white} />, label: 'Mentorship', color: theme.colors.pink500, route: '/(college_admin)/mentorship-admin' },
+    { icon: <Star size={18} color={theme.colors.white} />, label: 'Skills', color: theme.colors.success, route: '/(college_admin)/skill-admin' },
+    { icon: <Globe size={18} color={theme.colors.white} />, label: 'Google Workspace', color: theme.colors.googleRed, route: '/(college_admin)/google-settings' },
+    { icon: <Bell size={18} color={theme.colors.white} />, label: 'Notifications', color: theme.colors.violet500, route: '/notifications' },
     // Exam Prep was faculty-only on the dashboards — college admins have the
     // same backend permissions but had no entry point to the module.
-    { icon: <Brain size={18} color="#fff" />, label: 'Exam Prep', color: '#7C3AED', route: '/exam-prep-dashboard' },
-    { icon: <Target size={18} color="#fff" />, label: 'Question Bank', color: '#DB2777', route: '/exam-prep-question-bank' },
-    { icon: <Zap size={18} color="#fff" />, label: 'Quiz Builder', color: '#EA580C', route: '/exam-prep-quiz-builder' },
+    { icon: <Brain size={18} color={theme.colors.white} />, label: 'Exam Prep', color: theme.colors.violet600, route: '/exam-prep-dashboard' },
+    { icon: <Target size={18} color={theme.colors.white} />, label: 'Question Bank', color: theme.colors.pink600, route: '/exam-prep-question-bank' },
+    { icon: <Zap size={18} color={theme.colors.white} />, label: 'Quiz Builder', color: theme.colors.orange600, route: '/exam-prep-quiz-builder' },
   ];
 
   const visibleLinks = showAllLinks ? quickLinks : quickLinks.slice(0, 8);
@@ -219,7 +219,7 @@ export default function AdminDashboard() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
           {/* Hero Section */}
-          <LinearGradient colors={['#047857', '#059669']} style={styles.hero}>
+          <LinearGradient colors={[theme.colors.emerald700, theme.colors.emerald600]} style={styles.hero}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <View>
                 <Text style={styles.role}>{user?.role === 'super_admin' ? 'Super Admin' : 'College Admin'}</Text>
@@ -229,7 +229,7 @@ export default function AdminDashboard() {
                 onPress={() => setShowNotifPanel(true)}
                 style={styles.notifBadge}
               >
-                <Bell color="#fff" size={20} />
+                <Bell color={theme.colors.white} size={20} />
                 {unreadNotifs > 0 && (
                   <View style={styles.notifCount}>
                     <Text style={styles.notifCountTxt}>{unreadNotifs > 9 ? '9+' : unreadNotifs}</Text>
@@ -261,23 +261,23 @@ export default function AdminDashboard() {
           {todayStats && (
             <View style={styles.quickStatsRow}>
               <View style={styles.quickStat}>
-                <CheckCircle size={14} color="#10B981" />
+                <CheckCircle size={14} color={theme.colors.success} />
                 <Text style={styles.quickStatVal}>{todayStats.present}</Text>
                 <Text style={styles.quickStatLabel} numberOfLines={1} adjustsFontSizeToFit>Present</Text>
               </View>
               <View style={styles.quickStat}>
-                <AlertTriangle size={14} color="#EF4444" />
-                <Text style={[styles.quickStatVal, { color: '#EF4444' }]}>{todayStats.absent}</Text>
+                <AlertTriangle size={14} color={theme.colors.error} />
+                <Text style={[styles.quickStatVal, { color: theme.colors.error }]}>{todayStats.absent}</Text>
                 <Text style={styles.quickStatLabel} numberOfLines={1} adjustsFontSizeToFit>Absent</Text>
               </View>
               <View style={styles.quickStat}>
-                <Clock size={14} color="#F59E0B" />
-                <Text style={[styles.quickStatVal, { color: '#F59E0B' }]}>{liveScheduleCount}</Text>
+                <Clock size={14} color={theme.colors.warning} />
+                <Text style={[styles.quickStatVal, { color: theme.colors.warning }]}>{liveScheduleCount}</Text>
                 <Text style={styles.quickStatLabel} numberOfLines={1} adjustsFontSizeToFit>Classes</Text>
               </View>
               <View style={styles.quickStat}>
-                <Activity size={14} color="#3B82F6" />
-                <Text style={[styles.quickStatVal, { color: '#3B82F6' }]}>{dash?.courses || 0}</Text>
+                <Activity size={14} color={theme.colors.info} />
+                <Text style={[styles.quickStatVal, { color: theme.colors.info }]}>{dash?.courses || 0}</Text>
                 <Text style={styles.quickStatLabel} numberOfLines={1} adjustsFontSizeToFit>Courses</Text>
               </View>
             </View>
@@ -290,7 +290,7 @@ export default function AdminDashboard() {
             style={styles.announceBtn}
             onPress={() => { setAnnErr(''); setAnnSuccess(false); setAnnVisible(true); }}
           >
-            <Megaphone color="#fff" size={18} />
+            <Megaphone color={theme.colors.white} size={18} />
             <Text style={styles.announceTxt}>Send Announcement</Text>
             <Send color="rgba(255,255,255,0.6)" size={14} />
           </Pressable>
@@ -397,19 +397,19 @@ export default function AdminDashboard() {
           <Card style={{ marginHorizontal: theme.spacing.lg, marginBottom: 10 }}>
             <View style={styles.healthRow}>
               <View style={styles.healthItem}>
-                <View style={[styles.healthDot, { backgroundColor: '#10B981' }]} />
+                <View style={[styles.healthDot, { backgroundColor: theme.colors.success }]} />
                 <Text style={styles.healthLabel}>API Status</Text>
-                <Text style={[styles.healthVal, { color: '#10B981' }]}>Online</Text>
+                <Text style={[styles.healthVal, { color: theme.colors.success }]}>Online</Text>
               </View>
               <View style={styles.healthItem}>
-                <View style={[styles.healthDot, { backgroundColor: '#10B981' }]} />
+                <View style={[styles.healthDot, { backgroundColor: theme.colors.success }]} />
                 <Text style={styles.healthLabel}>Database</Text>
-                <Text style={[styles.healthVal, { color: '#10B981' }]}>Connected</Text>
+                <Text style={[styles.healthVal, { color: theme.colors.success }]}>Connected</Text>
               </View>
               <View style={styles.healthItem}>
-                <View style={[styles.healthDot, { backgroundColor: subscription?.active ? '#10B981' : '#F59E0B' }]} />
+                <View style={[styles.healthDot, { backgroundColor: subscription?.active ? theme.colors.success : theme.colors.warning }]} />
                 <Text style={styles.healthLabel}>Subscription</Text>
-                <Text style={[styles.healthVal, { color: subscription?.active ? '#10B981' : '#F59E0B' }]}>
+                <Text style={[styles.healthVal, { color: subscription?.active ? theme.colors.success : theme.colors.warning }]}>
                   {subscription?.active ? 'Active' : 'Inactive'}
                 </Text>
               </View>
@@ -509,21 +509,21 @@ export default function AdminDashboard() {
 const styles = StyleSheet.create({
   hero: { padding: theme.spacing.xl, margin: theme.spacing.lg, borderRadius: theme.radius.lg, ...theme.shadow.lg },
   role: { color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
-  name: { color: '#fff', fontSize: 24, fontWeight: '800', marginTop: 4 },
+  name: { color: theme.colors.white, fontSize: 24, fontWeight: '800', marginTop: 4 },
   notifBadge: { position: 'relative', width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  notifCount: { position: 'absolute', top: -2, right: -2, backgroundColor: '#EF4444', minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  notifCountTxt: { color: '#fff', fontSize: 10, fontWeight: '800' },
+  notifCount: { position: 'absolute', top: -2, right: -2, backgroundColor: theme.colors.error, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  notifCountTxt: { color: theme.colors.white, fontSize: 10, fontWeight: '800' },
   heroStats: { flexDirection: 'row', marginTop: theme.spacing.lg, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: theme.radius.md, padding: theme.spacing.md },
   heroStat: { flex: 1, alignItems: 'center' },
-  heroStatVal: { color: '#fff', fontSize: 18, fontWeight: '800' },
+  heroStatVal: { color: theme.colors.white, fontSize: 18, fontWeight: '800' },
   heroStatLbl: { color: 'rgba(255,255,255,0.7)', fontSize: 9, marginTop: 2 },
   heroDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.2)' },
   quickStatsRow: { flexDirection: 'row', marginHorizontal: theme.spacing.lg, gap: 6, marginBottom: theme.spacing.md },
   quickStat: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: theme.colors.surfaceSecondary, paddingVertical: 8, paddingHorizontal: 6, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border },
-  quickStatVal: { fontSize: 15, fontWeight: '800', color: '#10B981' },
+  quickStatVal: { fontSize: 15, fontWeight: '800', color: theme.colors.success },
   quickStatLabel: { fontSize: 9, color: theme.colors.muted, fontWeight: '600' },
   announceBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brandPrimary, marginHorizontal: theme.spacing.lg, paddingVertical: 14, borderRadius: theme.radius.md, ...theme.shadow.md },
-  announceTxt: { color: '#fff', fontWeight: '700', fontSize: 14, flex: 1, textAlign: 'center' },
+  announceTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 14, flex: 1, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: theme.spacing.lg, gap: 8 },
   metricCard: { flexBasis: '30%', flexGrow: 1, flexShrink: 1, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start', ...theme.shadow.sm },
   metricIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
   notifBody: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   notifTime: { fontSize: 10, color: theme.colors.muted, marginTop: 4 },
   lockHero: { padding: theme.spacing.xl, borderRadius: theme.radius.lg, gap: 10, ...theme.shadow.lg },
-  lockTitle: { fontSize: 24, fontWeight: '800', color: '#fff' },
+  lockTitle: { fontSize: 24, fontWeight: '800', color: theme.colors.white },
   lockSub: { fontSize: 14, lineHeight: 22, color: 'rgba(255,255,255,0.82)' },
   lockList: { gap: 10, paddingHorizontal: theme.spacing.lg },
   lockItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.md },

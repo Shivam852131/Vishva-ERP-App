@@ -24,9 +24,9 @@ import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeInDown, SlideInRight } from 'react-native-reanimated';
 
 function scoreColor(pct: number) {
-  if (pct >= 80) return '#10B981';
-  if (pct >= 60) return '#F59E0B';
-  return '#EF4444';
+  if (pct >= 80) return theme.colors.success;
+  if (pct >= 60) return theme.colors.warning;
+  return theme.colors.error;
 }
 
 function MasteryBar({ topic, percent, index }: { topic: string; percent: number; index: number }) {
@@ -69,8 +69,8 @@ function QuizCard({ quiz, index }: { quiz: ExamPrepQuiz; index: number }) {
   return (
     <Animated.View entering={SlideInRight.delay(index * 80)} style={styles.quizCard}>
       <View style={styles.quizHeader}>
-        <View style={[styles.quizBadge, { backgroundColor: quiz.is_practice ? '#EFF6FF' : '#FEF3C7' }]}>
-          <Text style={[styles.quizBadgeText, { color: quiz.is_practice ? '#2563EB' : '#D97706' }]}>
+        <View style={[styles.quizBadge, { backgroundColor: quiz.is_practice ? theme.colors.blue50 : theme.colors.amber100 }]}>
+          <Text style={[styles.quizBadgeText, { color: quiz.is_practice ? theme.colors.blue600 : theme.colors.amber600 }]}>
             {quiz.is_practice ? 'Practice' : 'Exam'}
           </Text>
         </View>
@@ -103,7 +103,7 @@ function QuizCard({ quiz, index }: { quiz: ExamPrepQuiz; index: number }) {
         style={[styles.startBtn, !isOpen && { opacity: 0.5 }]}
         onPress={handleStart}
       >
-        <Play size={14} color="#fff" />
+        <Play size={14} color={theme.colors.white} />
         <Text style={styles.startBtnText}>{quiz.is_practice ? 'Practice' : 'Start Exam'}</Text>
       </Pressable>
     </Animated.View>
@@ -111,10 +111,10 @@ function QuizCard({ quiz, index }: { quiz: ExamPrepQuiz; index: number }) {
 }
 
 function RecommendationCard({ rec, index }: { rec: any; index: number }) {
-  const colors = { high: '#EF4444', medium: '#F59E0B', low: '#10B981' };
-  const bg = { high: '#FEE2E2', medium: '#FEF3C7', low: '#DCFCE7' };
-  const color = colors[rec.priority as keyof typeof colors] || '#6B7280';
-  const bgColor = bg[rec.priority as keyof typeof bg] || '#F3F4F6';
+  const colors = { high: theme.colors.error, medium: theme.colors.warning, low: theme.colors.success };
+  const bg = { high: theme.colors.red100, medium: theme.colors.amber100, low: theme.colors.green100 };
+  const color = colors[rec.priority as keyof typeof colors] || theme.colors.gray500;
+  const bgColor = bg[rec.priority as keyof typeof bg] || theme.colors.gray100;
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 60)} style={styles.recCard}>
@@ -180,10 +180,10 @@ export default function ExamPrepDashboardScreen() {
         title="Exam Prep Center"
         subtitle="Practice · Quiz · Master"
         tone="dark"
-        gradient={['#4F46E5', '#7C3AED']}
+        gradient={[theme.colors.brand, theme.colors.violet600]}
         rightAction={
           <Pressable style={styles.bookmarkBtn} onPress={() => router.push('/exam-prep-bookmarks' as any)}>
-            <Bookmark size={20} color="#fff" />
+            <Bookmark size={20} color={theme.colors.white} />
           </Pressable>
         }
       />
@@ -192,10 +192,10 @@ export default function ExamPrepDashboardScreen() {
       {stats && (
         <View style={styles.statsBar}>
           {[
-            { label: 'Attempts', value: stats.total_quiz_attempts, icon: Play, color: '#4F46E5' },
-            { label: 'Practice', value: stats.total_practice_sessions, icon: BookOpen, color: '#059669' },
-            { label: 'Avg Score', value: `${stats.average_score}%`, icon: BarChart3, color: '#D97706' },
-            { label: 'Mastered', value: stats.topics_mastered, icon: CheckCircle2, color: '#7C3AED' },
+            { label: 'Attempts', value: stats.total_quiz_attempts, icon: Play, color: theme.colors.brand },
+            { label: 'Practice', value: stats.total_practice_sessions, icon: BookOpen, color: theme.colors.emerald600 },
+            { label: 'Avg Score', value: `${stats.average_score}%`, icon: BarChart3, color: theme.colors.amber600 },
+            { label: 'Mastered', value: stats.topics_mastered, icon: CheckCircle2, color: theme.colors.violet600 },
           ].map(({ label, value, icon: Icon, color }) => (
             <View key={label} style={styles.statItem}>
               <Icon size={14} color={color} />
@@ -236,19 +236,19 @@ export default function ExamPrepDashboardScreen() {
             <Text style={styles.sectionTitle}>Quick Practice</Text>
             <View style={styles.quickActions}>
               <Pressable
-                style={[styles.quickBtn, { backgroundColor: '#EFF6FF' }]}
+                style={[styles.quickBtn, { backgroundColor: theme.colors.blue50 }]}
                 onPress={() => router.push('/exam-prep-practice' as any)}
               >
-                <BookOpen size={24} color="#2563EB" />
-                <Text style={[styles.quickBtnLabel, { color: '#2563EB' }]}>Start Practice</Text>
+                <BookOpen size={24} color={theme.colors.blue600} />
+                <Text style={[styles.quickBtnLabel, { color: theme.colors.blue600 }]}>Start Practice</Text>
                 <Text style={styles.quickBtnSub}>Untimed, with explanations</Text>
               </Pressable>
               <Pressable
-                style={[styles.quickBtn, { backgroundColor: '#F0FDF4' }]}
+                style={[styles.quickBtn, { backgroundColor: theme.colors.green50 }]}
                 onPress={() => router.push('/exam-prep-question-bank' as any)}
               >
-                <BookOpen size={24} color="#059669" />
-                <Text style={[styles.quickBtnLabel, { color: '#059669' }]}>Question Bank</Text>
+                <BookOpen size={24} color={theme.colors.emerald600} />
+                <Text style={[styles.quickBtnLabel, { color: theme.colors.emerald600 }]}>Question Bank</Text>
                 <Text style={styles.quickBtnSub}>Browse & bookmark</Text>
               </Pressable>
             </View>
@@ -257,8 +257,8 @@ export default function ExamPrepDashboardScreen() {
             {d?.weak_areas && d.weak_areas.length > 0 && (
               <>
                 <View style={styles.sectionHeader}>
-                  <TrendingDown size={16} color="#EF4444" />
-                  <Text style={[styles.sectionTitle, { color: '#EF4444', marginLeft: 6 }]}>Needs Attention</Text>
+                  <TrendingDown size={16} color={theme.colors.error} />
+                  <Text style={[styles.sectionTitle, { color: theme.colors.error, marginLeft: 6 }]}>Needs Attention</Text>
                 </View>
                 {d.weak_areas.slice(0, 3).map((area, i) => (
                   <MasteryBar key={area.topic} topic={area.topic} percent={area.mastery_percent} index={i} />
@@ -270,8 +270,8 @@ export default function ExamPrepDashboardScreen() {
             {d?.strong_areas && d.strong_areas.length > 0 && (
               <>
                 <View style={styles.sectionHeader}>
-                  <TrendingUp size={16} color="#10B981" />
-                  <Text style={[styles.sectionTitle, { color: '#10B981', marginLeft: 6 }]}>Strengths</Text>
+                  <TrendingUp size={16} color={theme.colors.success} />
+                  <Text style={[styles.sectionTitle, { color: theme.colors.success, marginLeft: 6 }]}>Strengths</Text>
                 </View>
                 {d.strong_areas.map((area, i) => (
                   <MasteryBar key={area.topic} topic={area.topic} percent={area.mastery_percent} index={i} />
@@ -293,8 +293,8 @@ export default function ExamPrepDashboardScreen() {
                       <Text style={[styles.attemptScore, { color: scoreColor(a.score_percent) }]}>
                         {a.score_percent}%
                       </Text>
-                      <View style={[styles.attemptBadge, { backgroundColor: a.passed ? '#DCFCE7' : '#FEE2E2' }]}>
-                        <Text style={[styles.attemptBadgeText, { color: a.passed ? '#059669' : '#DC2626' }]}>
+                      <View style={[styles.attemptBadge, { backgroundColor: a.passed ? theme.colors.green100 : theme.colors.red100 }]}>
+                        <Text style={[styles.attemptBadgeText, { color: a.passed ? theme.colors.emerald600 : theme.colors.red600 }]}>
                           {a.passed ? 'PASS' : 'FAIL'}
                         </Text>
                       </View>
@@ -384,8 +384,8 @@ export default function ExamPrepDashboardScreen() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Text style={styles.attemptTitle} numberOfLines={1}>{a.quiz_title}</Text>
                       {a.is_practice && (
-                        <View style={[styles.attemptBadge, { backgroundColor: '#EFF6FF' }]}>
-                          <Text style={[styles.attemptBadgeText, { color: '#2563EB' }]}>PRAC</Text>
+                        <View style={[styles.attemptBadge, { backgroundColor: theme.colors.blue50 }]}>
+                          <Text style={[styles.attemptBadgeText, { color: theme.colors.blue600 }]}>PRAC</Text>
                         </View>
                       )}
                     </View>
@@ -400,10 +400,10 @@ export default function ExamPrepDashboardScreen() {
                       {a.score_percent == null ? '—' : `${a.score_percent}%`}
                     </Text>
                     <View style={[styles.attemptBadge, {
-                      backgroundColor: a.expired ? '#FEF3C7' : a.passed ? '#DCFCE7' : '#FEE2E2',
+                      backgroundColor: a.expired ? theme.colors.amber100 : a.passed ? theme.colors.green100 : theme.colors.red100,
                     }]}>
                       <Text style={[styles.attemptBadgeText, {
-                        color: a.expired ? '#92400E' : a.passed ? '#059669' : '#DC2626',
+                        color: a.expired ? theme.colors.amber800 : a.passed ? theme.colors.emerald600 : theme.colors.red600,
                       }]}>
                         {a.expired ? 'EXPIRED' : a.passed ? 'PASS' : 'FAIL'}
                       </Text>
@@ -483,9 +483,9 @@ const styles = StyleSheet.create({
   quizMeta: { flexDirection: 'row', gap: 12, marginBottom: 8 },
   quizMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   quizMetaText: { fontSize: 11, color: theme.colors.textSecondary },
-  quizWindow: { fontSize: 11, color: '#D97706', marginBottom: 8, fontWeight: '500' },
+  quizWindow: { fontSize: 11, color: theme.colors.amber600, marginBottom: 8, fontWeight: '500' },
   startBtn: { backgroundColor: theme.colors.brand, borderRadius: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  startBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  startBtnText: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
 
   attemptRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: theme.colors.border },
   attemptLeft: { flex: 1, marginRight: 12 },
@@ -506,5 +506,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text },
   emptyBody: { fontSize: 13, color: theme.colors.textSecondary, textAlign: 'center', maxWidth: 280, lineHeight: 18 },
   emptyBtn: { backgroundColor: theme.colors.brand, borderRadius: 10, paddingHorizontal: 24, paddingVertical: 10 },
-  emptyBtnText: { color: '#fff', fontWeight: '700' },
+  emptyBtnText: { color: theme.colors.white, fontWeight: '700' },
 });

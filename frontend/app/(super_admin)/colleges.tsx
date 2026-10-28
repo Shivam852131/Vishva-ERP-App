@@ -125,7 +125,7 @@ export default function Colleges() {
           onPress={() => open(null)}
           style={styles.fab}
         >
-          <Plus color="#fff" size={26} />
+          <Plus color={theme.colors.white} size={26} />
         </Pressable>
 
         <Modal visible={modal} transparent animationType="slide" onRequestClose={() => setModal(false)}>
@@ -199,8 +199,8 @@ export default function Colleges() {
                   disabled={saving}
                   style={[styles.delBtn, confirmDel && { backgroundColor: theme.colors.error }]}
                 >
-                  <Trash2 color={confirmDel ? '#fff' : theme.colors.error} size={16} />
-                  <Text style={[styles.delTxt, confirmDel && { color: '#fff' }]}>{confirmDel ? 'Tap again to confirm delete' : 'Delete college'}</Text>
+                  <Trash2 color={confirmDel ? theme.colors.white : theme.colors.error} size={16} />
+                  <Text style={[styles.delTxt, confirmDel && { color: theme.colors.white }]}>{confirmDel ? 'Tap again to confirm delete' : 'Delete college'}</Text>
                 </Pressable>
               )}
               <View style={{ height: 20 }} />
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: 'row', gap: 16, marginTop: theme.spacing.md, paddingTop: theme.spacing.md, borderTopWidth: 1, borderColor: theme.colors.divider },
   statItem: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   statTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
-  fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center', shadowColor: theme.colors.black, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.xl, paddingBottom: 40, maxHeight: '85%', overflow: 'hidden' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm },

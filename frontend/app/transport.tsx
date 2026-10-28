@@ -332,7 +332,7 @@ export default function TransportScreen() {
                 onPress={handleOpenAddRoute}
                 style={styles.headerActionBtn}
               >
-                <Plus size={18} color="#FFFFFF" />
+                <Plus size={18} color={theme.colors.white} />
                 <Text style={styles.headerActionText}>Add Route</Text>
               </Pressable>
             ) : null
@@ -349,7 +349,7 @@ export default function TransportScreen() {
               <View style={styles.kpiGrid}>
                 <View style={[styles.kpiCard, { borderColor: 'rgba(15, 118, 110, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(15, 118, 110, 0.1)' }]}>
-                    <Bus size={18} color="#0F766E" />
+                    <Bus size={18} color={theme.colors.teal700} />
                   </View>
                   <Text style={styles.kpiValue}>{stats?.total_routes ?? routesSafe.length}</Text>
                   <Text style={styles.kpiLabel}>Fleet Routes</Text>
@@ -357,7 +357,7 @@ export default function TransportScreen() {
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(16, 185, 129, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(16, 185, 129, 0.1)' }]}>
-                    <Users size={18} color="#10B981" />
+                    <Users size={18} color={theme.colors.success} />
                   </View>
                   <Text style={styles.kpiValue}>{stats?.total_enrolled ?? 142}</Text>
                   <Text style={styles.kpiLabel}>Enrolled Commuters</Text>
@@ -365,17 +365,17 @@ export default function TransportScreen() {
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(99, 102, 241, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(99, 102, 241, 0.1)' }]}>
-                    <Radio size={18} color="#6366F1" />
+                    <Radio size={18} color={theme.colors.brandPrimary} />
                   </View>
-                  <Text style={[styles.kpiValue, { color: '#6366F1' }]}>{routesSafe.length} Active</Text>
+                  <Text style={[styles.kpiValue, { color: theme.colors.brandPrimary }]}>{routesSafe.length} Active</Text>
                   <Text style={styles.kpiLabel}>On-Duty Buses</Text>
                 </View>
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(245, 158, 11, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(245, 158, 11, 0.1)' }]}>
-                    <Clock size={18} color="#F59E0B" />
+                    <Clock size={18} color={theme.colors.warning} />
                   </View>
-                  <Text style={[styles.kpiValue, { color: '#D97706' }]}>{stats?.on_time_rate ?? 96.4}%</Text>
+                  <Text style={[styles.kpiValue, { color: theme.colors.amber600 }]}>{stats?.on_time_rate ?? 96.4}%</Text>
                   <Text style={styles.kpiLabel}>On-Time Rating</Text>
                 </View>
               </View>
@@ -387,13 +387,13 @@ export default function TransportScreen() {
             <Animated.View entering={FadeInUp.duration(350)}>
               {myRoute ? (
                 <LinearGradient
-                  colors={['#064E3B', '#047857', '#059669']}
+                  colors={[theme.colors.emerald900, theme.colors.emerald700, theme.colors.emerald600]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.busPassHeroCard}
                 >
                   <View style={styles.busPassBadgePill}>
-                    <ShieldCheck size={14} color="#A7F3D0" />
+                    <ShieldCheck size={14} color={theme.colors.emerald200} />
                     <Text style={styles.busPassBadgeText}>
                       {isParent ? "WARD'S TRANSPORT PASS" : 'OFFICIAL TRANSIT PASS'}
                     </Text>
@@ -418,7 +418,7 @@ export default function TransportScreen() {
                       onPress={() => Linking.openURL(`tel:${myRoute.driver_phone || '9876543210'}`)}
                       style={styles.callDriverBtn}
                     >
-                      <Phone size={14} color="#047857" />
+                      <Phone size={14} color={theme.colors.emerald700} />
                       <Text style={styles.callDriverBtnText}>Call Driver</Text>
                     </Pressable>
                   </View>
@@ -507,7 +507,7 @@ export default function TransportScreen() {
                       <View key={r.id} style={styles.routeCard}>
                         <View style={styles.routeCardTop}>
                           <View style={styles.routeIconWrap}>
-                            <Bus size={22} color="#047857" />
+                            <Bus size={22} color={theme.colors.emerald700} />
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={styles.routeName}>{r.route_name}</Text>
@@ -525,7 +525,7 @@ export default function TransportScreen() {
                                 <Pencil size={15} color={theme.colors.muted} />
                               </Pressable>
                               <Pressable onPress={() => handleDeleteRoute(r)} style={styles.iconActionBtn}>
-                                <Trash2 size={15} color="#EF4444" />
+                                <Trash2 size={15} color={theme.colors.error} />
                               </Pressable>
                             </View>
                           )}
@@ -537,7 +537,7 @@ export default function TransportScreen() {
                           <View style={styles.stopsChipsRow}>
                             {(r.stops || []).map((stop, i) => (
                               <View key={i} style={styles.stopPill}>
-                                <MapPin size={11} color="#047857" />
+                                <MapPin size={11} color={theme.colors.emerald700} />
                                 <Text style={styles.stopPillText}>{stop.name} ({stop.time})</Text>
                               </View>
                             ))}
@@ -557,12 +557,12 @@ export default function TransportScreen() {
                               }}
                               style={styles.broadcastDelayBtn}
                             >
-                              <Radio size={14} color="#D97706" />
+                              <Radio size={14} color={theme.colors.amber600} />
                               <Text style={styles.broadcastDelayBtnText}>Broadcast Delay Alert</Text>
                             </Pressable>
                           ) : isMyCurrentRoute ? (
                             <View style={styles.enrolledBadge}>
-                              <CheckCircle2 size={14} color="#047857" />
+                              <CheckCircle2 size={14} color={theme.colors.emerald700} />
                               <Text style={styles.enrolledBadgeText}>Enrolled Route</Text>
                             </View>
                           ) : (
@@ -575,7 +575,7 @@ export default function TransportScreen() {
                               }}
                               style={styles.enrollBtn}
                             >
-                              <Plus size={14} color="#FFFFFF" />
+                              <Plus size={14} color={theme.colors.white} />
                               <Text style={styles.enrollBtnText}>Enroll for Bus Pass</Text>
                             </Pressable>
                           )}
@@ -614,7 +614,7 @@ export default function TransportScreen() {
                       </View>
 
                       <View style={styles.telemetryStatusLive}>
-                        <Radio size={12} color="#10B981" />
+                        <Radio size={12} color={theme.colors.success} />
                         <Text style={styles.telemetryStatusLiveText}>LIVE</Text>
                       </View>
                     </View>
@@ -622,7 +622,7 @@ export default function TransportScreen() {
                     {/* Telemetry Progress Bar */}
                     <View style={styles.telemetryRadarBox}>
                       <View style={styles.radarPoint}>
-                        <MapPin size={16} color="#047857" />
+                        <MapPin size={16} color={theme.colors.emerald700} />
                         <Text style={styles.radarPointLabel}>Stop 1: {route.stops?.[0]?.name || 'Depot'}</Text>
                         <Text style={styles.radarPointTime}>{route.stops?.[0]?.time || '07:00'}</Text>
                       </View>
@@ -630,13 +630,13 @@ export default function TransportScreen() {
                       <View style={styles.radarConnector}>
                         <View style={styles.radarLine} />
                         <View style={styles.busMovingIndicator}>
-                          <Bus size={18} color="#047857" />
+                          <Bus size={18} color={theme.colors.emerald700} />
                           <Text style={styles.busEtaPill}>ETA 6m</Text>
                         </View>
                       </View>
 
                       <View style={styles.radarPoint}>
-                        <MapPin size={16} color="#D97706" />
+                        <MapPin size={16} color={theme.colors.amber600} />
                         <Text style={styles.radarPointLabel}>Next: {route.stops?.[1]?.name || 'Campus'}</Text>
                         <Text style={styles.radarPointTime}>{route.stops?.[1]?.time || '07:45'}</Text>
                       </View>
@@ -648,7 +648,7 @@ export default function TransportScreen() {
                         onPress={() => Linking.openURL(`tel:${route.driver_phone || '9876543210'}`)}
                         style={styles.telemetryContactBtn}
                       >
-                        <Phone size={13} color="#047857" />
+                        <Phone size={13} color={theme.colors.emerald700} />
                         <Text style={styles.telemetryContactText}>Call Driver</Text>
                       </Pressable>
                     </View>
@@ -707,7 +707,7 @@ export default function TransportScreen() {
 
                       {p.phone ? (
                         <Pressable onPress={() => Linking.openURL(`tel:${p.phone}`)} style={styles.phoneIconBtn}>
-                          <Phone size={14} color="#047857" />
+                          <Phone size={14} color={theme.colors.emerald700} />
                         </Pressable>
                       ) : null}
                     </View>
@@ -725,7 +725,7 @@ export default function TransportScreen() {
               {myRoute ? (
                 <View style={styles.myBusContainer}>
                   <View style={styles.qrCodeBox}>
-                    <QrCode size={48} color="#047857" />
+                    <QrCode size={48} color={theme.colors.emerald700} />
                     <Text style={styles.qrCodeTitle}>Security Boarding Code</Text>
                     <Text style={styles.qrCodeSub}>Scan upon boarding morning & evening bus</Text>
                   </View>
@@ -756,7 +756,7 @@ export default function TransportScreen() {
                       onPress={handleDeEnroll}
                       style={styles.cancelPassBtn}
                     >
-                      {deEnrolling ? <ActivityIndicator color="#DC2626" /> : <Text style={styles.cancelPassBtnText}>Cancel Transport Pass</Text>}
+                      {deEnrolling ? <ActivityIndicator color={theme.colors.red600} /> : <Text style={styles.cancelPassBtnText}>Cancel Transport Pass</Text>}
                     </Pressable>
                   )}
                 </View>
@@ -827,7 +827,7 @@ export default function TransportScreen() {
               </ScrollView>
 
               <Pressable testID="submit-route-form-btn" disabled={savingRoute} onPress={handleSaveRoute} style={styles.submitBtn}>
-                {savingRoute ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>{editRouteId ? 'Save Changes' : 'Create Route'}</Text>}
+                {savingRoute ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>{editRouteId ? 'Save Changes' : 'Create Route'}</Text>}
               </Pressable>
             </View>
           </View>
@@ -865,7 +865,7 @@ export default function TransportScreen() {
               </ScrollView>
 
               <Pressable testID="confirm-enroll-route-btn" disabled={enrolling} onPress={handleEnroll} style={styles.submitBtn}>
-                {enrolling ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Confirm Enrollment</Text>}
+                {enrolling ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Confirm Enrollment</Text>}
               </Pressable>
             </View>
           </View>
@@ -888,8 +888,8 @@ export default function TransportScreen() {
               <Text style={styles.inputLabel}>Custom Message (Optional)</Text>
               <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} multiline placeholder="e.g. Heavy traffic along Expressway, expect delay." placeholderTextColor={theme.colors.muted} value={broadcastMsg} onChangeText={setBroadcastMsg} />
 
-              <Pressable testID="confirm-broadcast-btn" disabled={broadcasting} onPress={handleBroadcastDelay} style={[styles.submitBtn, { backgroundColor: '#D97706' }]}>
-                {broadcasting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Broadcast Alert via Socket & Push</Text>}
+              <Pressable testID="confirm-broadcast-btn" disabled={broadcasting} onPress={handleBroadcastDelay} style={[styles.submitBtn, { backgroundColor: theme.colors.amber600 }]}>
+                {broadcasting ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Broadcast Alert via Socket & Push</Text>}
               </Pressable>
             </View>
           </View>
@@ -905,12 +905,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#047857',
+    backgroundColor: theme.colors.emerald700,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: theme.radius.pill,
   },
-  headerActionText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  headerActionText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
   scrollContent: { padding: theme.spacing.lg, paddingBottom: 48 },
 
   // KPI Grid
@@ -935,14 +935,14 @@ const styles = StyleSheet.create({
     ...theme.shadow.md,
   },
   busPassBadgePill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.18)', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill, marginBottom: 10 },
-  busPassBadgeText: { color: '#D1FAE5', fontSize: 10, fontWeight: '800' },
-  busPassRouteName: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
-  busPassVehicleSub: { fontSize: 13, color: '#A7F3D0', marginTop: 2, fontWeight: '600' },
+  busPassBadgeText: { color: theme.colors.emerald100, fontSize: 10, fontWeight: '800' },
+  busPassRouteName: { fontSize: 20, fontWeight: '900', color: theme.colors.white },
+  busPassVehicleSub: { fontSize: 13, color: theme.colors.emerald200, marginTop: 2, fontWeight: '600' },
   busPassFooterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)' },
-  driverNameText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
-  driverPhoneText: { color: '#A7F3D0', fontSize: 11, marginTop: 1 },
-  callDriverBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill },
-  callDriverBtnText: { color: '#047857', fontSize: 11, fontWeight: '800' },
+  driverNameText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
+  driverPhoneText: { color: theme.colors.emerald200, fontSize: 11, marginTop: 1 },
+  callDriverBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.white, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill },
+  callDriverBtnText: { color: theme.colors.emerald700, fontSize: 11, fontWeight: '800' },
 
   noPassCard: {
     alignItems: 'center',
@@ -961,7 +961,7 @@ const styles = StyleSheet.create({
   tabItem: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: theme.radius.pill },
   tabItemActive: { backgroundColor: theme.colors.surfaceSecondary, ...theme.shadow.xs },
   tabItemText: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
-  tabItemTextActive: { fontWeight: '800', color: '#047857' },
+  tabItemTextActive: { fontWeight: '800', color: theme.colors.emerald700 },
 
   searchBox: {
     flexDirection: 'row',
@@ -1001,12 +1001,12 @@ const styles = StyleSheet.create({
   stopPillText: { fontSize: 10, color: theme.colors.onSurface },
 
   routeCardFooter: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
-  broadcastDelayBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FEF3C7', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
-  broadcastDelayBtnText: { color: '#B45309', fontSize: 11, fontWeight: '700' },
-  enrolledBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
-  enrolledBadgeText: { color: '#047857', fontSize: 11, fontWeight: '700' },
-  enrollBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#047857', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
-  enrollBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  broadcastDelayBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.amber100, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  broadcastDelayBtnText: { color: theme.colors.amber700, fontSize: 11, fontWeight: '700' },
+  enrolledBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
+  enrolledBadgeText: { color: theme.colors.emerald700, fontSize: 11, fontWeight: '700' },
+  enrollBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald700, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  enrollBtnText: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
 
   // Telemetry Card
   telemetryCard: {
@@ -1018,28 +1018,28 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     ...theme.shadow.xs,
   },
-  telemetryCardUser: { borderColor: '#047857', borderWidth: 1.5 },
+  telemetryCardUser: { borderColor: theme.colors.emerald700, borderWidth: 1.5 },
   telemetryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   telemetryRouteTitle: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
   telemetryBusNo: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
-  userRoutePill: { backgroundColor: '#ECFDF5', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  userRoutePillText: { fontSize: 9, fontWeight: '800', color: '#047857' },
+  userRoutePill: { backgroundColor: theme.colors.emerald50, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  userRoutePillText: { fontSize: 9, fontWeight: '800', color: theme.colors.emerald700 },
   telemetryStatusLive: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16, 185, 129, 0.1)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.pill },
-  telemetryStatusLiveText: { fontSize: 10, fontWeight: '900', color: '#10B981' },
+  telemetryStatusLiveText: { fontSize: 10, fontWeight: '900', color: theme.colors.success },
 
   telemetryRadarBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 14, paddingHorizontal: 4 },
   radarPoint: { alignItems: 'center', width: 90 },
   radarPointLabel: { fontSize: 10, fontWeight: '700', color: theme.colors.onSurface, marginTop: 4, textAlign: 'center' },
   radarPointTime: { fontSize: 9, color: theme.colors.muted },
   radarConnector: { flex: 1, alignItems: 'center', position: 'relative' },
-  radarLine: { height: 2, backgroundColor: '#A7F3D0', width: '100%', position: 'absolute', top: 9 },
-  busMovingIndicator: { alignItems: 'center', backgroundColor: '#ECFDF5', padding: 4, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: '#047857' },
-  busEtaPill: { fontSize: 9, fontWeight: '800', color: '#047857', marginTop: 1 },
+  radarLine: { height: 2, backgroundColor: theme.colors.emerald200, width: '100%', position: 'absolute', top: 9 },
+  busMovingIndicator: { alignItems: 'center', backgroundColor: theme.colors.emerald50, padding: 4, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.emerald700 },
+  busEtaPill: { fontSize: 9, fontWeight: '800', color: theme.colors.emerald700, marginTop: 1 },
 
   telemetryFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   telemetrySpeedText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
-  telemetryContactBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.sm },
-  telemetryContactText: { fontSize: 11, fontWeight: '700', color: '#047857' },
+  telemetryContactBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald50, paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.sm },
+  telemetryContactText: { fontSize: 11, fontWeight: '700', color: theme.colors.emerald700 },
 
   // Manifest (Admin)
   circulationHeaderBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
@@ -1047,9 +1047,9 @@ const styles = StyleSheet.create({
   sectionHeaderTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
   sectionHeaderSub: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
   routeSelectorChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, marginRight: 8 },
-  routeSelectorChipActive: { backgroundColor: '#047857', borderColor: '#047857' },
+  routeSelectorChipActive: { backgroundColor: theme.colors.emerald700, borderColor: theme.colors.emerald700 },
   routeSelectorText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
-  routeSelectorTextActive: { color: '#FFFFFF', fontWeight: '800' },
+  routeSelectorTextActive: { color: theme.colors.white, fontWeight: '800' },
 
   passengerCard: {
     flexDirection: 'row',
@@ -1062,8 +1062,8 @@ const styles = StyleSheet.create({
   },
   passengerName: { fontSize: 13, fontWeight: '800', color: theme.colors.onSurface },
   passengerMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
-  passengerStop: { fontSize: 10, color: '#047857', fontWeight: '700', marginTop: 2 },
-  phoneIconBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#ECFDF5', alignItems: 'center', justifyContent: 'center' },
+  passengerStop: { fontSize: 10, color: theme.colors.emerald700, fontWeight: '700', marginTop: 2 },
+  phoneIconBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.emerald50, alignItems: 'center', justifyContent: 'center' },
 
   // My Bus Pass view
   myBusContainer: { gap: 12 },
@@ -1081,8 +1081,8 @@ const styles = StyleSheet.create({
   busDetailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   busDetailLabel: { fontSize: 12, color: theme.colors.muted },
   busDetailVal: { fontSize: 12, fontWeight: '800', color: theme.colors.onSurface },
-  cancelPassBtn: { alignItems: 'center', paddingVertical: 12, backgroundColor: '#FEF2F2', borderRadius: theme.radius.pill },
-  cancelPassBtnText: { color: '#DC2626', fontSize: 13, fontWeight: '700' },
+  cancelPassBtn: { alignItems: 'center', paddingVertical: 12, backgroundColor: theme.colors.red50, borderRadius: theme.radius.pill },
+  cancelPassBtnText: { color: theme.colors.red600, fontSize: 13, fontWeight: '700' },
 
   // Modals
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
@@ -1109,9 +1109,9 @@ const styles = StyleSheet.create({
   },
   modalNotice: { fontSize: 12, color: theme.colors.muted, marginBottom: 10 },
   modalStopChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: theme.radius.sm, backgroundColor: theme.colors.surfaceTertiary, marginRight: 8, borderWidth: 1, borderColor: theme.colors.border },
-  modalStopChipActive: { backgroundColor: '#ECFDF5', borderColor: '#047857' },
+  modalStopChipActive: { backgroundColor: theme.colors.emerald50, borderColor: theme.colors.emerald700 },
   modalStopChipText: { fontSize: 11, color: theme.colors.onSurface },
-  modalStopChipTextActive: { color: '#047857', fontWeight: '700' },
-  submitBtn: { backgroundColor: '#047857', paddingVertical: 12, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: 8 },
-  submitBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  modalStopChipTextActive: { color: theme.colors.emerald700, fontWeight: '700' },
+  submitBtn: { backgroundColor: theme.colors.emerald700, paddingVertical: 12, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: 8 },
+  submitBtnText: { color: theme.colors.white, fontSize: 14, fontWeight: '800' },
 });

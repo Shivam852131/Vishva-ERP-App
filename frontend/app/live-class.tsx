@@ -197,7 +197,7 @@ function ChatPanel({ sessionId, initial, canPost }: {
             style={[styles.sendBtn, (!text.trim() || sending) && styles.sendBtnDisabled]}
             accessibilityLabel="Send message"
           >
-            {sending ? <ActivityIndicator color="#fff" size="small" /> : <Send size={16} color="#fff" />}
+            {sending ? <ActivityIndicator color={theme.colors.white} size="small" /> : <Send size={16} color={theme.colors.white} />}
           </Pressable>
         </View>
       ) : (
@@ -316,7 +316,7 @@ function QAPanel({ sessionId, initial, isHost, enabled }: {
                   style={[styles.voteBtn, question.upvoted && styles.voteBtnActive]}
                   accessibilityLabel="Upvote question"
                 >
-                  <ChevronUp size={14} color={question.upvoted ? '#fff' : theme.colors.brandPrimary} />
+                  <ChevronUp size={14} color={question.upvoted ? theme.colors.white : theme.colors.brandPrimary} />
                   <Text style={[styles.voteCount, question.upvoted && styles.voteCountActive]}>{question.upvotes}</Text>
                 </Pressable>
                 <View style={styles.qaContent}>
@@ -386,7 +386,7 @@ function QAPanel({ sessionId, initial, isHost, enabled }: {
             style={[styles.sendBtn, (!text.trim() || busy) && styles.sendBtnDisabled]}
             accessibilityLabel="Post question"
           >
-            {busy ? <ActivityIndicator color="#fff" size="small" /> : <Send size={16} color="#fff" />}
+            {busy ? <ActivityIndicator color={theme.colors.white} size="small" /> : <Send size={16} color={theme.colors.white} />}
           </Pressable>
         </View>
       ) : (
@@ -508,7 +508,7 @@ function PollsPanel({ sessionId, initial, isHost }: {
               <Button label="Launch poll" onPress={createPoll} />
             </View>
           ) : (
-            <Button label="Create a poll" icon={<Plus size={14} color="#fff" />} onPress={() => setCreating(true)} />
+            <Button label="Create a poll" icon={<Plus size={14} color={theme.colors.white} />} onPress={() => setCreating(true)} />
           )
         )}
 
@@ -523,8 +523,8 @@ function PollsPanel({ sessionId, initial, isHost }: {
             <View key={poll.id} style={styles.pollCard}>
               <View style={styles.pollHeader}>
                 <Text style={styles.pollQuestion} numberOfLines={2}>{poll.question}</Text>
-                <View style={[styles.pollBadge, { backgroundColor: poll.status === 'open' ? '#DCFCE7' : theme.colors.surfaceTertiary }]}>
-                  <Text style={[styles.pollBadgeText, { color: poll.status === 'open' ? '#16A34A' : theme.colors.muted }]}>
+                <View style={[styles.pollBadge, { backgroundColor: poll.status === 'open' ? theme.colors.green100 : theme.colors.surfaceTertiary }]}>
+                  <Text style={[styles.pollBadgeText, { color: poll.status === 'open' ? theme.colors.green600 : theme.colors.muted }]}>
                     {poll.status === 'open' ? 'OPEN' : 'CLOSED'}
                   </Text>
                 </View>
@@ -864,7 +864,7 @@ export default function LiveClassRoom() {
                 style={[styles.handBtn, handRaised && styles.handBtnActive]}
                 accessibilityLabel={handRaised ? 'Lower hand' : 'Raise hand'}
               >
-                <Hand size={16} color={handRaised ? '#fff' : theme.colors.warning} />
+                <Hand size={16} color={handRaised ? theme.colors.white : theme.colors.warning} />
               </Pressable>
             ) : undefined
           }
@@ -930,7 +930,7 @@ export default function LiveClassRoom() {
                 {/* Action Bar */}
                 {isHost && data.status === 'scheduled' && (
                   <View style={styles.stageActions}>
-                    <Button label="Start class" icon={<Radio size={14} color="#fff" />} onPress={startClass} style={{ flex: 1 }} />
+                    <Button label="Start class" icon={<Radio size={14} color={theme.colors.white} />} onPress={startClass} style={{ flex: 1 }} />
                   </View>
                 )}
                 {isHost && data.status === 'live' && (
@@ -957,7 +957,7 @@ export default function LiveClassRoom() {
                     <Button
                       label="Open meeting"
                       variant={meetIsPrimary ? 'primary' : 'secondary'}
-                      icon={<Video size={14} color={meetIsPrimary ? '#fff' : theme.colors.brandPrimary} />}
+                      icon={<Video size={14} color={meetIsPrimary ? theme.colors.white : theme.colors.brandPrimary} />}
                       loading={meetingLoading}
                       onPress={openMeeting}
                       style={{ flex: 1 }}
@@ -1042,13 +1042,13 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.surface },
 
   // Header
-  handBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FDE68A' },
+  handBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.amber100, borderWidth: 1, borderColor: theme.colors.amber200 },
   handBtnActive: { backgroundColor: theme.colors.warning, borderColor: theme.colors.warning },
 
   // Status pills (header + stage card)
-  pillLive: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: '#DC2626' },
-  pillLiveDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#fff' },
-  pillLiveText: { fontSize: 9, fontWeight: '900', color: '#fff', letterSpacing: 0.6 },
+  pillLive: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.red600 },
+  pillLiveDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: theme.colors.white },
+  pillLiveText: { fontSize: 9, fontWeight: '900', color: theme.colors.white, letterSpacing: 0.6 },
   pillNeutral: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border },
   pillNeutralText: { fontSize: 9, fontWeight: '800', color: theme.colors.muted, letterSpacing: 0.6 },
   pillScheduled: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary },
@@ -1097,9 +1097,9 @@ const styles = StyleSheet.create({
   msgMine: { backgroundColor: theme.colors.brandPrimary, borderBottomRightRadius: 4 },
   msgTheirs: { backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderBottomLeftRadius: 4 },
   msgAuthor: { fontSize: 10, fontWeight: '700', color: theme.colors.brandPrimary },
-  msgAuthorHost: { color: '#DC2626' },
+  msgAuthorHost: { color: theme.colors.red600 },
   msgText: { fontSize: 13, color: theme.colors.onSurface, lineHeight: 18 },
-  msgTextMine: { color: '#fff' },
+  msgTextMine: { color: theme.colors.white },
   msgTime: { fontSize: 9, color: theme.colors.muted, alignSelf: 'flex-end' },
   msgTimeMine: { color: 'rgba(255,255,255,0.7)' },
 
@@ -1118,13 +1118,13 @@ const styles = StyleSheet.create({
   voteBtn: { alignItems: 'center', justifyContent: 'center', width: 40, paddingVertical: 6, borderRadius: theme.radius.sm, borderWidth: 1, borderColor: theme.colors.brandPrimary, backgroundColor: theme.colors.brandTertiary },
   voteBtnActive: { backgroundColor: theme.colors.brandPrimary },
   voteCount: { fontSize: 11, fontWeight: '800', color: theme.colors.brandPrimary },
-  voteCountActive: { color: '#fff' },
+  voteCountActive: { color: theme.colors.white },
   qaContent: { flex: 1 },
   qaText: { fontSize: 13, color: theme.colors.onSurface, fontWeight: '600', lineHeight: 18 },
   qaMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 3 },
-  answerBox: { backgroundColor: '#ECFDF5', borderRadius: theme.radius.sm, padding: theme.spacing.md, gap: 3, borderLeftWidth: 3, borderLeftColor: '#10B981' },
-  answerLabel: { fontSize: 9, fontWeight: '800', color: '#059669', letterSpacing: 0.5 },
-  answerText: { fontSize: 12, color: '#065F46', lineHeight: 17 },
+  answerBox: { backgroundColor: theme.colors.emerald50, borderRadius: theme.radius.sm, padding: theme.spacing.md, gap: 3, borderLeftWidth: 3, borderLeftColor: theme.colors.success },
+  answerLabel: { fontSize: 9, fontWeight: '800', color: theme.colors.emerald600, letterSpacing: 0.5 },
+  answerText: { fontSize: 12, color: theme.colors.emerald800, lineHeight: 17 },
   answerForm: { gap: 8 },
   answerInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.sm, padding: theme.spacing.md, minHeight: 60, textAlignVertical: 'top', fontSize: 12, color: theme.colors.onSurface, backgroundColor: theme.colors.surface },
   answerActions: { flexDirection: 'row', gap: 8 },
@@ -1133,7 +1133,7 @@ const styles = StyleSheet.create({
   anonRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   checkbox: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center' },
   checkboxOn: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
-  checkMark: { color: '#fff', fontSize: 10, fontWeight: '900' },
+  checkMark: { color: theme.colors.white, fontSize: 10, fontWeight: '900' },
   anonText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
 
   // Polls
@@ -1169,5 +1169,5 @@ const styles = StyleSheet.create({
   personInfo: { flex: 1 },
   personName: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
   personMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
-  handBadge: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
+  handBadge: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.amber100, alignItems: 'center', justifyContent: 'center' },
 });

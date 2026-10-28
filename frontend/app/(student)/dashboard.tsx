@@ -94,17 +94,17 @@ export default function StudentDashboard() {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
   const quickActions = [
-    { icon: <QrCode size={20} color="#fff" />, label: 'Attendance', to: '/attendance-advanced', color: theme.colors.brandPrimary },
-    { icon: <Sparkles size={20} color="#fff" />, label: 'Skills', to: '/skill-assessment', color: '#8B5CF6' },
-    { icon: <BookOpen size={20} color="#fff" />, label: 'Notes', to: '/notes', color: theme.colors.brandPrimary },
-    { icon: <Award size={20} color="#fff" />, label: 'Results', to: '/results', color: '#10B981' },
-    { icon: <Wallet size={20} color="#fff" />, label: 'Fees', to: '/(student)/fees', color: theme.colors.brand },
-    { icon: <Library size={20} color="#fff" />, label: 'Library', to: '/library', color: '#065F46' },
-    { icon: <Building size={20} color="#fff" />, label: 'Hostel', to: '/hostel', color: theme.colors.brandPrimary },
-    { icon: <Bus size={20} color="#fff" />, label: 'Transport', to: '/transport', color: '#10B981' },
-    { icon: <FileText size={20} color="#fff" />, label: 'Exams', to: '/exams', color: theme.colors.brand },
-    { icon: <Brain size={20} color="#fff" />, label: 'Exam Prep', to: '/exam-prep-dashboard', color: '#6366F1' },
-    { icon: <Share size={20} color="#fff" />, label: 'Local Share', to: '/localshare', color: '#F59E0B' },
+    { icon: <QrCode size={20} color={theme.colors.white} />, label: 'Attendance', to: '/attendance-advanced', color: theme.colors.brandPrimary },
+    { icon: <Sparkles size={20} color={theme.colors.white} />, label: 'Skills', to: '/skill-assessment', color: theme.colors.violet500 },
+    { icon: <BookOpen size={20} color={theme.colors.white} />, label: 'Notes', to: '/notes', color: theme.colors.brandPrimary },
+    { icon: <Award size={20} color={theme.colors.white} />, label: 'Results', to: '/results', color: theme.colors.success },
+    { icon: <Wallet size={20} color={theme.colors.white} />, label: 'Fees', to: '/(student)/fees', color: theme.colors.brand },
+    { icon: <Library size={20} color={theme.colors.white} />, label: 'Library', to: '/library', color: theme.colors.emerald800 },
+    { icon: <Building size={20} color={theme.colors.white} />, label: 'Hostel', to: '/hostel', color: theme.colors.brandPrimary },
+    { icon: <Bus size={20} color={theme.colors.white} />, label: 'Transport', to: '/transport', color: theme.colors.success },
+    { icon: <FileText size={20} color={theme.colors.white} />, label: 'Exams', to: '/exams', color: theme.colors.brand },
+    { icon: <Brain size={20} color={theme.colors.white} />, label: 'Exam Prep', to: '/exam-prep-dashboard', color: theme.colors.brandPrimary },
+    { icon: <Share size={20} color={theme.colors.white} />, label: 'Local Share', to: '/localshare', color: theme.colors.warning },
   ];
 
   return (
@@ -141,7 +141,7 @@ export default function StudentDashboard() {
                   onPress={() => router.push('/notifications' as any)}
                   style={styles.iconBtn}
                 >
-                  <Bell color="#fff" size={20} />
+                  <Bell color={theme.colors.white} size={20} />
                   {unreadCount > 0 && (
                     <View style={styles.badge}>
                       <Text style={styles.badgeTxt}>{unreadCount}</Text>
@@ -177,7 +177,7 @@ export default function StudentDashboard() {
                     onPress={() => router.push('/attendance-advanced' as any)}
                     style={[styles.qrBtn, { flexShrink: 0 }]}
                   >
-                    <QrCode color="#fff" size={28} />
+                    <QrCode color={theme.colors.white} size={28} />
                   </Pressable>
                 </View>
               </GlassCard>
@@ -204,7 +204,7 @@ export default function StudentDashboard() {
                     <View
                       style={[
                         styles.remIcon,
-                        { backgroundColor: r.priority === 0 ? '#FEE2E2' : theme.colors.brandTertiary },
+                        { backgroundColor: r.priority === 0 ? theme.colors.red100 : theme.colors.brandTertiary },
                       ]}
                     >
                       <BellRing color={r.priority === 0 ? theme.colors.error : theme.colors.brand} size={14} />
@@ -357,7 +357,7 @@ export default function StudentDashboard() {
                   <View
                     style={[
                       styles.notifDot,
-                      { backgroundColor: n.read ? theme.colors.muted : theme.colors.brandPrimary },
+                      { backgroundColor: n.read ? theme.colors.slate500 : theme.colors.brandPrimary },
                     ]}
                   />
                   <View style={{ flex: 1 }}>
@@ -376,7 +376,7 @@ export default function StudentDashboard() {
 
           <View style={{ marginTop: theme.spacing.xl, marginHorizontal: theme.spacing.lg }}>
             <LinearGradient
-              colors={[theme.colors.brand, '#10B981']}
+              colors={[theme.colors.brand, theme.colors.success]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.exploreBanner}
@@ -393,7 +393,7 @@ export default function StudentDashboard() {
                   onPress={() => router.push('/(student)/ai' as any)}
                   style={styles.exploreBtn}
                 >
-                  <Sparkles color="#fff" size={16} />
+                  <Sparkles color={theme.colors.white} size={16} />
                   <Text style={styles.exploreBtnTxt}>Try Now</Text>
                 </Pressable>
               </View>
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.sm,
   },
-  greeting: { color: '#fff', fontSize: 24, fontWeight: '800' },
+  greeting: { color: theme.colors.white, fontSize: 24, fontWeight: '800' },
   date: { color: 'rgba(255,255,255,0.7)', fontSize: 12, marginTop: 2 },
   heroSub: { color: theme.colors.brandTertiary, fontSize: 12, marginTop: 4 },
   iconBtn: {
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     ...theme.shadow.sm,
   },
-  badgeTxt: { color: '#fff', fontSize: 10, fontWeight: '800' },
+  badgeTxt: { color: theme.colors.white, fontSize: 10, fontWeight: '800' },
   glassHero: { marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md },
   glassLabel: {
     color: 'rgba(255,255,255,0.7)',
@@ -494,9 +494,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  glassValue: { color: '#fff', fontSize: 34, fontWeight: '800', marginTop: 2 },
+  glassValue: { color: theme.colors.white, fontSize: 34, fontWeight: '800', marginTop: 2 },
   glassStatLabel: { color: 'rgba(255,255,255,0.55)', fontSize: 10, fontWeight: '600' },
-  glassStatValue: { color: '#fff', fontSize: 16, fontWeight: '700', marginTop: 1 },
+  glassStatValue: { color: theme.colors.white, fontSize: 16, fontWeight: '700', marginTop: 1 },
   qrBtn: {
     width: 56,
     height: 56,
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...theme.shadow.lg,
   },
-  exploreTitle: { color: '#fff', fontSize: 18, fontWeight: '800' },
+  exploreTitle: { color: theme.colors.white, fontSize: 18, fontWeight: '800' },
   exploreSub: { color: 'rgba(255,255,255,0.8)', fontSize: 12, marginTop: 6, lineHeight: 17 },
   exploreBtn: {
     flexDirection: 'row',
@@ -594,5 +594,5 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.md,
     alignSelf: 'flex-start',
   },
-  exploreBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  exploreBtnTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
 });

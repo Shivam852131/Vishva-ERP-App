@@ -85,7 +85,7 @@ export default function LocalShareJoin() {
           <View style={styles.footer}>
             <GradientButton
               label="Download All Files"
-              icon={<Download size={18} color="#fff" />}
+              icon={<Download size={18} color={theme.colors.white} />}
               onPress={handleDownloadAll}
               disabled={!sessionData.files?.length}
             />
@@ -123,7 +123,7 @@ export default function LocalShareJoin() {
 
             <GradientButton
               label="Join Session"
-              icon={<Search size={18} color="#fff" />}
+              icon={<Search size={18} color={theme.colors.white} />}
               onPress={() => handleJoin()}
               loading={joining}
               disabled={!shareCode.trim()}

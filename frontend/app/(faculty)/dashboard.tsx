@@ -153,7 +153,7 @@ export default function FacultyDashboard() {
                   onPress={() => router.push('/notifications' as any)}
                   style={styles.notifBtn}
                 >
-                  <Bell color="#fff" size={20} />
+                  <Bell color={theme.colors.white} size={20} />
                 </Pressable>
               </View>
               <GlassCard intensity={35} tint="dark">
@@ -181,8 +181,8 @@ export default function FacultyDashboard() {
                       gap: 6,
                     }}
                   >
-                    <QrCode size={16} color="#fff" />
-                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>Take Attendance</Text>
+                    <QrCode size={16} color={theme.colors.white} />
+                    <Text style={{ color: theme.colors.white, fontWeight: '700', fontSize: 13 }}>Take Attendance</Text>
                   </Pressable>
                 </View>
               </GlassCard>
@@ -271,94 +271,94 @@ export default function FacultyDashboard() {
           <View style={styles.actionsGrid}>
             {[
               {
-                icon: <QrCode size={20} color="#fff" />,
+                icon: <QrCode size={20} color={theme.colors.white} />,
                 label: 'Attendance',
                 to: '/start-session',
                 color: theme.colors.brandPrimary,
               },
               {
-                icon: <ClipboardList size={20} color="#fff" />,
+                icon: <ClipboardList size={20} color={theme.colors.white} />,
                 label: 'Create Task',
                 to: '/(faculty)/assignments',
                 color: theme.colors.brandPrimary,
               },
               {
-                icon: <MessageSquare size={20} color="#fff" />,
+                icon: <MessageSquare size={20} color={theme.colors.white} />,
                 label: 'Chat',
                 to: '/chat',
-                color: '#059669',
+                color: theme.colors.emerald600,
               },
               {
-                icon: <Bot size={20} color="#fff" />,
+                icon: <Bot size={20} color={theme.colors.white} />,
                 label: 'AI Assist',
                 to: '/(faculty)/ai',
-                color: '#10B981',
+                color: theme.colors.success,
               },
               {
-                icon: <Calendar size={20} color="#fff" />,
+                icon: <Calendar size={20} color={theme.colors.white} />,
                 label: 'Events',
                 to: '/events',
-                color: '#047857',
+                color: theme.colors.emerald700,
               },
               {
-                icon: <Library size={20} color="#fff" />,
+                icon: <Library size={20} color={theme.colors.white} />,
                 label: 'Library',
                 to: '/library',
-                color: '#065F46',
+                color: theme.colors.emerald800,
               },
               {
-                icon: <BarChart3 size={20} color="#fff" />,
+                icon: <BarChart3 size={20} color={theme.colors.white} />,
                 label: 'Analytics',
                 to: '/analytics',
-                color: '#059669',
+                color: theme.colors.emerald600,
               },
               {
-                icon: <ClipboardList size={20} color="#fff" />,
+                icon: <ClipboardList size={20} color={theme.colors.white} />,
                 label: 'Attendance Console',
                 to: '/faculty-attendance',
-                color: '#4338CA',
+                color: theme.colors.indigo700,
               },
               {
-                icon: <FileText size={20} color="#fff" />,
+                icon: <FileText size={20} color={theme.colors.white} />,
                 label: 'Exam Generator',
                 to: '/(faculty)/exam-generator',
-                color: '#6366f1',
+                color: theme.colors.brandPrimary,
               },
               {
-                icon: <FileText size={20} color="#fff" />,
+                icon: <FileText size={20} color={theme.colors.white} />,
                 label: 'Question Paper',
                 to: '/(faculty)/question-paper',
-                color: '#8B5CF6',
+                color: theme.colors.violet500,
               },
               {
-                icon: <BarChart3 size={20} color="#fff" />,
+                icon: <BarChart3 size={20} color={theme.colors.white} />,
                 label: 'Live Classes',
                 to: '/live-classes',
-                color: '#DC2626',
+                color: theme.colors.red600,
               },
               {
-                icon: <Brain size={20} color="#fff" />,
+                icon: <Brain size={20} color={theme.colors.white} />,
                 label: 'MCQ Manager',
                 to: '/exam-prep-question-manager',
-                color: '#7C3AED',
+                color: theme.colors.violet600,
               },
               {
-                icon: <Target size={20} color="#fff" />,
+                icon: <Target size={20} color={theme.colors.white} />,
                 label: 'Quiz Builder',
                 to: '/exam-prep-quiz-builder',
-                color: '#4F46E5',
+                color: theme.colors.brand,
               },
               {
-                icon: <BookOpen size={20} color="#fff" />,
+                icon: <BookOpen size={20} color={theme.colors.white} />,
                 label: 'Question Bank',
                 to: '/exam-prep-question-bank',
-                color: '#0EA5E9',
+                color: theme.colors.sky500,
               },
               {
-                icon: <Share size={20} color="#fff" />,
+                icon: <Share size={20} color={theme.colors.white} />,
                 label: 'Local Share',
                 to: '/localshare',
-                color: '#F59E0B',
+                color: theme.colors.warning,
               },
             ].map((a) => (
               <Pressable
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  greeting: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  greeting: { color: theme.colors.white, fontSize: 20, fontWeight: '800' },
   date: { color: 'rgba(255,255,255,0.6)', fontSize: 12, marginTop: 2 },
   dept: { color: theme.colors.brandTertiary, fontSize: 12, marginTop: 3 },
   notifBtn: {
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  todayCount: { color: '#fff', fontSize: 30, fontWeight: '800' },
+  todayCount: { color: theme.colors.white, fontSize: 30, fontWeight: '800' },
   todaySub: {
     color: theme.colors.brandTertiary,
     fontSize: 13,

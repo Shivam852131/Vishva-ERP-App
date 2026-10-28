@@ -40,12 +40,12 @@ type LeaveType = {
 };
 
 const LEAVE_TYPES: LeaveType[] = [
-  { key: 'sick', label: 'Sick Leave', shortLabel: 'Sick', icon: <Stethoscope size={16} color="#EF4444" />, color: '#EF4444', bgColor: 'rgba(239,68,68,0.1)' },
-  { key: 'personal', label: 'Personal', shortLabel: 'Personal', icon: <User size={16} color="#6366F1" />, color: '#6366F1', bgColor: 'rgba(99,102,241,0.1)' },
-  { key: 'medical', label: 'Medical', shortLabel: 'Medical', icon: <Heart size={16} color="#EC4899" />, color: '#EC4899', bgColor: 'rgba(236,72,153,0.1)' },
-  { key: 'family', label: 'Family Emergency', shortLabel: 'Family', icon: <Heart size={16} color="#F59E0B" />, color: '#F59E0B', bgColor: 'rgba(245,158,11,0.1)' },
-  { key: 'academic', label: 'Academic', shortLabel: 'Academic', icon: <GraduationCap size={16} color="#10B981" />, color: '#10B981', bgColor: 'rgba(16,185,129,0.1)' },
-  { key: 'official', label: 'Official Duty', shortLabel: 'Official', icon: <Briefcase size={16} color="#3B82F6" />, color: '#3B82F6', bgColor: 'rgba(59,130,246,0.1)' },
+  { key: 'sick', label: 'Sick Leave', shortLabel: 'Sick', icon: <Stethoscope size={16} color={theme.colors.error} />, color: theme.colors.error, bgColor: 'rgba(239,68,68,0.1)' },
+  { key: 'personal', label: 'Personal', shortLabel: 'Personal', icon: <User size={16} color={theme.colors.brandPrimary} />, color: theme.colors.brandPrimary, bgColor: 'rgba(99,102,241,0.1)' },
+  { key: 'medical', label: 'Medical', shortLabel: 'Medical', icon: <Heart size={16} color={theme.colors.pink500} />, color: theme.colors.pink500, bgColor: 'rgba(236,72,153,0.1)' },
+  { key: 'family', label: 'Family Emergency', shortLabel: 'Family', icon: <Heart size={16} color={theme.colors.warning} />, color: theme.colors.warning, bgColor: 'rgba(245,158,11,0.1)' },
+  { key: 'academic', label: 'Academic', shortLabel: 'Academic', icon: <GraduationCap size={16} color={theme.colors.success} />, color: theme.colors.success, bgColor: 'rgba(16,185,129,0.1)' },
+  { key: 'official', label: 'Official Duty', shortLabel: 'Official', icon: <Briefcase size={16} color={theme.colors.info} />, color: theme.colors.info, bgColor: 'rgba(59,130,246,0.1)' },
 ];
 
 const QUICK_REASONS = [
@@ -101,18 +101,18 @@ function isDateBefore(a: string, b: string): boolean {
 
 function getStatusColor(status: string): string {
   switch (status) {
-    case 'pending': return '#F59E0B';
-    case 'approved': return '#10B981';
-    case 'rejected': return '#EF4444';
+    case 'pending': return theme.colors.warning;
+    case 'approved': return theme.colors.success;
+    case 'rejected': return theme.colors.error;
     default: return theme.colors.muted;
   }
 }
 
 function getStatusIcon(status: string, size = 14) {
   switch (status) {
-    case 'pending': return <Clock size={size} color="#F59E0B" />;
-    case 'approved': return <CheckCircle2 size={size} color="#10B981" />;
-    case 'rejected': return <XCircle size={size} color="#EF4444" />;
+    case 'pending': return <Clock size={size} color={theme.colors.warning} />;
+    case 'approved': return <CheckCircle2 size={size} color={theme.colors.success} />;
+    case 'rejected': return <XCircle size={size} color={theme.colors.error} />;
     default: return <AlertTriangle size={size} color={theme.colors.muted} />;
   }
 }
@@ -371,7 +371,7 @@ export default function LeaveManagement() {
         rightAction={
           !isFaculty ? (
             <Pressable onPress={() => setShowCreateModal(true)} style={styles.addBtn}>
-              <Plus size={20} color="#FFF" />
+              <Plus size={20} color={theme.colors.white} />
             </Pressable>
           ) : null
         }
@@ -393,9 +393,9 @@ export default function LeaveManagement() {
 
       <View style={styles.statsRow}>
         {[
-          { label: 'Pending', value: stats.pending, color: '#F59E0B', icon: <Clock size={14} color="#F59E0B" /> },
-          { label: 'Approved', value: stats.approved, color: '#10B981', icon: <CheckCircle2 size={14} color="#10B981" /> },
-          { label: 'Rejected', value: stats.rejected, color: '#EF4444', icon: <XCircle size={14} color="#EF4444" /> },
+          { label: 'Pending', value: stats.pending, color: theme.colors.warning, icon: <Clock size={14} color={theme.colors.warning} /> },
+          { label: 'Approved', value: stats.approved, color: theme.colors.success, icon: <CheckCircle2 size={14} color={theme.colors.success} /> },
+          { label: 'Rejected', value: stats.rejected, color: theme.colors.error, icon: <XCircle size={14} color={theme.colors.error} /> },
         ].map(s => (
           <View key={s.label} style={styles.statCard}>
             <View style={styles.statRow}>
@@ -432,7 +432,7 @@ export default function LeaveManagement() {
               }]}
               onPress={() => setFilter(f)}
             >
-              <Text style={[styles.filterText, filter === f && { color: '#FFF' }]}>
+              <Text style={[styles.filterText, filter === f && { color: theme.colors.white }]}>
                 {f.charAt(0).toUpperCase() + f.slice(1)} ({f === 'all' ? stats.total : stats[f] || 0})
               </Text>
             </Pressable>
@@ -489,7 +489,7 @@ export default function LeaveManagement() {
                       </View>
                       {isMultiDay && (
                         <View style={styles.multiDayBadge}>
-                          <Calendar size={10} color="#6366F1" />
+                          <Calendar size={10} color={theme.colors.brandPrimary} />
                           <Text style={styles.multiDayText}>Multi-day</Text>
                         </View>
                       )}
@@ -516,9 +516,9 @@ export default function LeaveManagement() {
                         disabled={!!processingAction}
                       >
                         {processingAction ? (
-                          <ActivityIndicator color="#FFF" size={12} />
+                          <ActivityIndicator color={theme.colors.white} size={12} />
                         ) : (
-                          <CheckCircle2 size={14} color="#FFF" />
+                          <CheckCircle2 size={14} color={theme.colors.white} />
                         )}
                         <Text style={styles.approveBtnTxt}>Approve</Text>
                       </Pressable>
@@ -528,9 +528,9 @@ export default function LeaveManagement() {
                         disabled={!!processingAction}
                       >
                         {processingAction ? (
-                          <ActivityIndicator color="#EF4444" size={12} />
+                          <ActivityIndicator color={theme.colors.error} size={12} />
                         ) : (
-                          <XCircle size={14} color="#EF4444" />
+                          <XCircle size={14} color={theme.colors.error} />
                         )}
                         <Text style={styles.rejectBtnTxt}>Reject</Text>
                       </Pressable>
@@ -544,7 +544,7 @@ export default function LeaveManagement() {
                         onPress={() => handleWithdraw(request.id)}
                         disabled={!!processingAction}
                       >
-                        <Ban size={14} color="#EF4444" />
+                        <Ban size={14} color={theme.colors.error} />
                         <Text style={styles.withdrawBtnTxt}>Withdraw</Text>
                       </Pressable>
                     </View>
@@ -628,7 +628,7 @@ export default function LeaveManagement() {
               {formErrors.endDate ? <Text style={styles.formError}>{formErrors.endDate}</Text> : null}
               {leaveEndDate && leaveStartDate && validateDate(leaveStartDate) && validateDate(leaveEndDate) && isDateBefore(leaveStartDate, leaveEndDate) && (
                 <View style={styles.datePreview}>
-                  <Calendar size={12} color="#6366F1" />
+                  <Calendar size={12} color={theme.colors.brandPrimary} />
                   <Text style={styles.datePreviewTxt}>
                     {leaveStartDate} → {leaveEndDate}
                   </Text>
@@ -687,10 +687,10 @@ export default function LeaveManagement() {
               disabled={submitting}
             >
               {submitting ? (
-                <ActivityIndicator color="#FFF" size="small" />
+                <ActivityIndicator color={theme.colors.white} size="small" />
               ) : (
                 <>
-                  <Send size={16} color="#FFF" />
+                  <Send size={16} color={theme.colors.white} />
                   <Text style={styles.submitBtnTxt}>Submit Request</Text>
                 </>
               )}
@@ -812,9 +812,9 @@ export default function LeaveManagement() {
                         disabled={!!processingAction}
                       >
                         {processingAction ? (
-                          <ActivityIndicator color="#EF4444" size={14} />
+                          <ActivityIndicator color={theme.colors.error} size={14} />
                         ) : (
-                          <XCircle size={16} color="#EF4444" />
+                          <XCircle size={16} color={theme.colors.error} />
                         )}
                         <Text style={styles.actionRejectTxt}>Reject</Text>
                       </Pressable>
@@ -824,9 +824,9 @@ export default function LeaveManagement() {
                         disabled={!!processingAction}
                       >
                         {processingAction ? (
-                          <ActivityIndicator color="#FFF" size={14} />
+                          <ActivityIndicator color={theme.colors.white} size={14} />
                         ) : (
-                          <CheckCircle2 size={16} color="#FFF" />
+                          <CheckCircle2 size={16} color={theme.colors.white} />
                         )}
                         <Text style={styles.actionApproveTxt}>Approve</Text>
                       </Pressable>
@@ -842,9 +842,9 @@ export default function LeaveManagement() {
                       disabled={!!processingAction}
                     >
                       {processingAction ? (
-                        <ActivityIndicator color="#EF4444" size={14} />
+                        <ActivityIndicator color={theme.colors.error} size={14} />
                       ) : (
-                        <Ban size={16} color="#EF4444" />
+                        <Ban size={16} color={theme.colors.error} />
                       )}
                       <Text style={styles.actionWithdrawTxt}>Withdraw Request</Text>
                     </Pressable>
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
   typeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   typeText: { fontSize: 11, fontWeight: '600' },
   multiDayBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(99,102,241,0.08)' },
-  multiDayText: { fontSize: 9, fontWeight: '600', color: '#6366F1' },
+  multiDayText: { fontSize: 9, fontWeight: '600', color: theme.colors.brandPrimary },
   dateInfo: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
   dateText: { fontSize: 12, color: theme.colors.muted },
   reasonText: { fontSize: 13, color: theme.colors.text, lineHeight: 18 },
@@ -919,12 +919,12 @@ const styles = StyleSheet.create({
   commentPillTxt: { fontSize: 11, color: theme.colors.muted, flex: 1 },
 
   cardActions: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  approveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#10B981', paddingVertical: 10, borderRadius: 8 },
-  approveBtnTxt: { fontSize: 12, fontWeight: '700', color: '#FFF' },
-  rejectBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, borderWidth: 1.5, borderColor: '#EF4444' },
-  rejectBtnTxt: { fontSize: 12, fontWeight: '700', color: '#EF4444' },
-  withdrawBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, borderWidth: 1.5, borderColor: '#EF4444', borderStyle: 'dashed' },
-  withdrawBtnTxt: { fontSize: 12, fontWeight: '700', color: '#EF4444' },
+  approveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.success, paddingVertical: 10, borderRadius: 8 },
+  approveBtnTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.white },
+  rejectBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, borderWidth: 1.5, borderColor: theme.colors.error },
+  rejectBtnTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.error },
+  withdrawBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 8, borderWidth: 1.5, borderColor: theme.colors.error, borderStyle: 'dashed' },
+  withdrawBtnTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.error },
 
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTopWidth: 1, borderTopColor: theme.colors.border },
   footerTxt: { fontSize: 10, color: theme.colors.muted },
@@ -954,7 +954,7 @@ const styles = StyleSheet.create({
   typeOptionText: { fontSize: 13, color: theme.colors.text, fontWeight: '500' },
 
   datePreview: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, marginBottom: 4 },
-  datePreviewTxt: { fontSize: 12, color: '#6366F1', fontWeight: '600' },
+  datePreviewTxt: { fontSize: 12, color: theme.colors.brandPrimary, fontWeight: '600' },
 
   quickToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   quickToggleTxt: { fontSize: 12, color: theme.colors.brandPrimary, fontWeight: '600' },
@@ -965,11 +965,11 @@ const styles = StyleSheet.create({
   courseChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: theme.colors.bg, borderWidth: 1, borderColor: theme.colors.border, marginRight: 8 },
   courseChipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   courseChipText: { fontSize: 12, fontWeight: '600', color: theme.colors.text },
-  courseChipTextActive: { color: '#FFF' },
+  courseChipTextActive: { color: theme.colors.white },
 
   submitBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brandPrimary, paddingVertical: 14, borderRadius: 10, marginTop: 8 },
   submitBtnDisabled: { opacity: 0.5 },
-  submitBtnTxt: { fontSize: 15, fontWeight: '700', color: '#FFF' },
+  submitBtnTxt: { fontSize: 15, fontWeight: '700', color: theme.colors.white },
 
   detailStatusBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, marginBottom: 12 },
   detailStatusTitle: { fontSize: 16, fontWeight: '800' },
@@ -1004,10 +1004,10 @@ const styles = StyleSheet.create({
   actionSection: { marginTop: 4 },
   actionInput: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13, color: theme.colors.text, backgroundColor: theme.colors.bg, marginBottom: 12, minHeight: 60, textAlignVertical: 'top' },
   actionBtns: { flexDirection: 'row', gap: 10 },
-  actionRejectBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#EF4444' },
-  actionRejectTxt: { fontSize: 14, fontWeight: '700', color: '#EF4444' },
-  actionApproveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10, backgroundColor: '#10B981' },
-  actionApproveTxt: { fontSize: 14, fontWeight: '700', color: '#FFF' },
-  actionWithdrawBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#EF4444', borderStyle: 'dashed' },
-  actionWithdrawTxt: { fontSize: 14, fontWeight: '700', color: '#EF4444' },
+  actionRejectBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: theme.colors.error },
+  actionRejectTxt: { fontSize: 14, fontWeight: '700', color: theme.colors.error },
+  actionApproveBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10, backgroundColor: theme.colors.success },
+  actionApproveTxt: { fontSize: 14, fontWeight: '700', color: theme.colors.white },
+  actionWithdrawBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: theme.colors.error, borderStyle: 'dashed' },
+  actionWithdrawTxt: { fontSize: 14, fontWeight: '700', color: theme.colors.error },
 });

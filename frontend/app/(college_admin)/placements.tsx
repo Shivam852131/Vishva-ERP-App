@@ -12,8 +12,8 @@ import { theme } from '@/src/theme';
 import { Card, SectionTitle, ProgressBar, AsyncView, ChipBtn, PageHeader } from '@/src/ui';
 
 const STATUS_COLORS: Record<string, string> = {
-  active: '#10B981', open: '#10B981', upcoming: '#3B82F6', closed: '#6B7280',
-  draft: '#F59E0B', cancelled: '#EF4444',
+  active: theme.colors.success, open: theme.colors.success, upcoming: theme.colors.info, closed: theme.colors.gray500,
+  draft: theme.colors.warning, cancelled: theme.colors.error,
 };
 
 const JOB_TYPES = ['Full-time', 'Internship', 'Part-time', 'Contract'];
@@ -200,11 +200,11 @@ export default function PlacementsAdmin() {
                 <Text style={styles.statMiniLabel}>Applications</Text>
               </View>
               <View style={styles.statMini}>
-                <Text style={[styles.statMiniVal, { color: '#10B981' }]}>{stats?.offers || 0}</Text>
+                <Text style={[styles.statMiniVal, { color: theme.colors.success }]}>{stats?.offers || 0}</Text>
                 <Text style={styles.statMiniLabel}>Offers</Text>
               </View>
               <View style={styles.statMini}>
-                <Text style={[styles.statMiniVal, { color: '#F59E0B' }]}>{stats?.conversion_rate || 0}%</Text>
+                <Text style={[styles.statMiniVal, { color: theme.colors.warning }]}>{stats?.conversion_rate || 0}%</Text>
                 <Text style={styles.statMiniLabel}>Conversion</Text>
               </View>
             </View>
@@ -219,7 +219,7 @@ export default function PlacementsAdmin() {
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
                   >
-                    <Icon size={14} color={active ? '#fff' : theme.colors.muted} />
+                    <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
                 );
@@ -255,8 +255,8 @@ export default function PlacementsAdmin() {
                         <View style={{ flex: 1 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                             <Text style={styles.driveCompany} numberOfLines={1}>{d.company}</Text>
-                            <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[d.status] || '#6B7280') + '15' }]}>
-                              <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[d.status] || '#6B7280' }]}>{d.status}</Text>
+                            <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[d.status] || theme.colors.gray500) + '15' }]}>
+                              <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[d.status] || theme.colors.gray500 }]}>{d.status}</Text>
                             </View>
                           </View>
                           <Text style={styles.driveRole}>{d.role}</Text>
@@ -269,7 +269,7 @@ export default function PlacementsAdmin() {
                         <View style={{ alignItems: 'flex-end', gap: 4 }}>
                           <Text style={styles.driveApps}>{d.application_count || 0} apps</Text>
                           {d.days_left !== undefined && (
-                            <Text style={[styles.driveDays, { color: d.days_left <= 3 ? '#EF4444' : '#F59E0B' }]}>{d.days_left}d left</Text>
+                            <Text style={[styles.driveDays, { color: d.days_left <= 3 ? theme.colors.error : theme.colors.warning }]}>{d.days_left}d left</Text>
                           )}
                         </View>
                       </View>
@@ -314,8 +314,8 @@ export default function PlacementsAdmin() {
                           <Text style={styles.appName}>{a.student_name || a.student_id}</Text>
                           <Text style={styles.appMeta} numberOfLines={1}>{a.company} · {a.role}</Text>
                         </View>
-                        <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[a.status] || '#6B7280') + '15' }]}>
-                          <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[a.status] || '#6B7280' }]}>{a.status?.replace(/_/g, ' ')}</Text>
+                        <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[a.status] || theme.colors.gray500) + '15' }]}>
+                          <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[a.status] || theme.colors.gray500 }]}>{a.status?.replace(/_/g, ' ')}</Text>
                         </View>
                       </View>
                       <Text style={styles.appDate}>Applied: {new Date(a.applied_at).toLocaleDateString()}</Text>
@@ -368,7 +368,7 @@ export default function PlacementsAdmin() {
         {/* FAB */}
         {tab === 'drives' && (
           <Pressable onPress={openCreate} style={styles.fab}>
-            <Plus color="#fff" size={26} />
+            <Plus color={theme.colors.white} size={26} />
           </Pressable>
         )}
 
@@ -381,7 +381,7 @@ export default function PlacementsAdmin() {
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   {editDrive && (
                     <Pressable onPress={doDeleteDrive}>
-                      <Trash2 color={confirmDel ? '#EF4444' : theme.colors.muted} size={20} />
+                      <Trash2 color={confirmDel ? theme.colors.error : theme.colors.muted} size={20} />
                     </Pressable>
                   )}
                   <Pressable onPress={() => setCreateModal(false)}><X color={theme.colors.muted} size={22} /></Pressable>
@@ -426,7 +426,7 @@ export default function PlacementsAdmin() {
                 <TextInput value={form.description} onChangeText={v => setForm(p => ({ ...p, description: v }))} placeholder="Job description..." placeholderTextColor={theme.colors.muted} style={[styles.input, { height: 80, textAlignVertical: 'top' }]} multiline />
                 {formErr ? <Text style={styles.err}>{formErr}</Text> : null}
                 <Pressable onPress={saveDrive} disabled={saving} style={styles.cta}>
-                  {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaTxt}>{editDrive ? 'Save Changes' : 'Create Drive'}</Text>}
+                  {saving ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>{editDrive ? 'Save Changes' : 'Create Drive'}</Text>}
                 </Pressable>
                 <View style={{ height: 30 }} />
               </ScrollView>
@@ -446,8 +446,8 @@ export default function PlacementsAdmin() {
                   </View>
                   <Text style={styles.appDetailName}>{selectedApp.student_name || selectedApp.student_id}</Text>
                   <Text style={styles.appDetailMeta}>{selectedApp.company} · {selectedApp.role}</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[selectedApp.status] || '#6B7280') + '15', alignSelf: 'flex-start', marginTop: 12 }]}>
-                    <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[selectedApp.status] || '#6B7280' }]}>{selectedApp.status?.replace(/_/g, ' ')}</Text>
+                  <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[selectedApp.status] || theme.colors.gray500) + '15', alignSelf: 'flex-start', marginTop: 12 }]}>
+                    <Text style={[styles.statusBadgeTxt, { color: STATUS_COLORS[selectedApp.status] || theme.colors.gray500 }]}>{selectedApp.status?.replace(/_/g, ' ')}</Text>
                   </View>
 
                   {selectedApp.rounds?.length > 0 && (
@@ -455,9 +455,9 @@ export default function PlacementsAdmin() {
                       <Text style={[styles.label, { marginTop: 16 }]}>Rounds</Text>
                       {selectedApp.rounds.map((r: any, i: number) => (
                         <View key={i} style={styles.roundRow}>
-                          <View style={[styles.roundDot, { backgroundColor: r.status === 'completed' ? '#10B981' : r.status === 'current' ? '#3B82F6' : '#D1D5DB' }]} />
+                          <View style={[styles.roundDot, { backgroundColor: r.status === 'completed' ? theme.colors.success : r.status === 'current' ? theme.colors.info : theme.colors.gray300 }]} />
                           <Text style={styles.roundName} numberOfLines={1}>{r.name}</Text>
-                          <Text style={[styles.roundStatus, { color: r.status === 'completed' ? '#10B981' : r.status === 'current' ? '#3B82F6' : '#9CA3AF' }]}>{r.status}</Text>
+                          <Text style={[styles.roundStatus, { color: r.status === 'completed' ? theme.colors.success : r.status === 'current' ? theme.colors.info : theme.colors.gray400 }]}>{r.status}</Text>
                         </View>
                       ))}
                     </>
@@ -466,8 +466,8 @@ export default function PlacementsAdmin() {
                   <Text style={[styles.label, { marginTop: 16 }]}>Actions</Text>
                   <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                     {['shortlisted', 'in_process', 'offered', 'rejected'].map(s => (
-                      <Pressable key={s} onPress={() => handleAppStatus(selectedApp.id, s)} style={[styles.actionChip, { borderColor: STATUS_COLORS[s] || '#6B7280' }]}>
-                        <Text style={[styles.actionChipTxt, { color: STATUS_COLORS[s] || '#6B7280' }]}>{s.replace(/_/g, ' ')}</Text>
+                      <Pressable key={s} onPress={() => handleAppStatus(selectedApp.id, s)} style={[styles.actionChip, { borderColor: STATUS_COLORS[s] || theme.colors.gray500 }]}>
+                        <Text style={[styles.actionChipTxt, { color: STATUS_COLORS[s] || theme.colors.gray500 }]}>{s.replace(/_/g, ' ')}</Text>
                       </Pressable>
                     ))}
                   </View>
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
-  tabTxtActive: { color: '#fff' },
+  tabTxtActive: { color: theme.colors.white },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, height: 40, marginBottom: 12 },
   searchInput: { flex: 1, fontSize: 13, color: theme.colors.onSurface },
   driveCompany: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface },
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   chipTxtActive: { color: theme.colors.brand },
   err: { color: theme.colors.error, marginTop: 12, fontSize: 13 },
   cta: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, marginTop: theme.spacing.lg, alignItems: 'center' },
-  ctaTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  ctaTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
   appDetailName: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   appDetailMeta: { fontSize: 13, color: theme.colors.muted, marginTop: 4 },
   roundRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border },

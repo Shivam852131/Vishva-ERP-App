@@ -36,12 +36,12 @@ const SORTS = [
 ];
 
 const STATUS_COLORS: Record<string, { bg: string; fg: string }> = {
-  active:   { bg: '#DCFCE7', fg: '#16A34A' },
-  pending:  { bg: '#FEF3C7', fg: '#D97706' },
-  scheduled:{ bg: '#DBEAFE', fg: '#2563EB' },
-  completed:{ bg: '#DCFCE7', fg: '#16A34A' },
-  cancelled:{ bg: '#FEE2E2', fg: '#DC2626' },
-  no_show:  { bg: '#FEE2E2', fg: '#DC2626' },
+  active:   { bg: theme.colors.green100, fg: theme.colors.green600 },
+  pending:  { bg: theme.colors.amber100, fg: theme.colors.amber600 },
+  scheduled:{ bg: theme.colors.blue100, fg: theme.colors.blue600 },
+  completed:{ bg: theme.colors.green100, fg: theme.colors.green600 },
+  cancelled:{ bg: theme.colors.red100, fg: theme.colors.red600 },
+  no_show:  { bg: theme.colors.red100, fg: theme.colors.red600 },
 };
 
 function statusStyle(s: string) {
@@ -187,8 +187,8 @@ function MentorModal({ mentor, visible, onClose, onRequested }: {
               <Text style={styles.sectionLabel}>Coaches for</Text>
               <View style={styles.chipWrap}>
                 {mentor.career_tracks.map(track => (
-                  <View key={track.key} style={[styles.chip, { backgroundColor: '#EDE9FE' }]}>
-                    <Text style={[styles.chipText, { color: '#6D28D9' }]}>{track.title}</Text>
+                  <View key={track.key} style={[styles.chip, { backgroundColor: theme.colors.violet100 }]}>
+                    <Text style={[styles.chipText, { color: theme.colors.violet700 }]}>{track.title}</Text>
                   </View>
                 ))}
               </View>
@@ -683,7 +683,7 @@ export default function Mentorship() {
         <PageHeader
           title="Mentorship"
           tone="dark"
-          gradient={['#0891B2', '#4F46E5']}
+          gradient={[theme.colors.cyan600, theme.colors.brand]}
           testID="back-btn"
         >
           <View style={styles.heroStats}>
@@ -840,7 +840,7 @@ export default function Mentorship() {
               <View style={{ flex: 1 }}>
                 <Button
                   label="Book a session"
-                  icon={<Plus size={16} color="#fff" />}
+                  icon={<Plus size={16} color={theme.colors.white} />}
                   onPress={() => setShowBook(true)}
                 />
               </View>
@@ -957,7 +957,7 @@ export default function Mentorship() {
             contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 100, gap: 12 }}
             refreshControl={renderRefreshControl()}
           >
-            <Button label="New goal" icon={<Plus size={16} color="#fff" />} onPress={() => setShowGoal(true)} />
+            <Button label="New goal" icon={<Plus size={16} color={theme.colors.white} />} onPress={() => setShowGoal(true)} />
 
             <AsyncView
               loading={goalsLoading && !goals}
@@ -1040,10 +1040,10 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md, marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.lg, marginBottom: theme.spacing.lg,
   },
   heroStat: { flex: 1, alignItems: 'center' },
-  heroStatValue: { fontSize: 19, fontWeight: '800', color: '#fff' },
+  heroStatValue: { fontSize: 19, fontWeight: '800', color: theme.colors.white },
   heroStatLabel: { fontSize: 10, color: 'rgba(255,255,255,0.75)', marginTop: 2, fontWeight: '600' },
 
-  tabBar: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  tabBar: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.slate200 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: theme.colors.brandPrimary },
   tabLabel: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
@@ -1105,7 +1105,7 @@ const styles = StyleSheet.create({
   milestoneRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   checkbox: { width: 19, height: 19, borderRadius: 5, borderWidth: 1.5, borderColor: theme.colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   checkboxOn: { backgroundColor: theme.colors.success, borderColor: theme.colors.success },
-  checkMark: { color: '#fff', fontSize: 11, fontWeight: '900' },
+  checkMark: { color: theme.colors.white, fontSize: 11, fontWeight: '900' },
   milestoneText: { flex: 1, fontSize: 13, color: theme.colors.onSurface },
   milestoneDone: { textDecorationLine: 'line-through', color: theme.colors.muted },
 });

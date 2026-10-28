@@ -106,7 +106,7 @@ Verification numbers: `PROJECT_AUDIT.md` §2.1, `SECURITY_AUDIT.md` §2.1, `TECH
 | 3.1 | UI-002 | Make `PageHeader` the only header for stack screens (title, `onBack`, right slot) | 2.18 | **✅ done (Phase 3)** — static test: all 77 stack screens use `PageHeader` |
 | 3.2 | UI-004 | Standardise on `AsyncView` (loading + error + empty in one wrapper) | — | **✅ done (Phase 3)** — 0 screens with a bare fetch spinner; 0 with none (16 documented exemptions) |
 | 3.3 | UI-005, UI-006 | Error + empty states everywhere (delivered by 3.2) | 3.2 | **✅ done (Phase 3)** — error 86/97, empty 71/97; the rest are single-object payloads / non-fetch screens (documented) |
-| 3.4 | UI-001 | Extract colour literals into `theme` tokens, screen by screen; **keep indigo `#4F46E5`** | 3.1 | Per-screen `theme.` refs > 0; hex count down ≥50% |
+| 3.4 | UI-001 | Extract colour literals into `theme` tokens, screen by screen; **keep indigo `#4F46E5`** | 3.1 | **✅ done (Phase 3)** — 2,772 literals → value-identical `theme.colors.*` refs; hex 2,951 → 68; per-screen `theme.`/`COLORS.` refs 97/97 |
 | 3.5 | UI-009 | Responsive helpers in the same pass as 3.4 | 3.4 | ≥80% of screens use a responsive helper |
 | 3.6 | UI-008 | **Dark mode: documentation only.** Record the required work (ThemeContext, token indirection, persistence, per-screen verification). **Do not implement.** | 3.4 | Design doc section exists; no runtime change |
 | 3.7 | FUNC-009 | Register `/__screenshots` only in `__DEV__` | — | **✅ done (Phase 3)** — route registration and the profile easter-egg are both `__DEV__`-gated |
@@ -123,7 +123,8 @@ that are about to be restructured.
 | 3.8 `FUNC-013` | ✅ | The one trailing-slash path was a static-scan false positive (`'/exam-prep/quizzes/' + id`); rewritten as `` `/exam-prep/quizzes/${id}/start` `` so no literal ends in `/`. |
 | 3.1 `UI-002` | ✅ | `PageHeader` extended (`tone`, `gradient`, `backgroundColor`, `badge`, `rightAction`, `testID`, `onBack`, `children` hero slot) so it can reproduce every hand-rolled header; **71 screens migrated in place** (68 custom + 3 header-less). Titles, subtitles, `testID`s, gradients and back handlers preserved character-for-character. Gate: `frontend/tests/page-header.test.ts` (PENDING allowlist now empty). |
 | 3.2 / 3.3 | ✅ | `AsyncView` extended with `loadingNode`/`emptyNode` so screens keep bespoke skeletons and custom empty markup; **58 screens migrated** (81 of 81 data screens now use it, was 23). Tab/section loaders wrapped in place, never lifted; previously ignored fetch errors now surface with Retry. 16 screens are documented exemptions (auth, no-mount-fetch forms, camera capture, dev harness, P2P hook flows) in `frontend/tests/async-view.test.ts`. |
-| 3.4 / 3.5 | ⏳ next | theme tokens + responsive helpers |
+| 3.4 `UI-001` | ✅ | AST codemod over `frontend/app/**`: **2,772 hex colour string literals replaced across 90 screens** with value-identical `theme.colors.*` references (JSX attrs brace-wrapped to `attr={theme.colors.x}`), 127 tokens appended to `src/theme.ts` (`white`/`black` primitives, Tailwind-scale palette, `*A<NN>` alpha variants, 8 role aliases), the 4 theme-less screens gained the import, and a second pass re-aliased 115 refs so token names fit their usage role. Comments/exported-HTML CSS hex (68) left in place and allowlisted per screen. **Indigo `#4F46E5` untouched; no dark-mode tokens (UI-008 stays docs-only).** Gate: `frontend/tests/theme-tokens.test.ts` (103 assertions incl. inventory cross-check); `tsc` 0; 25/25 suites, 602/602; `app/**` hex lint warnings → 0. |
+| 3.5 `UI-009` | ⏳ next | responsive helpers (≥80% of screens) |
 | 3.6 | ⏳ | dark-mode doc only |
 
 ---
@@ -144,7 +145,7 @@ that are about to be restructured.
 |---|---|---|---|---|
 | 5.1 | PERF-001 | Rewrite `/chat/users` as a single aggregation; add index `{senderId, receiverId, createdAt}` | — | 1 query for the list; index used by `explain()` |
 | 5.2 | PERF-002 | `paginationParams` on all list endpoints | — | `page`/`limit` + `total` on every list |
-| 5.3 | PERF-003 | Split the six >1,000-LOC screens (attendance first) | Phase 3 | LOC < 600 per component; behaviour unchanged |
+| 5.3 | PERF-003 | Split the fifteen >1,000-LOC screens (attendance first) | Phase 3 | LOC < 600 per component; behaviour unchanged |
 | 5.4 | PERF-004 | Cache invalidation on write paths | — | Read-after-write returns fresh data |
 | 5.5 | SEC-020 | Security audit trail reusing the attendance audit pattern | — | Audit row per sensitive mutation |
 

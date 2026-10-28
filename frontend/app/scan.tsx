@@ -73,7 +73,7 @@ export default function ScanScreen() {
             </Pressable>
           ) : (
             <Pressable testID="open-settings" onPress={() => Linking.openSettings()} style={styles.permBtn} accessibilityLabel="Open settings">
-              <Settings color="#fff" size={16} />
+              <Settings color={theme.colors.white} size={16} />
               <Text style={styles.permBtnTxt}>Open Settings</Text>
             </Pressable>
           )}
@@ -131,7 +131,7 @@ export default function ScanScreen() {
                   maxLength={6}
                 />
                 <Pressable testID="manual-submit" onPress={submitManual} disabled={busy} style={styles.goBtn} accessibilityLabel="Check in with code">
-                  {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.permBtnTxt}>Check In</Text>}
+                  {busy ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.permBtnTxt}>Check In</Text>}
                 </Pressable>
               </View>
               {result && !result.ok ? <Text style={styles.errTxt}>{result.msg}</Text> : null}
@@ -144,20 +144,20 @@ export default function ScanScreen() {
 }
 
 const styles = StyleSheet.create({
-  camWrap: { flex: 1, margin: theme.spacing.lg, borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: '#131B17', alignItems: 'center', justifyContent: 'center' },
+  camWrap: { flex: 1, margin: theme.spacing.lg, borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: theme.colors.darkPine, alignItems: 'center', justifyContent: 'center' },
   frame: { width: 220, height: 220, borderRadius: 24, borderWidth: 3, borderColor: theme.colors.brandSecondary },
   camHint: { position: 'absolute', bottom: 18, color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '600' },
-  permBox: { flex: 1, margin: theme.spacing.lg, borderRadius: theme.radius.lg, backgroundColor: '#131B17', alignItems: 'center', justifyContent: 'center', padding: theme.spacing.xl, gap: 10 },
-  permTitle: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  permBox: { flex: 1, margin: theme.spacing.lg, borderRadius: theme.radius.lg, backgroundColor: theme.colors.darkPine, alignItems: 'center', justifyContent: 'center', padding: theme.spacing.xl, gap: 10 },
+  permTitle: { color: theme.colors.white, fontSize: 17, fontWeight: '800' },
   permSub: { color: 'rgba(255,255,255,0.6)', fontSize: 13, textAlign: 'center', lineHeight: 19 },
   permBtn: { flexDirection: 'row', gap: 8, backgroundColor: theme.colors.brandPrimary, paddingHorizontal: 24, paddingVertical: 13, borderRadius: theme.radius.pill, marginTop: 10, alignItems: 'center' },
-  permBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  permBtnTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 14 },
   manualBox: { padding: theme.spacing.lg, paddingBottom: 30 },
   manualLbl: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '600', marginBottom: 8 },
-  codeInput: { flex: 1, backgroundColor: '#131B17', borderWidth: 1, borderColor: '#1E293B', borderRadius: theme.radius.md, padding: 14, fontSize: 20, letterSpacing: 6, color: '#fff', fontWeight: '800', textAlign: 'center' },
+  codeInput: { flex: 1, backgroundColor: theme.colors.darkPine, borderWidth: 1, borderColor: theme.colors.slate800, borderRadius: theme.radius.md, padding: 14, fontSize: 20, letterSpacing: 6, color: theme.colors.white, fontWeight: '800', textAlign: 'center' },
   goBtn: { backgroundColor: theme.colors.brandPrimary, borderRadius: theme.radius.md, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   errTxt: { color: theme.colors.error, marginTop: 10, fontSize: 13 },
   successBox: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: theme.spacing.xl },
-  successTitle: { color: '#fff', fontSize: 20, fontWeight: '800', textAlign: 'center' },
+  successTitle: { color: theme.colors.white, fontSize: 20, fontWeight: '800', textAlign: 'center' },
   successSub: { color: 'rgba(255,255,255,0.6)', fontSize: 13, textAlign: 'center' },
 });

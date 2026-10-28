@@ -11,7 +11,7 @@ import {
 import { useFetch } from '@/src/hooks/useFetch';
 
 const CATEGORIES = ['All', 'Electronics', 'Computers', 'Servers', 'Networking', 'AV Equipment', 'Printers'];
-const STATUS_COLORS: Record<string, string> = { active: '#10B981', maintenance: '#F59E0B', retired: '#64748B' };
+const STATUS_COLORS: Record<string, string> = { active: theme.colors.success, maintenance: theme.colors.warning, retired: theme.colors.muted };
 
 export default function AssetManagement() {
   const [search, setSearch] = useState('');
@@ -55,19 +55,19 @@ export default function AssetManagement() {
             title="Asset Management"
             subtitle="Track campus equipment & inventory"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Package size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Package size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           >
             <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
               <View style={styles.heroStats}>
                 <View style={styles.heroStat}><Text style={styles.heroStatVal}>{stats.total}</Text><Text style={styles.heroStatLabel}>Total</Text></View>
                 <View style={styles.heroStatDivider} />
-                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: '#10B981' }]}>{stats.active}</Text><Text style={styles.heroStatLabel}>Active</Text></View>
+                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: theme.colors.success }]}>{stats.active}</Text><Text style={styles.heroStatLabel}>Active</Text></View>
                 <View style={styles.heroStatDivider} />
-                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: '#F59E0B' }]}>{stats.maintenance}</Text><Text style={styles.heroStatLabel}>Maint.</Text></View>
+                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: theme.colors.warning }]}>{stats.maintenance}</Text><Text style={styles.heroStatLabel}>Maint.</Text></View>
                 <View style={styles.heroStatDivider} />
-                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: '#64748B' }]}>{stats.retired}</Text><Text style={styles.heroStatLabel}>Retired</Text></View>
+                <View style={styles.heroStat}><Text style={[styles.heroStatVal, { color: theme.colors.muted }]}>{stats.retired}</Text><Text style={styles.heroStatLabel}>Retired</Text></View>
               </View>
             </View>
           </PageHeader>
@@ -75,7 +75,7 @@ export default function AssetManagement() {
           <View style={styles.tabs}>
             {(['assets', 'maintenance', 'report'] as const).map(t => (
               <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]}>
-                <Text style={[styles.tabTxt, activeTab === t && { color: '#fff' }]} numberOfLines={1}>
+                <Text style={[styles.tabTxt, activeTab === t && { color: theme.colors.white }]} numberOfLines={1}>
                   {t === 'assets' ? 'Assets' : t === 'maintenance' ? 'Maintenance' : 'Report'}
                 </Text>
               </Pressable>
@@ -100,7 +100,7 @@ export default function AssetManagement() {
                   {CATEGORIES.map(c => (
                     <Pressable key={c} onPress={() => setSelectedCategory(c)}
                       style={[styles.filterChip, selectedCategory === c && styles.filterActive]}>
-                      <Text style={[styles.filterText, selectedCategory === c && { color: '#fff' }]}>{c}</Text>
+                      <Text style={[styles.filterText, selectedCategory === c && { color: theme.colors.white }]}>{c}</Text>
                     </Pressable>
                   ))}
                 </ScrollView>
@@ -126,8 +126,8 @@ export default function AssetManagement() {
                             <Text style={{ fontWeight: '700', color: theme.colors.text }}>{asset.name}</Text>
                             <Text style={{ fontSize: 11, color: theme.colors.muted }}>{asset.category} · {asset.location}</Text>
                           </View>
-                          <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[asset.status] || '#64748B') + '20' }]}>
-                            <Text style={{ fontSize: 10, fontWeight: '700', color: STATUS_COLORS[asset.status] || '#64748B' }}>{asset.status}</Text>
+                          <View style={[styles.statusBadge, { backgroundColor: (STATUS_COLORS[asset.status] || theme.colors.slate500) + '20' }]}>
+                            <Text style={{ fontSize: 10, fontWeight: '700', color: STATUS_COLORS[asset.status] || theme.colors.muted }}>{asset.status}</Text>
                           </View>
                         </View>
 
@@ -147,7 +147,7 @@ export default function AssetManagement() {
                             </View>
                             <View style={{ flexDirection: 'row', gap: 8 }}>
                               <Pressable style={styles.actionBtn}><Wrench size={14} color={theme.colors.brand} /><Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.brand }}>Report Issue</Text></Pressable>
-                              <Pressable style={styles.actionBtn}><CheckCircle size={14} color="#10B981" /><Text style={{ fontSize: 12, fontWeight: '600', color: '#10B981' }}>Transfer</Text></Pressable>
+                              <Pressable style={styles.actionBtn}><CheckCircle size={14} color={theme.colors.success} /><Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.success }}>Transfer</Text></Pressable>
                             </View>
                           </View>
                         )}
@@ -178,7 +178,7 @@ export default function AssetManagement() {
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ fontWeight: '700', color: theme.colors.text }}>{m.asset}</Text>
                         <View style={[styles.statusBadge, m.status === 'completed' ? styles.statusResolved : m.status === 'in_progress' ? styles.statusProgress : styles.statusPending]}>
-                          <Text style={{ fontSize: 10, fontWeight: '700', color: m.status === 'completed' ? '#10B981' : m.status === 'in_progress' ? '#3B82F6' : '#F59E0B' }}>{m.status.replace('_', ' ')}</Text>
+                          <Text style={{ fontSize: 10, fontWeight: '700', color: m.status === 'completed' ? theme.colors.success : m.status === 'in_progress' ? theme.colors.info : theme.colors.warning }}>{m.status.replace('_', ' ')}</Text>
                         </View>
                       </View>
                       <Text style={{ fontSize: 12, color: theme.colors.muted }}>Issue: {m.issue}</Text>
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
   heroStat: { alignItems: 'center' },
-  heroStatVal: { color: '#fff', fontSize: 18, fontWeight: '800' },
+  heroStatVal: { color: theme.colors.white, fontSize: 18, fontWeight: '800' },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 10, marginTop: 2 },
   heroStatDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.2)' },
   tabs: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 3, marginHorizontal: 16, marginVertical: 12 },
@@ -254,9 +254,9 @@ const styles = StyleSheet.create({
   detailLabel: { fontSize: 12, color: theme.colors.muted },
   detailValue: { fontSize: 12, fontWeight: '700', color: theme.colors.text },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  statusResolved: { backgroundColor: '#10B98115' },
-  statusProgress: { backgroundColor: '#3B82F615' },
-  statusPending: { backgroundColor: '#F59E0B15' },
+  statusResolved: { backgroundColor: theme.colors.successA15 },
+  statusProgress: { backgroundColor: theme.colors.infoA15 },
+  statusPending: { backgroundColor: theme.colors.warningA15 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
   miniBar: { height: 8, borderRadius: 4, backgroundColor: theme.colors.brand + '30' },
 });

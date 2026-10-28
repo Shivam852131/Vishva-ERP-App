@@ -19,29 +19,29 @@ import { router } from '@/src/navigation/router';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const AI_TOOLS = [
-  { key: 'career-dashboard', title: 'Career Dashboard', icon: Target, color: '#4F46E5', desc: 'Your placement readiness score', route: '/career-dashboard' as const, tag: 'New' },
-  { key: 'skill-assessment', title: 'Skill Assessments', icon: ClipboardCheck, color: '#7C3AED', desc: 'Verify your skills with a test', route: '/skill-assessment' as const, tag: 'New' },
-  { key: 'mentorship', title: 'Mentorship', icon: Globe, color: '#0891B2', desc: 'Learn from industry mentors', route: '/mentorship' as const, tag: 'New' },
-  { key: 'assignment-checker', title: 'Assignment Checker', icon: ClipboardCheck, color: '#4F46E5', desc: 'AI feedback on assignments', route: '/assignment-checker' as const, tag: 'Popular' },
-  { key: 'report-card', title: 'Report Analysis', icon: FileText, color: '#7C3AED', desc: 'Academic performance insights', route: '/report-card' as const },
-  { key: 'career-advisor', title: 'Career Advisor', icon: Briefcase, color: '#059669', desc: 'Discover your career path', route: '/career-advisor' as const },
-  { key: 'resume-builder', title: 'Resume Builder', icon: GraduationCap, color: '#0891B2', desc: 'Professional resume in minutes', route: '/resume-builder' as const },
-  { key: 'interview-practice', title: 'Interview Prep', icon: Mic, color: '#DC2626', desc: 'Master your next interview', route: '/interview-practice' as const, tag: 'Popular' },
-  { key: 'study-planner', title: 'Study Planner', icon: CalendarCheck, color: '#D97706', desc: 'AI-powered study schedule', route: '/study-planner' as const },
+  { key: 'career-dashboard', title: 'Career Dashboard', icon: Target, color: theme.colors.brand, desc: 'Your placement readiness score', route: '/career-dashboard' as const, tag: 'New' },
+  { key: 'skill-assessment', title: 'Skill Assessments', icon: ClipboardCheck, color: theme.colors.violet600, desc: 'Verify your skills with a test', route: '/skill-assessment' as const, tag: 'New' },
+  { key: 'mentorship', title: 'Mentorship', icon: Globe, color: theme.colors.cyan600, desc: 'Learn from industry mentors', route: '/mentorship' as const, tag: 'New' },
+  { key: 'assignment-checker', title: 'Assignment Checker', icon: ClipboardCheck, color: theme.colors.brand, desc: 'AI feedback on assignments', route: '/assignment-checker' as const, tag: 'Popular' },
+  { key: 'report-card', title: 'Report Analysis', icon: FileText, color: theme.colors.violet600, desc: 'Academic performance insights', route: '/report-card' as const },
+  { key: 'career-advisor', title: 'Career Advisor', icon: Briefcase, color: theme.colors.emerald600, desc: 'Discover your career path', route: '/career-advisor' as const },
+  { key: 'resume-builder', title: 'Resume Builder', icon: GraduationCap, color: theme.colors.cyan600, desc: 'Professional resume in minutes', route: '/resume-builder' as const },
+  { key: 'interview-practice', title: 'Interview Prep', icon: Mic, color: theme.colors.red600, desc: 'Master your next interview', route: '/interview-practice' as const, tag: 'Popular' },
+  { key: 'study-planner', title: 'Study Planner', icon: CalendarCheck, color: theme.colors.amber600, desc: 'AI-powered study schedule', route: '/study-planner' as const },
 ];
 
 const PERSONAS = [
-  { key: 'doubt', label: 'Doubt Solver', icon: Brain, color: '#4F46E5', desc: 'Get instant answers' },
-  { key: 'academic', label: 'Academic Advisor', icon: GraduationCap, color: '#059669', desc: 'Plan & track goals' },
-  { key: 'study', label: 'Study Coach', icon: Target, color: '#7C3AED', desc: 'Study strategies' },
-  { key: 'code', label: 'Code Helper', icon: Cpu, color: '#0891B2', desc: 'Debug & learn' },
+  { key: 'doubt', label: 'Doubt Solver', icon: Brain, color: theme.colors.brand, desc: 'Get instant answers' },
+  { key: 'academic', label: 'Academic Advisor', icon: GraduationCap, color: theme.colors.emerald600, desc: 'Plan & track goals' },
+  { key: 'study', label: 'Study Coach', icon: Target, color: theme.colors.violet600, desc: 'Study strategies' },
+  { key: 'code', label: 'Code Helper', icon: Cpu, color: theme.colors.cyan600, desc: 'Debug & learn' },
 ];
 
 const QUICK_PROMPTS = [
-  { icon: Lightbulb, label: 'Explain', color: '#F59E0B', prompt: 'Explain this concept in simple terms', desc: 'Clear explanations' },
-  { icon: BookOpen, label: 'Summarize', color: '#059669', prompt: 'Summarize the key points of this chapter', desc: 'Key insights' },
-  { icon: Target, label: 'Practice', color: '#4F46E5', prompt: 'Give me practice problems on this topic', desc: 'Problem solving' },
-  { icon: Brain, label: 'Quiz Me', color: '#7C3AED', prompt: 'Test my knowledge with a quiz', desc: 'Self assessment' },
+  { icon: Lightbulb, label: 'Explain', color: theme.colors.warning, prompt: 'Explain this concept in simple terms', desc: 'Clear explanations' },
+  { icon: BookOpen, label: 'Summarize', color: theme.colors.emerald600, prompt: 'Summarize the key points of this chapter', desc: 'Key insights' },
+  { icon: Target, label: 'Practice', color: theme.colors.brand, prompt: 'Give me practice problems on this topic', desc: 'Problem solving' },
+  { icon: Brain, label: 'Quiz Me', color: theme.colors.violet600, prompt: 'Test my knowledge with a quiz', desc: 'Self assessment' },
 ];
 
 function ToolCard({ tool, onPress }: { tool: typeof AI_TOOLS[0]; onPress: () => void }) {
@@ -115,17 +115,17 @@ function HomeView({
         </View>
         <Text style={styles.askBarPlaceholder}>Ask a doubt, solve homework, or explore...</Text>
         <View style={styles.askBarArrow}>
-          <ArrowRight size={14} color="#fff" />
+          <ArrowRight size={14} color={theme.colors.white} />
         </View>
       </Pressable>
 
       {/* Stats Summary */}
       <AsyncView loading={statsLoading && !aiStats} error={statsError} onRetry={onRetryStats}>
         <View style={styles.statRow}>
-          <StatBadge icon={MessageCircle} value={String(aiStats?.questions || 0)} label="Questions" color="#4F46E5" />
-          <StatBadge icon={Clock} value={aiStats?.studyHours || '0h'} label="Study" color="#059669" />
-          <StatBadge icon={Zap} value={String(aiStats?.tasksDone || 0)} label="Tasks" color="#7C3AED" />
-          <StatBadge icon={Star} value={aiStats?.streak || '0d'} label="Streak" color="#F59E0B" />
+          <StatBadge icon={MessageCircle} value={String(aiStats?.questions || 0)} label="Questions" color={theme.colors.brand} />
+          <StatBadge icon={Clock} value={aiStats?.studyHours || '0h'} label="Study" color={theme.colors.emerald600} />
+          <StatBadge icon={Zap} value={String(aiStats?.tasksDone || 0)} label="Tasks" color={theme.colors.violet600} />
+          <StatBadge icon={Star} value={aiStats?.streak || '0d'} label="Streak" color={theme.colors.warning} />
         </View>
       </AsyncView>
 
@@ -215,7 +215,7 @@ function HomeView({
       <View style={styles.tipSection}>
         <View style={styles.tipCard}>
           <View style={styles.tipIconWrap}>
-            <Lightbulb size={18} color="#D97706" />
+            <Lightbulb size={18} color={theme.colors.amber600} />
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.tipBadgeRow}>
@@ -313,7 +313,7 @@ export default function AIHub() {
             <Text style={styles.headerSubtitle}>What would you like to learn today?</Text>
           </View>
           <View style={styles.headerAvatar}>
-            <Sparkles size={20} color="#fff" />
+            <Sparkles size={20} color={theme.colors.white} />
           </View>
         </View>
 
@@ -670,18 +670,18 @@ const styles = StyleSheet.create({
   tipCard: {
     flexDirection: 'row',
     gap: 12,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: theme.colors.amber50,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: theme.colors.amber200,
     ...theme.shadow.sm,
   },
   tipIconWrap: {
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.amber100,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -692,12 +692,12 @@ const styles = StyleSheet.create({
   tipBadgeText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#92400E',
+    color: theme.colors.amber800,
     letterSpacing: 0.2,
   },
   tipText: {
     fontSize: 12,
-    color: '#78350F',
+    color: theme.colors.amber900,
     lineHeight: 18,
     fontWeight: '500',
   },
@@ -767,20 +767,20 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   tagPopular: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.amber100,
   },
   tagNew: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: theme.colors.green100,
   },
   toolTagText: {
     fontSize: 9,
     fontWeight: '700',
   },
   tagTextPopular: {
-    color: '#D97706',
+    color: theme.colors.amber600,
   },
   tagTextNew: {
-    color: '#16A34A',
+    color: theme.colors.green600,
   },
   toolArrow: {
     width: 24,
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: theme.colors.emerald50,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -831,11 +831,11 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: theme.colors.success,
   },
   onlineText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#059669',
+    color: theme.colors.emerald600,
   },
 });

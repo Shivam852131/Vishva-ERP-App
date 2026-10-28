@@ -12,10 +12,10 @@ import {
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 
 const VISITOR_TYPE_META = [
-  { type: 'parent', label: 'Parent', icon: Users, color: '#4F46E5' },
-  { type: 'guest', label: 'Guest', icon: BookOpen, color: '#10B981' },
-  { type: 'vendor', label: 'Vendor', icon: Car, color: '#F59E0B' },
-  { type: 'candidate', label: 'Candidate', icon: UserPlus, color: '#3B82F6' },
+  { type: 'parent', label: 'Parent', icon: Users, color: theme.colors.brand },
+  { type: 'guest', label: 'Guest', icon: BookOpen, color: theme.colors.success },
+  { type: 'vendor', label: 'Vendor', icon: Car, color: theme.colors.warning },
+  { type: 'candidate', label: 'Candidate', icon: UserPlus, color: theme.colors.info },
 ];
 
 export default function VisitorManagement() {
@@ -198,7 +198,7 @@ export default function VisitorManagement() {
                       <View style={styles.cardTopRow}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
                           <View style={[styles.avatar, styles.avatarPending]}>
-                            <AlertTriangle size={16} color="#D97706" />
+                            <AlertTriangle size={16} color={theme.colors.amber600} />
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={styles.visitorName} numberOfLines={1}>{p.name}</Text>
@@ -222,7 +222,7 @@ export default function VisitorManagement() {
                           style={styles.approveBtn}
                           onPress={() => Alert.alert('Approved', `${p.name} entrance pass has been authorized`)}
                         >
-                          <Check size={14} color="#fff" />
+                          <Check size={14} color={theme.colors.white} />
                           <Text style={styles.approveBtnText}>Approve Pass</Text>
                         </Pressable>
                         <Pressable
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroStatVal: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 15,
     fontWeight: '800',
   },
@@ -386,17 +386,17 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.success,
   },
   avatarLeft: {
-    backgroundColor: theme.colors.muted,
+    backgroundColor: theme.colors.slate500,
   },
   avatarPending: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.amber100,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: theme.colors.amber200,
   },
   avatarText: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#fff',
+    color: theme.colors.white,
   },
   visitorName: {
     fontSize: 14,
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     ...theme.shadow.xs,
   },
   approveBtnText: {
-    color: '#fff',
+    color: theme.colors.white,
     fontWeight: '700',
     fontSize: 12,
   },

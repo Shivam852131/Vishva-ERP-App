@@ -28,9 +28,9 @@ function formatTime(seconds: number): string {
 }
 
 function scoreColor(pct: number) {
-  if (pct >= 80) return '#10B981';
-  if (pct >= 60) return '#F59E0B';
-  return '#EF4444';
+  if (pct >= 80) return theme.colors.success;
+  if (pct >= 60) return theme.colors.warning;
+  return theme.colors.error;
 }
 
 export default function ExamPrepAttemptScreen() {
@@ -259,7 +259,7 @@ export default function ExamPrepAttemptScreen() {
     const color = scoreColor(pct);
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
-        <View style={[styles.resultHeader, { backgroundColor: result.passed ? '#059669' : '#DC2626' }]}>
+        <View style={[styles.resultHeader, { backgroundColor: result.passed ? theme.colors.emerald600 : theme.colors.red600 }]}>
           <Text style={styles.resultHeaderTitle}>{result.passed ? '🎉 Congratulations!' : 'Keep Practicing!'}</Text>
           <Text style={styles.resultHeaderSub}>{result.quiz.title}</Text>
         </View>
@@ -271,8 +271,8 @@ export default function ExamPrepAttemptScreen() {
             <Text style={styles.scoreTime}>
               Time: {Math.floor(result.time_taken_seconds / 60)}m {result.time_taken_seconds % 60}s
             </Text>
-            <View style={[styles.passBadge, { backgroundColor: result.passed ? '#DCFCE7' : '#FEE2E2' }]}>
-              <Text style={[styles.passBadgeText, { color: result.passed ? '#059669' : '#DC2626' }]}>
+            <View style={[styles.passBadge, { backgroundColor: result.passed ? theme.colors.green100 : theme.colors.red100 }]}>
+              <Text style={[styles.passBadgeText, { color: result.passed ? theme.colors.emerald600 : theme.colors.red600 }]}>
                 {result.passed ? 'PASSED' : 'FAILED'} · Pass mark: {result.quiz.pass_score}%
               </Text>
             </View>
@@ -282,7 +282,7 @@ export default function ExamPrepAttemptScreen() {
               student needs to know the score is not from a hand-finished run. */}
           {result.expired && (
             <View style={styles.expiredBanner}>
-              <Clock size={14} color="#92400E" />
+              <Clock size={14} color={theme.colors.amber800} />
               <Text style={styles.expiredText}>
                 Time ran out before you submitted. This was graded on the answers you had saved.
               </Text>
@@ -310,12 +310,12 @@ export default function ExamPrepAttemptScreen() {
           {result.breakdown.map((item, i) => (
             <Animated.View key={i} entering={FadeInDown.delay(i * 30)} style={[
               styles.reviewCard,
-              { borderLeftColor: item.correct ? '#10B981' : '#EF4444', borderLeftWidth: 4 },
+              { borderLeftColor: item.correct ? theme.colors.success : theme.colors.error, borderLeftWidth: 4 },
             ]}>
               <View style={styles.reviewHeader}>
-                {item.correct ? <CheckCircle2 size={14} color="#10B981" /> : <XCircle size={14} color="#EF4444" />}
+                {item.correct ? <CheckCircle2 size={14} color={theme.colors.success} /> : <XCircle size={14} color={theme.colors.error} />}
                 <Text style={styles.reviewNum}>Q{i + 1}</Text>
-                <Text style={[styles.reviewDiff, { color: item.difficulty === 'hard' ? '#EF4444' : item.difficulty === 'medium' ? '#F59E0B' : '#10B981' }]}>
+                <Text style={[styles.reviewDiff, { color: item.difficulty === 'hard' ? theme.colors.error : item.difficulty === 'medium' ? theme.colors.warning : theme.colors.success }]}>
                   {item.difficulty}
                 </Text>
               </View>
@@ -326,7 +326,7 @@ export default function ExamPrepAttemptScreen() {
               <Text style={styles.reviewCorrect}>✓ {item.options[item.correct_index]}</Text>
               {item.explanation ? (
                 <View style={styles.expBox}>
-                  <Lightbulb size={12} color="#D97706" />
+                  <Lightbulb size={12} color={theme.colors.amber600} />
                   <Text style={styles.expText}>{item.explanation}</Text>
                 </View>
               ) : null}
@@ -367,8 +367,8 @@ export default function ExamPrepAttemptScreen() {
         rightAction={
           timeLeft !== null && !attempt.is_practice ? (
             <View style={[styles.timer, timerWarning && styles.timerWarning]}>
-              <Clock size={12} color={timerWarning ? '#DC2626' : theme.colors.textSecondary} />
-              <Text style={[styles.timerText, timerWarning && { color: '#DC2626' }]}>{formatTime(timeLeft)}</Text>
+              <Clock size={12} color={timerWarning ? theme.colors.red600 : theme.colors.textSecondary} />
+              <Text style={[styles.timerText, timerWarning && { color: theme.colors.red600 }]}>{formatTime(timeLeft)}</Text>
             </View>
           ) : undefined
         }
@@ -391,7 +391,7 @@ export default function ExamPrepAttemptScreen() {
         {/* Difficulty */}
         <View style={styles.diffBadge}>
           <Text style={[styles.diffText, {
-            color: q.difficulty === 'hard' ? '#EF4444' : q.difficulty === 'medium' ? '#D97706' : '#059669',
+            color: q.difficulty === 'hard' ? theme.colors.error : q.difficulty === 'medium' ? theme.colors.amber600 : theme.colors.emerald600,
           }]}>{q.difficulty}</Text>
         </View>
 
@@ -408,7 +408,7 @@ export default function ExamPrepAttemptScreen() {
               onPress={() => handleSelectOption(i)}
             >
               <View style={[styles.optLetter, isSelected && styles.optLetterSelected]}>
-                <Text style={[styles.optLetterText, isSelected && { color: '#fff' }]}>
+                <Text style={[styles.optLetterText, isSelected && { color: theme.colors.white }]}>
                   {String.fromCharCode(65 + i)}
                 </Text>
               </View>
@@ -423,7 +423,7 @@ export default function ExamPrepAttemptScreen() {
         {/* Timer warning banner */}
         {timerWarning && timeLeft !== null && timeLeft > 0 && (
           <Animated.View entering={FadeIn} style={styles.warningBanner}>
-            <AlertTriangle size={16} color="#DC2626" />
+            <AlertTriangle size={16} color={theme.colors.red600} />
             <Text style={styles.warningText}>
               {timeLeft <= 60 ? 'Less than 1 minute remaining!' : 'Less than 2 minutes remaining!'}
             </Text>
@@ -448,7 +448,7 @@ export default function ExamPrepAttemptScreen() {
             onPress={() => setCurrentIndex(i => i + 1)}
           >
             <Text style={styles.nextBtnText}>Next</Text>
-            <ChevronRight size={18} color="#fff" />
+            <ChevronRight size={18} color={theme.colors.white} />
           </Pressable>
         ) : (
           <Pressable
@@ -457,8 +457,8 @@ export default function ExamPrepAttemptScreen() {
             disabled={submitting}
           >
             {submitting
-              ? <ActivityIndicator color="#fff" size="small" />
-              : <><Trophy size={14} color="#fff" /><Text style={styles.nextBtnText}>Submit Quiz</Text></>}
+              ? <ActivityIndicator color={theme.colors.white} size="small" />
+              : <><Trophy size={14} color={theme.colors.white} /><Text style={styles.nextBtnText}>Submit Quiz</Text></>}
           </Pressable>
         )}
       </View>
@@ -471,12 +471,12 @@ const styles = StyleSheet.create({
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, backgroundColor: theme.colors.bg },
   loadingText: { color: theme.colors.textSecondary },
   retryBtn: { marginTop: 6, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 8, backgroundColor: theme.colors.brand },
-  retryBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  retryBtnText: { color: theme.colors.white, fontSize: 14, fontWeight: '700' },
 
   progressTrack: { height: 4, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 2, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: theme.colors.brand, borderRadius: 2 },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceSecondary, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  timerWarning: { backgroundColor: '#FEE2E2' },
+  timerWarning: { backgroundColor: theme.colors.red100 },
   timerText: { fontSize: 13, fontWeight: '800', color: theme.colors.text, fontVariant: ['tabular-nums'] },
 
   questionBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, backgroundColor: theme.colors.surfaceSecondary, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
@@ -488,25 +488,25 @@ const styles = StyleSheet.create({
   diffText: { fontSize: 11, fontWeight: '700', textTransform: 'capitalize' },
   qText: { fontSize: 16, fontWeight: '600', color: theme.colors.text, lineHeight: 24 },
   option: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 10, padding: 14, borderWidth: 1.5, borderColor: theme.colors.border, gap: 10 },
-  optionSelected: { borderColor: theme.colors.brand, backgroundColor: '#EFF6FF' },
+  optionSelected: { borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
   optLetter: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.surfaceSecondary, justifyContent: 'center', alignItems: 'center' },
   optLetterSelected: { backgroundColor: theme.colors.brand },
   optLetterText: { fontSize: 12, fontWeight: '800', color: theme.colors.textSecondary },
   optText: { flex: 1, fontSize: 14, color: theme.colors.text, lineHeight: 20 },
 
-  warningBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FEF2F2', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#FCA5A5' },
-  warningText: { flex: 1, fontSize: 13, fontWeight: '600', color: '#DC2626' },
+  warningBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.red50, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.red300 },
+  warningText: { flex: 1, fontSize: 13, fontWeight: '600', color: theme.colors.red600 },
 
   bottomNav: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.colors.surface, borderTopWidth: 1, borderTopColor: theme.colors.border },
   navBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.border },
   navBtnText: { fontSize: 13, fontWeight: '600', color: theme.colors.text },
   nextBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.brand, borderRadius: 10, paddingVertical: 12 },
-  submitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#059669', borderRadius: 10, paddingVertical: 12 },
-  nextBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  submitBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.emerald600, borderRadius: 10, paddingVertical: 12 },
+  nextBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 14 },
 
   // Result screen
   resultHeader: { paddingHorizontal: 20, paddingVertical: 20, alignItems: 'center' },
-  resultHeaderTitle: { fontSize: 20, fontWeight: '900', color: '#fff' },
+  resultHeaderTitle: { fontSize: 20, fontWeight: '900', color: theme.colors.white },
   resultHeaderSub: { fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
   resultContent: { padding: 16, gap: 12, paddingBottom: 40 },
   scoreCard: { backgroundColor: theme.colors.surface, borderRadius: 16, padding: 24, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: theme.colors.border },
@@ -517,9 +517,9 @@ const styles = StyleSheet.create({
   passBadgeText: { fontSize: 13, fontWeight: '700' },
   expiredBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14,
-    paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, backgroundColor: '#FEF3C7',
+    paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, backgroundColor: theme.colors.amber100,
   },
-  expiredText: { flex: 1, fontSize: 12, color: '#92400E', lineHeight: 17 },
+  expiredText: { flex: 1, fontSize: 12, color: theme.colors.amber800, lineHeight: 17 },
   diffGrid: { flexDirection: 'row', gap: 10 },
   diffCard: { flex: 1, backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: theme.colors.border },
   diffScore: { fontSize: 20, fontWeight: '800' },
@@ -531,10 +531,10 @@ const styles = StyleSheet.create({
   reviewNum: { fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary },
   reviewDiff: { fontSize: 11, fontWeight: '600', textTransform: 'capitalize', marginLeft: 'auto' },
   reviewQ: { fontSize: 13, fontWeight: '600', color: theme.colors.text, lineHeight: 18, marginBottom: 6 },
-  reviewWrong: { fontSize: 12, color: '#EF4444', marginBottom: 2 },
-  reviewCorrect: { fontSize: 12, color: '#10B981', fontWeight: '600' },
+  reviewWrong: { fontSize: 12, color: theme.colors.error, marginBottom: 2 },
+  reviewCorrect: { fontSize: 12, color: theme.colors.success, fontWeight: '600' },
   expBox: { flexDirection: 'row', gap: 6, marginTop: 6, alignItems: 'flex-start' },
-  expText: { flex: 1, fontSize: 12, color: '#92400E', lineHeight: 17 },
+  expText: { flex: 1, fontSize: 12, color: theme.colors.amber800, lineHeight: 17 },
   doneBtn: { backgroundColor: theme.colors.brand, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
-  doneBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  doneBtnText: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
 });

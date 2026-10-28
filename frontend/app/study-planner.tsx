@@ -65,7 +65,7 @@ export default function StudyPlanner() {
               subtitle={plan.goal ? `Goal: ${plan.goal}` : undefined}
               onBack={() => setSelectedPlan(null)}
               tone="dark"
-              gradient={['#4F46E5', '#7C3AED']}
+              gradient={[theme.colors.brand, theme.colors.violet600]}
               style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
             >
               {totalTasks > 0 && (
@@ -74,7 +74,7 @@ export default function StudyPlanner() {
                     <View style={styles.progressBg}>
                       <View style={[styles.progressFill, { width: `${progress}%` }]} />
                     </View>
-                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>{progress}%</Text>
+                    <Text style={{ color: theme.colors.white, fontWeight: '700', fontSize: 12 }}>{progress}%</Text>
                   </View>
                 </View>
               )}
@@ -108,7 +108,7 @@ export default function StudyPlanner() {
                       <Text style={{ fontWeight: '800', fontSize: 15, color: theme.colors.text }}>{day.day}</Text>
                       <Text style={{ fontSize: 12, color: theme.colors.muted }}>{day.focus}</Text>
                     </View>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: day.tasks.every(t => t.done) ? '#10B981' : theme.colors.brand }}>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: day.tasks.every(t => t.done) ? theme.colors.success : theme.colors.brand }}>
                       {day.tasks.filter(t => t.done).length}/{day.tasks.length}
                     </Text>
                   </View>
@@ -117,7 +117,7 @@ export default function StudyPlanner() {
                     <Pressable key={ti} onPress={() => toggleTask(di, ti)}
                       style={[styles.taskItem, task.done && styles.taskDone]}>
                       <View style={[styles.checkbox, task.done && styles.checkboxDone]}>
-                        {task.done && <Check size={10} color="#fff" />}
+                        {task.done && <Check size={10} color={theme.colors.white} />}
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.taskText, task.done && styles.taskTextDone]}>{task.task}</Text>
@@ -158,8 +158,8 @@ export default function StudyPlanner() {
             title="AI Study Planner"
             subtitle="Organize your study schedule with AI"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
@@ -192,12 +192,12 @@ export default function StudyPlanner() {
                 <Text style={{ fontSize: 10, color: theme.colors.muted, fontWeight: '600' }}>Active Plans</Text>
               </Card>
               <Card style={{ flex: 1, alignItems: 'center', padding: 14, gap: 4 }}>
-                <CheckCircle size={20} color="#10B981" />
+                <CheckCircle size={20} color={theme.colors.success} />
                 <Text style={{ fontSize: 18, fontWeight: '800', color: theme.colors.text }}>23</Text>
                 <Text style={{ fontSize: 10, color: theme.colors.muted, fontWeight: '600' }}>Tasks Done</Text>
               </Card>
               <Card style={{ flex: 1, alignItems: 'center', padding: 14, gap: 4 }}>
-                <Target size={20} color="#F59E0B" />
+                <Target size={20} color={theme.colors.warning} />
                 <Text style={{ fontSize: 18, fontWeight: '800', color: theme.colors.text }}>78%</Text>
                 <Text style={{ fontSize: 10, color: theme.colors.muted, fontWeight: '600' }}>Completion</Text>
               </Card>
@@ -210,7 +210,7 @@ export default function StudyPlanner() {
                   <View key={i} style={{ alignItems: 'center', gap: 6 }}>
                     <Text style={{ fontSize: 10, color: theme.colors.muted }}>{d}</Text>
                     <View style={[styles.streakDot, i < 5 && styles.streakActive]}>
-                      {i < 5 && <Check size={10} color="#fff" />}
+                      {i < 5 && <Check size={10} color={theme.colors.white} />}
                     </View>
                   </View>
                 ))}
@@ -229,15 +229,15 @@ const styles = StyleSheet.create({
   progressWrap: { paddingHorizontal: 16, paddingBottom: 18 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   progressBg: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.2)' },
-  progressFill: { height: '100%', borderRadius: 4, backgroundColor: '#fff' },
+  progressFill: { height: '100%', borderRadius: 4, backgroundColor: theme.colors.white },
   typeIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
   taskItem: { flexDirection: 'row', gap: 10, padding: 10, borderRadius: 10, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'flex-start' },
-  taskDone: { backgroundColor: '#10B98110', borderColor: '#10B98130' },
+  taskDone: { backgroundColor: theme.colors.successA10, borderColor: theme.colors.successA30 },
   checkbox: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  checkboxDone: { backgroundColor: '#10B981', borderColor: '#10B981' },
+  checkboxDone: { backgroundColor: theme.colors.success, borderColor: theme.colors.success },
   taskText: { fontSize: 13, color: theme.colors.text, lineHeight: 18 },
   taskTextDone: { textDecorationLine: 'line-through', color: theme.colors.muted },
   taskMeta: { fontSize: 10, color: theme.colors.muted, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden' },
   streakDot: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.surfaceTertiary, alignItems: 'center', justifyContent: 'center' },
-  streakActive: { backgroundColor: '#10B981' },
+  streakActive: { backgroundColor: theme.colors.success },
 });

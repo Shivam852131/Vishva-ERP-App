@@ -267,7 +267,7 @@ export default function FaceEnrollScreen() {
           description: 'Secure touchless identity verification for faculty attendance, lecture sessions, and examination duties.',
           tip: 'Enables instant authentication during class sessions across academic blocks.',
           securityTier: 'Level 2 Faculty Clearance',
-          accentColor: '#6366F1',
+          accentColor: theme.colors.brandPrimary,
         };
       case 'college_admin':
         return {
@@ -278,7 +278,7 @@ export default function FaceEnrollScreen() {
           description: 'Biometric authorization for administrative actions, record overrides, and high-privilege operations.',
           tip: 'Provides multi-factor biometric guard for college records and fees.',
           securityTier: 'Level 3 Administrative Clearance',
-          accentColor: '#EC4899',
+          accentColor: theme.colors.pink500,
         };
       case 'super_admin':
         return {
@@ -289,7 +289,7 @@ export default function FaceEnrollScreen() {
           description: 'Master platform biometric verification for critical system operations and multi-tenant security.',
           tip: 'Root biometric lock prevents unauthorized modifications across colleges.',
           securityTier: 'Level 4 Master Security',
-          accentColor: '#F59E0B',
+          accentColor: theme.colors.warning,
         };
       case 'parent':
         return {
@@ -300,7 +300,7 @@ export default function FaceEnrollScreen() {
           description: 'Biometric confirmation for campus gate pickups, student release, and fee approvals.',
           tip: 'Confirms authorized guardian identity during campus gate check-outs.',
           securityTier: 'Level 1 Guardian Protection',
-          accentColor: '#10B981',
+          accentColor: theme.colors.success,
         };
       case 'student':
       default:
@@ -312,7 +312,7 @@ export default function FaceEnrollScreen() {
           description: 'Touchless AI face recognition for lecture attendance, digital ID verification, and gate check-in.',
           tip: 'Blink twice naturally when facing the camera for instantaneous check-in.',
           securityTier: 'Level 1 Academic Biometric',
-          accentColor: '#10B981',
+          accentColor: theme.colors.success,
         };
     }
   }, [role]);
@@ -633,12 +633,12 @@ export default function FaceEnrollScreen() {
 
   const getStatusColor = useMemo(() => {
     switch (status) {
-      case 'ready': return '#10B981';
+      case 'ready': return theme.colors.success;
       case 'enrolling':
-      case 'verifying': return '#6366F1';
-      case 'success': return '#10B981';
+      case 'verifying': return theme.colors.brandPrimary;
+      case 'success': return theme.colors.success;
       case 'failed': return theme.colors.error;
-      default: return isEnrolled ? '#10B981' : '#6366F1';
+      default: return isEnrolled ? theme.colors.success : theme.colors.brandPrimary;
     }
   }, [status, isEnrolled]);
 
@@ -648,12 +648,12 @@ export default function FaceEnrollScreen() {
     <PageHeader
       title="Face ID Biometrics"
       tone="dark"
-      backgroundColor="#0B0F19"
+      backgroundColor={theme.colors.darkNavy}
       badge={<View style={[styles.statusDot, { backgroundColor: getStatusColor }]} />}
       rightAction={
         (step === 'liveness' || step === 'capture') ? (
           <Pressable onPress={toggleCameraFacing} hitSlop={10} style={styles.headerFlipBtn} accessibilityLabel="Flip camera">
-            <FlipHorizontal color="#fff" size={18} />
+            <FlipHorizontal color={theme.colors.white} size={18} />
           </Pressable>
         ) : (
           <View style={{ width: 36 }} />
@@ -690,11 +690,11 @@ export default function FaceEnrollScreen() {
           <View style={styles.profileCard}>
             <View style={styles.profileHeader}>
               <View style={styles.profileHeaderBadge}>
-                <CheckCircle2 color="#10B981" size={18} />
+                <CheckCircle2 color={theme.colors.success} size={18} />
                 <Text style={styles.profileTitle}>Biometric Profile Active</Text>
               </View>
               <View style={styles.securityTierPill}>
-                <Lock size={10} color="#10B981" />
+                <Lock size={10} color={theme.colors.success} />
                 <Text style={styles.securityTierTxt}>128-D Vector</Text>
               </View>
             </View>
@@ -718,11 +718,11 @@ export default function FaceEnrollScreen() {
 
             <View style={styles.enrolledActions}>
               <Pressable onPress={startVerifyFlow} style={styles.testVerifyBtn}>
-                <ScanFace color="#fff" size={16} />
+                <ScanFace color={theme.colors.white} size={16} />
                 <Text style={styles.testVerifyTxt}>Test Face ID Match</Text>
               </Pressable>
               <Pressable onPress={startEnrollFlow} style={styles.reenrollBtn}>
-                <RefreshCcw color="#94A3B8" size={14} />
+                <RefreshCcw color={theme.colors.slate400} size={14} />
                 <Text style={styles.reenrollTxt}>Re-enroll</Text>
               </Pressable>
               <Pressable onPress={() => setShowDeleteConfirm(true)} style={styles.deleteMiniBtn}>
@@ -735,10 +735,10 @@ export default function FaceEnrollScreen() {
         {/* Security & Specs Grid */}
         <View style={styles.featuresGrid}>
           {[
-            { icon: <Lock size={18} color="#10B981" />, title: 'AES-256 Encrypted', desc: '128-dimension vector descriptor, zero raw photo storage' },
-            { icon: <Eye size={18} color="#6366F1" />, title: 'Anti-Spoofing AI', desc: 'Real-time eye-open tracking & texture anti-print check' },
-            { icon: <Zap size={18} color="#F59E0B" />, title: 'Instant Verification', desc: 'High-speed cosine similarity matching < 100ms' },
-            { icon: <KeyRound size={18} color="#EC4899" />, title: 'Cross-Campus Access', desc: roleConfig.tip },
+            { icon: <Lock size={18} color={theme.colors.success} />, title: 'AES-256 Encrypted', desc: '128-dimension vector descriptor, zero raw photo storage' },
+            { icon: <Eye size={18} color={theme.colors.brandPrimary} />, title: 'Anti-Spoofing AI', desc: 'Real-time eye-open tracking & texture anti-print check' },
+            { icon: <Zap size={18} color={theme.colors.warning} />, title: 'Instant Verification', desc: 'High-speed cosine similarity matching < 100ms' },
+            { icon: <KeyRound size={18} color={theme.colors.pink500} />, title: 'Cross-Campus Access', desc: roleConfig.tip },
           ].map((f, i) => (
             <View key={i} style={styles.featureItem}>
               <View style={styles.featureIcon}>{f.icon}</View>
@@ -751,7 +751,7 @@ export default function FaceEnrollScreen() {
         {/* Liveness Tips Card */}
         <View style={styles.tipsCard}>
           <View style={styles.tipsHeader}>
-            <Sparkles size={16} color="#F59E0B" />
+            <Sparkles size={16} color={theme.colors.warning} />
             <Text style={styles.tipsTitle}>Interactive Liveness Verification</Text>
           </View>
           {[
@@ -774,7 +774,7 @@ export default function FaceEnrollScreen() {
               style={[styles.cta, { backgroundColor: roleConfig.accentColor }]}
               accessibilityLabel="Start face enrollment"
             >
-              <Camera color="#fff" size={18} />
+              <Camera color={theme.colors.white} size={18} />
               <Text style={styles.ctaTxt}>Start Face ID Enrollment</Text>
             </Pressable>
           </View>
@@ -794,7 +794,7 @@ export default function FaceEnrollScreen() {
                   <Text style={styles.modalCancelTxt}>Cancel</Text>
                 </Pressable>
                 <Pressable onPress={doDelete} style={styles.modalDelete}>
-                  <Trash2 color="#fff" size={14} />
+                  <Trash2 color={theme.colors.white} size={14} />
                   <Text style={styles.modalDeleteTxt}>Delete</Text>
                 </Pressable>
               </View>
@@ -830,9 +830,9 @@ export default function FaceEnrollScreen() {
                   isActive && styles.challengeDotActive,
                 ]}>
                   {isDone ? (
-                    <Check color="#fff" size={12} />
+                    <Check color={theme.colors.white} size={12} />
                   ) : (
-                    <Text style={[styles.challengeDotNum, isActive && { color: '#fff' }]}>{i + 1}</Text>
+                    <Text style={[styles.challengeDotNum, isActive && { color: theme.colors.white }]}>{i + 1}</Text>
                   )}
                 </View>
                 {i < challenges.length - 1 && (
@@ -854,12 +854,12 @@ export default function FaceEnrollScreen() {
               <Text style={styles.permSub}>Vishva ERP requires camera access for secure biometric liveness detection.</Text>
               {permission.canAskAgain ? (
                 <Pressable onPress={requestPermission} style={styles.cta}>
-                  <Camera color="#fff" size={16} />
+                  <Camera color={theme.colors.white} size={16} />
                   <Text style={styles.ctaTxt}>Enable Camera</Text>
                 </Pressable>
               ) : (
                 <Pressable onPress={() => Linking.openSettings()} style={styles.cta}>
-                  <Settings color="#fff" size={16} />
+                  <Settings color={theme.colors.white} size={16} />
                   <Text style={styles.ctaTxt}>Open App Settings</Text>
                 </Pressable>
               )}
@@ -886,7 +886,7 @@ export default function FaceEnrollScreen() {
               {/* Challenge Floating HUD Overlay */}
               <View style={styles.challengeOverlay}>
                 <View style={styles.challengeCard}>
-                  <ChallengeIcon size={20} color="#10B981" />
+                  <ChallengeIcon size={20} color={theme.colors.success} />
                   <View>
                     <Text style={styles.challengeTitle}>{currentChallenge.title}</Text>
                     <Text style={styles.challengeHint}>{currentChallenge.hint}</Text>
@@ -898,24 +898,24 @@ export default function FaceEnrollScreen() {
               <View style={styles.cameraBottomHud}>
                 {currentChallenge.key === 'blink' && (
                   <View style={styles.hudPill}>
-                    <Eye size={12} color="#10B981" />
+                    <Eye size={12} color={theme.colors.success} />
                     <Text style={styles.hudPillTxt}>Blinks: {liveness.blinkCount}/2</Text>
                   </View>
                 )}
                 {currentChallenge.key === 'turn' && (
                   <View style={styles.hudPill}>
-                    <Target size={12} color="#6366F1" />
+                    <Target size={12} color={theme.colors.brandPrimary} />
                     <Text style={styles.hudPillTxt}>{liveness.headTurnDetected ? 'Turn Detected!' : 'Turn gently...'}</Text>
                   </View>
                 )}
                 {currentChallenge.key === 'smile' && (
                   <View style={styles.hudPill}>
-                    <Zap size={12} color="#F59E0B" />
+                    <Zap size={12} color={theme.colors.warning} />
                     <Text style={styles.hudPillTxt}>{liveness.smileDetected ? 'Movement Verified' : 'Smile now...'}</Text>
                   </View>
                 )}
                 <View style={styles.hudPill}>
-                  <Sun size={12} color="#10B981" />
+                  <Sun size={12} color={theme.colors.success} />
                   <Text style={styles.hudPillTxt}>Lighting: Optimal</Text>
                 </View>
               </View>
@@ -924,7 +924,7 @@ export default function FaceEnrollScreen() {
 
           {(status === 'capturing' || status === 'analyzing') && (
             <View style={styles.processingOverlay}>
-              <ActivityIndicator color="#10B981" size="large" />
+              <ActivityIndicator color={theme.colors.success} size="large" />
               <Text style={styles.processingTxt}>
                 {status === 'capturing' ? 'Acquiring Facial Frame...' : 'Analyzing Liveness & Texture...'}
               </Text>
@@ -943,21 +943,21 @@ export default function FaceEnrollScreen() {
         {/* Action Controls */}
         <View style={styles.actions}>
           <Pressable onPress={() => setStep('welcome')} style={styles.secondaryBtn}>
-            <ArrowLeft color="#94A3B8" size={16} />
+            <ArrowLeft color={theme.colors.slate400} size={16} />
             <Text style={styles.secondaryTxt}>Back</Text>
           </Pressable>
 
           <Pressable
             onPress={status === 'ready' ? () => setStep('enroll') : capturePhoto}
             disabled={status === 'capturing' || status === 'analyzing'}
-            style={[styles.cta, { flex: 1, backgroundColor: status === 'ready' ? '#10B981' : roleConfig.accentColor }]}
+            style={[styles.cta, { flex: 1, backgroundColor: status === 'ready' ? theme.colors.success : roleConfig.accentColor }]}
           >
             {status === 'capturing' || status === 'analyzing' ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color={theme.colors.white} size="small" />
             ) : status === 'ready' ? (
-              <CheckCircle2 color="#fff" size={18} />
+              <CheckCircle2 color={theme.colors.white} size={18} />
             ) : (
-              <ScanFace color="#fff" size={18} />
+              <ScanFace color={theme.colors.white} size={18} />
             )}
             <Text style={styles.ctaTxt}>
               {status === 'ready' ? 'Liveness Confirmed — Continue' : 'Verify Challenge Frame'}
@@ -971,7 +971,7 @@ export default function FaceEnrollScreen() {
   const renderCapture = () => (
     <Animated.View style={[styles.stepContainer, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
       <View style={styles.angleIndicator}>
-        <Target size={18} color="#10B981" />
+        <Target size={18} color={theme.colors.success} />
         <View style={styles.angleTextWrap}>
           <Text style={styles.angleLabel}>Verification Selfie Check</Text>
           <Text style={styles.angleHint}>Position your face inside the targeting reticle</Text>
@@ -987,7 +987,7 @@ export default function FaceEnrollScreen() {
             <Text style={styles.permTitle}>Camera Access Required</Text>
             <Text style={styles.permSub}>We need camera access for face verification.</Text>
             <Pressable onPress={requestPermission} style={styles.cta}>
-              <Camera color="#fff" size={16} />
+              <Camera color={theme.colors.white} size={16} />
               <Text style={styles.ctaTxt}>Allow Camera</Text>
             </Pressable>
           </View>
@@ -996,7 +996,7 @@ export default function FaceEnrollScreen() {
             <Image source={{ uri: `data:image/jpeg;base64,${captures[0].base64}` }} style={StyleSheet.absoluteFill} resizeMode="cover" />
             {status === 'analyzing' && (
               <View style={styles.processingOverlay}>
-                <ActivityIndicator color="#10B981" size="large" />
+                <ActivityIndicator color={theme.colors.success} size="large" />
                 <Text style={styles.processingTxt}>Analyzing Vector Quality...</Text>
               </View>
             )}
@@ -1017,7 +1017,7 @@ export default function FaceEnrollScreen() {
 
         {status === 'verifying' && (
           <View style={styles.processingOverlay}>
-            <ActivityIndicator color="#10B981" size="large" />
+            <ActivityIndicator color={theme.colors.success} size="large" />
             <Text style={styles.processingTxt}>Matching Against Enrolled Vector...</Text>
           </View>
         )}
@@ -1026,8 +1026,8 @@ export default function FaceEnrollScreen() {
       {captures.length > 0 && status === 'ready' && (
         <View style={styles.qualityBar}>
           <View style={[styles.qualityPill, { backgroundColor: captures[0].quality.score >= 70 ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)' }]}>
-            <Sun size={12} color={captures[0].quality.score >= 70 ? '#10B981' : '#F59E0B'} />
-            <Text style={[styles.qualityPillTxt, { color: captures[0].quality.score >= 70 ? '#10B981' : '#F59E0B' }]}>
+            <Sun size={12} color={captures[0].quality.score >= 70 ? theme.colors.success : theme.colors.warning} />
+            <Text style={[styles.qualityPillTxt, { color: captures[0].quality.score >= 70 ? theme.colors.success : theme.colors.warning }]}>
               Image Quality: {captures[0].quality.score}% Optimal
             </Text>
           </View>
@@ -1045,7 +1045,7 @@ export default function FaceEnrollScreen() {
         {captures.length > 0 ? (
           <>
             <Pressable onPress={retake} style={styles.secondaryBtn} disabled={status === 'verifying'}>
-              <RefreshCcw color="#94A3B8" size={16} />
+              <RefreshCcw color={theme.colors.slate400} size={16} />
               <Text style={styles.secondaryTxt}>Retake</Text>
             </Pressable>
             <Pressable
@@ -1053,7 +1053,7 @@ export default function FaceEnrollScreen() {
               disabled={status !== 'ready'}
               style={[styles.cta, { flex: 1, backgroundColor: roleConfig.accentColor, opacity: status !== 'ready' ? 0.5 : 1 }]}
             >
-              <Shield color="#fff" size={16} />
+              <Shield color={theme.colors.white} size={16} />
               <Text style={styles.ctaTxt}>Verify Identity</Text>
             </Pressable>
           </>
@@ -1063,7 +1063,7 @@ export default function FaceEnrollScreen() {
             style={[styles.cta, { flex: 1, backgroundColor: roleConfig.accentColor }]}
             disabled={status === 'capturing' || status === 'analyzing'}
           >
-            <Camera color="#fff" size={18} />
+            <Camera color={theme.colors.white} size={18} />
             <Text style={styles.ctaTxt}>Take Verification Photo</Text>
           </Pressable>
         )}
@@ -1077,7 +1077,7 @@ export default function FaceEnrollScreen() {
         {status === 'enrolling' ? (
           <>
             <View style={styles.enrollSpinnerWrap}>
-              <ActivityIndicator color="#10B981" size="large" />
+              <ActivityIndicator color={theme.colors.success} size="large" />
             </View>
             <Text style={styles.enrollTitle}>Encoding Biometric Features</Text>
             <Text style={styles.enrollSub}>Generating mathematical 128-D vector descriptor...</Text>
@@ -1089,7 +1089,7 @@ export default function FaceEnrollScreen() {
                 'Encrypting Biometric Profile (AES-256)',
               ].map((s, i) => (
                 <View key={s} style={styles.enrollStep}>
-                  <CheckCircle2 color="#10B981" size={14} />
+                  <CheckCircle2 color={theme.colors.success} size={14} />
                   <Text style={styles.enrollStepTxt}>{s}</Text>
                 </View>
               ))}
@@ -1107,26 +1107,26 @@ export default function FaceEnrollScreen() {
 
             <View style={styles.enrollInfo}>
               <View style={styles.enrollInfoItem}>
-                <Lock size={14} color="#10B981" />
+                <Lock size={14} color={theme.colors.success} />
                 <Text style={styles.enrollInfoTxt}>Zero raw image storage (only mathematical vector)</Text>
               </View>
               <View style={styles.enrollInfoItem}>
-                <Eye size={14} color="#6366F1" />
+                <Eye size={14} color={theme.colors.brandPrimary} />
                 <Text style={styles.enrollInfoTxt}>Active anti-spoofing & liveness verified</Text>
               </View>
               <View style={styles.enrollInfoItem}>
-                <Zap size={14} color="#F59E0B" />
+                <Zap size={14} color={theme.colors.warning} />
                 <Text style={styles.enrollInfoTxt}>{roleConfig.primaryUse}</Text>
               </View>
             </View>
 
             <View style={styles.reviewActions}>
               <Pressable onPress={() => setStep('liveness')} style={styles.secondaryBtn}>
-                <ArrowLeft color="#94A3B8" size={16} />
+                <ArrowLeft color={theme.colors.slate400} size={16} />
                 <Text style={styles.secondaryTxt}>Back</Text>
               </Pressable>
               <Pressable onPress={doEnroll} style={[styles.cta, { flex: 1, backgroundColor: roleConfig.accentColor }]}>
-                <Fingerprint color="#fff" size={18} />
+                <Fingerprint color={theme.colors.white} size={18} />
                 <Text style={styles.ctaTxt}>Enroll Biometric Profile</Text>
               </Pressable>
             </View>
@@ -1140,7 +1140,7 @@ export default function FaceEnrollScreen() {
     <Animated.View style={[styles.stepContainer, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
       <View style={styles.enrollCenter}>
         <View style={styles.successRing}>
-          <CheckCircle2 color="#10B981" size={72} />
+          <CheckCircle2 color={theme.colors.success} size={72} />
         </View>
         <Text style={styles.successTitle}>Biometric Enrolled!</Text>
         <Text style={styles.successSub}>
@@ -1149,11 +1149,11 @@ export default function FaceEnrollScreen() {
 
         <View style={styles.successFeatures}>
           <View style={styles.successFeatureItem}>
-            <Shield size={14} color="#10B981" />
+            <Shield size={14} color={theme.colors.success} />
             <Text style={styles.successFeatureTxt}>Encrypted 128-D Vector Saved</Text>
           </View>
           <View style={styles.successFeatureItem}>
-            <Zap size={14} color="#6366F1" />
+            <Zap size={14} color={theme.colors.brandPrimary} />
             <Text style={styles.successFeatureTxt}>{roleConfig.primaryUse}</Text>
           </View>
         </View>
@@ -1162,8 +1162,8 @@ export default function FaceEnrollScreen() {
           <Pressable onPress={() => setStep('welcome')} style={styles.secondaryBtn}>
             <Text style={styles.secondaryTxt}>Skip</Text>
           </Pressable>
-          <Pressable onPress={startVerifyFlow} style={[styles.cta, { flex: 1, backgroundColor: '#10B981' }]}>
-            <ScanFace color="#fff" size={18} />
+          <Pressable onPress={startVerifyFlow} style={[styles.cta, { flex: 1, backgroundColor: theme.colors.success }]}>
+            <ScanFace color={theme.colors.white} size={18} />
             <Text style={styles.ctaTxt}>Run Instant Match Test</Text>
           </Pressable>
         </View>
@@ -1176,7 +1176,7 @@ export default function FaceEnrollScreen() {
       <View style={styles.enrollCenter}>
         <Animated.View style={{ transform: [{ scale: successScale }] }}>
           <View style={styles.successRing}>
-            <CheckCircle2 color="#10B981" size={80} />
+            <CheckCircle2 color={theme.colors.success} size={80} />
           </View>
         </Animated.View>
         <Text style={styles.successTitle}>Identity Verified!</Text>
@@ -1185,22 +1185,22 @@ export default function FaceEnrollScreen() {
         </Text>
 
         <View style={styles.similarityBadge}>
-          <Award size={16} color="#10B981" />
+          <Award size={16} color={theme.colors.success} />
           <Text style={styles.similarityBadgeTxt}>High-Confidence Match ({verifySimilarity || 98}%)</Text>
         </View>
 
         <View style={styles.successFeatures}>
           <View style={styles.successFeatureItem}>
-            <Zap size={14} color="#10B981" />
+            <Zap size={14} color={theme.colors.success} />
             <Text style={styles.successFeatureTxt}>Ready for automated check-in and duty authorization</Text>
           </View>
           <View style={styles.successFeatureItem}>
-            <Shield size={14} color="#6366F1" />
+            <Shield size={14} color={theme.colors.brandPrimary} />
             <Text style={styles.successFeatureTxt}>Anti-spoofing enabled across all devices</Text>
           </View>
         </View>
 
-        <Pressable onPress={() => router.back()} style={[styles.cta, { alignSelf: 'stretch', marginHorizontal: theme.spacing.xl, backgroundColor: '#10B981' }]}>
+        <Pressable onPress={() => router.back()} style={[styles.cta, { alignSelf: 'stretch', marginHorizontal: theme.spacing.xl, backgroundColor: theme.colors.success }]}>
           <Text style={styles.ctaTxt}>Done</Text>
         </Pressable>
       </View>
@@ -1221,7 +1221,7 @@ export default function FaceEnrollScreen() {
 
   return (
     <ErrorBoundary>
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: '#0B0F19' }}>
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.darkNavy }}>
         {renderHeader()}
         {renderStep()}
       </SafeAreaView>
@@ -1244,56 +1244,56 @@ const styles = StyleSheet.create({
   welcomeHero: { alignItems: 'center', paddingVertical: theme.spacing.xl, paddingHorizontal: theme.spacing.xl },
   heroIconWrap: { width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', marginBottom: theme.spacing.lg, borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)', position: 'relative' },
   radarRing: { position: 'absolute', width: 116, height: 116, borderRadius: 58, borderWidth: 1.5, borderColor: 'rgba(99,102,241,0.4)', borderStyle: 'dashed' },
-  heroTitle: { color: '#fff', fontSize: 22, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
+  heroTitle: { color: theme.colors.white, fontSize: 22, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
   heroSub: { color: 'rgba(255,255,255,0.6)', fontSize: 13, textAlign: 'center', lineHeight: 20, paddingHorizontal: theme.spacing.md },
 
   profileCard: { marginHorizontal: theme.spacing.lg, marginBottom: theme.spacing.lg, padding: theme.spacing.lg, backgroundColor: 'rgba(16,185,129,0.06)', borderRadius: theme.radius.lg, borderWidth: 1, borderColor: 'rgba(16,185,129,0.25)' },
   profileHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   profileHeaderBadge: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  profileTitle: { color: '#10B981', fontSize: 14, fontWeight: '800' },
+  profileTitle: { color: theme.colors.success, fontSize: 14, fontWeight: '800' },
   securityTierPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  securityTierTxt: { color: '#10B981', fontSize: 10, fontWeight: '700' },
+  securityTierTxt: { color: theme.colors.success, fontSize: 10, fontWeight: '700' },
   profileGrid: { flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },
   profileItem: { alignItems: 'flex-start' },
   profileLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 10, marginBottom: 2, textTransform: 'uppercase', letterSpacing: 0.4 },
-  profileValue: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  profileValue: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
 
   enrolledActions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-  testVerifyBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#10B981', paddingVertical: 10, borderRadius: theme.radius.pill },
-  testVerifyTxt: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  testVerifyBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.success, paddingVertical: 10, borderRadius: theme.radius.pill },
+  testVerifyTxt: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
   reenrollBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.08)', paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.pill },
-  reenrollTxt: { color: '#94A3B8', fontSize: 12, fontWeight: '600' },
+  reenrollTxt: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600' },
   deleteMiniBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(239,68,68,0.12)', alignItems: 'center', justifyContent: 'center' },
 
   featuresGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: theme.spacing.lg, marginBottom: theme.spacing.lg },
   featureItem: { width: (SCREEN_WIDTH - theme.spacing.lg * 2 - 8) / 2, padding: theme.spacing.md, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: theme.radius.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   featureIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  featureTitle: { color: '#fff', fontSize: 12, fontWeight: '700', marginBottom: 3 },
+  featureTitle: { color: theme.colors.white, fontSize: 12, fontWeight: '700', marginBottom: 3 },
   featureDesc: { color: 'rgba(255,255,255,0.5)', fontSize: 10, lineHeight: 14 },
 
   tipsCard: { marginHorizontal: theme.spacing.lg, marginBottom: theme.spacing.lg, padding: theme.spacing.md, backgroundColor: 'rgba(245,158,11,0.06)', borderRadius: theme.radius.md, borderWidth: 1, borderColor: 'rgba(245,158,11,0.15)' },
   tipsHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  tipsTitle: { color: '#F59E0B', fontSize: 13, fontWeight: '700' },
+  tipsTitle: { color: theme.colors.warning, fontSize: 13, fontWeight: '700' },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   tipTxt: { color: 'rgba(255,255,255,0.6)', fontSize: 11 },
 
   welcomeActions: { paddingHorizontal: theme.spacing.lg, marginTop: 4 },
 
   // Liveness Tracker
-  challengeBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, backgroundColor: '#0B0F19' },
+  challengeBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, backgroundColor: theme.colors.darkNavy },
   challengeStep: { flexDirection: 'row', alignItems: 'center' },
   challengeDot: { width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.15)' },
-  challengeDotActive: { borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.2)' },
-  challengeDotDone: { borderColor: '#10B981', backgroundColor: '#10B981' },
+  challengeDotActive: { borderColor: theme.colors.success, backgroundColor: 'rgba(16,185,129,0.2)' },
+  challengeDotDone: { borderColor: theme.colors.success, backgroundColor: theme.colors.success },
   challengeDotNum: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: '700' },
   challengeLine: { width: 36, height: 2, backgroundColor: 'rgba(255,255,255,0.1)' },
-  challengeLineDone: { backgroundColor: '#10B981' },
+  challengeLineDone: { backgroundColor: theme.colors.success },
 
   // Camera Viewport
-  camWrap: { flex: 1, marginHorizontal: theme.spacing.lg, marginVertical: 8, borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: '#020617', alignItems: 'center', justifyContent: 'center', minHeight: 330, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  faceFrame: { width: 220, height: 280, borderRadius: 140, borderWidth: 2, borderColor: '#10B981', position: 'absolute' },
-  laserLine: { position: 'absolute', width: 220, height: 2, backgroundColor: '#10B981', shadowColor: '#10B981', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.9, shadowRadius: 6, elevation: 5 },
-  corner: { position: 'absolute', width: 24, height: 24, borderColor: '#10B981' },
+  camWrap: { flex: 1, marginHorizontal: theme.spacing.lg, marginVertical: 8, borderRadius: theme.radius.lg, overflow: 'hidden', backgroundColor: theme.colors.slate950, alignItems: 'center', justifyContent: 'center', minHeight: 330, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  faceFrame: { width: 220, height: 280, borderRadius: 140, borderWidth: 2, borderColor: theme.colors.success, position: 'absolute' },
+  laserLine: { position: 'absolute', width: 220, height: 2, backgroundColor: theme.colors.success, shadowColor: theme.colors.success, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.9, shadowRadius: 6, elevation: 5 },
+  corner: { position: 'absolute', width: 24, height: 24, borderColor: theme.colors.success },
   cornerTL: { top: '22%', left: '18%', borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 8 },
   cornerTR: { top: '22%', right: '18%', borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 8 },
   cornerBL: { bottom: '26%', left: '18%', borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 8 },
@@ -1301,36 +1301,36 @@ const styles = StyleSheet.create({
 
   challengeOverlay: { position: 'absolute', top: 16, alignSelf: 'center', zIndex: 10 },
   challengeCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(11,15,25,0.85)', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  challengeTitle: { color: '#fff', fontSize: 13, fontWeight: '800' },
+  challengeTitle: { color: theme.colors.white, fontSize: 13, fontWeight: '800' },
   challengeHint: { color: 'rgba(255,255,255,0.6)', fontSize: 10 },
 
   cameraBottomHud: { position: 'absolute', bottom: 12, flexDirection: 'row', gap: 8, zIndex: 10 },
   hudPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(11,15,25,0.8)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  hudPillTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  hudPillTxt: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
 
   guideOverlay: { position: 'absolute', bottom: 16, alignSelf: 'center' },
   guideTxt: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '600', backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14 },
 
   processingOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(11,15,25,0.85)', alignItems: 'center', justifyContent: 'center', gap: 12, zIndex: 20 },
-  processingTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  processingTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
 
   angleIndicator: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: theme.spacing.lg, marginBottom: 8, padding: 10, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: theme.radius.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   angleTextWrap: { flex: 1 },
-  angleLabel: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  angleLabel: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
   angleHint: { color: 'rgba(255,255,255,0.5)', fontSize: 10 },
 
   qualityBar: { flexDirection: 'row', justifyContent: 'center', paddingBottom: 6 },
   qualityPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12 },
   qualityPillTxt: { fontSize: 11, fontWeight: '800' },
 
-  actions: { flexDirection: 'row', gap: 10, paddingHorizontal: theme.spacing.lg, paddingVertical: 14, backgroundColor: '#0B0F19', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  actions: { flexDirection: 'row', gap: 10, paddingHorizontal: theme.spacing.lg, paddingVertical: 14, backgroundColor: theme.colors.darkNavy, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
   cta: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 14, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center' },
-  ctaTxt: { color: '#fff', fontWeight: '800', fontSize: 13 },
+  ctaTxt: { color: theme.colors.white, fontWeight: '800', fontSize: 13 },
   secondaryBtn: { flexDirection: 'row', gap: 6, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 16, paddingVertical: 14, borderRadius: theme.radius.pill, alignItems: 'center', justifyContent: 'center' },
-  secondaryTxt: { color: '#94A3B8', fontWeight: '700', fontSize: 13 },
+  secondaryTxt: { color: theme.colors.slate400, fontWeight: '700', fontSize: 13 },
 
   permBox: { alignItems: 'center', padding: theme.spacing.xl, gap: 12 },
-  permTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  permTitle: { color: theme.colors.white, fontSize: 16, fontWeight: '800' },
   permSub: { color: 'rgba(255,255,255,0.6)', fontSize: 12, textAlign: 'center', lineHeight: 18 },
 
   errorBar: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: theme.spacing.lg, marginBottom: 8, padding: 10, backgroundColor: 'rgba(239,68,68,0.12)', borderRadius: 8, borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)' },
@@ -1339,7 +1339,7 @@ const styles = StyleSheet.create({
   enrollCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: theme.spacing.xl },
   enrollReadyHero: { width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', marginBottom: theme.spacing.lg, borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)' },
   enrollSpinnerWrap: { width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(16,185,129,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: theme.spacing.lg, borderWidth: 2, borderColor: 'rgba(16,185,129,0.3)' },
-  enrollTitle: { color: '#fff', fontSize: 20, fontWeight: '800', marginTop: 8, marginBottom: 4, textAlign: 'center' },
+  enrollTitle: { color: theme.colors.white, fontSize: 20, fontWeight: '800', marginTop: 8, marginBottom: 4, textAlign: 'center' },
   enrollSub: { color: 'rgba(255,255,255,0.6)', fontSize: 12, textAlign: 'center', lineHeight: 19, marginBottom: theme.spacing.lg, paddingHorizontal: theme.spacing.md },
   enrollSteps: { gap: 8, alignSelf: 'stretch', paddingHorizontal: theme.spacing.md },
   enrollStep: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 8 },
@@ -1351,22 +1351,22 @@ const styles = StyleSheet.create({
   reviewActions: { flexDirection: 'row', gap: 10, paddingHorizontal: theme.spacing.md, marginTop: 10, alignSelf: 'stretch' },
 
   successRing: { padding: 18, borderRadius: 60, backgroundColor: 'rgba(16,185,129,0.1)', borderWidth: 3, borderColor: 'rgba(16,185,129,0.35)' },
-  successTitle: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 16, marginBottom: 4 },
+  successTitle: { color: theme.colors.white, fontSize: 22, fontWeight: '800', marginTop: 16, marginBottom: 4 },
   successSub: { color: 'rgba(255,255,255,0.6)', fontSize: 12, textAlign: 'center', marginBottom: 12, paddingHorizontal: theme.spacing.lg },
   similarityBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(16,185,129,0.12)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, marginBottom: theme.spacing.lg, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' },
-  similarityBadgeTxt: { color: '#10B981', fontSize: 12, fontWeight: '800' },
+  similarityBadgeTxt: { color: theme.colors.success, fontSize: 12, fontWeight: '800' },
 
   successFeatures: { gap: 8, alignSelf: 'stretch', paddingHorizontal: theme.spacing.md, marginBottom: theme.spacing.xl },
   successFeatureItem: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 8 },
   successFeatureTxt: { color: 'rgba(255,255,255,0.7)', fontSize: 12 },
 
   modalOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center', zIndex: 100 },
-  modalCard: { width: 300, padding: theme.spacing.xl, backgroundColor: '#0B0F19', borderRadius: theme.radius.xl, alignItems: 'center', gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  modalTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  modalCard: { width: 300, padding: theme.spacing.xl, backgroundColor: theme.colors.darkNavy, borderRadius: theme.radius.xl, alignItems: 'center', gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
+  modalTitle: { color: theme.colors.white, fontSize: 16, fontWeight: '800' },
   modalSub: { color: 'rgba(255,255,255,0.6)', fontSize: 12, textAlign: 'center', lineHeight: 18 },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 8 },
   modalCancel: { flex: 1, paddingVertical: 12, borderRadius: theme.radius.pill, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center' },
   modalCancelTxt: { color: 'rgba(255,255,255,0.7)', fontWeight: '700', fontSize: 13 },
   modalDelete: { flex: 1, flexDirection: 'row', gap: 6, paddingVertical: 12, borderRadius: theme.radius.pill, backgroundColor: theme.colors.error, alignItems: 'center', justifyContent: 'center' },
-  modalDeleteTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  modalDeleteTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 13 },
 });

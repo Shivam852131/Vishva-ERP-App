@@ -130,12 +130,12 @@ export default function LandingScreen() {
 
   // Features data
   const features = [
-    { icon: <Brain size={20} color="#0EA5E9" />, title: 'AI-Powered Learning', subtitle: 'Smart study plans & doubt solving' },
-    { icon: <ClipboardCheck size={20} color="#10B981" />, title: 'Smart Attendance', subtitle: 'QR, GPS, Face ID & Auto check-in' },
-    { icon: <BarChart3 size={20} color="#8B5CF6" />, title: 'Performance Analytics', subtitle: 'Track grades, attendance & more' },
-    { icon: <CreditCard size={20} color="#F59E0B" />, title: 'Digital ID Card', subtitle: 'QR-verified campus identity' },
-    { icon: <Bell size={20} color="#EF4444" />, title: 'Smart Notifications', subtitle: 'AI reminders & alerts' },
-    { icon: <Shield size={20} color="#06B6D4" />, title: 'Secure Platform', subtitle: 'Enterprise-grade security' },
+    { icon: <Brain size={20} color={theme.colors.sky500} />, title: 'AI-Powered Learning', subtitle: 'Smart study plans & doubt solving' },
+    { icon: <ClipboardCheck size={20} color={theme.colors.success} />, title: 'Smart Attendance', subtitle: 'QR, GPS, Face ID & Auto check-in' },
+    { icon: <BarChart3 size={20} color={theme.colors.violet500} />, title: 'Performance Analytics', subtitle: 'Track grades, attendance & more' },
+    { icon: <CreditCard size={20} color={theme.colors.warning} />, title: 'Digital ID Card', subtitle: 'QR-verified campus identity' },
+    { icon: <Bell size={20} color={theme.colors.error} />, title: 'Smart Notifications', subtitle: 'AI reminders & alerts' },
+    { icon: <Shield size={20} color={theme.colors.cyan500} />, title: 'Secure Platform', subtitle: 'Enterprise-grade security' },
   ];
 
   useEffect(() => {
@@ -201,7 +201,7 @@ export default function LandingScreen() {
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" />
       <LinearGradient
-                colors={['#020617', '#0F172A', '#1E293B', '#0F172A']}
+                colors={[theme.colors.slate950, theme.colors.text, theme.colors.onSurfaceSecondary, theme.colors.text]}
                 style={StyleSheet.absoluteFill}
               />
 
@@ -272,7 +272,7 @@ export default function LandingScreen() {
         <Animated.View style={[styles.pillRow, { opacity: subtitleOpacity }]}>
           {['AI-Powered', 'Real-time', 'Secure', 'Smart'].map((f, i) => (
             <View key={f} style={styles.pill}>
-              <Sparkles size={10} color="#0EA5E9" />
+              <Sparkles size={10} color={theme.colors.sky500} />
               <Text style={styles.pillText}>{f}</Text>
             </View>
           ))}
@@ -322,13 +322,13 @@ export default function LandingScreen() {
             onPress={handleGetStarted}
           >
             <LinearGradient
-              colors={['#2563EB', '#0EA5E9', '#06B6D4']}
+              colors={[theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.ctaGradient}
             >
               <Text style={styles.ctaText}>Get Started</Text>
-              <ChevronRight size={20} color="#fff" />
+              <ChevronRight size={20} color={theme.colors.white} />
             </LinearGradient>
           </Pressable>
 
@@ -343,7 +343,7 @@ export default function LandingScreen() {
                     width: 24,
                     backgroundColor: dotAnim.interpolate({
                       inputRange: [0, 0.5, 1],
-                      outputRange: ['#2563EB', '#0EA5E9', '#2563EB'],
+                      outputRange: [theme.colors.blue600, theme.colors.sky500, theme.colors.blue600],
                     }),
                   },
                 ]}
@@ -367,7 +367,7 @@ export default function LandingScreen() {
 
 // ─── Styles ─────────────────────────────────────
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#020617' },
+  screen: { flex: 1, backgroundColor: theme.colors.slate950 },
   scrollContent: { flexGrow: 1, paddingBottom: 40 },
 
   // Background effects
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   // Title
   titleContainer: { alignItems: 'center', marginBottom: 12 },
   appName: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 40,
     fontWeight: '900',
     letterSpacing: -0.5,
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 3,
     borderRadius: 2,
-    backgroundColor: '#0EA5E9',
+    backgroundColor: theme.colors.sky500,
     marginTop: 8,
   },
 
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(14,165,233,0.15)',
   },
-  pillText: { color: '#0EA5E9', fontSize: 11, fontWeight: '700' },
+  pillText: { color: theme.colors.sky500, fontSize: 11, fontWeight: '700' },
 
   // Features
   featuresContainer: {
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   featureText: { flex: 1 },
-  featureTitle: { color: '#F8FAFC', fontSize: 14, fontWeight: '700' },
+  featureTitle: { color: theme.colors.slate50, fontSize: 14, fontWeight: '700' },
   featureSubtitle: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 },
 
   // Stats
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.04)',
   },
   statItem: { alignItems: 'center' },
-  statValue: { color: '#0EA5E9', fontSize: 20, fontWeight: '900' },
+  statValue: { color: theme.colors.sky500, fontSize: 20, fontWeight: '900' },
   statLabel: { color: 'rgba(255,255,255,0.3)', fontSize: 10, fontWeight: '600', marginTop: 2 },
 
   // CTA
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#0EA5E9',
+    shadowColor: theme.colors.sky500,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
     shadowRadius: 16,
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 16,
   },
-  ctaText: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  ctaText: { color: theme.colors.white, fontWeight: '800', fontSize: 16 },
 
   // Dots
   dotsRow: {

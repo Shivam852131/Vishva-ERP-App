@@ -12,21 +12,21 @@ import {
 } from 'lucide-react-native';
 
 const PUSH_CATEGORIES = [
-  { key: 'attendance', label: 'Attendance Alerts', icon: GraduationCap, color: '#EF4444', desc: 'Below 75% threshold notifications', enabled: true, sound: true },
-  { key: 'fee', label: 'Fee Reminders', icon: CreditCard, color: '#F59E0B', desc: 'Due date and payment confirmations', enabled: true, sound: true },
-  { key: 'exam', label: 'Exam Updates', icon: BookOpen, color: '#4F46E5', desc: 'Results, schedules, and hall tickets', enabled: true, sound: false },
-  { key: 'event', label: 'Campus Events', icon: Calendar, color: '#10B981', desc: 'Events, fests, and activities', enabled: false, sound: false },
-  { key: 'assignment', label: 'Assignments', icon: MessageCircle, color: '#8B5CF6', desc: 'Deadlines and submissions', enabled: true, sound: true },
-  { key: 'library', label: 'Library', icon: BookOpen, color: '#06B6D4', desc: 'Due dates and availability', enabled: false, sound: false },
-  { key: 'hostel', label: 'Hostel Updates', icon: Bell, color: '#EC4899', desc: 'Maintenance and notices', enabled: true, sound: false },
+  { key: 'attendance', label: 'Attendance Alerts', icon: GraduationCap, color: theme.colors.error, desc: 'Below 75% threshold notifications', enabled: true, sound: true },
+  { key: 'fee', label: 'Fee Reminders', icon: CreditCard, color: theme.colors.warning, desc: 'Due date and payment confirmations', enabled: true, sound: true },
+  { key: 'exam', label: 'Exam Updates', icon: BookOpen, color: theme.colors.brand, desc: 'Results, schedules, and hall tickets', enabled: true, sound: false },
+  { key: 'event', label: 'Campus Events', icon: Calendar, color: theme.colors.success, desc: 'Events, fests, and activities', enabled: false, sound: false },
+  { key: 'assignment', label: 'Assignments', icon: MessageCircle, color: theme.colors.violet500, desc: 'Deadlines and submissions', enabled: true, sound: true },
+  { key: 'library', label: 'Library', icon: BookOpen, color: theme.colors.cyan500, desc: 'Due dates and availability', enabled: false, sound: false },
+  { key: 'hostel', label: 'Hostel Updates', icon: Bell, color: theme.colors.pink500, desc: 'Maintenance and notices', enabled: true, sound: false },
 ];
 
 const QUICK_SETTINGS = [
-  { key: 'sound', label: 'Notification Sound', icon: Volume2, color: '#4F46E5', value: 'Campus Chime' },
-  { key: 'vibrate', label: 'Vibration', icon: Vibrate, color: '#059669', value: 'On' },
-  { key: 'dnd', label: 'Do Not Disturb', icon: Moon, color: '#7C3AED', value: 'Off' },
-  { key: 'priority', label: 'Priority Only', icon: Shield, color: '#DC2626', value: 'Off' },
-  { key: 'quiet', label: 'Quiet Hours', icon: Clock, color: '#D97706', value: '10 PM - 7 AM' },
+  { key: 'sound', label: 'Notification Sound', icon: Volume2, color: theme.colors.brand, value: 'Campus Chime' },
+  { key: 'vibrate', label: 'Vibration', icon: Vibrate, color: theme.colors.emerald600, value: 'On' },
+  { key: 'dnd', label: 'Do Not Disturb', icon: Moon, color: theme.colors.violet600, value: 'Off' },
+  { key: 'priority', label: 'Priority Only', icon: Shield, color: theme.colors.red600, value: 'Off' },
+  { key: 'quiet', label: 'Quiet Hours', icon: Clock, color: theme.colors.amber600, value: '10 PM - 7 AM' },
 ];
 
 export default function PushNotifications() {
@@ -55,12 +55,12 @@ export default function PushNotifications() {
             title="Push Notifications"
             subtitle="Manage real-time alerts"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Smartphone size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Smartphone size={22} color={theme.colors.white} /></View>}
             rightAction={
               <Switch value={globalEnabled} onValueChange={setGlobalEnabled}
-                trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#fff' }}
-                thumbColor={globalEnabled ? '#4F46E5' : '#64748B'} />
+                trackColor={{ false: 'rgba(255,255,255,0.2)', true: theme.colors.white }}
+                thumbColor={globalEnabled ? theme.colors.brand : theme.colors.muted} />
             }
             style={{
               borderBottomLeftRadius: 24,
@@ -71,7 +71,7 @@ export default function PushNotifications() {
             <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18 }}>
               <View style={styles.statusBar}>
                 <View style={[styles.statusBadge, globalEnabled ? styles.statusOn : styles.statusOff]}>
-                  {globalEnabled ? <BellRing size={12} color="#fff" /> : <Bell size={12} color="#fff" />}
+                  {globalEnabled ? <BellRing size={12} color={theme.colors.white} /> : <Bell size={12} color={theme.colors.white} />}
                   <Text style={styles.statusText}>{globalEnabled ? 'Notifications ON' : 'Notifications OFF'}</Text>
                 </View>
                 <Text style={styles.statusCount}>{categories.filter(c => c.enabled).length} of {categories.length} enabled</Text>
@@ -94,7 +94,7 @@ export default function PushNotifications() {
                       <Text style={{ fontSize: 11, color: theme.colors.muted }}>{cat.desc}</Text>
                     </View>
                     <Switch value={cat.enabled} onValueChange={() => toggleCategory(cat.key)}
-                      trackColor={{ false: '#E2E8F0', true: cat.color + '60' }} thumbColor="#fff" disabled={!globalEnabled} />
+                      trackColor={{ false: theme.colors.border, true: cat.color + '60' }} thumbColor={theme.colors.white} disabled={!globalEnabled} />
                   </View>
                   {cat.enabled && (
                     <View style={{ flexDirection: 'row', gap: 8, marginLeft: 44 }}>
@@ -147,7 +147,7 @@ export default function PushNotifications() {
               {(pushHistory || []).map((p: any) => (
                 <Card key={p.id} style={{ padding: 12, gap: 6 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={[styles.notifDot, p.read && { backgroundColor: theme.colors.muted }]} />
+                    <View style={[styles.notifDot, p.read && { backgroundColor: theme.colors.slate500 }]} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.text }}>{p.title}</Text>
                       <Text style={{ fontSize: 10, color: theme.colors.muted }}>{p.time}</Text>
@@ -169,11 +169,11 @@ const styles = StyleSheet.create({
   statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
   statusOn: { backgroundColor: 'rgba(255,255,255,0.2)' },
   statusOff: { backgroundColor: 'rgba(255,255,255,0.1)' },
-  statusText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  statusText: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
   statusCount: { color: 'rgba(255,255,255,0.7)', fontSize: 11 },
   catIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   settingIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   soundBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: theme.colors.surfaceTertiary },
   soundActive: { borderWidth: 1, borderColor: theme.colors.brand + '30' },
-  notifDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#4F46E5' },
+  notifDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.brand },
 });

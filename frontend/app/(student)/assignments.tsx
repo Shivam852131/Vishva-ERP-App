@@ -122,11 +122,11 @@ export default function Assignments() {
                           styles.statusIcon,
                           {
                             backgroundColor: a.submitted
-                              ? '#DCFCE7'
+                              ? theme.colors.green100
                               : isOverdue
-                                ? '#FEE2E2'
+                                ? theme.colors.red100
                                 : isUrgent
-                                  ? '#FEF3C7'
+                                  ? theme.colors.amber100
                                   : theme.colors.brandTertiary,
                           },
                         ]}
@@ -212,7 +212,7 @@ export default function Assignments() {
                     onPress={submit}
                     loading={submitting}
                     disabled={!text.trim()}
-                    icon={<Send color="#fff" size={16} />}
+                    icon={<Send color={theme.colors.white} size={16} />}
                     style={{ marginTop: theme.spacing.md }}
                   />
                 </>
@@ -236,7 +236,7 @@ export default function Assignments() {
 
 const styles = StyleSheet.create({
   header: { padding: theme.spacing.xl, paddingTop: theme.spacing.md },
-  title: { color: '#fff', fontSize: 24, fontWeight: '800' },
+  title: { color: theme.colors.white, fontSize: 24, fontWeight: '800' },
   sub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 4 },
   filterRow: {
     flexDirection: 'row',

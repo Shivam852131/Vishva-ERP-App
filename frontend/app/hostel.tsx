@@ -386,7 +386,7 @@ export default function HostelManagementScreen() {
                 onPress={handleOpenAddHostel}
                 style={styles.headerActionBtn}
               >
-                <Plus size={18} color="#FFFFFF" />
+                <Plus size={18} color={theme.colors.white} />
                 <Text style={styles.headerActionText}>Add Hostel</Text>
               </Pressable>
             ) : null
@@ -403,7 +403,7 @@ export default function HostelManagementScreen() {
               <View style={styles.kpiGrid}>
                 <View style={[styles.kpiCard, { borderColor: 'rgba(99, 102, 241, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(99, 102, 241, 0.1)' }]}>
-                    <Building2 size={18} color="#6366F1" />
+                    <Building2 size={18} color={theme.colors.brandPrimary} />
                   </View>
                   <Text style={styles.kpiValue}>{totalHostels}</Text>
                   <Text style={styles.kpiLabel}>Hostel Blocks</Text>
@@ -411,7 +411,7 @@ export default function HostelManagementScreen() {
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(16, 185, 129, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(16, 185, 129, 0.1)' }]}>
-                    <Bed size={18} color="#10B981" />
+                    <Bed size={18} color={theme.colors.success} />
                   </View>
                   <Text style={styles.kpiValue}>{occupiedBeds} / {totalRooms * 2}</Text>
                   <Text style={styles.kpiLabel}>Occupied Beds</Text>
@@ -419,17 +419,17 @@ export default function HostelManagementScreen() {
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(245, 158, 11, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(245, 158, 11, 0.1)' }]}>
-                    <DoorOpen size={18} color="#F59E0B" />
+                    <DoorOpen size={18} color={theme.colors.warning} />
                   </View>
-                  <Text style={[styles.kpiValue, { color: '#D97706' }]}>{pendingGatePasses.length}</Text>
+                  <Text style={[styles.kpiValue, { color: theme.colors.amber600 }]}>{pendingGatePasses.length}</Text>
                   <Text style={styles.kpiLabel}>Pending Gate Passes</Text>
                 </View>
 
                 <View style={[styles.kpiCard, { borderColor: 'rgba(239, 68, 68, 0.2)' }]}>
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(239, 68, 68, 0.1)' }]}>
-                    <Wrench size={18} color="#EF4444" />
+                    <Wrench size={18} color={theme.colors.error} />
                   </View>
-                  <Text style={[styles.kpiValue, { color: '#EF4444' }]}>{openComplaints.length}</Text>
+                  <Text style={[styles.kpiValue, { color: theme.colors.error }]}>{openComplaints.length}</Text>
                   <Text style={styles.kpiLabel}>Open Repairs</Text>
                 </View>
               </View>
@@ -440,13 +440,13 @@ export default function HostelManagementScreen() {
           {!isAdmin && (
             <Animated.View entering={FadeInUp.duration(350)}>
               <LinearGradient
-                colors={['#0F766E', '#0D9488', '#14B8A6']}
+                colors={[theme.colors.teal700, theme.colors.teal600, theme.colors.teal500]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.residenceHeroCard}
               >
                 <View style={styles.residenceBadgePill}>
-                  <Shield size={14} color="#CCFBF1" />
+                  <Shield size={14} color={theme.colors.teal100} />
                   <Text style={styles.residenceBadgeText}>
                     {isParent ? "WARD'S RESIDENTIAL QUARTERS" : 'ACTIVE ALLOCATION'}
                   </Text>
@@ -473,7 +473,7 @@ export default function HostelManagementScreen() {
                     onPress={() => Linking.openURL(`tel:${allocatedHostel?.contact || '9876543210'}`)}
                     style={styles.callWardenBtn}
                   >
-                    <Phone size={14} color="#0D9488" />
+                    <Phone size={14} color={theme.colors.teal600} />
                     <Text style={styles.callWardenBtnText}>Call Warden</Text>
                   </Pressable>
                 </View>
@@ -570,14 +570,14 @@ export default function HostelManagementScreen() {
                         <Pressable onPress={() => setExpandedHostel(isExpanded ? null : h.id)}>
                           <View style={styles.hostelCardTop}>
                             <View style={styles.hostelIconWrap}>
-                              <Building2 size={22} color="#0D9488" />
+                              <Building2 size={22} color={theme.colors.teal600} />
                             </View>
                             <View style={{ flex: 1 }}>
                               <Text style={styles.hostelName}>{h.name}</Text>
                               <Text style={styles.hostelWardenText}>Warden: {h.warden_name || 'Assigned Staff'} • {h.contact}</Text>
                               <View style={styles.hostelPillsRow}>
                                 <View style={[styles.typeBadge, { backgroundColor: h.type === 'Boys' ? 'rgba(99,102,241,0.1)' : 'rgba(236,72,153,0.1)' }]}>
-                                  <Text style={[styles.typeBadgeText, { color: h.type === 'Boys' ? '#6366F1' : '#EC4899' }]}>
+                                  <Text style={[styles.typeBadgeText, { color: h.type === 'Boys' ? theme.colors.brandPrimary : theme.colors.pink500 }]}>
                                     {h.type} Hostel
                                   </Text>
                                 </View>
@@ -590,7 +590,7 @@ export default function HostelManagementScreen() {
                                 <Pencil size={15} color={theme.colors.muted} />
                               </Pressable>
                               <Pressable onPress={() => handleDeleteHostel(h)} style={styles.iconActionBtn}>
-                                <Trash2 size={15} color="#EF4444" />
+                                <Trash2 size={15} color={theme.colors.error} />
                               </Pressable>
                             </View>
                           </View>
@@ -613,7 +613,7 @@ export default function HostelManagementScreen() {
                             <View style={styles.amenitiesGrid}>
                               {(h.amenities || AMENITIES_LIST.slice(0, 5)).map((item) => (
                                 <View key={item} style={styles.amenityTag}>
-                                  <CheckCircle2 size={12} color="#059669" />
+                                  <CheckCircle2 size={12} color={theme.colors.emerald600} />
                                   <Text style={styles.amenityTagText}>{item}</Text>
                                 </View>
                               ))}
@@ -650,7 +650,7 @@ export default function HostelManagementScreen() {
                   }}
                   style={styles.adminIssueBtnSmall}
                 >
-                  <Plus size={14} color="#FFFFFF" />
+                  <Plus size={14} color={theme.colors.white} />
                   <Text style={styles.adminIssueBtnTextSmall}>Assign Bed</Text>
                 </Pressable>
               </View>
@@ -679,7 +679,7 @@ export default function HostelManagementScreen() {
                         onPress={() => handleDeallocate(alloc)}
                         style={styles.vacateBtn}
                       >
-                        <DoorOpen size={14} color="#DC2626" />
+                        <DoorOpen size={14} color={theme.colors.red600} />
                         <Text style={styles.vacateBtnText}>Vacate</Text>
                       </Pressable>
                     </View>
@@ -712,7 +712,7 @@ export default function HostelManagementScreen() {
                     onPress={() => setShowGatePassModal(true)}
                     style={styles.adminIssueBtnSmall}
                   >
-                    <Plus size={14} color="#FFFFFF" />
+                    <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.adminIssueBtnTextSmall}>Request Pass</Text>
                   </Pressable>
                 )}
@@ -760,7 +760,7 @@ export default function HostelManagementScreen() {
                               style={[
                                 styles.gpStatusText,
                                 {
-                                  color: isApproved ? '#059669' : isPending ? '#D97706' : '#DC2626',
+                                  color: isApproved ? theme.colors.emerald600 : isPending ? theme.colors.amber600 : theme.colors.red600,
                                 },
                               ]}
                             >
@@ -777,7 +777,7 @@ export default function HostelManagementScreen() {
                               onPress={() => handleReviewGatePass(gp.id, true)}
                               style={styles.approveBtn}
                             >
-                              <CheckCircle2 size={14} color="#FFFFFF" />
+                              <CheckCircle2 size={14} color={theme.colors.white} />
                               <Text style={styles.approveBtnText}>Approve & Issue</Text>
                             </Pressable>
 
@@ -785,7 +785,7 @@ export default function HostelManagementScreen() {
                               onPress={() => handleReviewGatePass(gp.id, false)}
                               style={styles.rejectBtn}
                             >
-                              <X size={14} color="#DC2626" />
+                              <X size={14} color={theme.colors.red600} />
                               <Text style={styles.rejectBtnText}>Decline</Text>
                             </Pressable>
                           </View>
@@ -794,7 +794,7 @@ export default function HostelManagementScreen() {
                         {/* Student QR security verification pass */}
                         {!isAdmin && isApproved && (
                           <View style={styles.qrPassBanner}>
-                            <QrCode size={16} color="#047857" />
+                            <QrCode size={16} color={theme.colors.emerald700} />
                             <Text style={styles.qrPassText}>Digital Security Pass Active • Show to Security Guard at Main Gate</Text>
                           </View>
                         )}
@@ -825,7 +825,7 @@ export default function HostelManagementScreen() {
                     onPress={() => setShowComplaintModal(true)}
                     style={styles.adminIssueBtnSmall}
                   >
-                    <Plus size={14} color="#FFFFFF" />
+                    <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.adminIssueBtnTextSmall}>Lodge Ticket</Text>
                   </Pressable>
                 )}
@@ -852,8 +852,8 @@ export default function HostelManagementScreen() {
                             <Text style={styles.grievanceMeta}>Priority: {(g.priority || 'medium').toUpperCase()} • Lodged: {(g.createdAt || g.created_at || '').slice(0, 10)}</Text>
                           </View>
 
-                          <View style={[styles.priorityPill, { backgroundColor: isResolved ? '#ECFDF5' : '#FEF2F2' }]}>
-                            <Text style={[styles.priorityText, { color: isResolved ? '#059669' : '#DC2626' }]}>
+                          <View style={[styles.priorityPill, { backgroundColor: isResolved ? theme.colors.emerald50 : theme.colors.red50 }]}>
+                            <Text style={[styles.priorityText, { color: isResolved ? theme.colors.emerald600 : theme.colors.red600 }]}>
                               {g.status.toUpperCase()}
                             </Text>
                           </View>
@@ -866,7 +866,7 @@ export default function HostelManagementScreen() {
                               onPress={() => handleResolveComplaint(g)}
                               style={styles.resolveBtn}
                             >
-                              <CheckCircle2 size={14} color="#047857" />
+                              <CheckCircle2 size={14} color={theme.colors.emerald700} />
                               <Text style={styles.resolveBtnText}>Mark Resolved</Text>
                             </Pressable>
                           </View>
@@ -891,7 +891,7 @@ export default function HostelManagementScreen() {
 
               <View style={styles.roommateCard}>
                 <View style={styles.roommateCardHeader}>
-                  <Users size={18} color="#0D9488" />
+                  <Users size={18} color={theme.colors.teal600} />
                   <Text style={styles.roommateCardTitle}>Roommates & Peers (Room {myAlloc?.room_number || '304'})</Text>
                 </View>
                 <View style={styles.roommateItem}>
@@ -902,7 +902,7 @@ export default function HostelManagementScreen() {
                   </View>
                 </View>
                 <View style={styles.roommateItem}>
-                  <View style={[styles.roommateAvatar, { backgroundColor: '#EEF2FF' }]}><Text style={[styles.roommateAvatarText, { color: '#6366F1' }]}>R</Text></View>
+                  <View style={[styles.roommateAvatar, { backgroundColor: theme.colors.brandTertiary }]}><Text style={[styles.roommateAvatarText, { color: theme.colors.brandPrimary }]}>R</Text></View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.roommateName}>Rahul Mehta</Text>
                     <Text style={styles.roommateRole}>Bed B • Electronics & Comm.</Text>
@@ -915,11 +915,11 @@ export default function HostelManagementScreen() {
                 <Text style={styles.sosTitle}>Campus Emergency Contacts</Text>
                 <View style={styles.sosRow}>
                   <Pressable onPress={() => Linking.openURL('tel:100')} style={styles.sosBtn}>
-                    <Phone size={14} color="#DC2626" />
+                    <Phone size={14} color={theme.colors.red600} />
                     <Text style={styles.sosBtnText}>Campus Security</Text>
                   </Pressable>
                   <Pressable onPress={() => Linking.openURL('tel:108')} style={styles.sosBtn}>
-                    <Phone size={14} color="#047857" />
+                    <Phone size={14} color={theme.colors.emerald700} />
                     <Text style={styles.sosBtnText}>Health Clinic</Text>
                   </Pressable>
                 </View>
@@ -998,7 +998,7 @@ export default function HostelManagementScreen() {
               </ScrollView>
 
               <Pressable testID="submit-hostel-form-btn" disabled={savingHostel} onPress={handleSaveHostel} style={styles.submitBtn}>
-                {savingHostel ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>{editHostelId ? 'Update Hostel' : 'Create Hostel'}</Text>}
+                {savingHostel ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>{editHostelId ? 'Update Hostel' : 'Create Hostel'}</Text>}
               </Pressable>
             </View>
           </View>
@@ -1039,7 +1039,7 @@ export default function HostelManagementScreen() {
               </View>
 
               <Pressable testID="confirm-assign-bed-btn" disabled={assigningBed} onPress={handleAdminAssignBed} style={styles.submitBtn}>
-                {assigningBed ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Confirm Allocation</Text>}
+                {assigningBed ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Confirm Allocation</Text>}
               </Pressable>
             </View>
           </View>
@@ -1074,7 +1074,7 @@ export default function HostelManagementScreen() {
               </View>
 
               <Pressable testID="submit-gatepass-request-btn" disabled={submittingGatePass} onPress={handleApplyGatePass} style={styles.submitBtn}>
-                {submittingGatePass ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Submit to Warden</Text>}
+                {submittingGatePass ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Submit to Warden</Text>}
               </Pressable>
             </View>
           </View>
@@ -1107,7 +1107,7 @@ export default function HostelManagementScreen() {
               <TextInput style={[styles.input, { height: 75, textAlignVertical: 'top' }]} multiline placeholder="Describe the fault clearly for the maintenance team" placeholderTextColor={theme.colors.muted} value={compDesc} onChangeText={setCompDesc} />
 
               <Pressable testID="submit-maintenance-ticket-btn" disabled={submittingComp} onPress={handleSubmitComplaint} style={styles.submitBtn}>
-                {submittingComp ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Dispatch Maintenance Ticket</Text>}
+                {submittingComp ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Dispatch Maintenance Ticket</Text>}
               </Pressable>
             </View>
           </View>
@@ -1123,12 +1123,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#0D9488',
+    backgroundColor: theme.colors.teal600,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: theme.radius.pill,
   },
-  headerActionText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  headerActionText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
   scrollContent: { padding: theme.spacing.lg, paddingBottom: 48 },
 
   // Admin KPI Grid
@@ -1153,21 +1153,21 @@ const styles = StyleSheet.create({
     ...theme.shadow.md,
   },
   residenceBadgePill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.18)', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill, marginBottom: 10 },
-  residenceBadgeText: { color: '#F0FDFA', fontSize: 10, fontWeight: '800' },
-  residenceHostelName: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
-  residenceRoomSub: { fontSize: 13, color: '#CCFBF1', marginTop: 2, fontWeight: '600' },
+  residenceBadgeText: { color: theme.colors.teal50, fontSize: 10, fontWeight: '800' },
+  residenceHostelName: { fontSize: 20, fontWeight: '900', color: theme.colors.white },
+  residenceRoomSub: { fontSize: 13, color: theme.colors.teal100, marginTop: 2, fontWeight: '600' },
   residenceFooterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.15)' },
-  wardenNameText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
-  wardenContactText: { color: '#CCFBF1', fontSize: 11, marginTop: 1 },
-  callWardenBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill },
-  callWardenBtnText: { color: '#0D9488', fontSize: 11, fontWeight: '800' },
+  wardenNameText: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
+  wardenContactText: { color: theme.colors.teal100, fontSize: 11, marginTop: 1 },
+  callWardenBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.white, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.pill },
+  callWardenBtnText: { color: theme.colors.teal600, fontSize: 11, fontWeight: '800' },
 
   // Segmented Tabs
   tabBar: { flexDirection: 'row', backgroundColor: theme.colors.surfaceTertiary, borderRadius: theme.radius.pill, padding: 4, marginBottom: 16 },
   tabItem: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: theme.radius.pill },
   tabItemActive: { backgroundColor: theme.colors.surfaceSecondary, ...theme.shadow.xs },
   tabItemText: { fontSize: 11, fontWeight: '600', color: theme.colors.muted },
-  tabItemTextActive: { fontWeight: '800', color: '#0D9488' },
+  tabItemTextActive: { fontWeight: '800', color: theme.colors.teal600 },
 
   searchBox: {
     flexDirection: 'row',
@@ -1206,9 +1206,9 @@ const styles = StyleSheet.create({
   occupancyBarContainer: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   occupancyBarHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
   occupancyLabel: { fontSize: 10, color: theme.colors.muted },
-  occupancyPct: { fontSize: 10, fontWeight: '700', color: '#0D9488' },
+  occupancyPct: { fontSize: 10, fontWeight: '700', color: theme.colors.teal600 },
   occupancyTrack: { height: 6, backgroundColor: theme.colors.surfaceTertiary, borderRadius: 3, overflow: 'hidden' },
-  occupancyFill: { height: 6, backgroundColor: '#0D9488', borderRadius: 3 },
+  occupancyFill: { height: 6, backgroundColor: theme.colors.teal600, borderRadius: 3 },
 
   hostelAmenitiesBox: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
   amenitiesTitle: { fontSize: 11, fontWeight: '700', color: theme.colors.onSurface, marginBottom: 6 },
@@ -1221,8 +1221,8 @@ const styles = StyleSheet.create({
   sectionHeader: { marginBottom: 14 },
   sectionHeaderTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
   sectionHeaderSub: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
-  adminIssueBtnSmall: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0D9488', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.pill },
-  adminIssueBtnTextSmall: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  adminIssueBtnSmall: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.teal600, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.pill },
+  adminIssueBtnTextSmall: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
 
   allocCard: {
     flexDirection: 'row',
@@ -1237,8 +1237,8 @@ const styles = StyleSheet.create({
   allocStudentName: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
   allocMeta: { fontSize: 11, color: theme.colors.muted, marginTop: 2 },
   allocDate: { fontSize: 10, color: theme.colors.muted, marginTop: 2 },
-  vacateBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FEF2F2', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
-  vacateBtnText: { color: '#DC2626', fontSize: 11, fontWeight: '700' },
+  vacateBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.red50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
+  vacateBtnText: { color: theme.colors.red600, fontSize: 11, fontWeight: '700' },
 
   // Gate Pass Card
   gatePassCard: {
@@ -1256,12 +1256,12 @@ const styles = StyleSheet.create({
   gpStatusBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.pill },
   gpStatusText: { fontSize: 10, fontWeight: '800' },
   adminGpActionRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.border },
-  approveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#059669', paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
-  approveBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  rejectBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FEF2F2', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
-  rejectBtnText: { color: '#DC2626', fontSize: 11, fontWeight: '700' },
-  qrPassBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm, marginTop: 10 },
-  qrPassText: { fontSize: 11, color: '#047857', fontWeight: '700', flex: 1 },
+  approveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald600, paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm },
+  approveBtnText: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
+  rejectBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.red50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
+  rejectBtnText: { color: theme.colors.red600, fontSize: 11, fontWeight: '700' },
+  qrPassBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.emerald50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm, marginTop: 10 },
+  qrPassText: { fontSize: 11, color: theme.colors.emerald700, fontWeight: '700', flex: 1 },
 
   // Grievance / Maintenance
   grievanceCard: {
@@ -1279,8 +1279,8 @@ const styles = StyleSheet.create({
   priorityPill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 },
   priorityText: { fontSize: 10, fontWeight: '800' },
   resolveActionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: theme.colors.border },
-  resolveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
-  resolveBtnText: { color: '#047857', fontSize: 11, fontWeight: '700' },
+  resolveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: theme.radius.sm },
+  resolveBtnText: { color: theme.colors.emerald700, fontSize: 11, fontWeight: '700' },
 
   // Roommate Card
   roommateCard: {
@@ -1294,17 +1294,17 @@ const styles = StyleSheet.create({
   roommateCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   roommateCardTitle: { fontSize: 13, fontWeight: '800', color: theme.colors.onSurface },
   roommateItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  roommateAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#CCFBF1', alignItems: 'center', justifyContent: 'center' },
-  roommateAvatarText: { color: '#0F766E', fontSize: 12, fontWeight: '800' },
+  roommateAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.teal100, alignItems: 'center', justifyContent: 'center' },
+  roommateAvatarText: { color: theme.colors.teal700, fontSize: 12, fontWeight: '800' },
   roommateName: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
   roommateRole: { fontSize: 10, color: theme.colors.muted },
 
   // Emergency SOS Card
-  sosCard: { backgroundColor: '#FEF2F2', borderRadius: theme.radius.lg, padding: theme.spacing.lg, borderWidth: 1, borderColor: '#FCA5A5' },
-  sosTitle: { fontSize: 12, fontWeight: '800', color: '#991B1B', marginBottom: 8 },
+  sosCard: { backgroundColor: theme.colors.red50, borderRadius: theme.radius.lg, padding: theme.spacing.lg, borderWidth: 1, borderColor: theme.colors.red300 },
+  sosTitle: { fontSize: 12, fontWeight: '800', color: theme.colors.red800, marginBottom: 8 },
   sosRow: { flexDirection: 'row', gap: 10 },
-  sosBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#FFFFFF', paddingVertical: 8, borderRadius: theme.radius.md, borderWidth: 1, borderColor: '#FCA5A5' },
-  sosBtnText: { fontSize: 11, fontWeight: '700', color: '#991B1B' },
+  sosBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.colors.white, paddingVertical: 8, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.red300 },
+  sosBtnText: { fontSize: 11, fontWeight: '700', color: theme.colors.red800 },
 
   // Mess Grid
   messGrid: { gap: 12 },
@@ -1323,7 +1323,7 @@ const styles = StyleSheet.create({
   messDivider: { height: 1, backgroundColor: theme.colors.border, marginVertical: 10 },
   messItemList: { gap: 4 },
   messItemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  messItemBullet: { color: '#0D9488', fontSize: 12, fontWeight: '800' },
+  messItemBullet: { color: theme.colors.teal600, fontSize: 12, fontWeight: '800' },
   messItemName: { fontSize: 12, color: theme.colors.onSurface, flex: 1 },
 
   // Modals
@@ -1350,13 +1350,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   typeSelectBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: theme.radius.sm, backgroundColor: theme.colors.surfaceTertiary },
-  typeSelectBtnActive: { backgroundColor: '#0D9488' },
+  typeSelectBtnActive: { backgroundColor: theme.colors.teal600 },
   typeSelectText: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
-  typeSelectTextActive: { color: '#FFFFFF', fontWeight: '800' },
+  typeSelectTextActive: { color: theme.colors.white, fontWeight: '800' },
   modalChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: theme.radius.sm, backgroundColor: theme.colors.surfaceTertiary, marginRight: 8, borderWidth: 1, borderColor: theme.colors.border },
-  modalChipActive: { backgroundColor: '#CCFBF1', borderColor: '#0D9488' },
+  modalChipActive: { backgroundColor: theme.colors.teal100, borderColor: theme.colors.teal600 },
   modalChipText: { fontSize: 11, color: theme.colors.onSurface },
-  modalChipTextActive: { color: '#0F766E', fontWeight: '700' },
-  submitBtn: { backgroundColor: '#0D9488', paddingVertical: 12, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: 8 },
-  submitBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  modalChipTextActive: { color: theme.colors.teal700, fontWeight: '700' },
+  submitBtn: { backgroundColor: theme.colors.teal600, paddingVertical: 12, borderRadius: theme.radius.pill, alignItems: 'center', marginTop: 8 },
+  submitBtnText: { color: theme.colors.white, fontSize: 14, fontWeight: '800' },
 });

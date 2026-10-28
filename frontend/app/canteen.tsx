@@ -146,9 +146,9 @@ export default function CanteenScreen() {
         <PageHeader
           title="Campus Canteen"
           tone="dark"
-          gradient={['#D97706', '#B45309']}
+          gradient={[theme.colors.amber600, theme.colors.amber700]}
           testID="back-btn"
-          rightAction={<Utensils color="#FFFFFF" size={24} />}
+          rightAction={<Utensils color={theme.colors.white} size={24} />}
           style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
         >
           <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
@@ -159,7 +159,7 @@ export default function CanteenScreen() {
                 <Text style={styles.balanceValue}>₹{balance}</Text>
               </View>
               <Pressable style={styles.topupButton} onPress={() => setShowTopupModal(true)}>
-                <Plus color="#B45309" size={16} />
+                <Plus color={theme.colors.amber700} size={16} />
                 <Text style={styles.topupButtonText}>Top Up</Text>
               </Pressable>
             </View>
@@ -269,7 +269,7 @@ export default function CanteenScreen() {
                   <Card key={ord._id || ord.id} style={styles.orderCard}>
                     <View style={styles.orderHeader}>
                       <Text style={styles.tokenText}>Token #{ord.tokenNumber || '101'}</Text>
-                      <BadgePill label={ord.status.toUpperCase()} color="#D97706" />
+                      <BadgePill label={ord.status.toUpperCase()} color={theme.colors.amber600} />
                     </View>
                     <Text style={styles.orderDate}>{new Date(ord.createdAt).toLocaleString()}</Text>
                     <View style={styles.orderDivider} />
@@ -349,7 +349,7 @@ export default function CanteenScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: theme.colors.gray50,
   },
   balanceCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
@@ -362,15 +362,15 @@ const styles = StyleSheet.create({
   },
   balanceLabel: {
     fontSize: 12,
-    color: '#FEF3C7',
+    color: theme.colors.amber100,
   },
   balanceValue: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: theme.colors.white,
   },
   topupButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.colors.white,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   topupButtonText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#B45309',
+    color: theme.colors.amber700,
   },
   content: {
     flex: 1,
@@ -393,22 +393,22 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   catChip: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: theme.colors.gray200,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
     marginRight: 8,
   },
   catChipActive: {
-    backgroundColor: '#D97706',
+    backgroundColor: theme.colors.amber600,
   },
   catChipText: {
     fontSize: 13,
-    color: '#374151',
+    color: theme.colors.gray700,
     fontWeight: '500',
   },
   catChipTextActive: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontWeight: '700',
   },
   itemCard: {
@@ -426,37 +426,37 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   itemCat: {
     fontSize: 12,
-    color: '#6B7280',
+    color: theme.colors.gray500,
     marginTop: 2,
   },
   itemPrice: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#D97706',
+    color: theme.colors.amber600,
     marginTop: 4,
   },
   cartActionRow: {},
   addCartBtn: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.amber100,
     borderWidth: 1,
-    borderColor: '#D97706',
+    borderColor: theme.colors.amber600,
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 6,
   },
   addCartBtnText: {
-    color: '#B45309',
+    color: theme.colors.amber700,
     fontWeight: '700',
     fontSize: 12,
   },
   qtyControl: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#D97706',
+    backgroundColor: theme.colors.amber600,
     borderRadius: 6,
   },
   qtyBtn: {
@@ -464,12 +464,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   qtyBtnText: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontWeight: '700',
     fontSize: 16,
   },
   qtyVal: {
-    color: '#FFFFFF',
+    color: theme.colors.white,
     fontWeight: '700',
     paddingHorizontal: 8,
   },
@@ -479,18 +479,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FCD34D',
+    backgroundColor: theme.colors.amber50,
+    borderColor: theme.colors.amber300,
     borderWidth: 1,
   },
   cartItemsCount: {
     fontSize: 12,
-    color: '#92400E',
+    color: theme.colors.amber800,
   },
   cartTotalAmt: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#B45309',
+    color: theme.colors.amber700,
   },
   orderCard: {
     marginBottom: 12,
@@ -504,32 +504,32 @@ const styles = StyleSheet.create({
   tokenText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   orderDate: {
     fontSize: 12,
-    color: '#6B7280',
+    color: theme.colors.gray500,
     marginTop: 2,
   },
   orderDivider: {
     height: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: theme.colors.gray200,
     marginVertical: 10,
   },
   orderItemRow: {
     fontSize: 13,
-    color: '#374151',
+    color: theme.colors.gray700,
     marginBottom: 4,
   },
   orderTotal: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#D97706',
+    color: theme.colors.amber600,
     marginTop: 8,
   },
   emptyTxText: {
     textAlign: 'center',
-    color: '#6B7280',
+    color: theme.colors.gray500,
     marginVertical: 20,
   },
   txCard: {
@@ -544,11 +544,11 @@ const styles = StyleSheet.create({
   txDesc: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   txDate: {
     fontSize: 11,
-    color: '#6B7280',
+    color: theme.colors.gray500,
     marginTop: 2,
   },
   txAmt: {
@@ -556,10 +556,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   txCredit: {
-    color: '#10B981',
+    color: theme.colors.success,
   },
   txDebit: {
-    color: '#EF4444',
+    color: theme.colors.error,
   },
   modalOverlay: {
     flex: 1,
@@ -573,15 +573,15 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   modalSub: {
     fontSize: 13,
-    color: '#6B7280',
+    color: theme.colors.gray500,
     marginVertical: 8,
   },
   modalInput: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: theme.colors.gray100,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   cancelBtnText: {
-    color: '#6B7280',
+    color: theme.colors.gray500,
     fontWeight: '600',
   },
 });

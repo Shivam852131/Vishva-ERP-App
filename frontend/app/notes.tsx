@@ -57,11 +57,11 @@ const RESOURCE_TYPES = ['pdf', 'doc', 'slides', 'video', 'notes'];
 const DEFAULT_CLASSES = ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Faculty'];
 
 const TYPE_ICONS: Record<string, { icon: React.ElementType; color: string }> = {
-  pdf: { icon: FileText, color: '#EF4444' },
-  doc: { icon: FileText, color: '#2563EB' },
-  slides: { icon: BookOpen, color: '#7C3AED' },
-  video: { icon: Video, color: '#3B82F6' },
-  notes: { icon: BookOpen, color: '#10B981' },
+  pdf: { icon: FileText, color: theme.colors.error },
+  doc: { icon: FileText, color: theme.colors.blue600 },
+  slides: { icon: BookOpen, color: theme.colors.violet600 },
+  video: { icon: Video, color: theme.colors.info },
+  notes: { icon: BookOpen, color: theme.colors.success },
 };
 
 function noteSubject(note: SharedNote) {
@@ -225,7 +225,7 @@ export default function Notes() {
               accessibilityLabel="Upload notes"
               style={styles.uploadMiniBtn}
             >
-              <Upload color="#fff" size={18} />
+              <Upload color={theme.colors.white} size={18} />
             </Pressable>
           }
         />
@@ -235,9 +235,9 @@ export default function Notes() {
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
-          <LinearGradient colors={['#022C22', '#047857', '#10B981']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={[theme.colors.onSuccess, theme.colors.emerald700, theme.colors.success]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View style={styles.heroBadge}>
-              <Sparkles color="#D1FAE5" size={14} />
+              <Sparkles color={theme.colors.emerald100} size={14} />
               <Text style={styles.heroBadgeText}>Shared learning resources</Text>
             </View>
             <Text style={styles.heroTitle}>Learn together. Share better notes.</Text>
@@ -367,14 +367,14 @@ export default function Notes() {
                       >
                         {downloadingId === (note.id || note.url) ? (
                           <>
-                            <ActivityIndicator color="#fff" size={14} />
+                            <ActivityIndicator color={theme.colors.white} size={14} />
                             <Text style={styles.downloadText}>
                               {downloadProgress ? `${downloadProgress.percentage}%` : 'Downloading...'}
                             </Text>
                           </>
                         ) : (
                           <>
-                            <Download color="#fff" size={15} />
+                            <Download color={theme.colors.white} size={15} />
                             <Text style={styles.downloadText}>Download</Text>
                           </>
                         )}
@@ -472,7 +472,7 @@ export default function Notes() {
                 {formError ? <Text style={styles.formError}>{formError}</Text> : null}
 
                 <Pressable onPress={submitUpload} disabled={uploading} style={[styles.submitBtn, uploading && { opacity: 0.7 }]} testID="submit-note">
-                  {uploading ? <ActivityIndicator color="#fff" /> : <Upload color="#fff" size={18} />}
+                  {uploading ? <ActivityIndicator color={theme.colors.white} /> : <Upload color={theme.colors.white} size={18} />}
                   <Text style={styles.submitText}>{uploading ? 'Sharing...' : 'Share with Community'}</Text>
                 </Pressable>
               </ScrollView>
@@ -490,12 +490,12 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: theme.spacing.lg, paddingBottom: 110 },
   hero: { borderRadius: 28, padding: theme.spacing.xl, overflow: 'hidden', ...theme.shadow.lg },
   heroBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', marginBottom: 14 },
-  heroBadgeText: { color: '#D1FAE5', fontSize: 11, fontWeight: '800' },
-  heroTitle: { color: '#fff', fontSize: 28, lineHeight: 34, fontWeight: '900', letterSpacing: -0.6 },
+  heroBadgeText: { color: theme.colors.emerald100, fontSize: 11, fontWeight: '800' },
+  heroTitle: { color: theme.colors.white, fontSize: 28, lineHeight: 34, fontWeight: '900', letterSpacing: -0.6 },
   heroSub: { color: 'rgba(255,255,255,0.78)', fontSize: 13, lineHeight: 20, marginTop: 8 },
   heroStats: { flexDirection: 'row', alignItems: 'center', marginTop: theme.spacing.xl, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: theme.radius.lg, padding: theme.spacing.md },
   heroStat: { flex: 1, alignItems: 'center' },
-  heroStatValue: { color: '#fff', fontSize: 20, fontWeight: '900' },
+  heroStatValue: { color: theme.colors.white, fontSize: 20, fontWeight: '900' },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 10, fontWeight: '700', marginTop: 2 },
   heroDivider: { width: 1, height: 34, backgroundColor: 'rgba(255,255,255,0.2)' },
   shareCard: { marginTop: theme.spacing.lg, flexDirection: 'row', alignItems: 'center', gap: 12, padding: theme.spacing.lg, backgroundColor: theme.colors.surfaceSecondary, borderRadius: theme.radius.lg, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm },
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 13, height: 34, maxHeight: 34, justifyContent: 'center', alignItems: 'center', borderRadius: theme.radius.pill, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
   chipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   chipText: { color: theme.colors.onSurfaceTertiary, fontSize: 12, fontWeight: '700' },
-  chipTextActive: { color: '#fff' },
+  chipTextActive: { color: theme.colors.white },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: theme.spacing.xl, marginBottom: theme.spacing.md },
   sectionTitle: { color: theme.colors.onSurface, fontSize: 17, fontWeight: '900' },
   sectionCount: { color: theme.colors.muted, fontSize: 12, fontWeight: '700' },
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   footerStatText: { color: theme.colors.success, fontSize: 11, fontWeight: '800' },
   downloadBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.brandPrimary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: theme.radius.pill },
   downloadBtnActive: { opacity: 0.7 },
-  downloadText: { color: '#fff', fontSize: 12, fontWeight: '800' },
+  downloadText: { color: theme.colors.white, fontSize: 12, fontWeight: '800' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.48)', justifyContent: 'flex-end' },
   sheet: { maxHeight: '88%', backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: theme.spacing.xl },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: theme.spacing.md },
@@ -543,9 +543,9 @@ const styles = StyleSheet.create({
   typeChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
   typeChipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   typeChipText: { color: theme.colors.onSurfaceTertiary, fontSize: 11, fontWeight: '900' },
-  typeChipTextActive: { color: '#fff' },
+  typeChipTextActive: { color: theme.colors.white },
   textArea: { minHeight: 92, textAlignVertical: 'top' },
   formError: { color: theme.colors.error, fontSize: 12, fontWeight: '700', marginTop: 12 },
   submitBtn: { marginTop: theme.spacing.lg, marginBottom: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, ...theme.shadow.md },
-  submitText: { color: '#fff', fontSize: 15, fontWeight: '900' },
+  submitText: { color: theme.colors.white, fontSize: 15, fontWeight: '900' },
 });

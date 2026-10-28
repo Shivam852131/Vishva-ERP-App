@@ -43,7 +43,7 @@ function ScoreRing({ percentage, size = 120, strokeWidth = 8 }: {
   }, [percentage]);
 
   const fill = Math.max(0, Math.min(100, percentage));
-  const color = fill >= 75 ? '#10B981' : fill >= 50 ? '#F59E0B' : '#EF4444';
+  const color = fill >= 75 ? theme.colors.success : fill >= 50 ? theme.colors.warning : theme.colors.error;
   const label = fill >= 90 ? 'Excellent' : fill >= 75 ? 'Good' : fill >= 50 ? 'Average' : 'Needs Work';
 
   const animatedRingStyle = useAnimatedStyle(() => ({
@@ -79,7 +79,7 @@ function ResultView({ result }: { result: AssessmentResult }) {
     <ScrollView contentContainerStyle={styles.resultContainer}>
       {/* Hero */}
       <LinearGradient
-        colors={result.passed ? ['#10B981', '#059669'] : ['#F87171', '#DC2626']}
+        colors={result.passed ? [theme.colors.success, theme.colors.emerald600] : [theme.colors.red400, theme.colors.red600]}
         style={styles.resultHero}
       >
         <ScoreRing percentage={result.score_percent} size={100} strokeWidth={7} />
@@ -94,8 +94,8 @@ function ResultView({ result }: { result: AssessmentResult }) {
       {/* Certificate */}
       {result.certificate_id && (
         <Card style={styles.certCard}>
-          <View style={[styles.certIconWrap, { backgroundColor: '#FEF3C7' }]}>
-            <Award size={20} color="#D97706" />
+          <View style={[styles.certIconWrap, { backgroundColor: theme.colors.amber100 }]}>
+            <Award size={20} color={theme.colors.amber600} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.certTitle}>Certificate Issued</Text>
@@ -155,8 +155,8 @@ function ResultView({ result }: { result: AssessmentResult }) {
 
       {shown.length === 0 ? (
         <Card style={{ alignItems: 'center', gap: 8, padding: 24 }}>
-          <View style={[styles.perfectIcon, { backgroundColor: '#DCFCE7' }]}>
-            <CheckCircle2 size={28} color="#10B981" />
+          <View style={[styles.perfectIcon, { backgroundColor: theme.colors.green100 }]}>
+            <CheckCircle2 size={28} color={theme.colors.success} />
           </View>
           <Text style={styles.perfectText}>Perfect Score</Text>
           <Text style={styles.perfectSub}>Nothing to review — great work!</Text>
@@ -166,8 +166,8 @@ function ResultView({ result }: { result: AssessmentResult }) {
           <Card key={item.index} style={{ gap: 10 }}>
             <View style={styles.questionHeader}>
               {item.correct
-                ? <View style={[styles.qStatusIcon, { backgroundColor: '#DCFCE7' }]}><CheckCircle2 size={14} color="#10B981" /></View>
-                : <View style={[styles.qStatusIcon, { backgroundColor: '#FEE2E2' }]}><XCircle size={14} color="#EF4444" /></View>}
+                ? <View style={[styles.qStatusIcon, { backgroundColor: theme.colors.green100 }]}><CheckCircle2 size={14} color={theme.colors.success} /></View>
+                : <View style={[styles.qStatusIcon, { backgroundColor: theme.colors.red100 }]}><XCircle size={14} color={theme.colors.error} /></View>}
               <Text style={styles.questionText} numberOfLines={3}>{item.question}</Text>
             </View>
 
@@ -187,8 +187,8 @@ function ResultView({ result }: { result: AssessmentResult }) {
                     <View style={styles.optionRow}>
                       <Text style={[
                         styles.reviewOptionText,
-                        isCorrect && { color: '#065F46', fontWeight: '700' },
-                        isChosen && !isCorrect && { color: '#991B1B', fontWeight: '700' },
+                        isCorrect && { color: theme.colors.emerald800, fontWeight: '700' },
+                        isChosen && !isCorrect && { color: theme.colors.red800, fontWeight: '700' },
                       ]} numberOfLines={2}>
                         {option}
                       </Text>
@@ -395,8 +395,8 @@ export default function AssessmentAttemptScreen() {
             ])}
             rightAction={
               <View style={[styles.timer, urgent && styles.timerUrgent]}>
-                <Clock size={13} color={urgent ? '#fff' : theme.colors.brandPrimary} />
-                <Text style={[styles.timerText, urgent && { color: '#fff' }]}>{formatClock(secondsLeft)}</Text>
+                <Clock size={13} color={urgent ? theme.colors.white : theme.colors.brandPrimary} />
+                <Text style={[styles.timerText, urgent && { color: theme.colors.white }]}>{formatClock(secondsLeft)}</Text>
               </View>
             }
             backgroundColor={theme.colors.surfaceSecondary}
@@ -425,7 +425,7 @@ export default function AssessmentAttemptScreen() {
               <Text style={styles.difficultyTag}>{question.difficulty}</Text>
               {answers[current] !== undefined && (
                 <View style={styles.answeredBadge}>
-                  <CheckCircle2 size={12} color="#10B981" />
+                  <CheckCircle2 size={12} color={theme.colors.success} />
                   <Text style={styles.answeredText}>Answered</Text>
                 </View>
               )}
@@ -472,7 +472,7 @@ export default function AssessmentAttemptScreen() {
                 >
                   <Text style={[
                     styles.gridCellText,
-                    (answers[index] !== undefined || current === index) && { color: '#fff' },
+                    (answers[index] !== undefined || current === index) && { color: theme.colors.white },
                   ]}>
                     {index + 1}
                   </Text>
@@ -485,7 +485,7 @@ export default function AssessmentAttemptScreen() {
                 <Text style={styles.legendText}>Current</Text>
               </View>
               <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: '#10B981' }]} />
+                <View style={[styles.legendDot, { backgroundColor: theme.colors.success }]} />
                 <Text style={styles.legendText}>Answered</Text>
               </View>
               <View style={styles.legendItem}>
@@ -510,7 +510,7 @@ export default function AssessmentAttemptScreen() {
           {current === total - 1 ? (
             <Button
               label="Submit Assessment"
-              icon={<Flag size={15} color="#fff" />}
+              icon={<Flag size={15} color={theme.colors.white} />}
               loading={submitting}
               onPress={confirmSubmit}
               style={{ flex: 1 }}
@@ -567,10 +567,10 @@ const styles = StyleSheet.create({
   questionContainer: { padding: theme.spacing.lg, gap: 12, paddingBottom: 100 },
   questionMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   qNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
-  qNumberText: { fontSize: 12, fontWeight: '800', color: '#fff' },
+  qNumberText: { fontSize: 12, fontWeight: '800', color: theme.colors.white },
   difficultyTag: { fontSize: 10, fontWeight: '800', color: theme.colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  answeredBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#DCFCE7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.sm, marginLeft: 'auto' },
-  answeredText: { fontSize: 10, fontWeight: '700', color: '#16A34A' },
+  answeredBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.green100, paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radius.sm, marginLeft: 'auto' },
+  answeredText: { fontSize: 10, fontWeight: '700', color: theme.colors.green600 },
   questionText: { fontSize: 16, fontWeight: '700', color: theme.colors.onSurface, lineHeight: 24 },
 
   // Options
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: theme.colors.border,
     alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceSecondary,
   },
-  gridCellAnswered: { backgroundColor: '#10B981', borderColor: '#10B981' },
+  gridCellAnswered: { backgroundColor: theme.colors.success, borderColor: theme.colors.success },
   gridCellCurrent: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   gridCellText: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
   legendRow: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 8 },
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
   resultContainer: { padding: theme.spacing.lg, paddingBottom: 60, gap: 14 },
   resultHero: { borderRadius: theme.radius.xl, padding: theme.spacing.xxl, alignItems: 'center', gap: 12 },
   resultHeroStats: { alignItems: 'center' },
-  resultHeroLabel: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  resultHeroLabel: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   resultHeroMeta: { fontSize: 12, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
 
   resultRingBg: { position: 'absolute' },
@@ -661,12 +661,12 @@ const styles = StyleSheet.create({
     padding: 10, borderRadius: theme.radius.md,
     borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface,
   },
-  reviewCorrect: { backgroundColor: '#ECFDF5', borderColor: '#6EE7B7' },
-  reviewWrong: { backgroundColor: '#FEF2F2', borderColor: '#FCA5A5' },
+  reviewCorrect: { backgroundColor: theme.colors.emerald50, borderColor: theme.colors.emerald300 },
+  reviewWrong: { backgroundColor: theme.colors.red50, borderColor: theme.colors.red300 },
   optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   reviewOptionText: { flex: 1, fontSize: 13, color: theme.colors.onSurface, lineHeight: 18 },
-  tagCorrect: { fontSize: 9, fontWeight: '800', color: '#059669' },
-  tagWrong: { fontSize: 9, fontWeight: '800', color: '#DC2626' },
+  tagCorrect: { fontSize: 9, fontWeight: '800', color: theme.colors.emerald600 },
+  tagWrong: { fontSize: 9, fontWeight: '800', color: theme.colors.red600 },
   skippedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   skippedText: { fontSize: 12, color: theme.colors.warning, fontWeight: '600' },
 });

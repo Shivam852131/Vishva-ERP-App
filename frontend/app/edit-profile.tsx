@@ -113,9 +113,9 @@ export default function EditProfile() {
                   )}
                   <View style={styles.cameraBadge}>
                     {uploading ? (
-                      <ActivityIndicator size={12} color="#fff" />
+                      <ActivityIndicator size={12} color={theme.colors.white} />
                     ) : (
-                      <Camera size={14} color="#fff" />
+                      <Camera size={14} color={theme.colors.white} />
                     )}
                   </View>
                 </Pressable>
@@ -150,7 +150,7 @@ export default function EditProfile() {
                   onPress={handleSave}
                   loading={saving}
                   disabled={saving}
-                  icon={<Check size={18} color="#fff" />}
+                  icon={<Check size={18} color={theme.colors.white} />}
                   style={{ marginTop: theme.spacing.lg }}
                 />
               </View>

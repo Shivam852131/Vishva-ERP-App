@@ -143,7 +143,7 @@ export default function FacultyClasses() {
             onPress={() => setModalVisible(true)}
             style={styles.takeBtn}
           >
-            <QrCode color="#fff" size={18} />
+            <QrCode color={theme.colors.white} size={18} />
             <Text style={styles.takeTxt}>Take Attendance</Text>
           </Pressable>
         </View>
@@ -183,7 +183,7 @@ export default function FacultyClasses() {
                             { backgroundColor: theme.colors.success },
                           ]}
                         >
-                          <Radio color="#fff" size={12} />
+                          <Radio color={theme.colors.white} size={12} />
                         </View>
                         <Pressable
                           onPress={() => router.push(`/session?id=${s.id}` as any)}
@@ -368,14 +368,14 @@ export default function FacultyClasses() {
                         size={18}
                         color={
                           active
-                            ? '#fff'
+                            ? theme.colors.white
                             : theme.colors.onSurfaceTertiary
                         }
                       />
                       <Text
                         style={[
                           styles.methodLabel,
-                          active && { color: '#fff' },
+                          active && { color: theme.colors.white },
                         ]}
                       >
                         {m.label}
@@ -407,7 +407,7 @@ export default function FacultyClasses() {
                   loading={starting}
                   disabled={!selectedCourse || starting}
                   icon={
-                    <QrCode size={18} color="#fff" />
+                    <QrCode size={18} color={theme.colors.white} />
                   }
                 />
               </View>
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
     marginTop: theme.spacing.md,
   },
-  takeTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  takeTxt: { color: theme.colors.white, fontWeight: '800', fontSize: 14 },
   scrollContent: {
     padding: theme.spacing.lg,
     paddingTop: 0,
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: theme.colors.red100,
     alignItems: 'center',
     justifyContent: 'center',
   },

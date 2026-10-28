@@ -143,7 +143,7 @@ export default function LocalShareCreate() {
         <View style={styles.footer}>
           <GradientButton
             label="Create Session"
-            icon={<Plus size={18} color="#fff" />}
+            icon={<Plus size={18} color={theme.colors.white} />}
             onPress={handleCreate}
             loading={loading}
             disabled={!title.trim() || files.length === 0}

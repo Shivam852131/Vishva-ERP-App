@@ -17,27 +17,27 @@ import { useRouter } from '@/src/navigation/router';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const PILLAR_COLORS: Record<string, string> = {
-  skills: '#3B82F6',
-  assessments: '#8B5CF6',
-  applications: '#10B981',
-  portfolio: '#F59E0B',
-  mentorship: '#EC4899',
+  skills: theme.colors.info,
+  assessments: theme.colors.violet500,
+  applications: theme.colors.success,
+  portfolio: theme.colors.warning,
+  mentorship: theme.colors.pink500,
 };
 
 const STAT_ITEMS = [
-  { key: 'totalStudents',    icon: Users,    color: '#3B82F6', label: 'Students', bg: '#EFF6FF' },
-  { key: 'activeDrives',     icon: Briefcase, color: '#10B981', label: 'Drives',   bg: '#F0FDF4' },
-  { key: 'totalApplications',icon: Target,   color: '#8B5CF6', label: 'Applied',  bg: '#F5F3FF' },
-  { key: 'totalOffers',      icon: Award,    color: '#F59E0B', label: 'Offers',   bg: '#FFFBEB' },
+  { key: 'totalStudents',    icon: Users,    color: theme.colors.info, label: 'Students', bg: theme.colors.onInfo },
+  { key: 'activeDrives',     icon: Briefcase, color: theme.colors.success, label: 'Drives',   bg: theme.colors.green50 },
+  { key: 'totalApplications',icon: Target,   color: theme.colors.violet500, label: 'Applied',  bg: theme.colors.violet50 },
+  { key: 'totalOffers',      icon: Award,    color: theme.colors.warning, label: 'Offers',   bg: theme.colors.amber50 },
 ] as const;
 
 const ACTIONS = [
-  { icon: Briefcase,    color: '#3B82F6', title: 'Manage Placements',  sub: 'Create drives, review applications', route: '/(college_admin)/placements' },
-  { icon: BookOpen,     color: '#8B5CF6', title: 'Manage Assessments', sub: 'Create quizzes, view results',       route: '/(college_admin)/assessments-admin' },
-  { icon: Users,        color: '#EC4899', title: 'Manage Mentorship',  sub: 'Mentors, connections, sessions',     route: '/(college_admin)/mentorship-admin' },
-  { icon: Zap,          color: '#10B981', title: 'Skill Profiles',     sub: 'Catalog, endorsements, projects',   route: '/(college_admin)/skill-admin' },
-  { icon: GraduationCap,color: '#F59E0B', title: 'Career Advisor',     sub: 'AI-powered career guidance',        route: '/career-advisor' },
-  { icon: LineChart,    color: '#6366F1', title: 'Career Analytics',   sub: 'Trends, insights, reports',         route: '/career-dashboard' },
+  { icon: Briefcase,    color: theme.colors.info, title: 'Manage Placements',  sub: 'Create drives, review applications', route: '/(college_admin)/placements' },
+  { icon: BookOpen,     color: theme.colors.violet500, title: 'Manage Assessments', sub: 'Create quizzes, view results',       route: '/(college_admin)/assessments-admin' },
+  { icon: Users,        color: theme.colors.pink500, title: 'Manage Mentorship',  sub: 'Mentors, connections, sessions',     route: '/(college_admin)/mentorship-admin' },
+  { icon: Zap,          color: theme.colors.success, title: 'Skill Profiles',     sub: 'Catalog, endorsements, projects',   route: '/(college_admin)/skill-admin' },
+  { icon: GraduationCap,color: theme.colors.warning, title: 'Career Advisor',     sub: 'AI-powered career guidance',        route: '/career-advisor' },
+  { icon: LineChart,    color: theme.colors.brandPrimary, title: 'Career Analytics',   sub: 'Trends, insights, reports',         route: '/career-dashboard' },
 ] as const;
 
 export default function CareerHubAdmin() {
@@ -92,7 +92,7 @@ export default function CareerHubAdmin() {
             testID="back-btn"
             badge={
               <View style={styles.headerBadge}>
-                <Sparkles size={11} color="#fff" />
+                <Sparkles size={11} color={theme.colors.white} />
                 <Text style={styles.headerBadgeTxt}>Admin Dashboard</Text>
               </View>
             }
@@ -101,7 +101,7 @@ export default function CareerHubAdmin() {
                 onPress={() => router.push('/(college_admin)/placements' as any)}
                 style={styles.iconBtn}
               >
-                <Briefcase color="#fff" size={18} />
+                <Briefcase color={theme.colors.white} size={18} />
               </Pressable>
             }
             style={{
@@ -142,7 +142,7 @@ export default function CareerHubAdmin() {
                   onPress={() => setTab(key)}
                   style={[styles.tabBtn, active && styles.tabBtnActive]}
                 >
-                  <Icon size={15} color={active ? '#fff' : theme.colors.muted} />
+                  <Icon size={15} color={active ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                 </Pressable>
               );
@@ -252,11 +252,11 @@ export default function CareerHubAdmin() {
                     {dash?.recommendations?.length > 0 &&
                       dash.recommendations.map((r: any) => {
                         const pc =
-                          r.priority === 'high' ? '#EF4444' :
-                          r.priority === 'medium' ? '#F59E0B' : '#10B981';
+                          r.priority === 'high' ? theme.colors.error :
+                          r.priority === 'medium' ? theme.colors.warning : theme.colors.success;
                         const pbg =
-                          r.priority === 'high' ? '#FEE2E2' :
-                          r.priority === 'medium' ? '#FEF3C7' : '#DCFCE7';
+                          r.priority === 'high' ? theme.colors.red100 :
+                          r.priority === 'medium' ? theme.colors.amber100 : theme.colors.green100;
                         return (
                           <View key={r.key} style={styles.recCard}>
                             <View style={[styles.recBar, { backgroundColor: pc }]} />
@@ -288,8 +288,8 @@ export default function CareerHubAdmin() {
                       <Card style={{ marginBottom: 12 }}>
                         {dash.recent_activity.map((a: any, i: number) => {
                           const dc =
-                            a.status === 'completed' ? '#10B981' :
-                            a.status === 'in_progress' ? '#3B82F6' : '#F59E0B';
+                            a.status === 'completed' ? theme.colors.success :
+                            a.status === 'in_progress' ? theme.colors.info : theme.colors.warning;
                           return (
                             <View
                               key={i}
@@ -338,7 +338,7 @@ export default function CareerHubAdmin() {
                               <Text style={styles.gapBadgeTxt}>Gap: {g.gap}</Text>
                             </View>
                           </View>
-                          <ProgressBar value={g.score} max={100} height={8} color="#F59E0B" style={{ marginTop: 8 }} />
+                          <ProgressBar value={g.score} max={100} height={8} color={theme.colors.warning} style={{ marginTop: 8 }} />
                           <Text style={styles.gapScore}>Proficiency: {g.score}%</Text>
                         </Card>
                       ))}
@@ -350,9 +350,9 @@ export default function CareerHubAdmin() {
                       <Card style={styles.skillSummaryCard}>
                         {[
                           { label: 'Total Skills',  val: skillProfile.summary.total_skills,    color: theme.colors.brandPrimary },
-                          { label: 'Verified',       val: skillProfile.summary.verified_skills, color: '#10B981' },
-                          { label: 'Avg Score',      val: `${skillProfile.summary.average_score}%`, color: '#F59E0B' },
-                          { label: 'Endorsements',   val: skillProfile.summary.endorsements,    color: '#EC4899' },
+                          { label: 'Verified',       val: skillProfile.summary.verified_skills, color: theme.colors.success },
+                          { label: 'Avg Score',      val: `${skillProfile.summary.average_score}%`, color: theme.colors.warning },
+                          { label: 'Endorsements',   val: skillProfile.summary.endorsements,    color: theme.colors.pink500 },
                         ].map((item) => (
                           <View key={item.label} style={styles.skillSumItem}>
                             <Text style={[styles.skillSumVal, { color: item.color }]}>{item.val}</Text>
@@ -392,10 +392,10 @@ export default function CareerHubAdmin() {
                   <SectionTitle title="Career Stats" />
                   <View style={styles.statsGrid}>
                     {[
-                      { label: 'Open Drives',  val: placementStats?.open_drives   ?? 0,  color: '#3B82F6' },
-                      { label: 'Total Drives', val: placementStats?.total_drives   ?? 0,  color: '#8B5CF6' },
-                      { label: 'Conversion',   val: `${placementStats?.conversion_rate ?? 0}%`, color: '#10B981' },
-                      { label: 'Highest CTC',  val: `₹${placementStats?.highest_package ?? 0}L`, color: '#F59E0B' },
+                      { label: 'Open Drives',  val: placementStats?.open_drives   ?? 0,  color: theme.colors.info },
+                      { label: 'Total Drives', val: placementStats?.total_drives   ?? 0,  color: theme.colors.violet500 },
+                      { label: 'Conversion',   val: `${placementStats?.conversion_rate ?? 0}%`, color: theme.colors.success },
+                      { label: 'Highest CTC',  val: `₹${placementStats?.highest_package ?? 0}L`, color: theme.colors.warning },
                     ].map((item) => (
                       <Card key={item.label} style={styles.statsGridItem}>
                         <Text style={[styles.statsGridVal, { color: item.color }]}>{item.val}</Text>
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
-  headerBadgeTxt: { fontSize: 10, fontWeight: '700', color: '#fff', letterSpacing: 0.4 },
+  headerBadgeTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.white, letterSpacing: 0.4 },
   iconBtn: {
     width: 44, height: 44, borderRadius: 22,
     backgroundColor: 'rgba(255,255,255,0.22)',
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt:       { fontSize: 10, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
-  tabTxtActive: { color: '#fff' },
+  tabTxtActive: { color: theme.colors.white },
 
   /* Loader */
   loaderWrap: { marginTop: 60, alignItems: 'center', gap: 12 },
@@ -566,10 +566,10 @@ const styles = StyleSheet.create({
   gapRow:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   gapName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface, flex: 1 },
   gapBadge: {
-    backgroundColor: '#FEF3C7', paddingHorizontal: 8, paddingVertical: 3,
+    backgroundColor: theme.colors.amber100, paddingHorizontal: 8, paddingVertical: 3,
     borderRadius: theme.radius.pill, flexShrink: 0,
   },
-  gapBadgeTxt: { fontSize: 10, fontWeight: '700', color: '#92400E' },
+  gapBadgeTxt: { fontSize: 10, fontWeight: '700', color: theme.colors.amber800 },
   gapScore:    { fontSize: 11, color: theme.colors.muted, marginTop: 6 },
 
   skillSummaryCard: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: theme.spacing.lg, marginBottom: 12 },

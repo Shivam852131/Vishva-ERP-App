@@ -41,11 +41,11 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **FUNC-007** | P1 | 5 frontend tests fail in the baseline | `tests/all-screens.test.tsx` |
 | **FUNC-008** | P1 | `tsc --noEmit` reports 3 errors — calls to non-existent haptics methods | `src/providers/ToastContext.tsx` |
 | **FUNC-009** | P2 | `/__screenshots` debug route ships in release builds | `App.tsx` |
-| **FUNC-010** | P2 | `id-card.tsx` (1,442 LOC) makes zero backend calls | `frontend/app/id-card.tsx` |
+| **FUNC-010** | P2 | `id-card.tsx` (1,418 LOC) makes zero backend calls | `frontend/app/id-card.tsx` |
 | **FUNC-011** | P2 | 107 of 365 backend endpoints have no frontend caller | backend route layer |
 | **FUNC-012** | P2 | 12 screens are 1-line aliases — several roles share one implementation | `frontend/app/**` |
 | **FUNC-013** | P3 | Trailing-slash mismatch on `/api/exam-prep/quizzes/` | `exam-prep-dashboard.tsx` |
-| **UI-001** | P2 | 2,951 literal hex colours; only 9 of 97 standalone screens reference the theme | all screens |
+| **UI-001** | P2 | 2,951 literal hex colours; 9 of 97 standalone screens had zero theme references (closed in Phase 3.4: 2,951 → 68) | all screens |
 | **UI-002** | P2 | 84 hand-rolled headers vs 6 uses of the shared `PageHeader` | all screens |
 | **UI-003** | — | *(folded into FUNC-005)* | |
 | **UI-004** | P2 | 3 competing loading patterns; 38 screens have no loading state | all screens |
@@ -60,7 +60,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
 | **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) | `chat.js` |
 | **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` | `gatepass.js` |
-| **PERF-003** | P2 | Six screens exceed 1,000 LOC with no memoisation boundaries | `attendance`, `library`, `hostel`, … |
+| **PERF-003** | P2 | 15 screens exceed 1,000 LOC with no memoisation boundaries | `attendance`, `library`, `hostel`, … |
 | **PERF-004** | P3 | TTL query cache (`utils.js`) has no invalidation on most write paths | `src/utils.js` |
 | **ARCH-001** | P2 | No backend migration tooling for a schemaless store — tenant-field backfills are manual | backend |
 | **ARCH-002** | P2 | Two lockfiles (`package-lock.json` + Yarn `packageManager`) in `frontend/` | frontend |
@@ -264,14 +264,14 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 
 ---
 
-### FUNC-010 — `id-card.tsx` (1,442 LOC) makes no backend call (P2)
+### FUNC-010 - `id-card.tsx` (1,418 LOC) makes no backend call (P2)
 
 - **Affected area:** `frontend/app/id-card.tsx`.
 - **Description:** the 8th-largest screen contains **zero** `api(` / `useFetch` / `mutate(` /
   `fetch(` calls. It is entirely local, so any data it shows must be hard-coded or passed in —
   meaning the ID-card feature does not reflect real records. *(Assessed from static evidence; a
   manual device review should confirm what it actually renders before deciding the fix.)*
-- **Evidence:** grep count = 0; file is 1,442 LOC / 48 KB.
+- **Evidence:** grep count = 0; file is 1,418 LOC / 48 KB.
 - **Recommended fix:** wire it to the user/college endpoints, or if it is a template generator,
   document it as such and reduce its size.
 - **Verification:** screen renders data from a seeded user; LOC drops below ~400 after extraction.
@@ -325,15 +325,27 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 
 - **Affected area:** all 97 standalone screens.
 - **Description:** 2,951 hex literals plus 300+ `rgba()` values across the screens, while only
-  **9 of 97** standalone screens reference `theme.`/`COLORS.` at all (the other 13 zero-reference
-  files are the aliases). This is the root cause of inconsistent colour and the single biggest
-  obstacle to any future theming work.
+  **9 of 97** standalone screens had *zero* `theme.`/`COLORS.` references — colour decisions
+  were spread across every screen instead of living in one place. This is the root cause of
+  inconsistent colour and the single biggest obstacle to any future theming work.
 - **Evidence:** `SCREEN_INVENTORY.md` §1 and the `Hex`/`Theme` columns of §3.
 - **Recommended fix:** extract per-screen palettes into `src/theme.ts` tokens screen by screen
   (Phase 3), starting with the highest-`Hex` screens. **Brand colour `#4F46E5` is retained**
   (confirmed decision) — this is about *where* colours live, not changing them.
-- **Verification:** `theme.` reference count per screen > 0; literal-hex count trending down
-  (recorded per screen in the inventory table as the before-state).
+- **Resolution (task 3.4, 2026-10-28):** an AST codemod replaced **2,772 hex string literals
+  across 90 screens** with value-identical `theme.colors.*` references (JSX attributes
+  brace-wrapped), 127 tokens were appended to `src/theme.ts` (Tailwind-scale palette names plus
+  `white`/`black` primitives and role aliases), and the 4 screens that never imported the theme
+  now do. A second pass re-aliased 115 refs so token names match their usage role
+  (`backgroundColor={theme.colors.text}` → `theme.colors.surfaceInverse`). Every replacement is
+  value-identical: zero visual change.
+- **Verification:** `theme.`/`COLORS.` refs > 0 on **97 of 97** standalone screens; literal hex
+  **2,951 → 68 (−97.7%)**, the 68 being hex inside exported-HTML/CSS templates and two JSX
+  comments (no screen-*style* literal remains — allowlisted per screen in the gate);
+  `frontend/tests/theme-tokens.test.ts` (103 assertions, incl. inventory cross-check);
+  `tsc` 0; 25/25 suites, 602/602; eslint `no-restricted-syntax` hex warnings in `app/**` → 0.
+  Residual: `src/**` components still hold ~204 hex literals (out of the approved UI-001 scope,
+  tracked by the same eslint rule).
 
 ### UI-002 — 84 hand-rolled headers vs 6 shared `PageHeader` (P2)
 
@@ -430,25 +442,33 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **FUNC-013** | ✅ Fixed | The single trailing-slash path was a static-scan false positive (string concatenation `'/exam-prep/quizzes/' + id`); rewritten as `` `/exam-prep/quizzes/${id}/start` `` | grep for `quizzes/"` → 0; suites green |
 | **UI-002** | ✅ Fixed | `PageHeader` extended with `tone`, `gradient`, `backgroundColor`, `badge`, `rightAction`, `testID`, `onBack` and a `children` hero slot so it can reproduce every hand-rolled header; **71 screens migrated in place** (68 custom + 3 header-less). Exact titles, subtitles, `testID`s, gradients and back handlers preserved — visual no-op | `frontend/tests/page-header.test.ts` parses `SCREEN_INVENTORY.md` §3 and asserts all 77 `stack` rows render `PageHeader` (allowlist empty); `tsc` 0; 23/23 suites, 399/399 |
 | **UI-004/005/006** | ✅ Fixed | `AsyncView` gained `loadingNode`/`emptyNode` slots so screens keep bespoke Skeletons and custom empty markup while moving under one wrapper. **All 81 data screens** now render loading + error + empty through it (was 23); 16 screens are documented exemptions (auth, forms with no mount fetch, camera capture, dev harness, P2P hook flows) listed with reasons in the gate test. Tab/section loaders were wrapped in place, never lifted | `frontend/tests/async-view.test.ts` (allowlist empty); `Load`/`Empty`/`Err` columns regenerated in `SCREEN_INVENTORY.md` §3: AsyncView 81, empty 71, error 86 |
-| **UI-001** | ⏳ Pending | 3.4 — extract hex literals into `theme` tokens (indigo kept) | — |
+| **UI-001** | ✅ Fixed | 3.4 — an AST codemod replaced **2,772 hex literals in 90 screens** with value-identical `theme.colors.*` refs (JSX attrs brace-wrapped) and added 127 tokens to `src/theme.ts` (`white`/`black` primitives, Tailwind-scale palette, 8 role aliases); 4 screens gained the `theme` import; a second pass re-aliased 115 refs so token names fit their role. Brand indigo `#4F46E5` untouched; dark-mode tokens not added (UI-008 docs-only) | `frontend/tests/theme-tokens.test.ts` (103 assertions: quoted hex = 0, hex 2,951→68 with per-screen allowlist, 97/97 standalone screens on `theme.`/`COLORS.`, inventory `Hex`/`Theme` cross-check); `tsc` 0; 25/25 suites, 602/602; `app/**` hex lint warnings 0 |
 | **UI-009** | ⏳ Pending | 3.5 — responsive helpers in the same pass | — |
 | **UI-008** | ⏳ Pending | 3.6 — dark mode documented, not implemented | — |
 
-**Phase 3 verification snapshot (after 3.1 + 3.2/3.3):**
+**Phase 3 verification snapshot:**
 
-| Check | After Phase 2 | After 3.1 | After 3.2/3.3 |
-|---|---|---|---|
-| Frontend jest | 22/22 suites, 320/320 | 23/23 suites, 399/399 | **24/24 suites, 499/499** |
-| `tsc --noEmit` | 0 errors | 0 errors | **0 errors** |
-| `eslint .` | 7 errors (pre-existing), 3,689 warnings | 7 errors, 3,586 warnings | **3 errors (all in `tests/` or pre-existing), 3,548 warnings** |
-| Stack screens on `PageHeader` | 6/77 | 77/77 | 77/77 |
-| Screens on `AsyncView` | 23/81 data screens | 23/81 | **81/81** |
+| Check | After Phase 2 | After 3.1 | After 3.2/3.3 | After 3.4 |
+|---|---|---|---|---|
+| Frontend jest | 22/22 suites, 320/320 | 23/23 suites, 399/399 | 24/24 suites, 499/499 | **25/25 suites, 602/602** |
+| `tsc --noEmit` | 0 errors | 0 errors | 0 errors | **0 errors** |
+| `eslint .` | 7 errors (pre-existing), 3,689 warnings | 7 errors, 3,586 warnings | 3 errors, 3,548 warnings | **3 errors (all pre-existing), 772 warnings** |
+| Stack screens on `PageHeader` | 6/77 | 77/77 | 77/77 | 77/77 |
+| Screens on `AsyncView` | 23/81 data screens | 23/81 | 81/81 | 81/81 |
+| Literal hex in `frontend/app` | 2,951 | 2,951 | 2,840 | **68** (allowlisted: exported-CSS templates + 2 comments) |
+| Standalone screens with `theme.`/`COLORS.` refs | 88/97 | 88/97 | 93/97 | **97/97** |
 
 Four of the seven pre-existing eslint errors were fixed as a side effect of 3.2: the three
 conditional `useMemo` calls in `(college_admin)/attendance.tsx` (the early-return that guarded
 them is gone) and the ternary expression statement in `exam-prep-practice.tsx`. The three that
 remain are unrelated to this work (one in `exam-prep-question-manager.tsx`, two `display-name`
 in role tests).
+
+The warning collapse at 3.4 (3,548 → 772) is UI-001 itself: the repo's
+`no-restricted-syntax` guardrail flags every raw hex `Literal`, and ~2,776 of those warnings
+were the literals the codemod replaced. The 772 that remain are unrelated rules plus **204 raw
+hex warnings in `src/**` components — outside the approved UI-001 scope (`frontend/app/**` only)
+and still guarded by the same rule**.
 
 ---
 
@@ -479,14 +499,16 @@ in role tests).
 - **Recommended fix:** adopt `paginationParams` on every list endpoint; return `total`.
 - **Verification:** each list endpoint accepts `page`/`limit` and returns a total.
 
-### PERF-003 — Six screens exceed 1,000 LOC (P2)
+### PERF-003 — Fifteen screens exceed 1,000 LOC (P2)
 
-- **Affected area:** `(college_admin)/attendance` (2,113), `library` (1,491), `id-card` (1,442),
-  `face-enroll` (1,375), `hostel` (1,374), plus several ~1,100-line screens.
-- **Description:** large single-component screens re-render wholesale on any state change and are
-  the main source of UI-001/UI-004 inconsistency.
+- **Affected area:** `(college_admin)/attendance` (2,143), `library` (1,463), `id-card` (1,418),
+  `face-enroll` (1,372), `hostel` (1,362), `(parent)/attendance` (1,304), and nine more
+  between 1,013 and 1,223 lines (`SCREEN_INVENTORY.md` §5).
+- **Description:** large single-component screens re-render wholesale on any state change.
+  They were also the densest sources of UI-001/UI-004 inconsistency; both are now closed at the
+  source (colour tokens, `AsyncView`), so what remains is the component-size problem itself.
 - **Recommended fix:** extract section components and memoise during the Phase 3 pass; split
-  `attendance` first (it is also the highest hex-count screen).
+  `attendance` first (it is the largest screen and a tab root on every role's home).
 
 ### PERF-004 — Query cache invalidation gaps (P3)
 

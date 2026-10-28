@@ -26,7 +26,7 @@ const TABS = ['Questions', 'Configure', 'Schedule', 'Analytics'] as const;
 type Tab = typeof TABS[number];
 
 function diffColor(d: string) {
-  return d === 'easy' ? '#10B981' : d === 'hard' ? '#EF4444' : '#F59E0B';
+  return d === 'easy' ? theme.colors.success : d === 'hard' ? theme.colors.error : theme.colors.warning;
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -115,7 +115,7 @@ function WindowField({ label, hint, date, time, onDate, onTime, presets }: {
           </Pressable>
         ))}
         <Pressable style={[styles.presetChip, styles.presetClear]} onPress={() => { onDate(''); onTime(''); }}>
-          <Text style={[styles.presetText, { color: '#DC2626' }]}>Clear</Text>
+          <Text style={[styles.presetText, { color: theme.colors.red600 }]}>Clear</Text>
         </Pressable>
       </View>
       <Text style={styles.hint}>{hint}</Text>
@@ -287,7 +287,7 @@ export default function ExamPrepQuizBuilderScreen() {
         style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
         rightAction={
           <Pressable style={[styles.publishBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving}>
-            {saving ? <ActivityIndicator size="small" color="#fff" /> : <Send size={14} color="#fff" />}
+            {saving ? <ActivityIndicator size="small" color={theme.colors.white} /> : <Send size={14} color={theme.colors.white} />}
             <Text style={styles.publishBtnText}>Publish</Text>
           </Pressable>
         }
@@ -426,7 +426,7 @@ export default function ExamPrepQuizBuilderScreen() {
           </View>
 
           <Pressable style={[styles.saveBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(false)} disabled={saving}>
-            <Save size={16} color="#fff" />
+            <Save size={16} color={theme.colors.white} />
             <Text style={styles.saveBtnText}>Save as Draft</Text>
           </Pressable>
         </ScrollView>
@@ -436,7 +436,7 @@ export default function ExamPrepQuizBuilderScreen() {
       {activeTab === 'Schedule' && (
         <ScrollView contentContainerStyle={styles.configContent}>
           <View style={styles.infoBox}>
-            <Calendar size={14} color="#7C3AED" />
+            <Calendar size={14} color={theme.colors.violet600} />
             <Text style={styles.infoText}>Set a window during which students can access this quiz. Leave both blank for always-available.</Text>
           </View>
 
@@ -492,7 +492,7 @@ export default function ExamPrepQuizBuilderScreen() {
           </View>
 
           <Pressable style={[styles.publishBtnFull, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving}>
-            <Send size={16} color="#fff" />
+            <Send size={16} color={theme.colors.white} />
             <Text style={styles.saveBtnText}>Save & Publish</Text>
           </Pressable>
         </ScrollView>
@@ -519,10 +519,10 @@ export default function ExamPrepQuizBuilderScreen() {
                   <Text style={styles.analyticsTitle}>{analytics.quiz.title}</Text>
               <View style={styles.analyticsGrid}>
                 {[
-                  { label: 'Total Attempts', value: analytics.stats.total_attempts, color: '#4F46E5' },
-                  { label: 'Pass Rate', value: `${analytics.stats.pass_rate}%`, color: '#059669' },
-                  { label: 'Average Score', value: `${analytics.stats.average_score}%`, color: '#D97706' },
-                  { label: 'Highest Score', value: `${analytics.stats.highest_score}%`, color: '#7C3AED' },
+                  { label: 'Total Attempts', value: analytics.stats.total_attempts, color: theme.colors.brand },
+                  { label: 'Pass Rate', value: `${analytics.stats.pass_rate}%`, color: theme.colors.emerald600 },
+                  { label: 'Average Score', value: `${analytics.stats.average_score}%`, color: theme.colors.amber600 },
+                  { label: 'Highest Score', value: `${analytics.stats.highest_score}%`, color: theme.colors.violet600 },
                 ].map(({ label, value, color }) => (
                   <View key={label} style={[styles.analyticsCard, { borderTopColor: color }]}>
                     <Text style={[styles.analyticsValue, { color }]}>{value}</Text>
@@ -547,9 +547,9 @@ export default function ExamPrepQuizBuilderScreen() {
                 <View key={i} style={styles.topRow}>
                   <Text style={styles.topRank}>#{s.rank}</Text>
                   <Text style={styles.topName}>{s.student_name}</Text>
-                  <Text style={[styles.topScore, { color: s.score >= 60 ? '#059669' : '#EF4444' }]}>{s.score}%</Text>
-                  <View style={[styles.topBadge, { backgroundColor: s.passed ? '#DCFCE7' : '#FEE2E2' }]}>
-                    <Text style={[styles.topBadgeText, { color: s.passed ? '#059669' : '#DC2626' }]}>
+                  <Text style={[styles.topScore, { color: s.score >= 60 ? theme.colors.emerald600 : theme.colors.error }]}>{s.score}%</Text>
+                  <View style={[styles.topBadge, { backgroundColor: s.passed ? theme.colors.green100 : theme.colors.red100 }]}>
+                    <Text style={[styles.topBadgeText, { color: s.passed ? theme.colors.emerald600 : theme.colors.red600 }]}>
                       {s.passed ? 'Pass' : 'Fail'}
                     </Text>
                   </View>
@@ -568,7 +568,7 @@ export default function ExamPrepQuizBuilderScreen() {
                   {analytics.attempts.map(a => (
                     <View key={a.attempt_id} style={styles.attRow}>
                       <Text style={[styles.attCell, styles.attName]} numberOfLines={1}>{a.student_name}</Text>
-                      <Text style={[styles.attCell, { fontWeight: '700', color: a.passed ? '#059669' : '#EF4444' }]}>
+                      <Text style={[styles.attCell, { fontWeight: '700', color: a.passed ? theme.colors.emerald600 : theme.colors.error }]}>
                         {a.score}%
                       </Text>
                       <Text style={styles.attCell}>{a.correct}/{a.total}</Text>
@@ -594,10 +594,10 @@ export default function ExamPrepQuizBuilderScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.bg },
-  publishBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#059669', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  publishBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  publishBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.emerald600, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  publishBtnText: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
 
-  selectionPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#EFF6FF', borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  selectionPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: theme.colors.blue50, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   selectionText: { fontSize: 13, fontWeight: '600', color: theme.colors.brand },
 
   tabBar: { flexDirection: 'row', backgroundColor: theme.colors.surface, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
@@ -614,10 +614,10 @@ const styles = StyleSheet.create({
   chip: { height: 30, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 15, borderWidth: 1, borderColor: theme.colors.border, marginRight: 6, backgroundColor: theme.colors.surface, flexShrink: 0 },
   chipActive: { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand },
   chipText: { fontSize: 11, fontWeight: '600', color: theme.colors.textSecondary },
-  chipTextActive: { color: '#fff' },
+  chipTextActive: { color: theme.colors.white },
 
   qRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: theme.colors.surface, borderRadius: 10, padding: 12, borderWidth: 1, borderColor: theme.colors.border },
-  qRowSelected: { borderColor: theme.colors.brand, backgroundColor: '#EFF6FF' },
+  qRowSelected: { borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
   qText: { fontSize: 13, fontWeight: '500', color: theme.colors.text, lineHeight: 18 },
   qMeta: { flexDirection: 'row', gap: 8, marginTop: 4 },
   qSubject: { fontSize: 11, color: theme.colors.textSecondary },
@@ -641,8 +641,8 @@ const styles = StyleSheet.create({
   dtDate: { flex: 2 },
   dtTime: { flex: 1, textAlign: 'center' },
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  presetChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.brand, backgroundColor: '#EFF6FF' },
-  presetClear: { borderColor: '#FECACA', backgroundColor: '#FEF2F2' },
+  presetChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.brand, backgroundColor: theme.colors.blue50 },
+  presetClear: { borderColor: theme.colors.red200, backgroundColor: theme.colors.red50 },
   presetText: { fontSize: 11, fontWeight: '600', color: theme.colors.brand },
   hint: { fontSize: 11, color: theme.colors.textSecondary, lineHeight: 15 },
   windowSummary: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surfaceSecondary, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
@@ -653,10 +653,10 @@ const styles = StyleSheet.create({
   switchSub: { fontSize: 11, color: theme.colors.textSecondary, marginTop: 2 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   saveBtn: { backgroundColor: theme.colors.brand, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
-  publishBtnFull: { backgroundColor: '#059669', borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
-  saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  infoBox: { flexDirection: 'row', gap: 8, backgroundColor: '#F5F3FF', padding: 12, borderRadius: 10, alignItems: 'flex-start' },
-  infoText: { flex: 1, fontSize: 12, color: '#5B21B6', lineHeight: 18 },
+  publishBtnFull: { backgroundColor: theme.colors.emerald600, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
+  saveBtnText: { color: theme.colors.white, fontSize: 15, fontWeight: '700' },
+  infoBox: { flexDirection: 'row', gap: 8, backgroundColor: theme.colors.violet50, padding: 12, borderRadius: 10, alignItems: 'flex-start' },
+  infoText: { flex: 1, fontSize: 12, color: theme.colors.violet800, lineHeight: 18 },
   sectionLabel: { fontSize: 13, fontWeight: '700', color: theme.colors.text, marginTop: 8, marginBottom: 8 },
 
   // Analytics

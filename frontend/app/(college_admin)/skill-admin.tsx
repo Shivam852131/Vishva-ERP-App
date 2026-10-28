@@ -11,7 +11,7 @@ import { theme } from '@/src/theme';
 import { Card, SectionTitle, ProgressBar, ProgressRing, AsyncView, ChipBtn, BadgePill, PageHeader } from '@/src/ui';
 
 const LEVEL_COLORS: Record<string, string> = {
-  beginner: '#6B7280', intermediate: '#3B82F6', advanced: '#8B5CF6', expert: '#10B981',
+  beginner: theme.colors.gray500, intermediate: theme.colors.info, advanced: theme.colors.violet500, expert: theme.colors.success,
 };
 
 export default function SkillAdmin() {
@@ -162,15 +162,15 @@ export default function SkillAdmin() {
                 <Text style={styles.statMiniLabel}>Skills</Text>
               </View>
               <View style={styles.statMini}>
-                <Text style={[styles.statMiniVal, { color: '#10B981' }]}>{summary.verified_skills || 0}</Text>
+                <Text style={[styles.statMiniVal, { color: theme.colors.success }]}>{summary.verified_skills || 0}</Text>
                 <Text style={styles.statMiniLabel}>Verified</Text>
               </View>
               <View style={styles.statMini}>
-                <Text style={[styles.statMiniVal, { color: '#F59E0B' }]}>{summary.average_score || 0}%</Text>
+                <Text style={[styles.statMiniVal, { color: theme.colors.warning }]}>{summary.average_score || 0}%</Text>
                 <Text style={styles.statMiniLabel}>Avg Score</Text>
               </View>
               <View style={styles.statMini}>
-                <Text style={[styles.statMiniVal, { color: '#8B5CF6' }]}>{summary.endorsements || 0}</Text>
+                <Text style={[styles.statMiniVal, { color: theme.colors.violet500 }]}>{summary.endorsements || 0}</Text>
                 <Text style={styles.statMiniLabel}>Endorsed</Text>
               </View>
             </View>
@@ -184,7 +184,7 @@ export default function SkillAdmin() {
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
                   >
-                    <Icon size={14} color={active ? '#fff' : theme.colors.muted} />
+                    <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
                 );
@@ -270,7 +270,7 @@ export default function SkillAdmin() {
                           <Text style={styles.skillMetricLabel}>Endorse</Text>
                         </View>
                       </View>
-                      <ProgressBar value={s.score} max={100} height={4} color={LEVEL_COLORS[s.level] || '#6B7280'} style={{ marginTop: 8 }} />
+                      <ProgressBar value={s.score} max={100} height={4} color={LEVEL_COLORS[s.level] || theme.colors.gray500} style={{ marginTop: 8 }} />
                     </Card>
                   );
                 })}
@@ -299,7 +299,7 @@ export default function SkillAdmin() {
                         dot={m.match >= 75}
                       />
                     </View>
-                    <ProgressBar value={m.match} max={100} height={4} color="#10B981" style={{ marginTop: 8 }} />
+                    <ProgressBar value={m.match} max={100} height={4} color={theme.colors.success} style={{ marginTop: 8 }} />
                   </Card>
                 ))}
               </AsyncView>
@@ -310,7 +310,7 @@ export default function SkillAdmin() {
           {tab === 'certifications' && (
             <View style={{ padding: theme.spacing.lg }}>
               <Pressable onPress={() => setCertModal(true)} style={styles.addBtn}>
-                <Plus size={16} color="#fff" />
+                <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Add Certification</Text>
               </Pressable>
               <AsyncView
@@ -336,7 +336,7 @@ export default function SkillAdmin() {
           {tab === 'projects' && (
             <View style={{ padding: theme.spacing.lg }}>
               <Pressable onPress={() => setProjectModal(true)} style={styles.addBtn}>
-                <Plus size={16} color="#fff" />
+                <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Add Project</Text>
               </Pressable>
               <AsyncView
@@ -368,7 +368,7 @@ export default function SkillAdmin() {
           {tab === 'endorsements' && (
             <View style={{ padding: theme.spacing.lg }}>
               <Pressable onPress={() => setEndorseModal(true)} style={styles.addBtn}>
-                <Award size={16} color="#fff" />
+                <Award size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Endorse Skill</Text>
               </Pressable>
               <AsyncView
@@ -501,8 +501,8 @@ export default function SkillAdmin() {
                     <Pressable onPress={() => setSelected(null)}><X color={theme.colors.muted} size={22} /></Pressable>
                   </View>
                   <Text style={styles.skillCat}>{selected.category}</Text>
-                  <View style={[styles.levelBadge, { backgroundColor: (LEVEL_COLORS[selected.level] || '#6B7280') + '15', alignSelf: 'flex-start', marginTop: 8 }]}>
-                    <Text style={[styles.levelBadgeTxt, { color: LEVEL_COLORS[selected.level] || '#6B7280' }]}>{selected.level}</Text>
+                  <View style={[styles.levelBadge, { backgroundColor: (LEVEL_COLORS[selected.level] || theme.colors.gray500) + '15', alignSelf: 'flex-start', marginTop: 8 }]}>
+                    <Text style={[styles.levelBadgeTxt, { color: LEVEL_COLORS[selected.level] || theme.colors.gray500 }]}>{selected.level}</Text>
                   </View>
                   <View style={{ height: 30 }} />
                 </ScrollView>
@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
   },
   tabBtnActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
   tabTxt: { fontSize: 9.5, fontWeight: '700', color: theme.colors.muted, textAlign: 'center' },
-  tabTxtActive: { color: '#fff' },
+  tabTxtActive: { color: theme.colors.white },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, height: 40, marginBottom: 12 },
   searchInput: { flex: 1, fontSize: 13, color: theme.colors.onSurface },
   skillName: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
@@ -549,10 +549,10 @@ const styles = StyleSheet.create({
   skillMetricLabel: { fontSize: 9, color: theme.colors.muted, marginTop: 2 },
   matchTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   matchCat: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
-  matchBadge: { backgroundColor: '#DCFCE7', paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill },
-  matchBadgeTxt: { fontSize: 14, fontWeight: '800', color: '#10B981' },
+  matchBadge: { backgroundColor: theme.colors.green100, paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.pill },
+  matchBadgeTxt: { fontSize: 14, fontWeight: '800', color: theme.colors.success },
   addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brandPrimary, paddingVertical: 12, borderRadius: 10, marginBottom: 12 },
-  addBtnTxt: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  addBtnTxt: { color: theme.colors.white, fontSize: 13, fontWeight: '700' },
   certTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.onSurface },
   certMeta: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
   certId: { fontSize: 11, color: theme.colors.brandPrimary, marginTop: 4 },
@@ -574,5 +574,5 @@ const styles = StyleSheet.create({
   chipTxt: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
   chipTxtActive: { color: theme.colors.brand },
   cta: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, marginTop: theme.spacing.lg, alignItems: 'center' },
-  ctaTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  ctaTxt: { color: theme.colors.white, fontWeight: '700', fontSize: 15 },
 });

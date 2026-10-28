@@ -127,7 +127,7 @@ export default function Profile() {
                 onPress={() => router.push('/edit-profile')}
                 style={styles.editBadge}
               >
-                <Pencil size={14} color="#fff" />
+                <Pencil size={14} color={theme.colors.white} />
               </Pressable>
             </View>
             <Text style={styles.name}>{u?.name}</Text>
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.35)',
     ...theme.shadow.lg,
   },
-  avatarTxt: { fontSize: 40, fontWeight: '800', color: '#fff' },
+  avatarTxt: { fontSize: 40, fontWeight: '800', color: theme.colors.white },
   editBadge: {
     position: 'absolute',
     bottom: 0,
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.35)',
   },
-  name: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 12 },
+  name: { color: theme.colors.white, fontSize: 22, fontWeight: '800', marginTop: 12 },
   email: { color: 'rgba(255,255,255,0.85)', marginTop: 4, fontSize: 13 },
   idBadge: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
     marginTop: 8,
   },
-  idTxt: { color: '#fff', fontSize: 12, fontWeight: '600' },
+  idTxt: { color: theme.colors.white, fontSize: 12, fontWeight: '600' },
   body: { padding: theme.spacing.lg },
   infoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: theme.spacing.lg },
   infoItem: {
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   badgeTxt: {
-    color: '#10B981',
+    color: theme.colors.success,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: theme.colors.red100,
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     marginTop: theme.spacing.xl,

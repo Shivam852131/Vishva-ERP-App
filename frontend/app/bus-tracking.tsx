@@ -32,7 +32,7 @@ function getTimeDiff(timeStr: string) {
   return `${hrs}h ${mins % 60}m`;
 }
 
-const ROUTE_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#3B82F6'];
+const ROUTE_COLORS = [theme.colors.brandPrimary, theme.colors.success, theme.colors.warning, theme.colors.pink500, theme.colors.violet500, theme.colors.info];
 
 export default function BusTracking() {
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export default function BusTracking() {
           subtitle="Live campus bus tracking & schedules"
           tone="dark"
           backgroundColor={theme.colors.brandPrimary}
-          badge={<View style={styles.heroIcon}><Bus size={22} color="#fff" /></View>}
+          badge={<View style={styles.heroIcon}><Bus size={22} color={theme.colors.white} /></View>}
           style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
         >
           <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
@@ -137,7 +137,7 @@ export default function BusTracking() {
                             <Text style={styles.routeMeta} numberOfLines={1} ellipsizeMode="tail">{route.vehicle_number} · {route.driver_name}</Text>
                           </View>
                           <View style={styles.routeRight}>
-                            <Signal size={14} color="#10B981" />
+                            <Signal size={14} color={theme.colors.success} />
                             {isSelected ? <ChevronUp size={16} color={theme.colors.muted} /> : <ChevronDown size={16} color={theme.colors.muted} />}
                           </View>
                         </View>
@@ -188,14 +188,14 @@ export default function BusTracking() {
                               </View>
                               <View style={styles.driverRow}>
                                 <View style={styles.driverAvatar}>
-                                  <User size={18} color="#FFF" />
+                                  <User size={18} color={theme.colors.white} />
                                 </View>
                                 <View style={styles.driverInfo}>
                                   <Text style={styles.driverName} numberOfLines={1} ellipsizeMode="tail">{route.driver_name}</Text>
                                   <Text style={styles.driverPhone} numberOfLines={1} ellipsizeMode="tail">{route.driver_phone || 'No phone'}</Text>
                                 </View>
                                 {route.driver_phone && (
-                                  <View style={styles.callBtn}><Phone size={14} color="#FFF" /></View>
+                                  <View style={styles.callBtn}><Phone size={14} color={theme.colors.white} /></View>
                                 )}
                               </View>
                             </View>
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 },
   heroStat: { alignItems: 'center' },
-  heroStatVal: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  heroStatVal: { color: theme.colors.white, fontSize: 20, fontWeight: '800' },
   heroStatLabel: { color: 'rgba(255,255,255,0.7)', fontSize: 10, marginTop: 2 },
   heroStatDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.2)' },
 
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: theme.radius.pill },
   tabActive: { backgroundColor: theme.colors.brandPrimary },
   tabTxt: { color: theme.colors.muted, fontWeight: '700', fontSize: 13 },
-  tabTxtActive: { color: '#FFF' },
+  tabTxtActive: { color: theme.colors.white },
 
   scrollContent: { paddingHorizontal: 16, gap: 12 },
 
@@ -295,17 +295,17 @@ const styles = StyleSheet.create({
   stopItem: { flexDirection: 'row' },
   stopTimeline: { width: 24, alignItems: 'center', flexShrink: 0 },
   stopDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.colors.brandPrimary, marginVertical: 4 },
-  stopDotFirst: { backgroundColor: '#10B981' },
-  stopDotLast: { backgroundColor: '#EF4444' },
+  stopDotFirst: { backgroundColor: theme.colors.success },
+  stopDotLast: { backgroundColor: theme.colors.error },
   stopLine: { width: 2, flex: 1, backgroundColor: theme.colors.border, minHeight: 16 },
   stopContent: { flex: 1, paddingBottom: 8, minWidth: 0 },
   stopName: { fontSize: 13, fontWeight: '600', color: theme.colors.text },
   stopMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   stopTime: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
   timeBadge: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, backgroundColor: 'rgba(99,102,241,0.1)' },
-  timeBadgeTxt: { fontSize: 9, fontWeight: '700', color: '#6366F1' },
+  timeBadgeTxt: { fontSize: 9, fontWeight: '700', color: theme.colors.brandPrimary },
   timeBadgeGone: { backgroundColor: 'rgba(239,68,68,0.1)' },
-  timeBadgeTxtGone: { color: '#EF4444' },
+  timeBadgeTxtGone: { color: theme.colors.error },
   noStops: { fontSize: 12, color: theme.colors.muted, fontStyle: 'italic', paddingVertical: 8 },
 
   driverCard: { backgroundColor: theme.colors.bg, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.border, overflow: 'hidden' },
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   driverInfo: { flex: 1, minWidth: 0 },
   driverName: { fontSize: 13, fontWeight: '700', color: theme.colors.text },
   driverPhone: { fontSize: 11, color: theme.colors.muted, marginTop: 1 },
-  callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#10B981', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.colors.success, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 
   scheduleTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.text },
   scheduleCard: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: theme.colors.border },

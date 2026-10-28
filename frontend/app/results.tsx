@@ -62,7 +62,7 @@ export default function Results() {
           backgroundColor={theme.colors.surface}
           rightAction={
             <Pressable onPress={handleDownloadMarksheet} style={styles.downloadBtn} accessibilityLabel="Download marksheet">
-              <Download color="#fff" size={16} />
+              <Download color={theme.colors.white} size={16} />
             </Pressable>
           }
         />

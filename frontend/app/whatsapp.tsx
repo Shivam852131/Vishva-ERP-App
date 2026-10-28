@@ -22,12 +22,12 @@ const QUICK_REPLIES = [
 ];
 
 const WHATSAPP_FEATURES = [
-  { icon: Bell, label: 'Attendance Alerts', desc: 'Real-time attendance notifications', color: '#EF4444', enabled: true },
-  { icon: Clock, label: 'Fee Reminders', desc: 'Payment due date alerts', color: '#F59E0B', enabled: true },
-  { icon: Check, label: 'Exam Updates', desc: 'Results and schedule notifications', color: '#4F46E5', enabled: true },
-  { icon: MessageCircle, label: 'PTM Notifications', desc: 'Parent-teacher meeting alerts', color: '#10B981', enabled: true },
-  { icon: Shield, label: 'Emergency Alerts', desc: 'Critical campus announcements', color: '#DC2626', enabled: true },
-  { icon: Send, label: 'Weekly Reports', desc: 'Weekly academic summary', color: '#8B5CF6', enabled: false },
+  { icon: Bell, label: 'Attendance Alerts', desc: 'Real-time attendance notifications', color: theme.colors.error, enabled: true },
+  { icon: Clock, label: 'Fee Reminders', desc: 'Payment due date alerts', color: theme.colors.warning, enabled: true },
+  { icon: Check, label: 'Exam Updates', desc: 'Results and schedule notifications', color: theme.colors.brand, enabled: true },
+  { icon: MessageCircle, label: 'PTM Notifications', desc: 'Parent-teacher meeting alerts', color: theme.colors.success, enabled: true },
+  { icon: Shield, label: 'Emergency Alerts', desc: 'Critical campus announcements', color: theme.colors.red600, enabled: true },
+  { icon: Send, label: 'Weekly Reports', desc: 'Weekly academic summary', color: theme.colors.violet500, enabled: false },
 ];
 
 export default function WhatsAppIntegration() {
@@ -83,13 +83,13 @@ export default function WhatsAppIntegration() {
             title="WhatsApp Integration"
             subtitle={linked ? `Connected • ${user?.phone || 'Not set'}` : 'Not connected'}
             tone="dark"
-            gradient={['#25D366', '#128C7E']}
+            gradient={[theme.colors.whatsapp, theme.colors.whatsappDark]}
             testID="back-btn"
-            badge={<View style={styles.heroIcon}><MessageCircle size={22} color="#fff" /></View>}
+            badge={<View style={styles.heroIcon}><MessageCircle size={22} color={theme.colors.white} /></View>}
             rightAction={
               <Pressable onPress={() => setLinked(!linked)}
                 style={[styles.linkBtn, linked ? styles.linkedBtn : styles.unlinkedBtn]}>
-                {linked ? <Link size={14} color="#fff" /> : <Unlink size={14} color="#fff" />}
+                {linked ? <Link size={14} color={theme.colors.white} /> : <Unlink size={14} color={theme.colors.white} />}
                 <Text style={styles.linkText}>{linked ? 'Linked' : 'Link'}</Text>
               </Pressable>
             }
@@ -98,12 +98,12 @@ export default function WhatsAppIntegration() {
             <View style={{ paddingHorizontal: 16, paddingBottom: 18 }}>
               <View style={styles.tabRow}>
                 <Pressable onPress={() => setActiveTab('chat')} style={[styles.tabBtn, activeTab === 'chat' && styles.tabActive]}>
-                  <MessageCircle size={14} color={activeTab === 'chat' ? '#fff' : 'rgba(255,255,255,0.6)'} />
-                  <Text style={[styles.tabText, activeTab === 'chat' && { color: '#fff' }]}>Chat</Text>
+                  <MessageCircle size={14} color={activeTab === 'chat' ? theme.colors.white : 'rgba(255,255,255,0.6)'} />
+                  <Text style={[styles.tabText, activeTab === 'chat' && { color: theme.colors.white }]}>Chat</Text>
                 </Pressable>
                 <Pressable onPress={() => setActiveTab('settings')} style={[styles.tabBtn, activeTab === 'settings' && styles.tabActive]}>
-                  <Settings size={14} color={activeTab === 'settings' ? '#fff' : 'rgba(255,255,255,0.6)'} />
-                  <Text style={[styles.tabText, activeTab === 'settings' && { color: '#fff' }]}>Settings</Text>
+                  <Settings size={14} color={activeTab === 'settings' ? theme.colors.white : 'rgba(255,255,255,0.6)'} />
+                  <Text style={[styles.tabText, activeTab === 'settings' && { color: theme.colors.white }]}>Settings</Text>
                 </Pressable>
               </View>
             </View>
@@ -126,8 +126,8 @@ export default function WhatsAppIntegration() {
                 >
                   {allMessages.map(msg => (
                   <View key={msg.id} style={[styles.msgBubble, msg.type === 'sent' ? styles.msgSent : msg.type === 'system' ? styles.msgSystem : styles.msgReceived]}>
-                    {msg.priority && <View style={styles.priorityBadge}><Text style={{ color: '#fff', fontSize: 8, fontWeight: '700' }}>ALERT</Text></View>}
-                    <Text style={[styles.msgText, msg.type === 'sent' ? { color: '#fff' } : { color: theme.colors.text }]}>{msg.text}</Text>
+                    {msg.priority && <View style={styles.priorityBadge}><Text style={{ color: theme.colors.white, fontSize: 8, fontWeight: '700' }}>ALERT</Text></View>}
+                    <Text style={[styles.msgText, msg.type === 'sent' ? { color: theme.colors.white } : { color: theme.colors.text }]}>{msg.text}</Text>
                     <Text style={[styles.msgTime, msg.type === 'sent' && { color: 'rgba(255,255,255,0.7)' }]}>{msg.time}</Text>
                     {msg.type === 'sent' && <CheckCheck size={14} color="rgba(255,255,255,0.7)" style={{ alignSelf: 'flex-end', marginTop: 2 }} />}
                     </View>
@@ -139,7 +139,7 @@ export default function WhatsAppIntegration() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                   {QUICK_REPLIES.map((reply, i) => (
                     <Pressable key={i} style={styles.quickReplyChip} onPress={() => sendMessage(reply)}>
-                      <Text style={{ fontSize: 11, color: '#25D366', fontWeight: '600' }}>{reply}</Text>
+                      <Text style={{ fontSize: 11, color: theme.colors.whatsapp, fontWeight: '600' }}>{reply}</Text>
                     </Pressable>
                   ))}
                 </ScrollView>
@@ -149,7 +149,7 @@ export default function WhatsAppIntegration() {
                 <TextInput style={styles.chatInput} value={chatInput} onChangeText={setChatInput}
                   placeholder="Type a message..." placeholderTextColor={theme.colors.muted} />
                 <Pressable style={[styles.sendBtn, sending && { opacity: 0.5 }]} onPress={() => sendMessage(chatInput)}>
-                  <Send size={18} color="#fff" />
+                  <Send size={18} color={theme.colors.white} />
                 </Pressable>
               </View>
             </>
@@ -158,7 +158,7 @@ export default function WhatsAppIntegration() {
               <Card style={{ padding: 16, gap: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={[styles.connectionIcon, linked ? styles.connectedIcon : styles.disconnectedIcon]}>
-                    {linked ? <Link size={20} color="#fff" /> : <Unlink size={20} color="#fff" />}
+                    {linked ? <Link size={20} color={theme.colors.white} /> : <Unlink size={20} color={theme.colors.white} />}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontWeight: '700', color: theme.colors.text }}>{linked ? 'WhatsApp Connected' : 'Not Connected'}</Text>
@@ -182,7 +182,7 @@ export default function WhatsAppIntegration() {
                         <Text style={{ fontSize: 11, color: theme.colors.muted }}>{feat.desc}</Text>
                       </View>
                       <Switch value={feat.enabled} onValueChange={() => toggleFeature(i)}
-                        trackColor={{ false: '#E2E8F0', true: feat.color + '60' }} thumbColor="#fff" />
+                        trackColor={{ false: theme.colors.border, true: feat.color + '60' }} thumbColor={theme.colors.white} />
                     </View>
                   </Card>
                 );
@@ -190,10 +190,10 @@ export default function WhatsAppIntegration() {
 
               <SectionTitle>Quick Actions</SectionTitle>
               {[
-                { icon: Phone, label: 'Call Support', desc: 'Talk to admin directly', color: '#4F46E5' },
-                { icon: Video, label: 'Video Call', desc: 'Schedule a video meeting', color: '#7C3AED' },
-                { icon: QrCode, label: 'Scan QR Code', desc: 'Link via QR scan', color: '#059669' },
-                { icon: ExternalLink, label: 'Open WhatsApp Web', desc: 'Use on desktop', color: '#25D366' },
+                { icon: Phone, label: 'Call Support', desc: 'Talk to admin directly', color: theme.colors.brand },
+                { icon: Video, label: 'Video Call', desc: 'Schedule a video meeting', color: theme.colors.violet600 },
+                { icon: QrCode, label: 'Scan QR Code', desc: 'Link via QR scan', color: theme.colors.emerald600 },
+                { icon: ExternalLink, label: 'Open WhatsApp Web', desc: 'Use on desktop', color: theme.colors.whatsapp },
               ].map((action, i) => {
                 const Icon = action.icon;
                 return (
@@ -214,9 +214,9 @@ export default function WhatsAppIntegration() {
                 );
               })}
 
-              <Card style={{ padding: 14, backgroundColor: '#F0FDF4', borderColor: '#25D36630' }}>
+              <Card style={{ padding: 14, backgroundColor: theme.colors.green50, borderColor: theme.colors.whatsappA30 }}>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-                  <Shield size={16} color="#25D366" />
+                  <Shield size={16} color={theme.colors.whatsapp} />
                   <Text style={{ fontSize: 12, color: theme.colors.text, flex: 1, lineHeight: 16 }}>
                     Your WhatsApp number is verified and secured. All messages are end-to-end encrypted. We never share your data with third parties.
                   </Text>
@@ -235,26 +235,26 @@ const styles = StyleSheet.create({
   linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
   linkedBtn: { backgroundColor: 'rgba(255,255,255,0.2)' },
   unlinkedBtn: { backgroundColor: 'rgba(255,255,255,0.1)' },
-  linkText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  linkText: { color: theme.colors.white, fontSize: 11, fontWeight: '700' },
   tabRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
   tabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)' },
   tabActive: { backgroundColor: 'rgba(255,255,255,0.2)' },
   tabText: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
   msgBubble: { maxWidth: '85%', borderRadius: 16, padding: 12, position: 'relative' },
-  msgSent: { backgroundColor: '#25D366', alignSelf: 'flex-end', borderBottomRightRadius: 4 },
+  msgSent: { backgroundColor: theme.colors.whatsapp, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   msgReceived: { backgroundColor: theme.colors.surfaceSecondary, alignSelf: 'flex-start', borderBottomLeftRadius: 4, borderWidth: 1, borderColor: theme.colors.border },
   msgSystem: { backgroundColor: theme.colors.brandTertiary, alignSelf: 'center', alignItems: 'center', borderWidth: 1, borderColor: theme.colors.brand + '20' },
   msgText: { fontSize: 13, lineHeight: 18 },
   msgTime: { fontSize: 9, color: theme.colors.muted, marginTop: 4 },
-  priorityBadge: { position: 'absolute', top: -2, right: 8, backgroundColor: '#EF4444', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
+  priorityBadge: { position: 'absolute', top: -2, right: 8, backgroundColor: theme.colors.error, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
   quickReplyRow: { paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: 1, borderTopColor: theme.colors.border },
-  quickReplyChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#F0FDF4', borderWidth: 1, borderColor: '#25D36630' },
+  quickReplyChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: theme.colors.green50, borderWidth: 1, borderColor: theme.colors.whatsappA30 },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, backgroundColor: theme.colors.surfaceSecondary, borderTopWidth: 1, borderTopColor: theme.colors.border },
   chatInput: { flex: 1, height: 42, borderRadius: 21, backgroundColor: theme.colors.surface, paddingHorizontal: 16, fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
-  sendBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#25D366', alignItems: 'center', justifyContent: 'center' },
+  sendBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: theme.colors.whatsapp, alignItems: 'center', justifyContent: 'center' },
   connectionIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  connectedIcon: { backgroundColor: '#25D366' },
-  disconnectedIcon: { backgroundColor: theme.colors.muted },
+  connectedIcon: { backgroundColor: theme.colors.whatsapp },
+  disconnectedIcon: { backgroundColor: theme.colors.slate500 },
   featIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   actionIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

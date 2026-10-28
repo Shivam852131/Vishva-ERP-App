@@ -87,9 +87,9 @@ export default function InterviewPractice() {
                 title={loading ? 'Loading Questions...' : 'No Questions Available'}
                 subtitle={INTERVIEW_TYPES.find(t => t.id === selectedType)?.title}
                 tone="dark"
-                gradient={['#4F46E5', '#7C3AED']}
+                gradient={[theme.colors.brand, theme.colors.violet600]}
                 onBack={() => { setSelectedType(null); setCurrentQ(0); setShowAnswer(false); setTimerRunning(false); setTimer(0); }}
-                badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+                badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
                 style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
               />
               <AsyncView
@@ -127,11 +127,11 @@ export default function InterviewPractice() {
               title={`Question ${currentQ + 1}/${questions.length}`}
               subtitle={INTERVIEW_TYPES.find(t => t.id === selectedType)?.title}
               tone="dark"
-              gradient={['#4F46E5', '#7C3AED']}
+              gradient={[theme.colors.brand, theme.colors.violet600]}
               onBack={() => { setSelectedType(null); setCurrentQ(0); setShowAnswer(false); setTimerRunning(false); setTimer(0); }}
               rightAction={
                 <View style={{ alignItems: 'center' }}>
-                  <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800' }}>{formatTime(timer)}</Text>
+                  <Text style={{ color: theme.colors.white, fontSize: 22, fontWeight: '800' }}>{formatTime(timer)}</Text>
                   <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10 }}>{completedQs.length}/{questions.length} done</Text>
                 </View>
               }
@@ -141,14 +141,14 @@ export default function InterviewPractice() {
             <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
               <Card style={{ padding: 20, gap: 12 }}>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                  <View style={styles.qBadge}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>Q{currentQ + 1}</Text></View>
+                  <View style={styles.qBadge}><Text style={{ color: theme.colors.white, fontWeight: '800', fontSize: 12 }}>Q{currentQ + 1}</Text></View>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.text, flex: 1, lineHeight: 22 }}>{q.q}</Text>
                 </View>
 
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Pressable onPress={() => setTimerRunning(!timerRunning)} style={[styles.controlBtn, timerRunning && { backgroundColor: '#EF4444' }]}>
-                    {timerRunning ? <Pause size={16} color="#fff" /> : <Play size={16} color={theme.colors.brand} />}
-                    <Text style={{ fontSize: 12, color: timerRunning ? '#fff' : theme.colors.text }}>{timerRunning ? 'Pause' : 'Start'}</Text>
+                  <Pressable onPress={() => setTimerRunning(!timerRunning)} style={[styles.controlBtn, timerRunning && { backgroundColor: theme.colors.error }]}>
+                    {timerRunning ? <Pause size={16} color={theme.colors.white} /> : <Play size={16} color={theme.colors.brand} />}
+                    <Text style={{ fontSize: 12, color: timerRunning ? theme.colors.white : theme.colors.text }}>{timerRunning ? 'Pause' : 'Start'}</Text>
                   </Pressable>
                   <Pressable onPress={() => { setTimer(0); setTimerRunning(false); }} style={styles.controlBtn}>
                     <RotateCcw size={16} color={theme.colors.muted} /><Text style={{ fontSize: 12, color: theme.colors.muted }}>Reset</Text>
@@ -174,7 +174,7 @@ export default function InterviewPractice() {
                       <Text style={{ fontWeight: '700', fontSize: 12, color: theme.colors.muted, marginTop: 4 }}>Tips:</Text>
                       {q.tips.map((tip, i) => (
                         <View key={i} style={{ flexDirection: 'row', gap: 6 }}>
-                          <CheckCircle size={12} color="#10B981" style={{ marginTop: 2 }} />
+                          <CheckCircle size={12} color={theme.colors.success} style={{ marginTop: 2 }} />
                           <Text style={{ fontSize: 12, color: theme.colors.muted, flex: 1 }}>{tip}</Text>
                         </View>
                       ))}
@@ -209,8 +209,8 @@ export default function InterviewPractice() {
             title="AI Interview Practice"
             subtitle="Master your next interview with AI coaching"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 

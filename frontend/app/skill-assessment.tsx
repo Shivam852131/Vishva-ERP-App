@@ -44,9 +44,9 @@ const CATEGORIES = [
 ];
 
 const DIFFICULTY_META: Record<string, { color: string; bg: string; icon: any }> = {
-  beginner: { color: '#10B981', bg: '#DCFCE7', icon: CheckCircle2 },
-  intermediate: { color: '#F59E0B', bg: '#FEF3C7', icon: AlertCircle },
-  advanced: { color: '#EF4444', bg: '#FEE2E2', icon: AlertTriangle },
+  beginner: { color: theme.colors.success, bg: theme.colors.green100, icon: CheckCircle2 },
+  intermediate: { color: theme.colors.warning, bg: theme.colors.amber100, icon: AlertCircle },
+  advanced: { color: theme.colors.error, bg: theme.colors.red100, icon: AlertTriangle },
 };
 
 function scoreColor(score: number) {
@@ -122,8 +122,8 @@ function AssessmentCard({ assessment, onAction, startingId }: {
               <Text style={styles.cardSub} numberOfLines={2}>{assessment.description}</Text>
             </View>
             {assessment.passed && (
-              <View style={[styles.passedBadge, { backgroundColor: '#DCFCE7' }]}>
-                <CheckCircle2 size={12} color="#16A34A" />
+              <View style={[styles.passedBadge, { backgroundColor: theme.colors.green100 }]}>
+                <CheckCircle2 size={12} color={theme.colors.green600} />
                 <Text style={styles.passedText}>PASSED</Text>
               </View>
             )}
@@ -198,9 +198,9 @@ function AssessmentCard({ assessment, onAction, startingId }: {
 
             <View style={styles.actionArea}>
               {assessment.in_progress_attempt_id ? (
-                <View style={[styles.actionBtn, { backgroundColor: '#FEF3C7' }]}>
-                  <Play size={13} color="#D97706" />
-                  <Text style={[styles.actionText, { color: '#D97706' }]}>Resume</Text>
+                <View style={[styles.actionBtn, { backgroundColor: theme.colors.amber100 }]}>
+                  <Play size={13} color={theme.colors.amber600} />
+                  <Text style={[styles.actionText, { color: theme.colors.amber600 }]}>Resume</Text>
                 </View>
               ) : assessment.my_attempts > 0 ? (
                 <View style={[styles.actionBtn, { backgroundColor: theme.colors.brandTertiary }]}>
@@ -210,11 +210,11 @@ function AssessmentCard({ assessment, onAction, startingId }: {
               ) : (
                 <View style={[styles.actionBtn, { backgroundColor: theme.colors.brandPrimary }]}>
                   {isStarting ? (
-                    <ActivityIndicator color="#fff" size={13} />
+                    <ActivityIndicator color={theme.colors.white} size={13} />
                   ) : (
-                    <Play size={13} color="#fff" />
+                    <Play size={13} color={theme.colors.white} />
                   )}
-                  <Text style={[styles.actionText, { color: '#fff' }]}>
+                  <Text style={[styles.actionText, { color: theme.colors.white }]}>
                     {isStarting ? 'Starting...' : 'Start'}
                   </Text>
                 </View>
@@ -246,8 +246,8 @@ function HistoryCard({ item }: { item: AssessmentHistoryItem }) {
             </Text>
             <Text style={styles.historyDate}>{new Date(item.submitted_at).toLocaleDateString()}</Text>
           </View>
-          <View style={[styles.resultBadge, { backgroundColor: item.passed ? '#DCFCE7' : '#FEE2E2' }]}>
-            <Text style={[styles.resultBadgeText, { color: item.passed ? '#16A34A' : '#DC2626' }]}>
+          <View style={[styles.resultBadge, { backgroundColor: item.passed ? theme.colors.green100 : theme.colors.red100 }]}>
+            <Text style={[styles.resultBadgeText, { color: item.passed ? theme.colors.green600 : theme.colors.red600 }]}>
               {item.passed ? 'PASS' : 'FAIL'}
             </Text>
           </View>
@@ -259,7 +259,7 @@ function HistoryCard({ item }: { item: AssessmentHistoryItem }) {
 
 // ─── Leaderboard Row ────────────────────────────────────
 function LeaderboardRowItem({ row }: { row: LeaderboardRow }) {
-  const rankColors: Record<number, string> = { 1: '#FDE68A', 2: '#E5E7EB', 3: '#FED7AA' };
+  const rankColors: Record<number, string> = { 1: theme.colors.amber200, 2: theme.colors.gray200, 3: theme.colors.orange200 };
 
   return (
     <View style={[styles.leaderCard, row.is_me && styles.leaderCardMe]}>
@@ -325,8 +325,8 @@ function AnalyticsTab({ assessments, history }: { assessments: Assessment[]; his
           label="PASS RATE"
           value={`${passRate}%`}
           sub={`${totalPassed}/${totalTaken} passed`}
-          color={passRate >= 70 ? '#10B981' : '#F59E0B'}
-          icon={<TrendingUp size={18} color={passRate >= 70 ? '#10B981' : '#F59E0B'} />}
+          color={passRate >= 70 ? theme.colors.success : theme.colors.warning}
+          icon={<TrendingUp size={18} color={passRate >= 70 ? theme.colors.success : theme.colors.warning} />}
         />
       </View>
 
@@ -335,15 +335,15 @@ function AnalyticsTab({ assessments, history }: { assessments: Assessment[]; his
           label="COMPLETED"
           value={`${totalTaken}`}
           sub="Assessments"
-          color="#6366F1"
-          icon={<CheckSquare size={18} color="#6366F1" />}
+          color={theme.colors.brandPrimary}
+          icon={<CheckSquare size={18} color={theme.colors.brandPrimary} />}
         />
         <StatCard
           label="PENDING"
           value={`${assessments.length - totalTaken}`}
           sub="Remaining"
-          color="#F59E0B"
-          icon={<XSquare size={18} color="#F59E0B" />}
+          color={theme.colors.warning}
+          icon={<XSquare size={18} color={theme.colors.warning} />}
         />
       </View>
 
@@ -358,7 +358,7 @@ function AnalyticsTab({ assessments, history }: { assessments: Assessment[]; his
           <Card key={cat} style={styles.categoryCard}>
             <View style={styles.categoryHeader}>
               <Text style={styles.categoryName}>{cat.replace('_', ' ')}</Text>
-              <Text style={[styles.categoryRate, { color: stats.passed / Math.max(stats.taken, 1) >= 0.7 ? '#10B981' : '#F59E0B' }]}>
+              <Text style={[styles.categoryRate, { color: stats.passed / Math.max(stats.taken, 1) >= 0.7 ? theme.colors.success : theme.colors.warning }]}>
                 {Math.round((stats.passed / Math.max(stats.taken, 1)) * 100)}% pass
               </Text>
             </View>
@@ -395,8 +395,8 @@ function AnalyticsTab({ assessments, history }: { assessments: Assessment[]; his
           </View>
           <View style={styles.trendFooter}>
             <Text style={styles.trendFooterText}>Last {recentHistory.length} attempts</Text>
-            <View style={[styles.trendBadge, { backgroundColor: trend >= 0 ? '#DCFCE7' : '#FEE2E2' }]}>
-              <Text style={{ color: trend >= 0 ? '#10B981' : '#EF4444', fontSize: 11, fontWeight: '700' }}>
+            <View style={[styles.trendBadge, { backgroundColor: trend >= 0 ? theme.colors.green100 : theme.colors.red100 }]}>
+              <Text style={{ color: trend >= 0 ? theme.colors.success : theme.colors.error, fontSize: 11, fontWeight: '700' }}>
                 {trend >= 0 ? '+' : ''}{trend}%
               </Text>
             </View>
@@ -482,7 +482,7 @@ export default function SkillAssessment() {
     <ErrorBoundary>
       <View style={styles.container}>
         {/* Hero */}
-        <LinearGradient colors={['#4F46E5', '#7C3AED']} style={styles.hero}>
+        <LinearGradient colors={[theme.colors.brand, theme.colors.violet600]} style={styles.hero}>
           <SafeAreaView edges={['top']}>
             <PageHeader
               title="Skill Assessments"
@@ -605,12 +605,12 @@ export default function SkillAssessment() {
                 </View>
                 <View style={styles.resultsSummaryDivider} />
                 <View style={styles.resultsSummaryItem}>
-                  <Text style={[styles.resultsSummaryValue, { color: '#10B981' }]}>{summary.passed}</Text>
+                  <Text style={[styles.resultsSummaryValue, { color: theme.colors.success }]}>{summary.passed}</Text>
                   <Text style={styles.resultsSummaryLabel}>Passed</Text>
                 </View>
                 <View style={styles.resultsSummaryDivider} />
                 <View style={styles.resultsSummaryItem}>
-                  <Text style={[styles.resultsSummaryValue, { color: '#EF4444' }]}>{summary.taken - summary.passed}</Text>
+                  <Text style={[styles.resultsSummaryValue, { color: theme.colors.error }]}>{summary.taken - summary.passed}</Text>
                   <Text style={styles.resultsSummaryLabel}>Failed</Text>
                 </View>
               </View>
@@ -664,11 +664,11 @@ const styles = StyleSheet.create({
   heroContent: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.lg, gap: theme.spacing.lg },
   heroRing: { alignItems: 'center' },
   heroStats: { flex: 1 },
-  heroStatus: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  heroStatus: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   heroSubtext: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 4 },
   heroQuickStats: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 0 },
   heroQuickStat: { flex: 1, alignItems: 'center' },
-  heroQuickValue: { fontSize: 16, fontWeight: '800', color: '#fff' },
+  heroQuickValue: { fontSize: 16, fontWeight: '800', color: theme.colors.white },
   heroQuickLabel: { fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 2, fontWeight: '600' },
   heroQuickDivider: { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.2)' },
   heroBanner: { fontSize: 11, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: theme.spacing.md, paddingHorizontal: theme.spacing.xl, lineHeight: 16 },
@@ -708,7 +708,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface },
   cardSub: { fontSize: 12, color: theme.colors.muted, marginTop: 2, lineHeight: 17 },
   passedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
-  passedText: { fontSize: 9, fontWeight: '800', color: '#16A34A', letterSpacing: 0.3 },
+  passedText: { fontSize: 9, fontWeight: '800', color: theme.colors.green600, letterSpacing: 0.3 },
 
   cardMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   metaChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.surfaceTertiary, paddingHorizontal: 8, paddingVertical: 4, borderRadius: theme.radius.sm },
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
   scoreValue: { fontSize: 15, fontWeight: '800' },
   attemptsText: { fontSize: 11, color: theme.colors.muted },
 
-  expandedContent: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.border },
+  expandedContent: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.slate200 },
   detailGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   detailItem: { width: '47%', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surface, padding: 10, borderRadius: theme.radius.md },
   detailLabel: { fontSize: 11, color: theme.colors.muted, flex: 1 },

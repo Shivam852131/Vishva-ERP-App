@@ -49,11 +49,11 @@ export default function GatePassScreen() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'approved': return '#10B981';
-      case 'active': return '#3B82F6';
-      case 'pending': return '#F59E0B';
-      case 'rejected': return '#EF4444';
-      default: return '#6B7280';
+      case 'approved': return theme.colors.success;
+      case 'active': return theme.colors.info;
+      case 'pending': return theme.colors.warning;
+      case 'rejected': return theme.colors.error;
+      default: return theme.colors.gray500;
     }
   };
 
@@ -65,9 +65,9 @@ export default function GatePassScreen() {
           title="Digital Gate Pass"
           subtitle="Hostel Out-Pass & Security QR Pass"
           tone="dark"
-          gradient={['#4F46E5', '#7C3AED']}
+          gradient={[theme.colors.brand, theme.colors.violet600]}
           testID="back-btn"
-          rightAction={<ShieldCheck color="#FFFFFF" size={24} />}
+          rightAction={<ShieldCheck color={theme.colors.white} size={24} />}
           style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}
         >
           <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>
@@ -112,14 +112,14 @@ export default function GatePassScreen() {
 
                     <View style={styles.timeRow}>
                       <View style={styles.timeCol}>
-                        <Clock size={16} color="#6B7280" />
+                        <Clock size={16} color={theme.colors.gray500} />
                         <Text style={styles.timeLabel}>Out:</Text>
                         <Text style={styles.timeVal}>
                           {new Date(pass.outTime).toLocaleDateString()} {new Date(pass.outTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </Text>
                       </View>
                       <View style={styles.timeCol}>
-                        <Clock size={16} color="#6B7280" />
+                        <Clock size={16} color={theme.colors.gray500} />
                         <Text style={styles.timeLabel}>In:</Text>
                         <Text style={styles.timeVal}>
                           {new Date(pass.inTime).toLocaleDateString()} {new Date(pass.inTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -129,7 +129,7 @@ export default function GatePassScreen() {
 
                     {pass.status === 'approved' || pass.status === 'active' ? (
                       <View style={styles.qrContainer}>
-                        <QrCode size={48} color="#4F46E5" />
+                        <QrCode size={48} color={theme.colors.brand} />
                         <Text style={styles.qrHelpText}>Show this pass to campus security gate scanner</Text>
                       </View>
                     ) : null}
@@ -149,7 +149,7 @@ export default function GatePassScreen() {
               <TextInput
                 style={styles.textInput}
                 placeholder="e.g. Weekend Home Visit / Doctor Appointment"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={theme.colors.gray400}
                 value={reason}
                 onChangeText={setReason}
               />
@@ -158,7 +158,7 @@ export default function GatePassScreen() {
               <TextInput
                 style={styles.textInput}
                 placeholder="Leave blank for 1 hr from now"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={theme.colors.gray400}
                 value={outTime}
                 onChangeText={setOutTime}
               />
@@ -167,13 +167,13 @@ export default function GatePassScreen() {
               <TextInput
                 style={styles.textInput}
                 placeholder="Leave blank for tomorrow"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={theme.colors.gray400}
                 value={inTime}
                 onChangeText={setInTime}
               />
 
               <View style={styles.infoBox}>
-                <AlertCircle size={18} color="#4F46E5" />
+                <AlertCircle size={18} color={theme.colors.brand} />
                 <Text style={styles.infoBoxText}>
                   Your request will be routed to your Hostel Warden and registered Parent phone for approval before gate pass generation.
                 </Text>
@@ -195,7 +195,7 @@ export default function GatePassScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: theme.colors.gray50,
   },
   content: {
     flex: 1,
@@ -219,17 +219,17 @@ const styles = StyleSheet.create({
   passReason: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   passCode: {
     fontSize: 12,
-    color: '#4F46E5',
+    color: theme.colors.brand,
     fontWeight: '500',
     marginTop: 2,
   },
   passDivider: {
     height: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: theme.colors.gray200,
     marginVertical: 10,
   },
   timeRow: {
@@ -243,29 +243,29 @@ const styles = StyleSheet.create({
   },
   timeLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: theme.colors.gray500,
     fontWeight: '500',
   },
   timeVal: {
     fontSize: 12,
-    color: '#1F2937',
+    color: theme.colors.gray800,
     fontWeight: '600',
   },
   qrContainer: {
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: theme.colors.gray100,
     alignItems: 'center',
     gap: 6,
   },
   qrHelpText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: theme.colors.gray500,
   },
   approvedByText: {
     fontSize: 11,
-    color: '#059669',
+    color: theme.colors.emerald600,
     marginTop: 8,
     fontStyle: 'italic',
   },
@@ -275,21 +275,21 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: theme.colors.gray700,
     marginTop: 12,
     marginBottom: 6,
   },
   textInput: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: theme.colors.gray100,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#111827',
+    color: theme.colors.gray900,
   },
   infoBox: {
     flexDirection: 'row',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: theme.colors.brandTertiary,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   infoBoxText: {
     flex: 1,
     fontSize: 12,
-    color: '#3730A3',
+    color: theme.colors.onBrandTertiary,
     lineHeight: 16,
   },
 });

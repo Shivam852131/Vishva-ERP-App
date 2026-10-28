@@ -157,7 +157,7 @@ export default function Chat() {
               accessibilityLabel="Send message"
               accessibilityRole="button"
             >
-              {sending ? <ActivityIndicator color="#fff" size="small" /> : <Send color="#fff" size={18} />}
+              {sending ? <ActivityIndicator color={theme.colors.white} size="small" /> : <Send color={theme.colors.white} size={18} />}
             </Pressable>
           </View>
         </SafeAreaView>
@@ -169,15 +169,15 @@ export default function Chat() {
 const styles = StyleSheet.create({
   userRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, ...theme.shadow.sm },
   avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  avatarTxt: { fontSize: 20, fontWeight: '800', color: '#fff' },
+  avatarTxt: { fontSize: 20, fontWeight: '800', color: theme.colors.white },
   uName: { fontWeight: '700', color: theme.colors.onSurface, fontSize: 15 },
   uRole: { color: theme.colors.muted, fontSize: 12, textTransform: 'capitalize', marginTop: 2 },
   chatAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-  chatAvatarTxt: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  chatAvatarTxt: { fontSize: 18, fontWeight: '800', color: theme.colors.white },
   bubble: { maxWidth: '80%', padding: 10, borderRadius: theme.radius.md },
   bubbleMe: { backgroundColor: theme.colors.brandPrimary, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   bubbleThem: { backgroundColor: theme.colors.surfaceSecondary, alignSelf: 'flex-start', borderBottomLeftRadius: 4, borderWidth: 1, borderColor: theme.colors.border },
-  txtMe: { color: '#fff', fontSize: 14, lineHeight: 20 },
+  txtMe: { color: theme.colors.white, fontSize: 14, lineHeight: 20 },
   txtThem: { color: theme.colors.onSurface, fontSize: 14, lineHeight: 20 },
   timeMe: { color: 'rgba(255,255,255,0.5)', fontSize: 10, marginTop: 4, textAlign: 'right' },
   timeThem: { color: theme.colors.muted, fontSize: 10, marginTop: 4 },

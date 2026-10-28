@@ -1,3 +1,4 @@
+import { theme } from '@/src/theme';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Switch, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@/src/components/Ionicons';
@@ -97,7 +98,7 @@ export default function PaymentSettingsScreen() {
       <PageHeader
         title="Payment Settings"
         tone="dark"
-        backgroundColor="#0f172a"
+        backgroundColor={theme.colors.surfaceInverse}
         testID="back-btn"
         style={{ paddingTop: 50 }}
       />
@@ -107,21 +108,21 @@ export default function PaymentSettingsScreen() {
           loading={configLoading && !config}
           error={error}
           onRetry={refresh}
-          loadingNode={<ActivityIndicator size="large" color="#6366f1" style={{ marginTop: 40 }} />}
+          loadingNode={<ActivityIndicator size="large" color={theme.colors.brandPrimary} style={{ marginTop: 40 }} />}
         >
           <>
             {config?.configured && (
-              <View style={[styles.statusCard, { borderColor: config.status === 'active' ? '#10b981' : '#f59e0b' }]}>
+              <View style={[styles.statusCard, { borderColor: config.status === 'active' ? theme.colors.success : theme.colors.warning }]}>
                 <View style={styles.statusHeader}>
-                  <Ionicons name={config.status === 'active' ? 'checkmark-circle' : 'alert-circle'} size={24} color={config.status === 'active' ? '#10b981' : '#f59e0b'} />
-                  <Text style={[styles.statusText, { color: config.status === 'active' ? '#10b981' : '#f59e0b' }]}>
+                  <Ionicons name={config.status === 'active' ? 'checkmark-circle' : 'alert-circle'} size={24} color={config.status === 'active' ? theme.colors.success : theme.colors.warning} />
+                  <Text style={[styles.statusText, { color: config.status === 'active' ? theme.colors.success : theme.colors.warning }]}>
                     {config.status === 'active' ? 'Connected' : 'Needs Attention'}
                   </Text>
                 </View>
                 <View style={styles.statusDetails}>
                   <View style={styles.statusRow}>
                     <Text style={styles.statusLabel}>Mode:</Text>
-                    <View style={[styles.modeBadge, { backgroundColor: config.mode === 'live' ? '#10b981' : '#f59e0b' }]}>
+                    <View style={[styles.modeBadge, { backgroundColor: config.mode === 'live' ? theme.colors.success : theme.colors.warning }]}>
                       <Text style={styles.modeText}>{config.mode?.toUpperCase()}</Text>
                     </View>
                   </View>
@@ -135,7 +136,7 @@ export default function PaymentSettingsScreen() {
                   </View>
                   <View style={styles.statusRow}>
                     <Text style={styles.statusLabel}>Webhook:</Text>
-                    <Text style={[styles.statusValue, { color: config.webhookConfigured ? '#10b981' : '#f59e0b' }]}>
+                    <Text style={[styles.statusValue, { color: config.webhookConfigured ? theme.colors.success : theme.colors.warning }]}>
                       {config.webhookConfigured ? 'Configured' : 'Not Set'}
                     </Text>
                   </View>
@@ -143,16 +144,16 @@ export default function PaymentSettingsScreen() {
                 <View style={styles.statusActions}>
                   <TouchableOpacity style={styles.testBtn} onPress={handleTest} disabled={testing}>
                     {testing ? (
-                      <ActivityIndicator color="#6366f1" size="small" />
+                      <ActivityIndicator color={theme.colors.brandPrimary} size="small" />
                     ) : (
                       <>
-                        <Ionicons name="flash" size={16} color="#6366f1" />
+                        <Ionicons name="flash" size={16} color={theme.colors.brandPrimary} />
                         <Text style={styles.testBtnText}>Test Connection</Text>
                       </>
                     )}
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                    <Ionicons name="trash" size={16} color="#ef4444" />
+                    <Ionicons name="trash" size={16} color={theme.colors.error} />
                     <Text style={styles.deleteBtnText}>Remove</Text>
                   </TouchableOpacity>
                 </View>
@@ -160,7 +161,7 @@ export default function PaymentSettingsScreen() {
             )}
 
             <View style={styles.infoCard}>
-              <Ionicons name="information-circle" size={20} color="#6366f1" />
+              <Ionicons name="information-circle" size={20} color={theme.colors.brandPrimary} />
               <Text style={styles.infoText}>
                 {config?.configured
                   ? 'Update your Razorpay credentials below. Keys are encrypted and stored securely.'
@@ -192,7 +193,7 @@ export default function PaymentSettingsScreen() {
 
             {mode === 'live' && (
               <View style={styles.warningCard}>
-                <Ionicons name="warning" size={18} color="#f59e0b" />
+                <Ionicons name="warning" size={18} color={theme.colors.warning} />
                 <Text style={styles.warningText}>
                   Live mode will process real payments. Ensure your Razorpay account is fully verified.
                 </Text>
@@ -205,7 +206,7 @@ export default function PaymentSettingsScreen() {
               value={keyId}
               onChangeText={setKeyId}
               placeholder="rzp_test_..."
-              placeholderTextColor="#475569"
+              placeholderTextColor={theme.colors.slate600}
               autoCapitalize="none"
               autoCorrect={false}
             />
@@ -217,18 +218,18 @@ export default function PaymentSettingsScreen() {
                 value={keySecret}
                 onChangeText={setKeySecret}
                 placeholder={config?.configured ? 'Enter new secret or leave blank' : 'Enter your key secret'}
-                placeholderTextColor="#475569"
+                placeholderTextColor={theme.colors.slate600}
                 secureTextEntry={!showSecret}
                 autoCapitalize="none"
                 autoCorrect={false}
               />
               <TouchableOpacity style={styles.eyeBtn} onPress={() => setShowSecret(!showSecret)}>
-                <Ionicons name={showSecret ? 'eye-off' : 'eye'} size={20} color="#64748b" />
+                <Ionicons name={showSecret ? 'eye-off' : 'eye'} size={20} color={theme.colors.muted} />
               </TouchableOpacity>
             </View>
 
             <View style={styles.securityNote}>
-              <Ionicons name="shield-checkmark" size={16} color="#10b981" />
+              <Ionicons name="shield-checkmark" size={16} color={theme.colors.success} />
               <Text style={styles.securityText}>
                 Your Key Secret is encrypted with AES-256-GCM before storage. It is never sent to the frontend or any external service.
               </Text>
@@ -240,10 +241,10 @@ export default function PaymentSettingsScreen() {
               disabled={saving}
             >
               {saving ? (
-                <ActivityIndicator color="#fff" size="small" />
+                <ActivityIndicator color={theme.colors.white} size="small" />
               ) : (
                 <>
-                  <Ionicons name="save" size={18} color="#fff" />
+                  <Ionicons name="save" size={18} color={theme.colors.white} />
                   <Text style={styles.saveBtnText}>
                     {config?.configured ? 'Update Configuration' : 'Save & Connect'}
                   </Text>
@@ -269,44 +270,44 @@ export default function PaymentSettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f172a' },
+  container: { flex: 1, backgroundColor: theme.colors.surfaceInverse },
   scroll: { padding: 16, paddingBottom: 40 },
-  statusCard: { backgroundColor: '#1e293b', borderRadius: 16, padding: 16, borderWidth: 1, marginBottom: 16 },
+  statusCard: { backgroundColor: theme.colors.slate800, borderRadius: 16, padding: 16, borderWidth: 1, marginBottom: 16 },
   statusHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   statusText: { fontSize: 16, fontWeight: '700' },
   statusDetails: { gap: 8 },
   statusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  statusLabel: { color: '#94a3b8', fontSize: 13 },
-  statusValue: { color: '#e2e8f0', fontSize: 13, fontWeight: '600', flex: 1, textAlign: 'right' },
+  statusLabel: { color: theme.colors.slate400, fontSize: 13 },
+  statusValue: { color: theme.colors.slate200, fontSize: 13, fontWeight: '600', flex: 1, textAlign: 'right' },
   modeBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
-  modeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  modeText: { color: theme.colors.white, fontSize: 11, fontWeight: '800' },
   statusActions: { flexDirection: 'row', gap: 10, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
   testBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'rgba(99,102,241,0.15)', paddingVertical: 10, borderRadius: 10 },
-  testBtnText: { color: '#6366f1', fontSize: 13, fontWeight: '700' },
+  testBtnText: { color: theme.colors.brandPrimary, fontSize: 13, fontWeight: '700' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'rgba(239,68,68,0.15)', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10 },
-  deleteBtnText: { color: '#ef4444', fontSize: 13, fontWeight: '700' },
+  deleteBtnText: { color: theme.colors.error, fontSize: 13, fontWeight: '700' },
   infoCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(99,102,241,0.1)', padding: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(99,102,241,0.2)', marginBottom: 20 },
-  infoText: { color: '#94a3b8', fontSize: 12, flex: 1, lineHeight: 18 },
-  sectionTitle: { color: '#fff', fontSize: 18, fontWeight: '700', marginBottom: 16 },
-  label: { color: '#94a3b8', fontSize: 12, fontWeight: '600', marginBottom: 8, marginTop: 12 },
-  input: { backgroundColor: '#1e293b', borderRadius: 12, padding: 14, color: '#e2e8f0', fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  infoText: { color: theme.colors.slate400, fontSize: 12, flex: 1, lineHeight: 18 },
+  sectionTitle: { color: theme.colors.white, fontSize: 18, fontWeight: '700', marginBottom: 16 },
+  label: { color: theme.colors.slate400, fontSize: 12, fontWeight: '600', marginBottom: 8, marginTop: 12 },
+  input: { backgroundColor: theme.colors.slate800, borderRadius: 12, padding: 14, color: theme.colors.slate200, fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   secretRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  eyeBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#1e293b', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  eyeBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: theme.colors.slate800, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   modeRow: { flexDirection: 'row', gap: 10 },
-  modeBtn: { flex: 1, backgroundColor: '#1e293b', borderRadius: 12, padding: 14, borderWidth: 2, borderColor: 'transparent' },
-  modeBtnActive: { borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)' },
-  modeBtnActiveLive: { borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)' },
-  modeBtnText: { color: '#94a3b8', fontSize: 14, fontWeight: '700' },
-  modeBtnTextActive: { color: '#fff' },
-  modeDesc: { color: '#64748b', fontSize: 11, marginTop: 2 },
+  modeBtn: { flex: 1, backgroundColor: theme.colors.slate800, borderRadius: 12, padding: 14, borderWidth: 2, borderColor: 'transparent' },
+  modeBtnActive: { borderColor: theme.colors.warning, backgroundColor: 'rgba(245,158,11,0.1)' },
+  modeBtnActiveLive: { borderColor: theme.colors.success, backgroundColor: 'rgba(16,185,129,0.1)' },
+  modeBtnText: { color: theme.colors.slate400, fontSize: 14, fontWeight: '700' },
+  modeBtnTextActive: { color: theme.colors.white },
+  modeDesc: { color: theme.colors.muted, fontSize: 11, marginTop: 2 },
   warningCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: 'rgba(245,158,11,0.1)', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(245,158,11,0.2)', marginTop: 12 },
-  warningText: { color: '#f59e0b', fontSize: 12, flex: 1, lineHeight: 17 },
+  warningText: { color: theme.colors.warning, fontSize: 12, flex: 1, lineHeight: 17 },
   securityNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: 'rgba(16,185,129,0.1)', padding: 12, borderRadius: 10, marginTop: 16 },
-  securityText: { color: '#10b981', fontSize: 11, flex: 1, lineHeight: 16, fontWeight: '600' },
-  saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#6366f1', marginTop: 20, paddingVertical: 16, borderRadius: 12 },
-  saveBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  helpCard: { backgroundColor: '#1e293b', borderRadius: 12, padding: 16, marginTop: 20 },
-  helpTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginBottom: 10 },
-  helpStep: { color: '#94a3b8', fontSize: 12, marginBottom: 4, lineHeight: 18 },
-  helpNote: { color: '#64748b', fontSize: 11, marginTop: 8, fontStyle: 'italic' },
+  securityText: { color: theme.colors.success, fontSize: 11, flex: 1, lineHeight: 16, fontWeight: '600' },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.colors.brandPrimary, marginTop: 20, paddingVertical: 16, borderRadius: 12 },
+  saveBtnText: { color: theme.colors.white, fontSize: 16, fontWeight: '700' },
+  helpCard: { backgroundColor: theme.colors.slate800, borderRadius: 12, padding: 16, marginTop: 20 },
+  helpTitle: { color: theme.colors.white, fontSize: 14, fontWeight: '700', marginBottom: 10 },
+  helpStep: { color: theme.colors.slate400, fontSize: 12, marginBottom: 4, lineHeight: 18 },
+  helpNote: { color: theme.colors.muted, fontSize: 11, marginTop: 8, fontStyle: 'italic' },
 });

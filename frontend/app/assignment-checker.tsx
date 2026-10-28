@@ -69,8 +69,8 @@ export default function AssignmentChecker() {
             title="AI Assignment Checker"
             subtitle="Get instant AI-powered feedback on your work"
             tone="dark"
-            gradient={['#4F46E5', '#7C3AED']}
-            badge={<View style={styles.heroIcon}><Sparkles size={22} color="#fff" /></View>}
+            gradient={[theme.colors.brand, theme.colors.violet600]}
+            badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
@@ -87,7 +87,7 @@ export default function AssignmentChecker() {
                     {SUBJECTS.map(s => (
                       <Pressable key={s} onPress={() => { setSubject(s); setShowSubjects(false); }}
                         style={[styles.subjectItem, subject === s && styles.subjectActive]}>
-                        <Text style={[styles.subjectText, subject === s && { color: '#fff', fontWeight: '700' }]}>{s}</Text>
+                        <Text style={[styles.subjectText, subject === s && { color: theme.colors.white, fontWeight: '700' }]}>{s}</Text>
                       </Pressable>
                     ))}
                   </Card>
@@ -101,7 +101,7 @@ export default function AssignmentChecker() {
                 <Pressable onPress={handleUpload} style={[styles.uploadArea, uploaded && styles.uploadedArea]}>
                   {uploaded ? (
                     <View style={{ alignItems: 'center', gap: 8 }}>
-                      <CheckCircle size={32} color="#10B981" />
+                      <CheckCircle size={32} color={theme.colors.success} />
                       <Text style={{ fontWeight: '700', color: theme.colors.text }}>Assignment Uploaded</Text>
                       <Text style={{ fontSize: 12, color: theme.colors.muted }}>Tap to replace</Text>
                     </View>
@@ -146,7 +146,7 @@ export default function AssignmentChecker() {
                 {result.comments.map((c, i) => (
                   <Card key={i} style={{ padding: 12, gap: 6 }}>
                     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-                      {c.type === 'good' ? <CheckCircle size={16} color="#10B981" /> : <AlertTriangle size={16} color="#F59E0B" />}
+                      {c.type === 'good' ? <CheckCircle size={16} color={theme.colors.success} /> : <AlertTriangle size={16} color={theme.colors.warning} />}
                       <Text style={{ fontSize: 13, color: theme.colors.text, flex: 1, lineHeight: 18 }}>{c.text}</Text>
                     </View>
                   </Card>
@@ -191,7 +191,7 @@ export default function AssignmentChecker() {
                       <Text style={{ fontSize: 12, color: theme.colors.muted }}>{s.subject} · {s.date}</Text>
                     </View>
                     <View style={[styles.scoreBadge, s.score >= 80 ? styles.scoreGood : s.score >= 60 ? styles.scoreMid : styles.scoreLow]}>
-                      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>{s.score}</Text>
+                      <Text style={{ color: theme.colors.white, fontWeight: '800', fontSize: 14 }}>{s.score}</Text>
                     </View>
                   </View>
                 </Card>
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   subjectText: { fontSize: 14, color: theme.colors.text },
   input: { backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: 16, fontSize: 14, color: theme.colors.text, borderWidth: 1, borderColor: theme.colors.border },
   uploadArea: { borderWidth: 2, borderStyle: 'dashed', borderColor: theme.colors.border, borderRadius: 16, paddingVertical: 40, alignItems: 'center' },
-  uploadedArea: { borderColor: '#10B981', backgroundColor: '#10B98108' },
+  uploadedArea: { borderColor: theme.colors.success, backgroundColor: theme.colors.successA08 },
   scoreCard: { padding: 24, alignItems: 'center', gap: 8 },
   scoreRing: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: theme.colors.brand, alignItems: 'center', justifyContent: 'center' },
   scoreText: { fontSize: 36, fontWeight: '800', color: theme.colors.brand },
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   progressBar: { height: 6, borderRadius: 3, backgroundColor: theme.colors.surfaceTertiary, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3 },
   scoreBadge: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  scoreGood: { backgroundColor: '#10B981' },
-  scoreMid: { backgroundColor: '#F59E0B' },
-  scoreLow: { backgroundColor: '#EF4444' },
+  scoreGood: { backgroundColor: theme.colors.success },
+  scoreMid: { backgroundColor: theme.colors.warning },
+  scoreLow: { backgroundColor: theme.colors.error },
 });

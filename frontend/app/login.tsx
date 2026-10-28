@@ -29,19 +29,19 @@ function GoogleGIcon({ size = 18 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
       <Path
-        fill="#EA4335"
+        fill={theme.colors.googleRed}
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
       />
       <Path
-        fill="#4285F4"
+        fill={theme.colors.googleBlue}
         d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
       />
       <Path
-        fill="#FBBC05"
+        fill={theme.colors.googleYellow}
         d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24s.92 7.54 2.56 10.78l7.97-6.19z"
       />
       <Path
-        fill="#34A853"
+        fill={theme.colors.googleGreen}
         d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
       />
     </Svg>
@@ -140,7 +140,7 @@ export default function Login() {
         style={{ flex: 1 }}
       >
         <ScrollView
-          style={{ flex: 1, backgroundColor: '#0A1612' }}
+          style={{ flex: 1, backgroundColor: theme.colors.darkForest }}
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -197,7 +197,7 @@ export default function Login() {
               >
                 {['AI-Powered', 'Real-time', 'Secure'].map((f) => (
                   <View key={f} style={styles.featurePill}>
-                    <Sparkles size={10} color="#0EA5E9" />
+                    <Sparkles size={10} color={theme.colors.sky500} />
                     <Text style={styles.featurePillText}>{f}</Text>
                   </View>
                 ))}
@@ -216,7 +216,7 @@ export default function Login() {
                   testID={LOGIN.registerLink}
                   accessibilityLabel="Sign In tab"
                 >
-                  <LogIn size={16} color={mode === 'login' ? '#fff' : '#64748B'} />
+                  <LogIn size={16} color={mode === 'login' ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>
                     Sign In
                   </Text>
@@ -227,7 +227,7 @@ export default function Login() {
                   testID={REGISTER.loginLink}
                   accessibilityLabel="Register tab"
                 >
-                  <UserPlus size={16} color={mode === 'register' ? '#fff' : '#64748B'} />
+                  <UserPlus size={16} color={mode === 'register' ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>
                     Register
                   </Text>
@@ -241,19 +241,19 @@ export default function Login() {
                     <View style={styles.fieldGroup}>
                       <Text style={styles.fieldLabel}>Full Name</Text>
                       <View style={[styles.inputRow, fieldErrors.name && styles.inputRowError]}>
-                        <User size={18} color={fieldErrors.name ? '#EF4444' : '#64748B'} style={styles.inputIcon} />
+                        <User size={18} color={fieldErrors.name ? theme.colors.error : theme.colors.muted} style={styles.inputIcon} />
                         <TextInput
                           value={name}
                           onChangeText={(t) => { setName(t); if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined })); }}
                           placeholder="Enter your full name"
                           style={styles.input}
-                          placeholderTextColor="#475569"
+                          placeholderTextColor={theme.colors.slate600}
                           testID={REGISTER.nameInput}
                         />
                       </View>
                       {fieldErrors.name ? (
                         <View style={styles.fieldError}>
-                          <AlertCircle size={12} color="#EF4444" />
+                          <AlertCircle size={12} color={theme.colors.error} />
                           <Text style={styles.fieldErrorText}>{fieldErrors.name}</Text>
                         </View>
                       ) : null}
@@ -283,7 +283,7 @@ export default function Login() {
                 <View style={styles.fieldGroup}>
                   <Text style={styles.fieldLabel}>Email Address</Text>
                   <View style={[styles.inputRow, fieldErrors.email && styles.inputRowError]}>
-                    <Mail size={18} color={fieldErrors.email ? '#EF4444' : '#64748B'} style={styles.inputIcon} />
+                    <Mail size={18} color={fieldErrors.email ? theme.colors.error : theme.colors.muted} style={styles.inputIcon} />
                     <TextInput
                       value={email}
                       onChangeText={(t) => { setEmail(t); if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined })); }}
@@ -291,13 +291,13 @@ export default function Login() {
                       autoCapitalize="none"
                       keyboardType="email-address"
                       style={styles.input}
-                      placeholderTextColor="#475569"
+                      placeholderTextColor={theme.colors.slate600}
                       testID={mode === 'login' ? LOGIN.emailInput : REGISTER.emailInput}
                     />
                   </View>
                   {fieldErrors.email ? (
                     <View style={styles.fieldError}>
-                      <AlertCircle size={12} color="#EF4444" />
+                      <AlertCircle size={12} color={theme.colors.error} />
                       <Text style={styles.fieldErrorText}>{fieldErrors.email}</Text>
                     </View>
                   ) : null}
@@ -306,14 +306,14 @@ export default function Login() {
                 <View style={styles.fieldGroup}>
                   <Text style={styles.fieldLabel}>Password</Text>
                   <View style={[styles.inputRow, fieldErrors.password && styles.inputRowError]}>
-                    <Lock size={18} color={fieldErrors.password ? '#EF4444' : '#64748B'} style={styles.inputIcon} />
+                    <Lock size={18} color={fieldErrors.password ? theme.colors.error : theme.colors.muted} style={styles.inputIcon} />
                     <TextInput
                       value={password}
                       onChangeText={(t) => { setPassword(t); if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined })); }}
                       placeholder={mode === 'login' ? 'Enter your password' : `Min ${PASSWORD_MIN} characters`}
                       secureTextEntry={!showPassword}
                       style={[styles.input, { flex: 1 }]}
-                      placeholderTextColor="#475569"
+                      placeholderTextColor={theme.colors.slate600}
                       testID={mode === 'login' ? LOGIN.passwordInput : REGISTER.passwordInput}
                     />
                     <Pressable
@@ -322,15 +322,15 @@ export default function Login() {
                       accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? (
-                        <EyeOff size={18} color="#64748B" />
+                        <EyeOff size={18} color={theme.colors.muted} />
                       ) : (
-                        <Eye size={18} color="#64748B" />
+                        <Eye size={18} color={theme.colors.muted} />
                       )}
                     </Pressable>
                   </View>
                   {fieldErrors.password ? (
                     <View style={styles.fieldError}>
-                      <AlertCircle size={12} color="#EF4444" />
+                      <AlertCircle size={12} color={theme.colors.error} />
                       <Text style={styles.fieldErrorText}>{fieldErrors.password}</Text>
                     </View>
                   ) : null}
@@ -340,20 +340,20 @@ export default function Login() {
                   <View style={styles.fieldGroup}>
                     <Text style={styles.fieldLabel}>Confirm Password</Text>
                     <View style={[styles.inputRow, fieldErrors.confirmPassword && styles.inputRowError]}>
-                      <Lock size={18} color={fieldErrors.confirmPassword ? '#EF4444' : '#64748B'} style={styles.inputIcon} />
+                      <Lock size={18} color={fieldErrors.confirmPassword ? theme.colors.error : theme.colors.muted} style={styles.inputIcon} />
                       <TextInput
                         value={confirmPassword}
                         onChangeText={(t) => { setConfirmPassword(t); if (fieldErrors.confirmPassword) setFieldErrors((p) => ({ ...p, confirmPassword: undefined })); }}
                         placeholder="Re-enter your password"
                         secureTextEntry={!showPassword}
                         style={[styles.input, { flex: 1 }]}
-                        placeholderTextColor="#475569"
+                        placeholderTextColor={theme.colors.slate600}
                         testID={REGISTER.passwordConfirmInput}
                       />
                     </View>
                     {fieldErrors.confirmPassword ? (
                       <View style={styles.fieldError}>
-                        <AlertCircle size={12} color="#EF4444" />
+                        <AlertCircle size={12} color={theme.colors.error} />
                         <Text style={styles.fieldErrorText}>{fieldErrors.confirmPassword}</Text>
                       </View>
                     ) : null}
@@ -362,7 +362,7 @@ export default function Login() {
 
                 {err ? (
                   <View style={styles.errorBox}>
-                    <Shield size={14} color="#EF4444" />
+                    <Shield size={14} color={theme.colors.error} />
                     <Text style={styles.errorText} testID="error-text">{err}</Text>
                   </View>
                 ) : null}
@@ -391,19 +391,19 @@ export default function Login() {
                   accessibilityLabel={mode === 'login' ? 'Sign In' : 'Create Account'}
                 >
                   <LinearGradient
-                    colors={loading ? ['#475569', '#64748B'] : ['#2563EB', '#0EA5E9', '#06B6D4']}
+                    colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.submitGradient}
                   >
                     {loading ? (
-                      <ActivityIndicator color="#fff" size="small" />
+                      <ActivityIndicator color={theme.colors.white} size="small" />
                     ) : (
                       <>
                         <Text style={styles.submitText}>
                           {mode === 'login' ? 'Sign In' : 'Create Account'}
                         </Text>
-                        <ChevronRight size={20} color="#fff" />
+                        <ChevronRight size={20} color={theme.colors.white} />
                       </>
                     )}
                   </LinearGradient>
@@ -416,7 +416,7 @@ export default function Login() {
                     style={({ pressed }) => [styles.phoneBtn, pressed && styles.phoneBtnPressed]}
                     accessibilityLabel="Sign in with Phone Number"
                   >
-                    <Smartphone size={18} color="#4F46E5" />
+                    <Smartphone size={18} color={theme.colors.brand} />
                     <Text style={styles.phoneBtnText}>Sign in with Phone & OTP</Text>
                   </Pressable>
                 )}
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   brandName: {
-    color: '#fff',
+    color: theme.colors.white,
     fontSize: 42,
     fontWeight: '900',
     letterSpacing: -1,
@@ -565,12 +565,12 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(14,165,233,0.3)',
   },
   tabText: {
-    color: '#64748B',
+    color: theme.colors.muted,
     fontWeight: '700',
     fontSize: 14,
   },
   tabTextActive: {
-    color: '#0EA5E9',
+    color: theme.colors.sky500,
   },
   form: {
     padding: theme.spacing.xl,
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   fieldLabel: {
-    color: '#94A3B8',
+    color: theme.colors.slate400,
     fontSize: 12,
     fontWeight: '700',
     marginBottom: 8,
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     fontSize: 15,
-    color: '#F8FAFC',
+    color: theme.colors.slate50,
   },
   inputRowError: {
     borderColor: 'rgba(239,68,68,0.5)',
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   fieldErrorText: {
-    color: '#FCA5A5',
+    color: theme.colors.red300,
     fontSize: 12,
     fontWeight: '500',
   },
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   forgotText: {
-    color: '#0EA5E9',
+    color: theme.colors.sky500,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -653,12 +653,12 @@ const styles = StyleSheet.create({
   },
   roleText: {
     fontSize: 12,
-    color: '#64748B',
+    color: theme.colors.muted,
     fontWeight: '700',
     textTransform: 'capitalize',
   },
   roleTextActive: {
-    color: '#0EA5E9',
+    color: theme.colors.sky500,
   },
   errorBox: {
     flexDirection: 'row',
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(239,68,68,0.2)',
   },
   errorText: {
-    color: '#FCA5A5',
+    color: theme.colors.red300,
     fontSize: 13,
     flex: 1,
   },
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   submitText: {
-    color: '#fff',
+    color: theme.colors.white,
     fontWeight: '800',
     fontSize: 16,
   },
@@ -707,11 +707,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#4F46E530',
-    backgroundColor: '#4F46E508',
+    borderColor: theme.colors.brandA30,
+    backgroundColor: theme.colors.brandA08,
   },
   phoneBtnPressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
-  phoneBtnText: { color: '#4F46E5', fontSize: 14, fontWeight: '700' },
+  phoneBtnText: { color: theme.colors.brand, fontSize: 14, fontWeight: '700' },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -724,7 +724,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.08)',
   },
   dividerText: {
-    color: '#64748B',
+    color: theme.colors.muted,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -740,7 +740,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
   googleBtnText: {
-    color: '#F8FAFC',
+    color: theme.colors.slate50,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footerText: {
-    color: '#334155',
+    color: theme.colors.onSurfaceTertiary,
     fontSize: 11,
     fontWeight: '600',
   },
