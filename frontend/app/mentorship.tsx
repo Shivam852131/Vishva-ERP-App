@@ -19,6 +19,7 @@ import { theme } from '@/src/theme';
 import {
   Card, AsyncView, ChipBtn, Button, ProgressBar, EmptyState, Input, PageHeader,
 } from '@/src/ui';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const POLL_MS = 30_000;
 
@@ -652,22 +653,20 @@ export default function Mentorship() {
   };
 
   const deleteGoal = async (goal: MentorshipGoal) => {
-    Alert.alert('Delete goal', `Delete "${goal.title}"?`, [
-      { text: 'Keep', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api(`/mentorship/goals/${goal.id}`, { method: 'DELETE' });
-            refreshGoals();
-            refreshOverview();
-          } catch (e: any) {
-            Alert.alert('Could not delete', e?.message || 'Please try again.');
-          }
-        },
+    confirmDestructive({
+      title: 'Delete goal',
+      message: `Delete "${goal.title}"?`,
+      cancelLabel: 'Keep',
+      onConfirm: async () => {
+        try {
+          await api(`/mentorship/goals/${goal.id}`, { method: 'DELETE' });
+          refreshGoals();
+          refreshOverview();
+        } catch (e: any) {
+          Alert.alert('Could not delete', e?.message || 'Please try again.');
+        }
       },
-    ]);
+    });
   };
 
   const stats = overview?.stats;

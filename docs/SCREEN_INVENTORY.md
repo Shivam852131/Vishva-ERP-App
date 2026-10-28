@@ -33,7 +33,7 @@ The 110 files break down as **97 standalone screens** and **13 one-line alias re
 | Screens with interactive controls but no label | **0** | 0 | 0 |
 | Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 837 / 805 / 205 | — | — |
 | Screens using responsive helpers | **96** | 96 | 0 |
-| Screens referencing a confirmation prompt | **25** | 25 | 0 |
+| Screens referencing a confirmation prompt | **26** | 26 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
 | Screens making no backend call | 23 | 10 | 13 |
 

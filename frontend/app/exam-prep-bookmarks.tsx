@@ -18,6 +18,7 @@ import type { Bookmark as BookmarkType } from '@/src/types';
 import { theme } from '@/src/theme';
 import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 function diffColor(d: string) {
   return d === 'easy' ? theme.colors.success : d === 'hard' ? theme.colors.error : theme.colors.warning;
@@ -90,22 +91,22 @@ export default function ExamPrepBookmarksScreen() {
   const [removing, setRemoving] = useState<string | null>(null);
 
   const handleRemove = async (questionId: string) => {
-    Alert.alert('Remove Bookmark?', '', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove', style: 'destructive', onPress: async () => {
-          setRemoving(questionId);
-          try {
-            await api(`/exam-prep/bookmarks/${questionId}`, { method: 'DELETE' });
-            await refresh();
-          } catch (e: any) {
-            Alert.alert('Error', e.message);
-          } finally {
-            setRemoving(null);
-          }
+    confirmDestructive({
+      title: 'Remove Bookmark?',
+      message: '',
+      confirmLabel: 'Remove',
+      onConfirm: async () => {
+        setRemoving(questionId);
+        try {
+          await api(`/exam-prep/bookmarks/${questionId}`, { method: 'DELETE' });
+          await refresh();
+        } catch (e: any) {
+          Alert.alert('Error', e.message);
+        } finally {
+          setRemoving(null);
         }
-      }
-    ]);
+      },
+    });
   };
 
   return (

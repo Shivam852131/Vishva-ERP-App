@@ -15,6 +15,7 @@ import { AsyncView, PageHeader } from '@/src/ui';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import Animated, { FadeInUp, SlideInRight, FadeIn } from 'react-native-reanimated';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 type LeaveRequest = {
   id: string;
@@ -283,30 +284,24 @@ export default function LeaveManagement() {
   }, [actOnRequest, commentText, refetchRequests]);
 
   const handleWithdraw = useCallback(async (requestId: string) => {
-    Alert.alert(
-      'Withdraw Request',
-      'Are you sure you want to withdraw this leave request?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Withdraw',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await actOnRequest(`/attendance/leave-request/${requestId}/action`, {
-                method: 'POST',
-                body: JSON.stringify({ action: 'rejected', comment: 'Withdrawn by student' }),
-              });
-              setShowDetailModal(false);
-              setSelectedRequest(null);
-              refetchRequests();
-            } catch (e: any) {
-              Alert.alert('Error', e?.message || 'Failed to withdraw request');
-            }
-          },
-        },
-      ],
-    );
+    confirmDestructive({
+      title: 'Withdraw Request',
+      message: 'Are you sure you want to withdraw this leave request?',
+      confirmLabel: 'Withdraw',
+      onConfirm: async () => {
+        try {
+          await actOnRequest(`/attendance/leave-request/${requestId}/action`, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'rejected', comment: 'Withdrawn by student' }),
+          });
+          setShowDetailModal(false);
+          setSelectedRequest(null);
+          refetchRequests();
+        } catch (e: any) {
+          Alert.alert('Error', e?.message || 'Failed to withdraw request');
+        }
+      },
+    });
   }, [actOnRequest, refetchRequests]);
 
   const handleCardPress = useCallback((request: LeaveRequest) => {

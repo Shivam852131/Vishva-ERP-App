@@ -20,6 +20,7 @@ import type { ExamPrepAttemptPayload, ExamPrepResult } from '@/src/types';
 import { theme } from '@/src/theme';
 import { AsyncView, PageHeader } from '@/src/ui';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -133,14 +134,13 @@ export default function ExamPrepAttemptScreen() {
       const unanswered = (attempt?.questions.length || 0) - Object.keys(answers).length;
       if (unanswered > 0) {
         const confirmed = await new Promise(resolve =>
-          Alert.alert(
-            'Unanswered Questions',
-            `You have ${unanswered} unanswered question(s). Submit anyway?`,
-            [
-              { text: 'Go Back', style: 'cancel', onPress: () => resolve(false) },
-              { text: 'Submit', style: 'destructive', onPress: () => resolve(true) },
-            ]
-          )
+          confirmDestructive({
+            title: 'Unanswered Questions',
+            message: `You have ${unanswered} unanswered question(s). Submit anyway?`,
+            confirmLabel: 'Submit',
+            cancelLabel: 'Go Back',
+            onConfirm: () => resolve(true),
+          })
         );
         if (!confirmed) return;
       }

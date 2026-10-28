@@ -6,6 +6,7 @@ import { Ionicons } from '@/src/components/Ionicons';
 import { AsyncView, PageHeader } from '@/src/ui';
 import * as ImagePicker from '@/src/native/image-picker';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 type Question = {
   id: string; subject: string; unit: string; chapter: string;
@@ -91,17 +92,18 @@ export default function ExamGeneratorScreen() {
   };
 
   const handleDeleteQuestion = async (id: string) => {
-    Alert.alert('Delete', 'Remove this question?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: async () => {
+    confirmDestructive({
+      title: 'Delete',
+      message: 'Remove this question?',
+      onConfirm: async () => {
         try {
           await mutate(`/question-bank/${id}`, { method: 'DELETE' });
           refreshQ();
         } catch (e: any) {
           Alert.alert('Error', e?.message || 'Could not delete question');
         }
-      }},
-    ]);
+      },
+    });
   };
 
   const handleGenerate = async () => {

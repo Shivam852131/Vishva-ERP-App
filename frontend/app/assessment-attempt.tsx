@@ -19,6 +19,7 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming,
   FadeIn, FadeInDown, SlideInRight,
 } from 'react-native-reanimated';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const { width: SCREEN_WIDTH } = theme.screen;
 
@@ -305,10 +306,13 @@ export default function AssessmentAttemptScreen() {
   useEffect(() => {
     if (!attempt || result) return;
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
-      Alert.alert('Leave the assessment?', 'Your attempt stays open and the timer keeps running.', [
-        { text: 'Stay', style: 'cancel' },
-        { text: 'Leave', style: 'destructive', onPress: () => router.back() },
-      ]);
+      confirmDestructive({
+        title: 'Leave the assessment?',
+        message: 'Your attempt stays open and the timer keeps running.',
+        confirmLabel: 'Leave',
+        cancelLabel: 'Stay',
+        onConfirm: () => router.back(),
+      });
       return true;
     });
     return () => handler.remove();
@@ -388,10 +392,13 @@ export default function AssessmentAttemptScreen() {
         <SafeAreaView edges={['top']}>
           <PageHeader
             title={attempt.assessment.title}
-            onBack={() => Alert.alert('Leave the assessment?', 'Your attempt stays open and the timer keeps running.', [
-              { text: 'Stay', style: 'cancel' },
-              { text: 'Leave', style: 'destructive', onPress: () => router.back() },
-            ])}
+            onBack={() => confirmDestructive({
+   title: 'Leave the assessment?',
+   message: 'Your attempt stays open and the timer keeps running.',
+   confirmLabel: 'Leave',
+   cancelLabel: 'Stay',
+   onConfirm: () => router.back(),
+ })}
             rightAction={
               <View style={[styles.timer, urgent && styles.timerUrgent]}>
                 <Clock size={13} color={urgent ? theme.colors.white : theme.colors.brandPrimary} />

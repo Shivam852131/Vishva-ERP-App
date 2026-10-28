@@ -6,6 +6,7 @@ import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
 import { useUnsavedChangesGuard } from '../../src/hooks/useUnsavedChangesGuard';
 import { AsyncView, PageHeader } from '@/src/ui';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 type PaymentConfig = {
   configured: boolean;
@@ -67,27 +68,21 @@ export default function PaymentSettingsScreen() {
   };
 
   const handleDelete = async () => {
-    Alert.alert(
-      'Remove Configuration',
-      'This will disconnect your Razorpay account. Students won\'t be able to pay fees until you reconfigure.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await mutate('/payment-config', { method: 'DELETE' });
-              Alert.alert('Removed', 'Payment configuration removed.');
-              setKeyId('');
-              refresh();
-            } catch (e: any) {
-              Alert.alert('Error', e.message);
-            }
-          },
-        },
-      ]
-    );
+    confirmDestructive({
+      title: 'Remove Configuration',
+      message: 'This will disconnect your Razorpay account. Students won\'t be able to pay fees until you reconfigure.',
+      confirmLabel: 'Remove',
+      onConfirm: async () => {
+        try {
+          await mutate('/payment-config', { method: 'DELETE' });
+          Alert.alert('Removed', 'Payment configuration removed.');
+          setKeyId('');
+          refresh();
+        } catch (e: any) {
+          Alert.alert('Error', e.message);
+        }
+      },
+    });
   };
 
   return (

@@ -16,6 +16,7 @@ import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
 import { Card, AsyncView, ChipBtn, Button, StatCard, ProgressBar, EmptyState, Skeleton, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const { width: SCREEN_WIDTH } = theme.screen;
 
@@ -436,21 +437,19 @@ export default function Placement() {
   const isAdmin = false;
 
   const withdraw = async (id: string) => {
-    Alert.alert('Withdraw Application?', 'This action cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Withdraw',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api(`/placement/applications/${id}/withdraw`, { method: 'POST' });
-            refreshAll();
-          } catch (e: any) {
-            Alert.alert('Error', e?.message || 'Could not withdraw.');
-          }
-        },
+    confirmDestructive({
+      title: 'Withdraw Application?',
+      message: 'This action cannot be undone.',
+      confirmLabel: 'Withdraw',
+      onConfirm: async () => {
+        try {
+          await api(`/placement/applications/${id}/withdraw`, { method: 'POST' });
+          refreshAll();
+        } catch (e: any) {
+          Alert.alert('Error', e?.message || 'Could not withdraw.');
+        }
       },
-    ]);
+    });
   };
 
   const updateApplicationStatus = async (id: string, status: string) => {

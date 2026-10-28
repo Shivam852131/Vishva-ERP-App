@@ -29,6 +29,7 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
 import { ChipBtn, Card, EmptyState, GradientButton } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 export default function PlannerTab() {
   const {
@@ -86,23 +87,20 @@ export default function PlannerTab() {
   };
 
   const deletePlan = async (planId: string) => {
-    Alert.alert('Delete Plan', 'Are you sure you want to delete this plan?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteMutation(`/ai/study-plans/${planId}`, {
-              method: 'DELETE',
-            });
-            loadPlans();
-          } catch {
-            // silent
-          }
-        },
+    confirmDestructive({
+      title: 'Delete Plan',
+      message: 'Are you sure you want to delete this plan?',
+      onConfirm: async () => {
+        try {
+          await deleteMutation(`/ai/study-plans/${planId}`, {
+            method: 'DELETE',
+          });
+          loadPlans();
+        } catch {
+          // silent
+        }
       },
-    ]);
+    });
   };
 
   const toggleExpand = (planId: string) => {

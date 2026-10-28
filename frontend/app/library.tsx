@@ -41,6 +41,7 @@ import {
 } from 'lucide-react-native';
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
 import { AsyncView, EmptyState, Card, PageHeader } from '@/src/ui';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const DEPARTMENTS = [
   'All',
@@ -227,22 +228,19 @@ export default function LibraryScreen() {
   };
 
   const handleDeleteBook = (book: LibraryBook) => {
-    Alert.alert('Delete Book', `Are you sure you want to remove "${book.title}" from the catalog?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteBookApi(`/library/books/${book._id}`, { method: 'DELETE' });
-            Alert.alert('Deleted', 'Book removed from library.');
-            onRefresh();
-          } catch (e: any) {
-            Alert.alert('Delete Failed', e?.message || 'Could not delete book.');
-          }
-        },
+    confirmDestructive({
+      title: 'Delete Book',
+      message: `Are you sure you want to remove "${book.title}" from the catalog?`,
+      onConfirm: async () => {
+        try {
+          await deleteBookApi(`/library/books/${book._id}`, { method: 'DELETE' });
+          Alert.alert('Deleted', 'Book removed from library.');
+          onRefresh();
+        } catch (e: any) {
+          Alert.alert('Delete Failed', e?.message || 'Could not delete book.');
+        }
       },
-    ]);
+    });
   };
 
   const handleAdminIssueBook = async () => {

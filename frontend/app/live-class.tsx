@@ -23,6 +23,7 @@ import {
 } from '@/src/jitsi/meeting';
 import type { MeetingInfo } from '@/src/jitsi/meeting';
 import { JitsiMeetingModal } from '@/src/jitsi/JitsiMeetingModal';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const TABS = [
   { key: 'chat', label: 'Chat', icon: MessageCircle },
@@ -832,21 +833,19 @@ export default function LiveClassRoom() {
   };
 
   const endClass = async () => {
-    Alert.alert('End this class?', 'Participants will be disconnected and attendance finalised.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'End class',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api(`/live-classes/${sessionId}/end`, { method: 'POST', body: JSON.stringify({}) });
-            refresh();
-          } catch (e: any) {
-            Alert.alert('Could not end', e?.message || 'Please try again.');
-          }
-        },
+    confirmDestructive({
+      title: 'End this class?',
+      message: 'Participants will be disconnected and attendance finalised.',
+      confirmLabel: 'End class',
+      onConfirm: async () => {
+        try {
+          await api(`/live-classes/${sessionId}/end`, { method: 'POST', body: JSON.stringify({}) });
+          refresh();
+        } catch (e: any) {
+          Alert.alert('Could not end', e?.message || 'Please try again.');
+        }
       },
-    ]);
+    });
   };
 
   return (

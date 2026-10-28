@@ -23,6 +23,7 @@ import { theme } from '@/src/theme';
 import { AsyncView, PageHeader } from '@/src/ui';
 import { useAuth } from '@/src/providers/AuthContext';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const DIFFICULTIES = ['all', 'easy', 'medium', 'hard'];
 
@@ -187,19 +188,18 @@ export default function ExamPrepQuestionBankScreen() {
   };
 
   const handleDelete = (id: string) => {
-    Alert.alert('Delete Question?', 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete', style: 'destructive', onPress: async () => {
-          try {
-            await api(`/exam-prep/questions/${id}`, { method: 'DELETE' });
-            refresh();
-          } catch (e: any) {
-            Alert.alert('Error', e.message);
-          }
+    confirmDestructive({
+      title: 'Delete Question?',
+      message: 'This cannot be undone.',
+      onConfirm: async () => {
+        try {
+          await api(`/exam-prep/questions/${id}`, { method: 'DELETE' });
+          refresh();
+        } catch (e: any) {
+          Alert.alert('Error', e.message);
         }
-      }
-    ]);
+      },
+    });
   };
 
   const subjects = useMemo(() => {

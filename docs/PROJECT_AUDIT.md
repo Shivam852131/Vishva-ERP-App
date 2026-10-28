@@ -56,7 +56,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-009** | P2 | 89 of 110 screens did not use any responsive helper (closed in Phase 3.5: 96/110 on `theme.screen`) | all screens |
 | **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings | frontend |
 | **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) | frontend |
-| **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt) | all screens |
+| **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt; closed in Phase 4.2: shared `confirmDestructive()`, 21 alert pairs migrated, 0 unguarded delete paths) | all screens |
 | **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
 | **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) | `chat.js` |
 | **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` | `gatepass.js` |
@@ -457,6 +457,12 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 - **Description:** only **25 of 110** screens reference a confirmation prompt, while
   `Alert.alert` appears across the app. Delete/reject actions are inconsistently guarded.
 - **Recommended fix:** a shared `confirmDestructive()` helper used by every delete path.
+- **Status:** ✅ fixed in Phase 4.2 — see §4.2. Measured baseline: 21 hand-rolled
+  `Alert.alert` cancel/destructive pairs (with three different cancel labels and six confirm
+  labels) plus 8 inline "tap again to confirm" flows; **0 press-bound delete paths were
+  unguarded**. All 21 alert pairs now route through `src/utils/confirm.ts#confirmDestructive`
+  (labels preserved per site); the 8 tap-again flows were kept as deliberate inline UX.
+  Gate: `frontend/tests/confirm-destructive.test.ts`.
 
 ### UI-013 — One profile screen for five roles (P1)
 
@@ -524,19 +530,23 @@ and still guarded by the same rule**.
 | ID | Status | What changed | Verification |
 |---|---|---|---|
 | **UI-007** | ✅ Fixed | 4.1 — an AST codemod (`scripts/apply-a11y.js`) over `frontend/app/**` + `frontend/src/**` added **639 `accessibilityLabel`, 756 `accessibilityRole`, 156 `hitSlop`** across 97 files (totals 170/47/73 → **837/805/205**). Labels derive from each control's own text — static strings, string conditionals, `cond && <JSX>` guards and `||` defaults, template-wrapped as `` accessibilityLabel={`${expr}`} `` so the prop is always a `string` for tsc (one backtick-bearing expression brace-wrapped instead); the **124 icon-only controls** got hand-authored labels from `scripts/a11y-labels.json` (153 entries keyed `path:line`), including meaningful names for Trash2/X/Chevron buttons ("Delete book", "Clear search", "Next month", …). All 12 raw `Switch`es were labelled with `accessibilityRole="switch"`. `hitSlop={8}` went onto icon-only targets; full-screen backdrop `Pressable`s were exempted by style match. Shared components (`src/ui.tsx` Button/GradientButton/ChipBtn/PageHeader/Card, `ToastContext`, `UserManagement`, Jitsi modal) were labelled at the source so their call sites inherit it. `<TextInput>` (237) is out of gate scope — `placeholder` already acts as the hint on both platforms; explicit labels are a documented follow-up | `frontend/tests/accessibility.test.ts` (8 assertions: every raw `Pressable`/`TouchableOpacity`/`Switch` in `app/**` and `src/**` labelled; every control has a role; icon-only controls have `hitSlop`; every screen with controls has ≥1 label; zero-label screen list = 13 aliases + 6 control-less; inventory §1 cross-check = 837/805/205); `tsc` 0; suites green; eslint baseline unchanged |
+| **UI-012** | ✅ Fixed | 4.2 — new `src/utils/confirm.ts#confirmDestructive({ title, message, confirmLabel, cancelLabel, onConfirm })`: a shared `Alert.alert` with `Cancel` (style `cancel`) + a destructive-labelled confirm button. An AST codemod (`scripts/apply-confirm.js`) migrated **all 21 hand-rolled cancel/destructive alert pairs across 17 files** onto it, preserving each site's exact title, message and button labels ('Keep', 'Keep Pass', 'Vacate Bed', …); non-destructive alerts (success/error toasts, rating prompts, default-style confirms such as book-return) are left untouched **by construction** — the codemod only matches exactly `[cancel, destructive]` two-button arrays. Measured baseline: **0 press-bound delete paths were unguarded**, but three confirmation styles coexisted (21 alert pairs + 8 inline tap-again flows); the tap-again flows were kept as deliberate inline UX and both styles are now gate-enforced. Screens referencing a confirmation prompt: 25 → **26** | `frontend/tests/confirm-destructive.test.ts` (5 assertions: the helper wraps a cancel + destructive alert; the destructive-scanner fires; **every press-bound destructive action confirms first** — `method: 'DELETE'`, delete-ish API path, or delete-ish same-file callee one level deep; every call site imports the helper; inventory §1 cross-check = 26); `tsc` 0; suites green; eslint baseline unchanged |
 
 **Phase 4 verification snapshot:**
 
-| Check | Before 4.1 | After 4.1 |
-|---|---|---|
-| Raw controls labelled (app 727 + src 65 = 792) | 165/792 | **792/792** |
-| `accessibilityLabel` / `accessibilityRole` / `hitSlop` totals | 170 / 47 / 73 | **837 / 805 / 205** |
-| Screens with interactive controls but no label | 49 standalone | **0** |
-| Screens with zero `accessibilityLabel` | 62 | **19** (13 aliases + 6 control-less) |
-| `Switch`es labelled with `role="switch"` | 0/12 | **12/12** |
-| Frontend jest | 26/26 suites, 618/618 | 27/27 suites, 626/626 |
-| `tsc --noEmit` | 0 errors | 0 errors |
-| `eslint .` | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings |
+| Check | Before 4.1 | After 4.1 | After 4.2 |
+|---|---|---|---|
+| Raw controls labelled (app 727 + src 65 = 792) | 165/792 | **792/792** | 792/792 |
+| `accessibilityLabel` / `accessibilityRole` / `hitSlop` totals | 170 / 47 / 73 | **837 / 805 / 205** | 837 / 805 / 205 |
+| Screens with interactive controls but no label | 49 standalone | **0** | 0 |
+| Screens with zero `accessibilityLabel` | 62 | **19** (13 aliases + 6 control-less) | 19 |
+| `Switch`es labelled with `role="switch"` | 0/12 | **12/12** | 12/12 |
+| Hand-rolled `Alert.alert` cancel/destructive pairs | 21 (3 cancel-label styles) | 21 | **0** (all on `confirmDestructive()`) |
+| Press-bound destructive actions confirmed | 22/22 | 22/22 | **22/22** (gate-enforced) |
+| Screens referencing a confirmation prompt | 25 | 25 | **26** |
+| Frontend jest | 26/26 suites, 618/618 | 27/27 suites, 626/626 | 28/28 suites, 631/631 |
+| `tsc --noEmit` | 0 errors | 0 errors | 0 errors |
+| `eslint .` | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings |
 
 The six control-less screens are `index.tsx` (splash), `analytics`, `events`, `gatepass`,
 `localshare-active` and `localshare-join` — they render no `Pressable`/`TouchableOpacity` at all,

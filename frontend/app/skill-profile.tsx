@@ -13,6 +13,7 @@ import type { SkillProfile, SkillCatalogItem, SkillEntry } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
 import { Card, AsyncView, ChipBtn, Button, Input, ProgressBar, EmptyState, StatCard, PageHeader } from '@/src/ui';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const TABS = [
   { key: 'skills', label: 'Skills', icon: BarChart3 },
@@ -439,39 +440,35 @@ export default function SkillProfileScreen() {
   }, [data?.skills]);
 
   const removeSkill = (skill: SkillEntry) => {
-    Alert.alert('Remove skill?', `${skill.name} will be removed from your profile.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api(`/skills/profile/${skill.skill_key}`, { method: 'DELETE' });
-            refresh();
-          } catch (e: any) {
-            Alert.alert('Could not remove', e?.message || 'Please try again.');
-          }
-        },
+    confirmDestructive({
+      title: 'Remove skill?',
+      message: `${skill.name} will be removed from your profile.`,
+      confirmLabel: 'Remove',
+      onConfirm: async () => {
+        try {
+          await api(`/skills/profile/${skill.skill_key}`, { method: 'DELETE' });
+          refresh();
+        } catch (e: any) {
+          Alert.alert('Could not remove', e?.message || 'Please try again.');
+        }
       },
-    ]);
+    });
   };
 
   const removeItem = (kind: 'projects' | 'certifications', id: string, label: string) => {
-    Alert.alert(`Remove ${label}?`, 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api(`/skills/${kind}/${id}`, { method: 'DELETE' });
-            refresh();
-          } catch (e: any) {
-            Alert.alert('Could not remove', e?.message || 'Please try again.');
-          }
-        },
+    confirmDestructive({
+      title: `Remove ${label}?`,
+      message: 'This cannot be undone.',
+      confirmLabel: 'Remove',
+      onConfirm: async () => {
+        try {
+          await api(`/skills/${kind}/${id}`, { method: 'DELETE' });
+          refresh();
+        } catch (e: any) {
+          Alert.alert('Could not remove', e?.message || 'Please try again.');
+        }
       },
-    ]);
+    });
   };
 
   const summary = data?.summary;

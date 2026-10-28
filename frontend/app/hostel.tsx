@@ -46,6 +46,7 @@ import {
 } from 'lucide-react-native';
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
 import { AsyncView, PageHeader } from '@/src/ui';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const MESS_MENU: Record<string, { label: string; time: string; items: string[]; icon: string }> = {
   breakfast: { label: 'Breakfast', time: '7:30 - 9:00 AM', items: ['Poha & Hot Tea', 'Bread Butter Jam', 'Cornflakes & Milk', 'Idli Sambar', 'Boiled Eggs / Toast'], icon: '🌅' },
@@ -219,22 +220,19 @@ export default function HostelManagementScreen() {
   };
 
   const handleDeleteHostel = (h: Hostel) => {
-    Alert.alert('Delete Hostel', `Are you sure you want to remove "${h.name}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteHostelApi(`/hostels/${h.id}`, { method: 'DELETE' });
-            Alert.alert('Deleted', 'Hostel removed.');
-            onRefresh();
-          } catch (e: any) {
-            Alert.alert('Cannot Delete', e?.message || 'Hostel has active resident allocations.');
-          }
-        },
+    confirmDestructive({
+      title: 'Delete Hostel',
+      message: `Are you sure you want to remove "${h.name}"?`,
+      onConfirm: async () => {
+        try {
+          await deleteHostelApi(`/hostels/${h.id}`, { method: 'DELETE' });
+          Alert.alert('Deleted', 'Hostel removed.');
+          onRefresh();
+        } catch (e: any) {
+          Alert.alert('Cannot Delete', e?.message || 'Hostel has active resident allocations.');
+        }
       },
-    ]);
+    });
   };
 
   const handleAdminAssignBed = async () => {
@@ -263,25 +261,23 @@ export default function HostelManagementScreen() {
   };
 
   const handleDeallocate = (alloc: HostelAllocation) => {
-    Alert.alert('Deallocate Student', `Vacate room for ${alloc.student_name}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Vacate Bed',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deallocateApi(`/hostels/${alloc.hostel_id}/deallocate`, {
-              method: 'POST',
-              body: JSON.stringify({ student_id: alloc.student_id }),
-            });
-            Alert.alert('Vacated', 'Room deallocated successfully.');
-            onRefresh();
-          } catch (e: any) {
-            Alert.alert('Error', e?.message || 'Could not vacate bed.');
-          }
-        },
+    confirmDestructive({
+      title: 'Deallocate Student',
+      message: `Vacate room for ${alloc.student_name}?`,
+      confirmLabel: 'Vacate Bed',
+      onConfirm: async () => {
+        try {
+          await deallocateApi(`/hostels/${alloc.hostel_id}/deallocate`, {
+            method: 'POST',
+            body: JSON.stringify({ student_id: alloc.student_id }),
+          });
+          Alert.alert('Vacated', 'Room deallocated successfully.');
+          onRefresh();
+        } catch (e: any) {
+          Alert.alert('Error', e?.message || 'Could not vacate bed.');
+        }
       },
-    ]);
+    });
   };
 
   const handleApplyGatePass = async () => {

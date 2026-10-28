@@ -52,6 +52,7 @@ import {
 import Animated, { FadeInUp, SlideInRight } from 'react-native-reanimated';
 import { subscribeRealtime } from '@/src/realtime/socket';
 import { AsyncView, EmptyState, PageHeader } from '@/src/ui';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 export default function TransportScreen() {
   const { user } = useAuth();
@@ -235,22 +236,19 @@ export default function TransportScreen() {
   };
 
   const handleDeleteRoute = (r: TransportRoute) => {
-    Alert.alert('Delete Route', `Are you sure you want to remove "${r.route_name}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteRouteApi(`/transport/routes/${r.id}`, { method: 'DELETE' });
-            Alert.alert('Deleted', 'Route deleted.');
-            onRefresh();
-          } catch (e: any) {
-            Alert.alert('Cannot Delete', e?.message || 'Route has active enrolled students.');
-          }
-        },
+    confirmDestructive({
+      title: 'Delete Route',
+      message: `Are you sure you want to remove "${r.route_name}"?`,
+      onConfirm: async () => {
+        try {
+          await deleteRouteApi(`/transport/routes/${r.id}`, { method: 'DELETE' });
+          Alert.alert('Deleted', 'Route deleted.');
+          onRefresh();
+        } catch (e: any) {
+          Alert.alert('Cannot Delete', e?.message || 'Route has active enrolled students.');
+        }
       },
-    ]);
+    });
   };
 
   const handleEnroll = async () => {
@@ -270,22 +268,21 @@ export default function TransportScreen() {
 
   const handleDeEnroll = async () => {
     if (!myRoute) return;
-    Alert.alert('Cancel Bus Pass', 'Are you sure you want to relinquish your transport pass?', [
-      { text: 'Keep Pass', style: 'cancel' },
-      {
-        text: 'Cancel Pass',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deEnrollApi(`/transport/deenroll/${myRoute.route_id}`, { method: 'POST' });
-            Alert.alert('De-enrolled', 'Transport pass canceled.');
-            onRefresh();
-          } catch (e: any) {
-            Alert.alert('Error', e?.message || 'Could not cancel pass.');
-          }
-        },
+    confirmDestructive({
+      title: 'Cancel Bus Pass',
+      message: 'Are you sure you want to relinquish your transport pass?',
+      confirmLabel: 'Cancel Pass',
+      cancelLabel: 'Keep Pass',
+      onConfirm: async () => {
+        try {
+          await deEnrollApi(`/transport/deenroll/${myRoute.route_id}`, { method: 'POST' });
+          Alert.alert('De-enrolled', 'Transport pass canceled.');
+          onRefresh();
+        } catch (e: any) {
+          Alert.alert('Error', e?.message || 'Could not cancel pass.');
+        }
       },
-    ]);
+    });
   };
 
   const handleBroadcastDelay = async () => {

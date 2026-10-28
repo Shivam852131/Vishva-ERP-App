@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, RefreshControl,
-  TextInput, Modal, Alert, FlatList,
+  TextInput, Modal, FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from '@/src/navigation/router';
@@ -16,6 +16,7 @@ import { AsyncView, Button, GradientButton, PageHeader } from '@/src/ui';
 import { useLocalShare } from '@/src/localshare/hooks/useLocalShare';
 import { formatFileSize } from '@/src/localshare/utils/fileChunker';
 import { ConnectionStatus } from '@/src/localshare/components/ConnectionStatus';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 export default function LocalShareHome() {
   const { user } = useAuth();
@@ -42,10 +43,11 @@ export default function LocalShareHome() {
   };
 
   const handleDelete = (session) => {
-    Alert.alert('Delete Session', `Delete "${session.title}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deleteSession(session.id) },
-    ]);
+    confirmDestructive({
+      title: 'Delete Session',
+      message: `Delete "${session.title}"?`,
+      onConfirm: () => deleteSession(session.id),
+    });
   };
 
   const filtered = sessions?.filter(s => {

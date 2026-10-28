@@ -18,6 +18,7 @@ import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
 import { AsyncView, ChipBtn, Button, PageHeader } from '@/src/ui';
 import { subscribeRealtime } from '@/src/realtime/socket';
+import { confirmDestructive } from '@/src/utils/confirm';
 
 const { width: SCREEN_WIDTH } = theme.screen;
 
@@ -399,21 +400,18 @@ export default function LiveClasses() {
   }, [allSessions, filter, searchQuery]);
 
   const handleDelete = useCallback(async (id: string) => {
-    Alert.alert('Delete Class', 'This will permanently remove this class and all its data.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api(`/live-classes/${id}`, { method: 'DELETE' });
-            setLocalSessions(prev => prev.filter(s => s.id !== id));
-          } catch (e: any) {
-            Alert.alert('Delete failed', e?.message || 'Please try again.');
-          }
-        },
+    confirmDestructive({
+      title: 'Delete Class',
+      message: 'This will permanently remove this class and all its data.',
+      onConfirm: async () => {
+        try {
+          await api(`/live-classes/${id}`, { method: 'DELETE' });
+          setLocalSessions(prev => prev.filter(s => s.id !== id));
+        } catch (e: any) {
+          Alert.alert('Delete failed', e?.message || 'Please try again.');
+        }
       },
-    ]);
+    });
   }, []);
 
   return (
