@@ -221,14 +221,14 @@ export default function VisitorManagement() {
                         <Pressable
                           style={styles.approveBtn}
                           onPress={() => Alert.alert('Approved', `${p.name} entrance pass has been authorized`)}
-                        >
+                         accessibilityLabel="Approve Pass" accessibilityRole="button">
                           <Check size={14} color={theme.colors.white} />
                           <Text style={styles.approveBtnText}>Approve Pass</Text>
                         </Pressable>
                         <Pressable
                           style={styles.rejectBtn}
                           onPress={() => Alert.alert('Denied', `${p.name} entrance has been declined`)}
-                        >
+                         accessibilityLabel="Decline" accessibilityRole="button">
                           <X size={14} color={theme.colors.error} />
                           <Text style={styles.rejectBtnText}>Decline</Text>
                         </Pressable>

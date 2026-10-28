@@ -135,21 +135,21 @@ export default function CollegeAdminAttendanceScreen() {
             onPress={() => router.push('/attendance-history')}
             style={styles.headerIconBtn}
             accessibilityLabel="Attendance History"
-          >
+           accessibilityRole="button" hitSlop={8}>
             <History size={18} color={theme.colors.text} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/leave-management')}
             style={styles.headerIconBtn}
             accessibilityLabel="Leave Management"
-          >
+           accessibilityRole="button" hitSlop={8}>
             <FileText size={18} color={theme.colors.text} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setShowReportModal(true)}
             style={[styles.headerIconBtn, styles.headerAlertBtn]}
             accessibilityLabel="Notify Absentees"
-          >
+           accessibilityRole="button" hitSlop={8}>
             <Bell size={18} color={theme.colors.white} />
           </TouchableOpacity>
         </View>
@@ -164,7 +164,7 @@ export default function CollegeAdminAttendanceScreen() {
               key={t.key}
               style={[styles.tabItem, active && styles.tabItemActive]}
               onPress={() => setTab(t.key)}
-            >
+             accessibilityLabel={`t.label`} accessibilityRole="button">
               <t.icon size={16} color={active ? theme.colors.brandPrimary : theme.colors.muted} />
               <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{t.label}</Text>
             </TouchableOpacity>
@@ -354,7 +354,7 @@ function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyRepor
           <View style={styles.pulsingDot} />
           <Text style={styles.sectionTitle}>Live Class Radar ({liveClasses.length})</Text>
         </View>
-        <TouchableOpacity onPress={() => setTab('live')} style={styles.sectionLink}>
+        <TouchableOpacity onPress={() => setTab('live')} style={styles.sectionLink} accessibilityLabel="View All" accessibilityRole="button">
           <Text style={styles.sectionLinkText}>View All</Text>
           <ChevronRight size={14} color={theme.colors.brandPrimary} />
         </TouchableOpacity>
@@ -381,7 +381,7 @@ function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyRepor
               style={styles.liveCard}
               onPress={() => router.push(`/attendance-live-advanced?sid=${cls.session_id || cls.schedule?.id || cls.id}`)}
               accessibilityLabel={`Monitor ${cls.schedule?.course_name || 'Class'}`}
-            >
+             accessibilityRole="button">
               <View style={styles.liveCardTop}>
                 <View style={styles.liveCourseInfo}>
                   <Text style={styles.liveCourseName} numberOfLines={1}>
@@ -468,7 +468,7 @@ function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyRepor
           onPress={onOpenNotify}
           style={styles.broadcastBtn}
           accessibilityLabel="Broadcast Attendance Alerts"
-        >
+         accessibilityRole="button">
           <Send size={15} color={theme.colors.white} />
           <Text style={styles.broadcastBtnText}>Broadcast Absentee Alerts</Text>
         </TouchableOpacity>
@@ -476,19 +476,19 @@ function OverviewTab({ liveData, liveLoading, liveError, refreshLive, dailyRepor
 
       {/* Quick Navigation Cards */}
       <View style={styles.quickNavRow}>
-        <TouchableOpacity style={styles.quickNavCard} onPress={() => setTab('classrooms')}>
+        <TouchableOpacity style={styles.quickNavCard} onPress={() => setTab('classrooms')} accessibilityLabel="Classrooms" accessibilityRole="button">
           <MapPin size={20} color={theme.colors.brandPrimary} />
           <Text style={styles.quickNavTitle}>Classrooms</Text>
           <Text style={styles.quickNavSub}>{classrooms?.length || 0} smart rooms</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.quickNavCard} onPress={() => setTab('schedules')}>
+        <TouchableOpacity style={styles.quickNavCard} onPress={() => setTab('schedules')} accessibilityLabel="Schedules" accessibilityRole="button">
           <Calendar size={20} color={theme.colors.brandPrimary} />
           <Text style={styles.quickNavTitle}>Schedules</Text>
           <Text style={styles.quickNavSub}>{schedules?.length || 0} class slots</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.quickNavCard} onPress={() => setTab('reports')}>
+        <TouchableOpacity style={styles.quickNavCard} onPress={() => setTab('reports')} accessibilityLabel="Reports" accessibilityRole="button">
           <BarChart3 size={20} color={theme.colors.brandPrimary} />
           <Text style={styles.quickNavTitle}>Reports</Text>
           <Text style={styles.quickNavSub}>30-day analytics</Text>
@@ -509,7 +509,7 @@ function ClassroomsTab({ classrooms, loading, error, onRetry, onAdd }: any) {
           <Text style={styles.sectionTitle}>Smart Classrooms ({list.length})</Text>
           <Text style={styles.sectionSub}>Geofence radius, Bluetooth beacons & WiFi</Text>
         </View>
-        <TouchableOpacity style={styles.addBtn} onPress={onAdd}>
+        <TouchableOpacity style={styles.addBtn} onPress={onAdd} accessibilityLabel="Add Room" accessibilityRole="button">
           <Plus size={16} color={theme.colors.white} />
           <Text style={styles.addBtnText}>Add Room</Text>
         </TouchableOpacity>
@@ -585,7 +585,7 @@ function SchedulesTab({ schedules, loading, error, onRetry, days, dayLabels, sel
           <Text style={styles.sectionTitle}>Master Class Timetable</Text>
           <Text style={styles.sectionSub}>Automated attendance schedules & rules</Text>
         </View>
-        <TouchableOpacity style={styles.addBtn} onPress={onAdd}>
+        <TouchableOpacity style={styles.addBtn} onPress={onAdd} accessibilityLabel="Add Slot" accessibilityRole="button">
           <Plus size={16} color={theme.colors.white} />
           <Text style={styles.addBtnText}>Add Slot</Text>
         </TouchableOpacity>
@@ -599,7 +599,7 @@ function SchedulesTab({ schedules, loading, error, onRetry, days, dayLabels, sel
               key={i}
               style={[styles.dayChip, active && styles.dayChipActive]}
               onPress={() => onSelectDay(i)}
-            >
+             accessibilityLabel={`d`} accessibilityRole="button">
               <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>{d}</Text>
             </TouchableOpacity>
           );
@@ -661,7 +661,7 @@ function LiveTab({ liveData, loading, error, router, onRefresh }: any) {
           <Text style={styles.sectionTitle}>Real-Time Campus Radar</Text>
           <Text style={styles.sectionSub}>{liveClasses.length} sessions streaming live check-ins</Text>
         </View>
-        <TouchableOpacity onPress={onRefresh} style={styles.refreshBtn}>
+        <TouchableOpacity onPress={onRefresh} style={styles.refreshBtn} accessibilityLabel="Sync Now" accessibilityRole="button">
           <Text style={styles.refreshText}>Sync Now</Text>
         </TouchableOpacity>
       </View>
@@ -686,7 +686,7 @@ function LiveTab({ liveData, loading, error, router, onRefresh }: any) {
               key={i}
               style={styles.liveDetailCard}
               onPress={() => router.push(`/attendance-live-advanced?sid=${cls.session_id || cls.schedule?.id || cls.id}`)}
-            >
+             accessibilityLabel={`cls.schedule?.course_name || cls.course_name`} accessibilityRole="button">
               <View style={styles.liveDetailHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.liveDetailCourse} numberOfLines={1}>
@@ -856,7 +856,7 @@ function ClassroomModal({ onClose, onSubmit }: any) {
       <SafeAreaView style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Configure Smart Classroom</Text>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
             <X size={24} color={theme.colors.text} />
           </TouchableOpacity>
         </View>
@@ -929,7 +929,7 @@ function ClassroomModal({ onClose, onSubmit }: any) {
             keyboardType="numeric"
           />
 
-          <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
+          <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading} accessibilityLabel="Save Classroom" accessibilityRole="button">
             {loading ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Save Classroom</Text>}
           </TouchableOpacity>
         </ScrollView>
@@ -976,7 +976,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
       <SafeAreaView style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Add Class Schedule Slot</Text>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
             <X size={24} color={theme.colors.text} />
           </TouchableOpacity>
         </View>
@@ -988,7 +988,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
                 key={c.id}
                 style={[styles.chipBtn, form.course_id === c.id && styles.chipBtnActive]}
                 onPress={() => setForm((p) => ({ ...p, course_id: c.id }))}
-              >
+               accessibilityLabel={`c.code || c.name`} accessibilityRole="button">
                 <Text style={[styles.chipBtnText, form.course_id === c.id && styles.chipBtnTextActive]}>
                   {c.code || c.name}
                 </Text>
@@ -1003,7 +1003,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
                 key={f.id}
                 style={[styles.chipBtn, form.faculty_id === f.id && styles.chipBtnActive]}
                 onPress={() => setForm((p) => ({ ...p, faculty_id: f.id }))}
-              >
+               accessibilityLabel={`f.name`} accessibilityRole="button">
                 <Text style={[styles.chipBtnText, form.faculty_id === f.id && styles.chipBtnTextActive]}>
                   {f.name}
                 </Text>
@@ -1018,7 +1018,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
                 key={r.id}
                 style={[styles.chipBtn, form.classroom_id === r.id && styles.chipBtnActive]}
                 onPress={() => setForm((p) => ({ ...p, classroom_id: r.id }))}
-              >
+               accessibilityLabel={`r.name`} accessibilityRole="button">
                 <Text style={[styles.chipBtnText, form.classroom_id === r.id && styles.chipBtnTextActive]}>
                   {r.name}
                 </Text>
@@ -1033,7 +1033,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
                 key={d}
                 style={[styles.chipBtn, form.day === d && styles.chipBtnActive]}
                 onPress={() => setForm((p) => ({ ...p, day: d }))}
-              >
+               accessibilityLabel={`DAY_LABELS[i]`} accessibilityRole="button">
                 <Text style={[styles.chipBtnText, form.day === d && styles.chipBtnTextActive]}>
                   {DAY_LABELS[i]}
                 </Text>
@@ -1073,7 +1073,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
                 key={m.key}
                 style={[styles.methodOption, form.attendance_method === m.key && styles.methodOptionActive]}
                 onPress={() => setForm((p) => ({ ...p, attendance_method: m.key }))}
-              >
+               accessibilityLabel={`m.label`} accessibilityRole="button">
                 <Text style={styles.methodOptionLabel}>{m.label}</Text>
                 <Text style={styles.methodOptionDesc}>{m.desc}</Text>
               </TouchableOpacity>
@@ -1088,7 +1088,7 @@ function ScheduleModal({ onClose, onSubmit, courses, facultyList, classrooms }: 
             keyboardType="numeric"
           />
 
-          <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
+          <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading} accessibilityLabel="Create Schedule" accessibilityRole="button">
             {loading ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Create Schedule</Text>}
           </TouchableOpacity>
         </ScrollView>
@@ -1119,7 +1119,7 @@ function NotificationModal({ onClose, onSend }: any) {
       <SafeAreaView style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Broadcast Absentee Alerts</Text>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
             <X size={24} color={theme.colors.text} />
           </TouchableOpacity>
         </View>
@@ -1147,7 +1147,7 @@ function NotificationModal({ onClose, onSend }: any) {
             </View>
           )}
 
-          <TouchableOpacity style={styles.submitBtn} onPress={handleSend} disabled={loading}>
+          <TouchableOpacity style={styles.submitBtn} onPress={handleSend} disabled={loading} accessibilityLabel={`(loading) ? 'Dispatching Broadcast...' : 'Broadcast Notices Now'`} accessibilityRole="button">
             {loading ? <ActivityIndicator color={theme.colors.white} /> : <Send size={18} color={theme.colors.white} />}
             <Text style={styles.submitBtnText}>{loading ? 'Dispatching Broadcast...' : 'Broadcast Notices Now'}</Text>
           </TouchableOpacity>

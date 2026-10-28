@@ -178,7 +178,7 @@ export default function PlacementsAdmin() {
               backgroundColor={theme.colors.surface}
               testID="back-btn"
               rightAction={
-                <Pressable onPress={openCreate} style={styles.iconBtn}>
+                <Pressable onPress={openCreate} style={styles.iconBtn} accessibilityLabel="Create placement drive" accessibilityRole="button" hitSlop={8}>
                   <Plus color={theme.colors.brand} size={20} />
                 </Pressable>
               }
@@ -218,7 +218,7 @@ export default function PlacementsAdmin() {
                     key={key}
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
-                  >
+                   accessibilityLabel={`label`} accessibilityRole="button">
                     <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
@@ -249,7 +249,7 @@ export default function PlacementsAdmin() {
                 loadingNode={<ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />}
               >
                 {filteredDrives.map((d: any) => (
-                  <Pressable key={d.id} onPress={() => openEdit(d)}>
+                  <Pressable key={d.id} onPress={() => openEdit(d)} accessibilityLabel={`d.company`} accessibilityRole="button">
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <View style={{ flex: 1 }}>
@@ -307,7 +307,7 @@ export default function PlacementsAdmin() {
                 emptySub="Applications will appear here"
               >
                 {filteredApps.map((a: any) => (
-                  <Pressable key={a.id} onPress={() => setSelectedApp(a)}>
+                  <Pressable key={a.id} onPress={() => setSelectedApp(a)} accessibilityLabel={`a.student_name || a.student_id`} accessibilityRole="button">
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <View style={{ flex: 1 }}>
@@ -367,7 +367,7 @@ export default function PlacementsAdmin() {
 
         {/* FAB */}
         {tab === 'drives' && (
-          <Pressable onPress={openCreate} style={styles.fab}>
+          <Pressable onPress={openCreate} style={styles.fab} accessibilityLabel="Create placement drive" accessibilityRole="button" hitSlop={8}>
             <Plus color={theme.colors.white} size={26} />
           </Pressable>
         )}
@@ -380,11 +380,11 @@ export default function PlacementsAdmin() {
                 <Text style={styles.sheetTitle}>{editDrive ? 'Edit Drive' : 'Create Drive'}</Text>
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   {editDrive && (
-                    <Pressable onPress={doDeleteDrive}>
+                    <Pressable onPress={doDeleteDrive} accessibilityLabel="Delete drive" accessibilityRole="button" hitSlop={8}>
                       <Trash2 color={confirmDel ? theme.colors.error : theme.colors.muted} size={20} />
                     </Pressable>
                   )}
-                  <Pressable onPress={() => setCreateModal(false)}><X color={theme.colors.muted} size={22} /></Pressable>
+                  <Pressable onPress={() => setCreateModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
                 </View>
               </View>
               <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -417,7 +417,7 @@ export default function PlacementsAdmin() {
                 <Text style={styles.label}>Job Type</Text>
                 <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                   {JOB_TYPES.map(jt => (
-                    <Pressable key={jt} onPress={() => setForm(p => ({ ...p, job_type: jt }))} style={[styles.chip, form.job_type === jt && styles.chipActive]}>
+                    <Pressable key={jt} onPress={() => setForm(p => ({ ...p, job_type: jt }))} style={[styles.chip, form.job_type === jt && styles.chipActive]} accessibilityLabel={`jt`} accessibilityRole="button">
                       <Text style={[styles.chipTxt, form.job_type === jt && styles.chipTxtActive]}>{jt}</Text>
                     </Pressable>
                   ))}
@@ -425,7 +425,7 @@ export default function PlacementsAdmin() {
                 <Text style={styles.label}>Description</Text>
                 <TextInput value={form.description} onChangeText={v => setForm(p => ({ ...p, description: v }))} placeholder="Job description..." placeholderTextColor={theme.colors.muted} style={[styles.input, { height: 80, textAlignVertical: 'top' }]} multiline />
                 {formErr ? <Text style={styles.err}>{formErr}</Text> : null}
-                <Pressable onPress={saveDrive} disabled={saving} style={styles.cta}>
+                <Pressable onPress={saveDrive} disabled={saving} style={styles.cta} accessibilityLabel={`(editDrive) ? 'Save Changes' : 'Create Drive'`} accessibilityRole="button">
                   {saving ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>{editDrive ? 'Save Changes' : 'Create Drive'}</Text>}
                 </Pressable>
                 <View style={{ height: 30 }} />
@@ -442,7 +442,7 @@ export default function PlacementsAdmin() {
                 <ScrollView keyboardShouldPersistTaps="handled">
                   <View style={styles.sheetHeader}>
                     <Text style={styles.sheetTitle}>Application Detail</Text>
-                    <Pressable onPress={() => setSelectedApp(null)}><X color={theme.colors.muted} size={22} /></Pressable>
+                    <Pressable onPress={() => setSelectedApp(null)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
                   </View>
                   <Text style={styles.appDetailName}>{selectedApp.student_name || selectedApp.student_id}</Text>
                   <Text style={styles.appDetailMeta}>{selectedApp.company} · {selectedApp.role}</Text>
@@ -466,7 +466,7 @@ export default function PlacementsAdmin() {
                   <Text style={[styles.label, { marginTop: 16 }]}>Actions</Text>
                   <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                     {['shortlisted', 'in_process', 'offered', 'rejected'].map(s => (
-                      <Pressable key={s} onPress={() => handleAppStatus(selectedApp.id, s)} style={[styles.actionChip, { borderColor: STATUS_COLORS[s] || theme.colors.gray500 }]}>
+                      <Pressable key={s} onPress={() => handleAppStatus(selectedApp.id, s)} style={[styles.actionChip, { borderColor: STATUS_COLORS[s] || theme.colors.gray500 }]} accessibilityLabel={`s.replace(/_/g, ' ')`} accessibilityRole="button">
                         <Text style={[styles.actionChipTxt, { color: STATUS_COLORS[s] || theme.colors.gray500 }]}>{s.replace(/_/g, ' ')}</Text>
                       </Pressable>
                     ))}

@@ -153,10 +153,10 @@ export default function PaymentsScreen() {
           testID="back-btn"
           rightAction={
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <TouchableOpacity onPress={exportFees} style={styles.iconBtn}>
+              <TouchableOpacity onPress={exportFees} style={styles.iconBtn} accessibilityLabel="Export fees" accessibilityRole="button" hitSlop={8}>
                 <Download size={16} color={theme.colors.brand} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} style={styles.iconBtn}>
+              <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} style={styles.iconBtn} accessibilityLabel="Payment settings" accessibilityRole="button" hitSlop={8}>
                 <Settings size={16} color={theme.colors.brand} />
               </TouchableOpacity>
             </View>
@@ -167,7 +167,7 @@ export default function PaymentsScreen() {
         <View style={styles.gatewayBanner}>
           <CheckCircle size={14} color={theme.colors.success} />
           <Text style={styles.gatewayText} numberOfLines={1}>Payments via Razorpay (College Account)</Text>
-          <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)}>
+          <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} accessibilityLabel="Settings" accessibilityRole="button">
             <Text style={styles.gatewayLink}>Settings</Text>
           </TouchableOpacity>
         </View>
@@ -181,7 +181,7 @@ export default function PaymentsScreen() {
                 key={key}
                 style={[styles.tabBtn, active && styles.tabBtnActive]}
                 onPress={() => setTab(key as any)}
-              >
+               accessibilityLabel={`label`} accessibilityRole="button">
                 <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                 <Text style={[styles.tabText, active && styles.tabTextActive]}>{label}</Text>
               </TouchableOpacity>
@@ -226,21 +226,21 @@ export default function PaymentsScreen() {
 
             <SectionTitle title="Quick Actions" />
             <View style={styles.actionsRow}>
-              <TouchableOpacity style={styles.actionCard} onPress={() => setShowCreateFee(true)}>
+              <TouchableOpacity style={styles.actionCard} onPress={() => setShowCreateFee(true)} accessibilityLabel="Create Fee" accessibilityRole="button">
                 <View style={[styles.actionIcon, { backgroundColor: theme.colors.successA15 }]}>
                   <Plus size={20} color={theme.colors.success} />
                 </View>
                 <Text style={styles.actionTitle}>Create Fee</Text>
                 <Text style={styles.actionSub}>Add new record</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.actionCard} onPress={handleBulkRemind}>
+              <TouchableOpacity style={styles.actionCard} onPress={handleBulkRemind} accessibilityLabel="Bulk Remind" accessibilityRole="button">
                 <View style={[styles.actionIcon, { backgroundColor: theme.colors.warningA15 }]}>
                   <Bell size={20} color={theme.colors.warning} />
                 </View>
                 <Text style={styles.actionTitle}>Bulk Remind</Text>
                 <Text style={styles.actionSub}>{stats.pendingCount} pending</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.actionCard} onPress={exportFees}>
+              <TouchableOpacity style={styles.actionCard} onPress={exportFees} accessibilityLabel="Export" accessibilityRole="button">
                 <View style={[styles.actionIcon, { backgroundColor: theme.colors.infoA15 }]}>
                   <Download size={20} color={theme.colors.info} />
                 </View>
@@ -314,11 +314,11 @@ export default function PaymentsScreen() {
         {tab === 'fees' && isAdmin && (
           <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
             <View style={styles.feeActionBar}>
-              <TouchableOpacity style={styles.createBtn} onPress={() => setShowCreateFee(true)}>
+              <TouchableOpacity style={styles.createBtn} onPress={() => setShowCreateFee(true)} accessibilityLabel="Create Fee" accessibilityRole="button">
                 <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.createBtnText}>Create Fee</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.bulkRemindBtn} onPress={handleBulkRemind}>
+              <TouchableOpacity style={styles.bulkRemindBtn} onPress={handleBulkRemind} accessibilityLabel="Remind All (" accessibilityRole="button">
                 <Send size={14} color={theme.colors.warning} />
                 <Text style={styles.bulkRemindTxt}>Remind All ({stats.pendingCount})</Text>
               </TouchableOpacity>
@@ -341,7 +341,7 @@ export default function PaymentsScreen() {
                   key={s}
                   onPress={() => setStatusFilter(s)}
                   style={[styles.filterBtn, statusFilter === s && styles.filterBtnActive]}
-                >
+                 accessibilityLabel={`s.charAt(0).toUpperCase() + s.slice(1)`} accessibilityRole="button">
                   <Text style={[styles.filterBtnTxt, statusFilter === s && styles.filterBtnTxtActive]}>
                     {s.charAt(0).toUpperCase() + s.slice(1)}
                   </Text>
@@ -379,7 +379,7 @@ export default function PaymentsScreen() {
                         style={styles.remindBtn}
                         onPress={() => handleRemind(f.id)}
                         disabled={sendingReminders.has(f.id)}
-                      >
+                       accessibilityLabel="Remind" accessibilityRole="button">
                         {sendingReminders.has(f.id)
                           ? <ActivityIndicator size={12} color={theme.colors.warning} />
                           : <Send size={12} color={theme.colors.warning} />}
@@ -403,7 +403,7 @@ export default function PaymentsScreen() {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Create Fee Record</Text>
-              <TouchableOpacity onPress={() => setShowCreateFee(false)}>
+              <TouchableOpacity onPress={() => setShowCreateFee(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                 <X size={22} color={theme.colors.muted} />
               </TouchableOpacity>
             </View>
@@ -413,7 +413,7 @@ export default function PaymentsScreen() {
               <Text style={styles.label}>Fee Type</Text>
               <View style={styles.typeRow}>
                 {FEE_TYPES.map((t) => (
-                  <TouchableOpacity key={t} style={[styles.typeBtn, newFee.type === t && styles.typeBtnActive]} onPress={() => setNewFee({ ...newFee, type: t })}>
+                  <TouchableOpacity key={t} style={[styles.typeBtn, newFee.type === t && styles.typeBtnActive]} onPress={() => setNewFee({ ...newFee, type: t })} accessibilityLabel={`t`} accessibilityRole="button">
                     <Text style={[styles.typeBtnText, newFee.type === t && styles.typeBtnTextActive]}>{t}</Text>
                   </TouchableOpacity>
                 ))}
@@ -424,7 +424,7 @@ export default function PaymentsScreen() {
               <TextInput style={styles.input} value={newFee.due_date} onChangeText={(t) => setNewFee({ ...newFee, due_date: t })} placeholder="YYYY-MM-DD" placeholderTextColor={theme.colors.muted} />
               <Text style={styles.label}>Semester</Text>
               <TextInput style={styles.input} value={newFee.semester} onChangeText={(t) => setNewFee({ ...newFee, semester: t })} placeholder="e.g. 2026-S1" placeholderTextColor={theme.colors.muted} />
-              <TouchableOpacity style={styles.saveBtn} onPress={handleCreateFee}>
+              <TouchableOpacity style={styles.saveBtn} onPress={handleCreateFee} accessibilityLabel="Create Fee Record" accessibilityRole="button">
                 <Text style={styles.saveBtnText}>Create Fee Record</Text>
               </TouchableOpacity>
             </ScrollView>

@@ -31,7 +31,7 @@ function BookmarkCard({ item, index, onRemove }: {
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 40)} layout={Layout} style={styles.card}>
-      <Pressable onPress={() => setExpanded(e => !e)}>
+      <Pressable onPress={() => setExpanded(e => !e)} accessibilityLabel={`q.difficulty`} accessibilityRole="button">
         <View style={styles.cardHeader}>
           <BookmarkCheck size={14} color={theme.colors.brand} />
           {q ? (
@@ -76,7 +76,7 @@ function BookmarkCard({ item, index, onRemove }: {
       ) : null}
 
       <View style={styles.cardActions}>
-        <Pressable style={styles.removeBtn} onPress={() => onRemove(item.question_id)}>
+        <Pressable style={styles.removeBtn} onPress={() => onRemove(item.question_id)} accessibilityLabel="Remove" accessibilityRole="button">
           <Trash2 size={14} color={theme.colors.error} />
           <Text style={styles.removeBtnText}>Remove</Text>
         </Pressable>
@@ -134,7 +134,7 @@ export default function ExamPrepBookmarksScreen() {
             <Text style={styles.emptyBody}>
               While practicing or browsing the Question Bank, tap the Bookmark icon to save questions here.
             </Text>
-            <Pressable style={styles.emptyBtn} onPress={() => router.push('/exam-prep-question-bank' as any)}>
+            <Pressable style={styles.emptyBtn} onPress={() => router.push('/exam-prep-question-bank' as any)} accessibilityLabel="Browse Question Bank" accessibilityRole="button">
               <BookOpen size={14} color={theme.colors.white} />
               <Text style={styles.emptyBtnText}>Browse Question Bank</Text>
             </Pressable>

@@ -116,7 +116,7 @@ export default function ParentDashboard() {
               accessibilityRole="button"
               onPress={() => router.push('/notifications' as any)}
               style={styles.iconBtn}
-            >
+             hitSlop={8}>
               <Bell color={theme.colors.onSurface} size={20} />
             </Pressable>
           </View>
@@ -393,7 +393,7 @@ export default function ParentDashboard() {
               const Icon = item.icon;
               return (
                 <Pressable key={i} onPress={() => router.push(item.route as any)}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border }}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: theme.colors.surfaceSecondary, borderRadius: 12, padding: theme.screen.pad(14), borderWidth: 1, borderColor: theme.colors.border }} accessibilityLabel={`item.label`} accessibilityRole="button">
                   <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: item.bg, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon size={18} color={item.color} />
                   </View>

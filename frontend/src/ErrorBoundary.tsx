@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <Text style={styles.icon}>⚠</Text>
           <Text style={styles.title}>Something went wrong</Text>
           <Text style={styles.message}>{this.state.error?.message}</Text>
-          <Pressable style={styles.btn} onPress={() => this.setState({ hasError: false, error: null })}>
+          <Pressable style={styles.btn} onPress={() => this.setState({ hasError: false, error: null })} accessibilityLabel="Try Again" accessibilityRole="button">
             <Text style={styles.btnText}>Try Again</Text>
           </Pressable>
         </View>

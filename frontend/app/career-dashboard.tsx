@@ -110,7 +110,7 @@ function QuickActions({ actions }: { actions: QuickAction[] }) {
         {actions.map(action => {
           const Icon = action.icon;
           return (
-            <Pressable key={action.route} onPress={() => router.push(action.route)} style={styles.actionCard}>
+            <Pressable key={action.route} onPress={() => router.push(action.route)} style={styles.actionCard} accessibilityLabel={`action.label`} accessibilityRole="button">
               <View style={[styles.actionIcon, { backgroundColor: action.color + '18' }]}>
                 <Icon size={22} color={action.color} />
               </View>
@@ -202,7 +202,7 @@ function CareerMatchCard({ match }: { match: CareerMatch }) {
 
   return (
     <Animated.View style={[animatedStyle, { marginBottom: 12 }]}>
-      <Pressable onPress={() => setExpanded(!expanded)} style={styles.matchCard}>
+      <Pressable onPress={() => setExpanded(!expanded)} style={styles.matchCard} accessibilityLabel={`match.title`} accessibilityRole="button">
         <View style={styles.matchHeader}>
           <View style={[styles.matchIcon, { backgroundColor: color + '18' }]}>
             <Compass size={20} color={color} />
@@ -448,7 +448,7 @@ function OverviewTab({ data }: { data: CareerDashboard }) {
                 <ProgressBar value={gap.score} max={100} height={5} color={theme.colors.warning} />
               </View>
             ))}
-            <Pressable onPress={() => router.push('/skill-assessment')} style={styles.linkRow}>
+            <Pressable onPress={() => router.push('/skill-assessment')} style={styles.linkRow} accessibilityLabel="Take assessment to close these gaps" accessibilityRole="button">
               <ClipboardCheck size={14} color={theme.colors.brandPrimary} />
               <Text style={styles.linkText}>Take assessment to close these gaps</Text>
             </Pressable>
@@ -515,7 +515,7 @@ function SkillsTab({ data }: { data: CareerDashboard }) {
                 <ProgressBar value={skill.score} max={100} height={4} />
               </View>
             ))}
-            <Pressable onPress={() => router.push('/skill-profile')} style={styles.linkRow}>
+            <Pressable onPress={() => router.push('/skill-profile')} style={styles.linkRow} accessibilityLabel="Update your skill profile" accessibilityRole="button">
               <Zap size={14} color={theme.colors.brandPrimary} />
               <Text style={styles.linkText}>Update your skill profile</Text>
             </Pressable>
@@ -537,7 +537,7 @@ function CareersTab({ data }: { data: CareerDashboard }) {
           <Text style={styles.sectionTitle}>Application Pipeline</Text>
           <Card>
             <PipelineBar stages={data.pipeline} />
-            <Pressable onPress={() => router.push('/placement')} style={styles.linkRow}>
+            <Pressable onPress={() => router.push('/placement')} style={styles.linkRow} accessibilityLabel="Open placement portal" accessibilityRole="button">
               <Briefcase size={14} color={theme.colors.brandPrimary} />
               <Text style={styles.linkText}>Open placement portal</Text>
             </Pressable>
@@ -713,7 +713,7 @@ export default function CareerDashboardScreen() {
                 key={tab.key}
                 onPress={() => setActiveTab(tab.key)}
                 style={[styles.tab, activeTab === tab.key && styles.tabActive]}
-              >
+               accessibilityLabel={`tab.label`} accessibilityRole="button">
                 <Icon size={16} color={activeTab === tab.key ? theme.colors.brandPrimary : theme.colors.muted} />
                 <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>
                   {tab.label}

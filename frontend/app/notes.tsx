@@ -224,7 +224,7 @@ export default function Notes() {
               testID="open-upload"
               accessibilityLabel="Upload notes"
               style={styles.uploadMiniBtn}
-            >
+             accessibilityRole="button" hitSlop={8}>
               <Upload color={theme.colors.white} size={18} />
             </Pressable>
           }
@@ -262,7 +262,7 @@ export default function Notes() {
             </View>
           </LinearGradient>
 
-          <Pressable style={styles.shareCard} onPress={openUpload} testID="share-note-card" accessibilityLabel="Share notes with community">
+          <Pressable style={styles.shareCard} onPress={openUpload} testID="share-note-card" accessibilityLabel="Share notes with community" accessibilityRole="button">
             <View style={styles.shareIcon}>
               <Users color={theme.colors.brandPrimary} size={22} />
             </View>
@@ -286,7 +286,7 @@ export default function Notes() {
                 returnKeyType="search"
               />
               {query ? (
-                <Pressable onPress={() => setQuery('')} accessibilityLabel="Clear search">
+                <Pressable onPress={() => setQuery('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
                   <X color={theme.colors.muted} size={18} />
                 </Pressable>
               ) : null}
@@ -295,7 +295,7 @@ export default function Notes() {
             <Text style={styles.filterLabel}>Filter by class</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
               {classFilters.map(item => (
-                <Pressable key={item} onPress={() => setSelectedClass(item)} style={[styles.chip, selectedClass === item && styles.chipActive]}>
+                <Pressable key={item} onPress={() => setSelectedClass(item)} style={[styles.chip, selectedClass === item && styles.chipActive]} accessibilityLabel={`item`} accessibilityRole="button">
                   <Text style={[styles.chipText, selectedClass === item && styles.chipTextActive]}>{item}</Text>
                 </Pressable>
               ))}
@@ -304,7 +304,7 @@ export default function Notes() {
             <Text style={styles.filterLabel}>Filter by subject</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
               {subjectFilters.map(item => (
-                <Pressable key={item} onPress={() => setSelectedSubject(item)} style={[styles.chip, selectedSubject === item && styles.chipActive]}>
+                <Pressable key={item} onPress={() => setSelectedSubject(item)} style={[styles.chip, selectedSubject === item && styles.chipActive]} accessibilityLabel={`item`} accessibilityRole="button">
                   <Text style={[styles.chipText, selectedSubject === item && styles.chipTextActive]}>{item}</Text>
                 </Pressable>
               ))}
@@ -364,7 +364,7 @@ export default function Notes() {
                         ]}
                         testID={`download-note-${note.id || index}`}
                         accessibilityLabel={`Download ${note.title}`}
-                      >
+                       accessibilityRole="button">
                         {downloadingId === (note.id || note.url) ? (
                           <>
                             <ActivityIndicator color={theme.colors.white} size={14} />
@@ -396,7 +396,7 @@ export default function Notes() {
                   <Text style={styles.sheetTitle}>Upload Notes</Text>
                   <Text style={styles.sheetSub}>Visible to all students after sharing</Text>
                 </View>
-                <Pressable onPress={() => setUploadOpen(false)} accessibilityLabel="Close upload form" hitSlop={10}>
+                <Pressable onPress={() => setUploadOpen(false)} accessibilityLabel="Close upload form" hitSlop={10} accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -440,7 +440,7 @@ export default function Notes() {
                 <Text style={styles.inputLabel}>Resource type</Text>
                 <View style={styles.typeRow}>
                   {RESOURCE_TYPES.map(type => (
-                    <Pressable key={type} onPress={() => setForm(prev => ({ ...prev, type }))} style={[styles.typeChip, form.type === type && styles.typeChipActive]}>
+                    <Pressable key={type} onPress={() => setForm(prev => ({ ...prev, type }))} style={[styles.typeChip, form.type === type && styles.typeChipActive]} accessibilityLabel={`type.toUpperCase()`} accessibilityRole="button">
                       <Text style={[styles.typeChipText, form.type === type && styles.typeChipTextActive]}>{type.toUpperCase()}</Text>
                     </Pressable>
                   ))}
@@ -471,7 +471,7 @@ export default function Notes() {
 
                 {formError ? <Text style={styles.formError}>{formError}</Text> : null}
 
-                <Pressable onPress={submitUpload} disabled={uploading} style={[styles.submitBtn, uploading && { opacity: 0.7 }]} testID="submit-note">
+                <Pressable onPress={submitUpload} disabled={uploading} style={[styles.submitBtn, uploading && { opacity: 0.7 }]} testID="submit-note" accessibilityLabel={`(uploading) ? 'Sharing...' : 'Share with Community'`} accessibilityRole="button">
                   {uploading ? <ActivityIndicator color={theme.colors.white} /> : <Upload color={theme.colors.white} size={18} />}
                   <Text style={styles.submitText}>{uploading ? 'Sharing...' : 'Share with Community'}</Text>
                 </Pressable>

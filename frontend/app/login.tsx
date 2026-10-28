@@ -215,7 +215,7 @@ export default function Login() {
                   style={[styles.tab, mode === 'login' && styles.tabActive]}
                   testID={LOGIN.registerLink}
                   accessibilityLabel="Sign In tab"
-                >
+                 accessibilityRole="button">
                   <LogIn size={16} color={mode === 'login' ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>
                     Sign In
@@ -226,7 +226,7 @@ export default function Login() {
                   style={[styles.tab, mode === 'register' && styles.tabActive]}
                   testID={REGISTER.loginLink}
                   accessibilityLabel="Register tab"
-                >
+                 accessibilityRole="button">
                   <UserPlus size={16} color={mode === 'register' ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>
                     Register
@@ -269,7 +269,7 @@ export default function Login() {
                             style={[styles.roleCard, role === r && styles.roleCardActive]}
                             testID={`role-${r}`}
                             accessibilityLabel={`Select role ${r}`}
-                          >
+                           accessibilityRole="button">
                             <Text style={[styles.roleText, role === r && styles.roleTextActive]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>
                               {r.charAt(0).toUpperCase() + r.slice(1).replace('_', ' ')}
                             </Text>
@@ -320,7 +320,7 @@ export default function Login() {
                       onPress={() => setShowPassword(!showPassword)}
                       style={styles.eyeBtn}
                       accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-                    >
+                     accessibilityRole="button" hitSlop={8}>
                       {showPassword ? (
                         <EyeOff size={18} color={theme.colors.muted} />
                       ) : (
@@ -374,7 +374,7 @@ export default function Login() {
                     style={styles.forgotRow}
                     testID={LOGIN.forgotPasswordLink}
                     accessibilityLabel="Forgot password"
-                  >
+                   accessibilityRole="button">
                     <Text style={styles.forgotText}>Forgot password?</Text>
                   </Pressable>
                 )}
@@ -389,7 +389,7 @@ export default function Login() {
                   ]}
                   testID={mode === 'login' ? LOGIN.submitButton : REGISTER.submitButton}
                   accessibilityLabel={mode === 'login' ? 'Sign In' : 'Create Account'}
-                >
+                 accessibilityRole="button">
                   <LinearGradient
                     colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                     start={{ x: 0, y: 0 }}
@@ -415,7 +415,7 @@ export default function Login() {
                     onPress={() => router.push('/phone-login')}
                     style={({ pressed }) => [styles.phoneBtn, pressed && styles.phoneBtnPressed]}
                     accessibilityLabel="Sign in with Phone Number"
-                  >
+                   accessibilityRole="button">
                     <Smartphone size={18} color={theme.colors.brand} />
                     <Text style={styles.phoneBtnText}>Sign in with Phone & OTP</Text>
                   </Pressable>

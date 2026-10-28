@@ -292,7 +292,7 @@ export default function ExamPrepPracticeScreen() {
                   key={d.key}
                   style={[styles.chip, difficulty === d.key && styles.chipActive]}
                   onPress={() => setDifficulty(d.key)}
-                >
+                 accessibilityLabel={`d.label`} accessibilityRole="button">
                   <Text style={[styles.chipText, difficulty === d.key && styles.chipTextActive]}>{d.label}</Text>
                 </Pressable>
               ))}
@@ -307,7 +307,7 @@ export default function ExamPrepPracticeScreen() {
                   key={l.key}
                   style={[styles.chip, level === l.key && styles.chipActive]}
                   onPress={() => setLevel(l.key)}
-                >
+                 accessibilityLabel={`l.label`} accessibilityRole="button">
                   <Text style={[styles.chipText, level === l.key && styles.chipTextActive]}>{l.label}</Text>
                 </Pressable>
               ))}
@@ -322,7 +322,7 @@ export default function ExamPrepPracticeScreen() {
                   key={c}
                   style={[styles.chip, count === c && styles.chipActive]}
                   onPress={() => setCount(c)}
-                >
+                 accessibilityLabel={`c`} accessibilityRole="button">
                   <Text style={[styles.chipText, count === c && styles.chipTextActive]}>{c}</Text>
                 </Pressable>
               ))}
@@ -334,7 +334,7 @@ export default function ExamPrepPracticeScreen() {
               style={[styles.startBtn, starting && { opacity: 0.6 }]}
               onPress={startSession}
               disabled={starting}
-            >
+             accessibilityLabel="Start Practice" accessibilityRole="button">
               {starting ? (
                 <ActivityIndicator color={theme.colors.white} />
               ) : (
@@ -398,11 +398,11 @@ export default function ExamPrepPracticeScreen() {
           ))}
 
           <View style={styles.resultActions}>
-            <Pressable style={styles.resetBtn} onPress={resetAll}>
+            <Pressable style={styles.resetBtn} onPress={resetAll} accessibilityLabel="Practice Again" accessibilityRole="button">
               <RotateCcw size={16} color={theme.colors.brand} />
               <Text style={styles.resetBtnText}>Practice Again</Text>
             </Pressable>
-            <Pressable style={styles.dashBtn} onPress={() => router.back()}>
+            <Pressable style={styles.dashBtn} onPress={() => router.back()} accessibilityLabel="Back to Dashboard" accessibilityRole="button">
               <Text style={styles.dashBtnText}>Back to Dashboard</Text>
             </Pressable>
           </View>
@@ -420,7 +420,7 @@ export default function ExamPrepPracticeScreen() {
         <View style={styles.loadingWrap}>
           <AlertTriangle size={36} color={theme.colors.textSecondary} />
           <Text style={styles.loadingText}>This question is no longer available.</Text>
-          <Pressable style={styles.dashBtn} onPress={() => router.back()}>
+          <Pressable style={styles.dashBtn} onPress={() => router.back()} accessibilityLabel="Back to Dashboard" accessibilityRole="button">
             <Text style={styles.dashBtnText}>Back to Dashboard</Text>
           </Pressable>
         </View>
@@ -458,7 +458,7 @@ export default function ExamPrepPracticeScreen() {
                   body: JSON.stringify({ question_id: q.question_id }),
                 }).then(() => Alert.alert('Bookmarked!')).catch(() => {});
               }
-            }}>
+            }} accessibilityLabel="Add bookmark" accessibilityRole="button" hitSlop={8}>
               <Bookmark size={20} color={theme.colors.brand} />
             </Pressable>
           ) : undefined
@@ -513,7 +513,7 @@ export default function ExamPrepPracticeScreen() {
               style={[optStyle, currentAnswer?.selected === i && !revealed && styles.optionSelected]}
               onPress={() => handleSelectAnswer(i)}
               disabled={answered}
-            >
+             accessibilityLabel={`String.fromCharCode(65 + i)`} accessibilityRole="button">
               <View style={styles.optionLetter}>
                 <Text style={styles.optionLetterText}>{String.fromCharCode(65 + i)}</Text>
               </View>
@@ -558,7 +558,7 @@ export default function ExamPrepPracticeScreen() {
           style={[styles.navBtn, currentIndex === 0 && { opacity: 0.4 }]}
           onPress={() => setCurrentIndex(i => Math.max(0, i - 1))}
           disabled={currentIndex === 0}
-        >
+         accessibilityLabel="Prev" accessibilityRole="button">
           <ChevronLeft size={20} color={theme.colors.text} />
           <Text style={styles.navBtnText}>Prev</Text>
         </Pressable>
@@ -567,7 +567,7 @@ export default function ExamPrepPracticeScreen() {
           <Pressable
             style={styles.nextBtn}
             onPress={() => setCurrentIndex(i => i + 1)}
-          >
+           accessibilityLabel="Next" accessibilityRole="button">
             <Text style={styles.nextBtnText}>Next</Text>
             <ChevronRight size={20} color={theme.colors.white} />
           </Pressable>
@@ -576,7 +576,7 @@ export default function ExamPrepPracticeScreen() {
             style={[styles.submitBtn, submitting && { opacity: 0.6 }]}
             onPress={handleSubmit}
             disabled={submitting}
-          >
+           accessibilityLabel="Finish & Review" accessibilityRole="button">
             {submitting
               ? <ActivityIndicator color={theme.colors.white} size="small" />
               : <>

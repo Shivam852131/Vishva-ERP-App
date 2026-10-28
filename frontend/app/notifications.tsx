@@ -219,10 +219,10 @@ export default function NotificationsScreen() {
           }
           rightAction={
             <View style={styles.headerActions}>
-              <Pressable onPress={handleMarkAllRead} style={styles.headerBtn} accessibilityLabel="Mark all read">
+              <Pressable onPress={handleMarkAllRead} style={styles.headerBtn} accessibilityLabel="Mark all read" accessibilityRole="button" hitSlop={8}>
                 <CheckCheck size={18} color={theme.colors.brandPrimary} />
               </Pressable>
-              <Pressable onPress={() => setShowPrefs(true)} style={styles.headerBtn} accessibilityLabel="Settings">
+              <Pressable onPress={() => setShowPrefs(true)} style={styles.headerBtn} accessibilityLabel="Settings" accessibilityRole="button" hitSlop={8}>
                 <Settings size={18} color={theme.colors.muted} />
               </Pressable>
             </View>
@@ -239,7 +239,7 @@ export default function NotificationsScreen() {
             onChangeText={setSearch}
           />
           {search.length > 0 && (
-            <Pressable onPress={() => setSearch('')}>
+            <Pressable onPress={() => setSearch('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
               <X size={14} color={theme.colors.muted} />
             </Pressable>
           )}
@@ -259,7 +259,7 @@ export default function NotificationsScreen() {
                 key={c.key}
                 style={[styles.chip, active && styles.chipActive]}
                 onPress={() => setCategoryFilter(c.key)}
-              >
+               accessibilityLabel={`c.label`} accessibilityRole="button">
                 <Text style={[styles.chipText, active && styles.chipTextActive]}>
                   {c.label}
                 </Text>
@@ -318,7 +318,7 @@ export default function NotificationsScreen() {
                           !n._isRead && styles.notifUnread,
                         ]}
                         onPress={() => openDetail(n)}
-                      >
+                       accessibilityLabel={`catInfo.icon`} accessibilityRole="button">
                         <View style={styles.notifLeft}>
                           <View style={[styles.catIconWrap, { backgroundColor: catInfo.color + '15' }]}>
                             {catInfo.icon}
@@ -337,7 +337,7 @@ export default function NotificationsScreen() {
                                 {n.title}
                               </Text>
                             </View>
-                            <Pressable onPress={() => toggleStar(n.id)} hitSlop={8}>
+                            <Pressable onPress={() => toggleStar(n.id)} hitSlop={8} accessibilityLabel="Toggle star" accessibilityRole="button">
                               <Star
                                 size={14}
                                 color={n._isStarred ? theme.colors.warning : theme.colors.slate200}
@@ -373,7 +373,7 @@ export default function NotificationsScreen() {
             <Animated.View entering={FadeInUp} style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Notification Settings</Text>
-                <Pressable onPress={() => setShowPrefs(false)} hitSlop={8}>
+                <Pressable onPress={() => setShowPrefs(false)} hitSlop={8} accessibilityLabel="Close" accessibilityRole="button">
                   <X size={20} color={theme.colors.muted} />
                 </Pressable>
               </View>
@@ -398,7 +398,7 @@ export default function NotificationsScreen() {
                       onValueChange={v => setPrefs(p => ({ ...p, [item.key]: v }))}
                       trackColor={{ false: theme.colors.border, true: theme.colors.brandSecondary }}
                       thumbColor={theme.colors.white}
-                    />
+                     accessibilityLabel={`${item.label}`} accessibilityRole="switch"/>
                   </View>
                 ))}
 
@@ -423,12 +423,12 @@ export default function NotificationsScreen() {
                       onValueChange={v => setPrefs(p => ({ ...p, [item.key]: v }))}
                       trackColor={{ false: theme.colors.border, true: theme.colors.brandSecondary }}
                       thumbColor={theme.colors.white}
-                    />
+                     accessibilityLabel={`${item.label}`} accessibilityRole="switch"/>
                   </View>
                 ))}
               </ScrollView>
 
-              <Pressable onPress={() => setShowPrefs(false)} style={styles.prefDoneBtn}>
+              <Pressable onPress={() => setShowPrefs(false)} style={styles.prefDoneBtn} accessibilityLabel="Done" accessibilityRole="button">
                 <Text style={styles.prefDoneTxt}>Done</Text>
               </Pressable>
             </Animated.View>
@@ -440,7 +440,7 @@ export default function NotificationsScreen() {
             <Animated.View entering={FadeInDown} style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Notification</Text>
-                <Pressable onPress={() => { setShowDetail(false); setSelectedNotif(null); }} hitSlop={8}>
+                <Pressable onPress={() => { setShowDetail(false); setSelectedNotif(null); }} hitSlop={8} accessibilityLabel="Close" accessibilityRole="button">
                   <X size={20} color={theme.colors.muted} />
                 </Pressable>
               </View>
@@ -476,14 +476,14 @@ export default function NotificationsScreen() {
                     <Pressable
                       style={styles.detailActionBtn}
                       onPress={() => { toggleStar(selectedNotif.id); }}
-                    >
+                     accessibilityLabel={`(selectedNotif._isStarred) ? 'Starred' : 'Star'`} accessibilityRole="button">
                       <Star size={16} color={selectedNotif._isStarred ? theme.colors.warning : theme.colors.muted} fill={selectedNotif._isStarred ? theme.colors.warning : 'transparent'} />
                       <Text style={styles.detailActionTxt}>{selectedNotif._isStarred ? 'Starred' : 'Star'}</Text>
                     </Pressable>
                     <Pressable
                       style={styles.detailActionBtn}
                       onPress={() => { handleMarkRead(selectedNotif.id); }}
-                    >
+                     accessibilityLabel={`(selectedNotif._isRead) ? 'Read' : 'Mark Read'`} accessibilityRole="button">
                       <CheckCircle2 size={16} color={theme.colors.brandPrimary} />
                       <Text style={styles.detailActionTxt}>{selectedNotif._isRead ? 'Read' : 'Mark Read'}</Text>
                     </Pressable>

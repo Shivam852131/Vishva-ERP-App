@@ -352,7 +352,7 @@ export default function LibraryScreen() {
                 testID="admin-add-book-btn"
                 onPress={handleOpenAddBook}
                 style={styles.headerActionBtn}
-              >
+               accessibilityLabel="Add Book" accessibilityRole="button">
                 <Plus size={18} color={theme.colors.white} />
                 <Text style={styles.headerActionText}>Add Book</Text>
               </Pressable>
@@ -490,21 +490,21 @@ export default function LibraryScreen() {
                   testID="tab-catalog"
                   onPress={() => setTab('catalog')}
                   style={[styles.tabItem, tab === 'catalog' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="Catalog" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'catalog' && styles.tabItemTextActive]}>Catalog</Text>
                 </Pressable>
                 <Pressable
                   testID="tab-circulation"
                   onPress={() => setTab('circulation')}
                   style={[styles.tabItem, tab === 'circulation' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="Circulation Desk" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'circulation' && styles.tabItemTextActive]}>Circulation Desk</Text>
                 </Pressable>
                 <Pressable
                   testID="tab-overdue"
                   onPress={() => setTab('overdue')}
                   style={[styles.tabItem, tab === 'overdue' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="Overdue (" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'overdue' && styles.tabItemTextActive]}>
                     Overdue ({overdueAllIssues.length})
                   </Text>
@@ -513,7 +513,7 @@ export default function LibraryScreen() {
                   testID="tab-history"
                   onPress={() => setTab('history')}
                   style={[styles.tabItem, tab === 'history' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="History" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'history' && styles.tabItemTextActive]}>History</Text>
                 </Pressable>
               </>
@@ -523,14 +523,14 @@ export default function LibraryScreen() {
                   testID="tab-mybooks"
                   onPress={() => setTab('mybooks')}
                   style={[styles.tabItem, tab === 'mybooks' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="Active Loans (" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'mybooks' && styles.tabItemTextActive]}>Active Loans ({activeMyIssues.length})</Text>
                 </Pressable>
                 <Pressable
                   testID="tab-history"
                   onPress={() => setTab('history')}
                   style={[styles.tabItem, tab === 'history' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="Reading History" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'history' && styles.tabItemTextActive]}>Reading History</Text>
                 </Pressable>
               </>
@@ -540,14 +540,14 @@ export default function LibraryScreen() {
                   testID="tab-catalog"
                   onPress={() => setTab('catalog')}
                   style={[styles.tabItem, tab === 'catalog' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="Book Catalog" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'catalog' && styles.tabItemTextActive]}>Book Catalog</Text>
                 </Pressable>
                 <Pressable
                   testID="tab-mybooks"
                   onPress={() => setTab('mybooks')}
                   style={[styles.tabItem, tab === 'mybooks' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="My Books (" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'mybooks' && styles.tabItemTextActive]}>
                     My Books ({activeMyIssues.length})
                   </Text>
@@ -556,7 +556,7 @@ export default function LibraryScreen() {
                   testID="tab-history"
                   onPress={() => setTab('history')}
                   style={[styles.tabItem, tab === 'history' && styles.tabItemActive]}
-                >
+                 accessibilityLabel="History" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'history' && styles.tabItemTextActive]}>History</Text>
                 </Pressable>
               </>
@@ -580,7 +580,7 @@ export default function LibraryScreen() {
                   onChangeText={setSearch}
                 />
                 {search.length > 0 && (
-                  <Pressable onPress={() => setSearch('')}>
+                  <Pressable onPress={() => setSearch('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
                     <X size={16} color={theme.colors.muted} />
                   </Pressable>
                 )}
@@ -593,7 +593,7 @@ export default function LibraryScreen() {
                     key={dept}
                     onPress={() => setDepartment(dept)}
                     style={[styles.deptChip, department === dept && styles.deptChipActive]}
-                  >
+                   accessibilityLabel={`dept`} accessibilityRole="button">
                     <Text style={[styles.deptChipText, department === dept && styles.deptChipTextActive]}>{dept}</Text>
                   </Pressable>
                 ))}
@@ -610,7 +610,7 @@ export default function LibraryScreen() {
                       setShowIssueModal(true);
                     }}
                     style={styles.adminIssueBtn}
-                  >
+                   accessibilityLabel="Issue Book to Student" accessibilityRole="button">
                     <Bookmark size={16} color={theme.colors.white} />
                     <Text style={styles.adminIssueBtnText}>Issue Book to Student</Text>
                   </Pressable>
@@ -688,7 +688,7 @@ export default function LibraryScreen() {
                                     setShowIssueModal(true);
                                   }}
                                   style={[styles.actionBtnOutline, !isAvailable && { opacity: 0.5 }]}
-                                >
+                                 accessibilityLabel="Issue" accessibilityRole="button">
                                   <Bookmark size={14} color={theme.colors.brandPrimary} />
                                   <Text style={styles.actionBtnOutlineText}>Issue</Text>
                                 </Pressable>
@@ -696,14 +696,14 @@ export default function LibraryScreen() {
                                 <Pressable
                                   onPress={() => handleOpenEditBook(book)}
                                   style={styles.actionBtnIcon}
-                                >
+                                 accessibilityLabel="Edit book" accessibilityRole="button" hitSlop={8}>
                                   <Pencil size={15} color={theme.colors.muted} />
                                 </Pressable>
 
                                 <Pressable
                                   onPress={() => handleDeleteBook(book)}
                                   style={styles.actionBtnIcon}
-                                >
+                                 accessibilityLabel="Delete book" accessibilityRole="button" hitSlop={8}>
                                   <Trash2 size={15} color={theme.colors.error} />
                                 </Pressable>
                               </View>
@@ -717,7 +717,7 @@ export default function LibraryScreen() {
                                     styles.reserveBtn,
                                     !isAvailable && { backgroundColor: theme.colors.surfaceTertiary },
                                   ]}
-                                >
+                                 accessibilityLabel={`(isAvailable) ? 'Reserve Book' : 'Out of Stock'`} accessibilityRole="button">
                                   <Sparkles size={14} color={isAvailable ? theme.colors.white : theme.colors.muted} />
                                   <Text style={[styles.reserveBtnText, !isAvailable && { color: theme.colors.muted }]}>
                                     {isAvailable ? 'Reserve Book' : 'Out of Stock'}
@@ -754,7 +754,7 @@ export default function LibraryScreen() {
                     setShowIssueModal(true);
                   }}
                   style={styles.adminIssueBtnSmall}
-                >
+                 accessibilityLabel="New Issue" accessibilityRole="button">
                   <Plus size={14} color={theme.colors.white} />
                   <Text style={styles.adminIssueBtnTextSmall}>New Issue</Text>
                 </Pressable>
@@ -798,7 +798,7 @@ export default function LibraryScreen() {
                           <Pressable
                             onPress={() => handleProcessReturn(issue, false)}
                             style={styles.returnBtn}
-                          >
+                           accessibilityLabel="Process Return" accessibilityRole="button">
                             <RotateCcw size={14} color={theme.colors.emerald700} />
                             <Text style={styles.returnBtnText}>Process Return</Text>
                           </Pressable>
@@ -807,7 +807,7 @@ export default function LibraryScreen() {
                             <Pressable
                               onPress={() => handleProcessReturn(issue, true)}
                               style={styles.waiveBtn}
-                            >
+                             accessibilityLabel="Waive Fine" accessibilityRole="button">
                               <Text style={styles.waiveBtnText}>Waive Fine</Text>
                             </Pressable>
                           )}
@@ -869,7 +869,7 @@ export default function LibraryScreen() {
                             testID={`remind-btn-${issue._id}`}
                             onPress={() => handleSendReminder(issue)}
                             style={styles.remindBtn}
-                          >
+                           accessibilityLabel="Send Due Alert" accessibilityRole="button">
                             <Send size={13} color={theme.colors.white} />
                             <Text style={styles.remindBtnText}>Send Due Alert</Text>
                           </Pressable>
@@ -877,7 +877,7 @@ export default function LibraryScreen() {
                           <Pressable
                             onPress={() => handleProcessReturn(issue, false)}
                             style={styles.quickReturnBtn}
-                          >
+                           accessibilityLabel="Return Now" accessibilityRole="button">
                             <RotateCcw size={13} color={theme.colors.emerald700} />
                             <Text style={styles.quickReturnBtnText}>Return Now</Text>
                           </Pressable>
@@ -1035,7 +1035,7 @@ export default function LibraryScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>{editingBookId ? 'Edit Book Catalog' : 'Add New Book to Library'}</Text>
-                <Pressable onPress={() => setShowBookForm(false)} style={styles.closeBtn}>
+                <Pressable onPress={() => setShowBookForm(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                   <X size={20} color={theme.colors.muted} />
                 </Pressable>
               </View>
@@ -1066,7 +1066,7 @@ export default function LibraryScreen() {
                       key={d}
                       onPress={() => setFormDept(d)}
                       style={[styles.modalDeptChip, formDept === d && styles.modalDeptChipActive]}
-                    >
+                     accessibilityLabel={`d`} accessibilityRole="button">
                       <Text style={[styles.modalDeptChipText, formDept === d && styles.modalDeptChipTextActive]}>
                         {d}
                       </Text>
@@ -1113,7 +1113,7 @@ export default function LibraryScreen() {
                 disabled={savingBook}
                 onPress={handleSaveBook}
                 style={styles.submitBtn}
-              >
+               accessibilityLabel={`(editingBookId) ? 'Save Changes' : 'Publish Book'`} accessibilityRole="button">
                 {savingBook ? (
                   <ActivityIndicator color={theme.colors.white} />
                 ) : (
@@ -1132,7 +1132,7 @@ export default function LibraryScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Circulation: Issue Book</Text>
-                <Pressable onPress={() => setShowIssueModal(false)} style={styles.closeBtn}>
+                <Pressable onPress={() => setShowIssueModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                   <X size={20} color={theme.colors.muted} />
                 </Pressable>
               </View>
@@ -1146,7 +1146,7 @@ export default function LibraryScreen() {
                       key={bId || b.title}
                       onPress={() => setIssueBookId(bId)}
                       style={[styles.modalBookChip, issueBookId === bId && styles.modalBookChipActive]}
-                    >
+                     accessibilityLabel={`b.title`} accessibilityRole="button">
                       <Text style={[styles.modalBookChipText, issueBookId === bId && styles.modalBookChipTextActive]}>
                         {b.title}
                       </Text>
@@ -1180,7 +1180,7 @@ export default function LibraryScreen() {
                 disabled={issuingBook}
                 onPress={handleAdminIssueBook}
                 style={styles.submitBtn}
-              >
+               accessibilityLabel="Confirm Loan & Handover" accessibilityRole="button">
                 {issuingBook ? (
                   <ActivityIndicator color={theme.colors.white} />
                 ) : (

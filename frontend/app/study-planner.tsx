@@ -115,7 +115,7 @@ export default function StudyPlanner() {
 
                   {day.tasks.map((task, ti) => (
                     <Pressable key={ti} onPress={() => toggleTask(di, ti)}
-                      style={[styles.taskItem, task.done && styles.taskDone]}>
+                      style={[styles.taskItem, task.done && styles.taskDone]} accessibilityLabel={`task.task`} accessibilityRole="button">
                       <View style={[styles.checkbox, task.done && styles.checkboxDone]}>
                         {task.done && <Check size={10} color={theme.colors.white} />}
                       </View>
@@ -167,7 +167,7 @@ export default function StudyPlanner() {
             {PLAN_TYPES.map((type) => {
               const Icon = type.icon;
               return (
-                <Pressable key={type.id} onPress={() => selectPlanType(type.id)}>
+                <Pressable key={type.id} onPress={() => selectPlanType(type.id)} accessibilityLabel={`type.title`} accessibilityRole="button">
                   <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                       <View style={styles.typeIcon}>

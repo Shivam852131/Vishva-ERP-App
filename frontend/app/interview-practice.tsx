@@ -146,11 +146,11 @@ export default function InterviewPractice() {
                 </View>
 
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Pressable onPress={() => setTimerRunning(!timerRunning)} style={[styles.controlBtn, timerRunning && { backgroundColor: theme.colors.error }]}>
+                  <Pressable onPress={() => setTimerRunning(!timerRunning)} style={[styles.controlBtn, timerRunning && { backgroundColor: theme.colors.error }]} accessibilityLabel={`(timerRunning) ? 'Pause' : 'Start'`} accessibilityRole="button">
                     {timerRunning ? <Pause size={16} color={theme.colors.white} /> : <Play size={16} color={theme.colors.brand} />}
                     <Text style={{ fontSize: 12, color: timerRunning ? theme.colors.white : theme.colors.text }}>{timerRunning ? 'Pause' : 'Start'}</Text>
                   </Pressable>
-                  <Pressable onPress={() => { setTimer(0); setTimerRunning(false); }} style={styles.controlBtn}>
+                  <Pressable onPress={() => { setTimer(0); setTimerRunning(false); }} style={styles.controlBtn} accessibilityLabel="Reset" accessibilityRole="button">
                     <RotateCcw size={16} color={theme.colors.muted} /><Text style={{ fontSize: 12, color: theme.colors.muted }}>Reset</Text>
                   </Pressable>
                 </View>
@@ -160,7 +160,7 @@ export default function InterviewPractice() {
               <TextInput style={[styles.input, { height: 100, textAlignVertical: 'top' }]} value={userNotes} onChangeText={setUserNotes}
                 placeholder="Type your answer notes here..." placeholderTextColor={theme.colors.muted} multiline />
 
-              <Pressable onPress={() => setShowAnswer(!showAnswer)}>
+              <Pressable onPress={() => setShowAnswer(!showAnswer)} accessibilityLabel={`(showAnswer) ? 'Hide' : 'Show'`} accessibilityRole="button">
                 <Card style={{ padding: theme.screen.pad(16), gap: 8, backgroundColor: showAnswer ? theme.colors.brandTertiary : theme.colors.surfaceSecondary }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={{ fontWeight: '700', color: showAnswer ? theme.colors.brand : theme.colors.text }}>
@@ -218,7 +218,7 @@ export default function InterviewPractice() {
             {INTERVIEW_TYPES.map((type) => {
               const Icon = type.icon;
               return (
-                <Pressable key={type.id} onPress={() => { setSelectedType(type.id); loadQuestions(type.id); }}>
+                <Pressable key={type.id} onPress={() => { setSelectedType(type.id); loadQuestions(type.id); }} accessibilityLabel={`type.title`} accessibilityRole="button">
                   <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                       <View style={styles.typeIcon}>

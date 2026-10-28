@@ -266,7 +266,7 @@ export default function Fees() {
             <View style={styles.sheet}>
               <View style={styles.sheetHead}>
                 <Text style={styles.sheetTitle}>Confirm Payment</Text>
-                <Pressable onPress={() => setPay(null)} accessibilityLabel="Close payment modal">
+                <Pressable onPress={() => setPay(null)} accessibilityLabel="Close payment modal" accessibilityRole="button" hitSlop={8}>
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>

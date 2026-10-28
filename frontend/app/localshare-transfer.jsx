@@ -120,7 +120,7 @@ export default function LocalShareTransfer() {
                 <Text style={styles.filesTitle}>Files ({session.files.length})</Text>
               </View>
               {session.files.map((file, i) => (
-                <Pressable key={i} onPress={() => handleDownload(file)}>
+                <Pressable key={i} onPress={() => handleDownload(file)} accessibilityLabel="Download file" accessibilityRole="button" hitSlop={8}>
                   <FileCard
                     file={{
                       name: file.name,
@@ -179,13 +179,13 @@ export default function LocalShareTransfer() {
             <View style={styles.modalCard}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Rate Transfer</Text>
-                <Pressable onPress={() => setShowFeedback(false)}>
+                <Pressable onPress={() => setShowFeedback(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                   <X size={20} color={theme.colors.muted} />
                 </Pressable>
               </View>
               <View style={styles.starsRow}>
                 {[1, 2, 3, 4, 5].map(s => (
-                  <Pressable key={s} onPress={() => setFeedbackRating(s)}>
+                  <Pressable key={s} onPress={() => setFeedbackRating(s)} accessibilityLabel={`${s} star${s === 1 ? '' : 's'}`} accessibilityRole="button" hitSlop={8}>
                     <Star
                       size={32}
                       color={s <= feedbackRating ? theme.colors.warning : theme.colors.slate200}

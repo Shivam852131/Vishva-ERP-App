@@ -61,7 +61,7 @@ export default function Results() {
           testID="back-btn"
           backgroundColor={theme.colors.surface}
           rightAction={
-            <Pressable onPress={handleDownloadMarksheet} style={styles.downloadBtn} accessibilityLabel="Download marksheet">
+            <Pressable onPress={handleDownloadMarksheet} style={styles.downloadBtn} accessibilityLabel="Download marksheet" accessibilityRole="button" hitSlop={8}>
               <Download color={theme.colors.white} size={16} />
             </Pressable>
           }

@@ -58,7 +58,7 @@ function OptionInput({ label, value, onChange, isCorrect, onMarkCorrect }: {
 }) {
   return (
     <View style={styles.optionRow}>
-      <Pressable style={[styles.optionBadge, isCorrect && styles.optionBadgeCorrect]} onPress={onMarkCorrect}>
+      <Pressable style={[styles.optionBadge, isCorrect && styles.optionBadgeCorrect]} onPress={onMarkCorrect} accessibilityLabel={`label`} accessibilityRole="button">
         <Text style={[styles.optionBadgeText, isCorrect && { color: theme.colors.white }]}>{label}</Text>
       </Pressable>
       <TextInput
@@ -169,7 +169,7 @@ function ManualTab({ onSaved }: { onSaved: () => void }) {
         <Text style={styles.sectionLabel}>Difficulty</Text>
         <View style={styles.chipRow}>
           {DIFFICULTIES.map(d => (
-            <Pressable key={d} style={[styles.chip, form.difficulty === d && styles.chipActive]} onPress={() => update('difficulty', d)}>
+            <Pressable key={d} style={[styles.chip, form.difficulty === d && styles.chipActive]} onPress={() => update('difficulty', d)} accessibilityLabel={`d`} accessibilityRole="button">
               <Text style={[styles.chipText, form.difficulty === d && styles.chipTextActive]}>{d}</Text>
             </Pressable>
           ))}
@@ -180,7 +180,7 @@ function ManualTab({ onSaved }: { onSaved: () => void }) {
         <Text style={styles.sectionLabel}>Education Level</Text>
         <View style={styles.chipRow}>
           {EDUCATION_LEVELS.map(({ key, label }) => (
-            <Pressable key={key} style={[styles.chip, form.educationLevel === key && styles.chipActive]} onPress={() => update('educationLevel', key)}>
+            <Pressable key={key} style={[styles.chip, form.educationLevel === key && styles.chipActive]} onPress={() => update('educationLevel', key)} accessibilityLabel={`label`} accessibilityRole="button">
               <Text style={[styles.chipText, form.educationLevel === key && styles.chipTextActive]}>{label}</Text>
             </Pressable>
           ))}
@@ -192,7 +192,7 @@ function ManualTab({ onSaved }: { onSaved: () => void }) {
         <TextInput style={styles.input} placeholder="e.g. algebra, quadratic, jee" value={form.tags} onChangeText={v => update('tags', v)} placeholderTextColor={theme.colors.textSecondary} />
       </View>
 
-      <Pressable style={[styles.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
+      <Pressable style={[styles.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving} accessibilityLabel="Save Question" accessibilityRole="button">
         {saving ? <ActivityIndicator color={theme.colors.white} /> : <><Save size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Save Question</Text></>}
       </Pressable>
     </ScrollView>
@@ -322,11 +322,11 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
     <ScrollView contentContainerStyle={styles.tabContent}>
       {/* Mode toggle */}
       <View style={styles.modeToggle}>
-        <Pressable style={[styles.modeBtn, mode === 'topic' && styles.modeBtnActive]} onPress={() => setMode('topic')}>
+        <Pressable style={[styles.modeBtn, mode === 'topic' && styles.modeBtnActive]} onPress={() => setMode('topic')} accessibilityLabel="From Topic" accessibilityRole="button">
           <Brain size={14} color={mode === 'topic' ? theme.colors.white : theme.colors.textSecondary} />
           <Text style={[styles.modeBtnText, mode === 'topic' && { color: theme.colors.white }]}>From Topic</Text>
         </Pressable>
-        <Pressable style={[styles.modeBtn, mode === 'image' && styles.modeBtnActive]} onPress={() => setMode('image')}>
+        <Pressable style={[styles.modeBtn, mode === 'image' && styles.modeBtnActive]} onPress={() => setMode('image')} accessibilityLabel="From Image/PDF" accessibilityRole="button">
           <FileText size={14} color={mode === 'image' ? theme.colors.white : theme.colors.textSecondary} />
           <Text style={[styles.modeBtnText, mode === 'image' && { color: theme.colors.white }]}>From Image/PDF</Text>
         </Pressable>
@@ -340,7 +340,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
             <Text style={styles.sectionLabel}>Questions to generate</Text>
             <View style={styles.chipRow}>
               {['3', '5', '10', '15', '20'].map(n => (
-                <Pressable key={n} style={[styles.chip, count === n && styles.chipActive]} onPress={() => setCount(n)}>
+                <Pressable key={n} style={[styles.chip, count === n && styles.chipActive]} onPress={() => setCount(n)} accessibilityLabel={`n`} accessibilityRole="button">
                   <Text style={[styles.chipText, count === n && styles.chipTextActive]}>{n}</Text>
                 </Pressable>
               ))}
@@ -348,7 +348,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
             <Text style={styles.sectionLabel}>Difficulty</Text>
             <View style={styles.chipRow}>
               {DIFFICULTIES.map(d => (
-                <Pressable key={d} style={[styles.chip, difficulty === d && styles.chipActive]} onPress={() => setDifficulty(d)}>
+                <Pressable key={d} style={[styles.chip, difficulty === d && styles.chipActive]} onPress={() => setDifficulty(d)} accessibilityLabel={`d`} accessibilityRole="button">
                   <Text style={[styles.chipText, difficulty === d && styles.chipTextActive]}>{d}</Text>
                 </Pressable>
               ))}
@@ -357,7 +357,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
         )}
         {mode === 'image' && (
           <>
-            <Pressable style={[styles.imagePickBtn, pickedImage && styles.imagePickBtnActive]} onPress={pickImage}>
+            <Pressable style={[styles.imagePickBtn, pickedImage && styles.imagePickBtnActive]} onPress={pickImage} accessibilityLabel={`(pickedImage) ? 'Change image' : 'Select image'`} accessibilityRole="button">
               <Upload size={16} color={theme.colors.brand} />
               <Text style={styles.imagePickText}>
                 {pickedImage ? 'Change image' : 'Select image'}
@@ -368,7 +368,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
               <View style={styles.imageChosen}>
                 <Check size={14} color={theme.colors.emerald600} />
                 <Text style={styles.imageChosenText} numberOfLines={1}>Image ready — it will be read directly.</Text>
-                <Pressable onPress={() => setPickedImage(null)} hitSlop={8}>
+                <Pressable onPress={() => setPickedImage(null)} hitSlop={8} accessibilityLabel="Remove" accessibilityRole="button">
                   <Text style={styles.imageClear}>Remove</Text>
                 </Pressable>
               </View>
@@ -387,14 +387,14 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
         <Text style={styles.sectionLabel}>Education Level</Text>
         <View style={styles.chipRow}>
           {EDUCATION_LEVELS.map(({ key, label }) => (
-            <Pressable key={key} style={[styles.chip, level === key && styles.chipActive]} onPress={() => setLevel(key)}>
+            <Pressable key={key} style={[styles.chip, level === key && styles.chipActive]} onPress={() => setLevel(key)} accessibilityLabel={`label`} accessibilityRole="button">
               <Text style={[styles.chipText, level === key && styles.chipTextActive]}>{label}</Text>
             </Pressable>
           ))}
         </View>
       </View>
 
-      <Pressable style={[styles.generateBtn, generating && { opacity: 0.6 }]} onPress={generate} disabled={generating}>
+      <Pressable style={[styles.generateBtn, generating && { opacity: 0.6 }]} onPress={generate} disabled={generating} accessibilityLabel="Generate with AI" accessibilityRole="button">
         {generating ? <ActivityIndicator color={theme.colors.white} /> : <><Zap size={16} color={theme.colors.white} /><Text style={styles.generateBtnText}>Generate with AI</Text></>}
       </Pressable>
 
@@ -402,7 +402,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
         <>
           <View style={styles.generatedHeader}>
             <Text style={styles.generatedTitle}>{generatedQs.length} questions generated</Text>
-            <Pressable onPress={() => setSelected(new Set(generatedQs.map((_, i) => i)))}>
+            <Pressable onPress={() => setSelected(new Set(generatedQs.map((_, i) => i)))} accessibilityLabel="Select All" accessibilityRole="button">
               <Text style={styles.selectAll}>Select All</Text>
             </Pressable>
           </View>
@@ -411,7 +411,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
             <Animated.View key={i} entering={FadeInDown.delay(i * 40)} style={[styles.genCard, selected.has(i) && styles.genCardSelected]}>
               <Pressable style={styles.genCardHeader} onPress={() => setSelected(s => {
                 const ns = new Set(s); ns.has(i) ? ns.delete(i) : ns.add(i); return ns;
-              })}>
+              })} accessibilityLabel={`q.question`} accessibilityRole="button">
                 <View style={[styles.checkbox, selected.has(i) && styles.checkboxChecked]}>
                   {selected.has(i) && <Check size={12} color={theme.colors.white} />}
                 </View>
@@ -428,7 +428,7 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
             </Animated.View>
           ))}
 
-          <Pressable style={[styles.saveBtn, saving && { opacity: 0.6 }]} onPress={saveSelected} disabled={saving}>
+          <Pressable style={[styles.saveBtn, saving && { opacity: 0.6 }]} onPress={saveSelected} disabled={saving} accessibilityLabel="Save" accessibilityRole="button">
             {saving ? <ActivityIndicator color={theme.colors.white} /> : <><Save size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Save {selected.size} Selected to Bank</Text></>}
           </Pressable>
         </>
@@ -552,7 +552,7 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
             The answer may be a 0-based index, a letter (A–D), or the option text itself.
           </Text>
         </View>
-        <Pressable style={[styles.saveBtn, uploading && { opacity: 0.6 }]} onPress={pickAndUpload} disabled={uploading}>
+        <Pressable style={[styles.saveBtn, uploading && { opacity: 0.6 }]} onPress={pickAndUpload} disabled={uploading} accessibilityLabel="Choose file to import" accessibilityRole="button">
           {uploading
             ? <ActivityIndicator color={theme.colors.white} />
             : <><Upload size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Choose file to import</Text></>}
@@ -590,7 +590,7 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
         <Text style={styles.sectionLabel}>Education Level</Text>
         <View style={styles.chipRow}>
           {EDUCATION_LEVELS.map(({ key, label }) => (
-            <Pressable key={key} style={[styles.chip, level === key && styles.chipActive]} onPress={() => setLevel(key)}>
+            <Pressable key={key} style={[styles.chip, level === key && styles.chipActive]} onPress={() => setLevel(key)} accessibilityLabel={`label`} accessibilityRole="button">
               <Text style={[styles.chipText, level === key && styles.chipTextActive]}>{label}</Text>
             </Pressable>
           ))}
@@ -600,7 +600,7 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
       <View style={styles.formSection}>
         <View style={styles.templateHeader}>
           <Text style={styles.sectionLabel}>JSON Data</Text>
-          <Pressable onPress={() => setJsonText(TEMPLATE)}>
+          <Pressable onPress={() => setJsonText(TEMPLATE)} accessibilityLabel="Use template" accessibilityRole="button">
             <Text style={styles.templateLink}>Use template</Text>
           </Pressable>
         </View>
@@ -617,11 +617,11 @@ function ImportTab({ onSaved }: { onSaved: () => void }) {
       </View>
 
       <View style={styles.importActions}>
-        <Pressable style={styles.parseBtn} onPress={handleParse}>
+        <Pressable style={styles.parseBtn} onPress={handleParse} accessibilityLabel="Parse & Validate" accessibilityRole="button">
           <Eye size={16} color={theme.colors.brand} />
           <Text style={styles.parseBtnText}>Parse & Validate</Text>
         </Pressable>
-        <Pressable style={[styles.saveBtn, { flex: 1 }, (!parsed.length || saving) && { opacity: 0.5 }]} onPress={handleImport} disabled={!parsed.length || saving}>
+        <Pressable style={[styles.saveBtn, { flex: 1 }, (!parsed.length || saving) && { opacity: 0.5 }]} onPress={handleImport} disabled={!parsed.length || saving} accessibilityLabel="Import" accessibilityRole="button">
           {saving ? <ActivityIndicator color={theme.colors.white} /> : <><Upload size={16} color={theme.colors.white} /><Text style={styles.saveBtnText}>Import {parsed.length > 0 ? parsed.length : ''}</Text></>}
         </Pressable>
       </View>
@@ -653,7 +653,7 @@ export default function ExamPrepQuestionManagerScreen() {
       {/* Tab bar */}
       <View style={styles.tabBar}>
         {TABS.map(t => (
-          <Pressable key={t} style={[styles.tab, activeTab === t && styles.tabActive]} onPress={() => setActiveTab(t)}>
+          <Pressable key={t} style={[styles.tab, activeTab === t && styles.tabActive]} onPress={() => setActiveTab(t)} accessibilityLabel={`t`} accessibilityRole="button">
             <Text style={[styles.tabText, activeTab === t && styles.tabTextActive]}>{t}</Text>
           </Pressable>
         ))}
@@ -665,7 +665,7 @@ export default function ExamPrepQuestionManagerScreen() {
       {activeTab === 'Preview' && (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 }}>
           <Text style={{ color: theme.colors.textSecondary }}>Navigate to Question Bank to preview</Text>
-          <Pressable style={styles.saveBtn} onPress={() => router.push('/exam-prep-question-bank' as any)}>
+          <Pressable style={styles.saveBtn} onPress={() => router.push('/exam-prep-question-bank' as any)} accessibilityLabel="Open Question Bank" accessibilityRole="button">
             <Text style={styles.saveBtnText}>Open Question Bank</Text>
           </Pressable>
         </View>

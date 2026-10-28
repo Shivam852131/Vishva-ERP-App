@@ -147,7 +147,7 @@ function ResultView({ result }: { result: AssessmentResult }) {
             {showAll ? 'All Questions' : `Review ${shown.length} Incorrect`}
           </Text>
         </View>
-        <Pressable onPress={() => setShowAll(v => !v)} style={styles.toggleBtn}>
+        <Pressable onPress={() => setShowAll(v => !v)} style={styles.toggleBtn} accessibilityLabel={`(showAll) ? 'Mistakes Only' : 'Show All'`} accessibilityRole="button">
           <Text style={styles.toggleText}>{showAll ? 'Mistakes Only' : 'Show All'}</Text>
         </Pressable>
       </View>
@@ -442,7 +442,7 @@ export default function AssessmentAttemptScreen() {
                     style={[styles.option, selected && styles.optionSelected]}
                     accessibilityRole="radio"
                     accessibilityState={{ selected }}
-                  >
+                   accessibilityLabel={`option`}>
                     <View style={[styles.radio, selected && styles.radioOn]}>
                       {selected && <View style={styles.radioDot} />}
                     </View>
@@ -468,7 +468,7 @@ export default function AssessmentAttemptScreen() {
                     answers[index] !== undefined && styles.gridCellAnswered,
                     current === index && styles.gridCellCurrent,
                   ]}
-                >
+                 accessibilityLabel={`index + 1`} accessibilityRole="button">
                   <Text style={[
                     styles.gridCellText,
                     (answers[index] !== undefined || current === index) && { color: theme.colors.white },
@@ -502,7 +502,7 @@ export default function AssessmentAttemptScreen() {
             disabled={current === 0}
             style={[styles.navBtn, current === 0 && { opacity: 0.35 }]}
             accessibilityLabel="Previous question"
-          >
+           accessibilityRole="button" hitSlop={8}>
             <ChevronLeft size={20} color={theme.colors.onSurface} />
           </Pressable>
 
@@ -527,13 +527,13 @@ export default function AssessmentAttemptScreen() {
             disabled={current === total - 1}
             style={[styles.navBtn, current === total - 1 && { opacity: 0.35 }]}
             accessibilityLabel="Next question"
-          >
+           accessibilityRole="button" hitSlop={8}>
             <ChevronRight size={20} color={theme.colors.onSurface} />
           </Pressable>
         </View>
 
         {current !== total - 1 && (
-          <Pressable onPress={confirmSubmit} style={styles.earlySubmit}>
+          <Pressable onPress={confirmSubmit} style={styles.earlySubmit} accessibilityLabel="Submit now" accessibilityRole="button">
             <Flag size={12} color={theme.colors.muted} />
             <Text style={styles.earlySubmitText}>Submit now</Text>
           </Pressable>

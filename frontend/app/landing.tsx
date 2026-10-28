@@ -225,7 +225,7 @@ export default function LandingScreen() {
           accessibilityLabel="Skip to login"
           style={styles.skipBtn}
           onPress={handleSkip}
-        >
+         accessibilityRole="button">
           <Text style={styles.skipText}>Skip</Text>
         </Pressable>
 
@@ -320,7 +320,7 @@ export default function LandingScreen() {
             accessibilityLabel="Get started with Vishva ERP"
             style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
             onPress={handleGetStarted}
-          >
+           accessibilityRole="button">
             <LinearGradient
               colors={[theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
               start={{ x: 0, y: 0 }}

@@ -363,7 +363,7 @@ export function EmptyState({ title, sub, icon, actionLabel, onAction }: any) {
       <Text style={emptyStyles.title}>{title}</Text>
       {sub ? <Text style={emptyStyles.sub}>{sub}</Text> : null}
       {actionLabel && onAction && (
-        <Pressable onPress={onAction} style={emptyStyles.actionBtn}>
+        <Pressable onPress={onAction} style={emptyStyles.actionBtn} accessibilityLabel={`actionLabel`} accessibilityRole="button">
           <Text style={emptyStyles.actionText}>{actionLabel}</Text>
         </Pressable>
       )}
@@ -442,7 +442,7 @@ const asyncViewStyles = StyleSheet.create({
 // ─── Chip Button ──────────────────────────────────
 export function ChipBtn({ label, active, onPress, testID, icon, badge }: any) {
   return (
-    <Pressable testID={testID} onPress={onPress} style={[chipStyles.chip, active && chipStyles.active]}>
+    <Pressable testID={testID} onPress={onPress} style={[chipStyles.chip, active && chipStyles.active]} accessibilityLabel={label} accessibilityRole="button">
       {icon}
       <Text style={[chipStyles.txt, active && chipStyles.txtActive]} numberOfLines={1} maxFontSizeMultiplier={1.15}>{label}</Text>
       {badge !== undefined && (
@@ -529,7 +529,7 @@ export function Card({ children, style, onPress, variant = 'default' }: any) {
 
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={cardStyle}>
+      <Pressable onPress={onPress} style={cardStyle} accessibilityLabel={typeof children === 'string' ? String(children) : undefined} accessibilityRole="button">
         {children}
       </Pressable>
     );
@@ -753,7 +753,7 @@ export function TabSelector({ tabs, activeTab, onSelect, style, options, selecte
             style={[tabSelectorStyles.tab, active && tabSelectorStyles.activeTab]}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-          >
+           accessibilityLabel={`label`}>
             {Icon && <Icon size={15} color={active ? theme.colors.brandPrimary : theme.colors.muted} />}
             <Text style={[tabSelectorStyles.label, active && tabSelectorStyles.activeLabel]}>
               {label}
@@ -838,7 +838,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search...', onCl
         style={searchBarStyles.input}
       />
       {value ? (
-        <Pressable onPress={onClear || (() => onChangeText(''))} hitSlop={10}>
+        <Pressable onPress={onClear || (() => onChangeText(''))} hitSlop={10} accessibilityLabel="Clear input" accessibilityRole="button">
           <CloseIcon size={16} color={theme.colors.muted} />
         </Pressable>
       ) : null}
@@ -879,7 +879,7 @@ export function SectionTitle({ title, action, actionLabel, onPress, children }: 
     <View style={sectionStyles.row}>
       <Text style={sectionStyles.title} numberOfLines={1} maxFontSizeMultiplier={1.2}>{label}</Text>
       {showAction && (
-        <Pressable onPress={handler} disabled={!handler}>
+        <Pressable onPress={handler} disabled={!handler} accessibilityLabel={`actionLabel || 'See all'`} accessibilityRole="button">
           <Text style={sectionStyles.action} maxFontSizeMultiplier={1.15}>{actionLabel || 'See all'}</Text>
         </Pressable>
       )}
@@ -909,7 +909,7 @@ export function GlassSheet({ visible, children, onClose }: any) {
   if (!visible) return null;
   return (
     <View style={sheetStyles.backdrop}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose}  accessibilityLabel="Close" accessibilityRole="button"/>
       <BlurView intensity={40} tint="dark" style={sheetStyles.sheet}>
         <SafeAreaView edges={['bottom']}>
           {children}

@@ -106,7 +106,7 @@ export default function StartSession() {
                   onPress={() => setCourseId(c.id)}
                   style={[styles.chip, courseId === c.id && styles.chipActive]}
                   accessibilityLabel={`Select course ${c.code}`}
-                >
+                 accessibilityRole="button">
                   <Text style={[styles.chipTxt, courseId === c.id && styles.chipTxtActive]}>
                     {c.code}
                   </Text>
@@ -135,7 +135,7 @@ export default function StartSession() {
                     onPress={() => setMethod(m.key)}
                     style={[styles.methodCard, active && styles.methodActive]}
                     accessibilityLabel={`Select ${m.label} method`}
-                  >
+                   accessibilityRole="button">
                     <View style={[styles.iconCircle, active && { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
                       <Icon color={active ? theme.colors.white : theme.colors.brandPrimary} size={22} />
                     </View>
@@ -159,7 +159,7 @@ export default function StartSession() {
                   onPress={() => setDuration(d)}
                   style={[styles.durChip, duration === d && styles.durChipActive]}
                   accessibilityLabel={`Set duration ${d} minutes`}
-                >
+                 accessibilityRole="button">
                   <Text style={[styles.durTxt, duration === d && styles.durTxtActive]}>{d} mins</Text>
                 </Pressable>
               ))}
@@ -177,7 +177,7 @@ export default function StartSession() {
                     onPress={useMyLocation}
                     style={[styles.locBtn, !!myLoc && styles.locBtnActive]}
                     accessibilityLabel="Use my location"
-                  >
+                   accessibilityRole="button">
                     {locBusy ? (
                       <ActivityIndicator size="small" color={theme.colors.brandPrimary} />
                     ) : (

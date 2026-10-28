@@ -60,7 +60,7 @@ export default function PushNotifications() {
             rightAction={
               <Switch value={globalEnabled} onValueChange={setGlobalEnabled}
                 trackColor={{ false: 'rgba(255,255,255,0.2)', true: theme.colors.white }}
-                thumbColor={globalEnabled ? theme.colors.brand : theme.colors.muted} />
+                thumbColor={globalEnabled ? theme.colors.brand : theme.colors.muted}  accessibilityLabel="Enable all notifications" accessibilityRole="switch"/>
             }
             style={{
               borderBottomLeftRadius: 24,
@@ -94,12 +94,12 @@ export default function PushNotifications() {
                       <Text style={{ fontSize: 11, color: theme.colors.muted }}>{cat.desc}</Text>
                     </View>
                     <Switch value={cat.enabled} onValueChange={() => toggleCategory(cat.key)}
-                      trackColor={{ false: theme.colors.border, true: cat.color + '60' }} thumbColor={theme.colors.white} disabled={!globalEnabled} />
+                      trackColor={{ false: theme.colors.border, true: cat.color + '60' }} thumbColor={theme.colors.white} disabled={!globalEnabled}  accessibilityLabel={`${cat.label}`} accessibilityRole="switch"/>
                   </View>
                   {cat.enabled && (
                     <View style={{ flexDirection: 'row', gap: 8, marginLeft: 44 }}>
                       <Pressable onPress={() => toggleSound(cat.key)}
-                        style={[styles.soundBtn, cat.sound && styles.soundActive]}>
+                        style={[styles.soundBtn, cat.sound && styles.soundActive]} accessibilityLabel={`(cat.sound) ? 'Sound On' : 'Silent'`} accessibilityRole="button">
                         {cat.sound ? <Volume2 size={12} color={cat.sound ? cat.color : theme.colors.muted} /> :
                           <VolumeX size={12} color={theme.colors.muted} />}
                         <Text style={{ fontSize: 10, fontWeight: '600', color: cat.sound ? cat.color : theme.colors.muted }}>{cat.sound ? 'Sound On' : 'Silent'}</Text>
@@ -114,7 +114,7 @@ export default function PushNotifications() {
             {QUICK_SETTINGS.map(setting => {
               const Icon = setting.icon;
               return (
-                <Pressable key={setting.key}>
+                <Pressable key={setting.key} accessibilityLabel={`setting.label`} accessibilityRole="button">
                   <Card style={{ padding: theme.screen.pad(14) }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <View style={[styles.settingIcon, { backgroundColor: setting.color + '15' }]}>

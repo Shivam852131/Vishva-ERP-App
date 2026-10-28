@@ -58,14 +58,14 @@ function MeetingFallback({ url, errorMsg, onClose }: FallbackProps) {
         accessibilityRole="button"
         style={styles.primaryBtn}
         onPress={openBrowser}
-      >
+       accessibilityLabel="Open in Browser">
         <Text style={styles.primaryBtnText}>Open in Browser</Text>
       </TouchableOpacity>
       <TouchableOpacity
         accessibilityRole="button"
         style={styles.secondaryBtn}
         onPress={onClose}
-      >
+       accessibilityLabel="Cancel">
         <Text style={styles.secondaryBtnText}>Cancel</Text>
       </TouchableOpacity>
     </View>

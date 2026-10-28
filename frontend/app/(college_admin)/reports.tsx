@@ -126,7 +126,7 @@ export default function Reports() {
             <Pressable
               onPress={() => Alert.alert('Export', `Would export ${activeTab} report as PDF/CSV`)}
               style={styles.exportBtn}
-            >
+             accessibilityLabel="Export report" accessibilityRole="button" hitSlop={8}>
               <Download size={16} color={theme.colors.brand} />
             </Pressable>
           </View>
@@ -135,7 +135,7 @@ export default function Reports() {
           <Pressable
             style={styles.dateSelector}
             onPress={() => setShowDatePicker(!showDatePicker)}
-          >
+           accessibilityLabel={`DATE_RANGES.find(d => d.value === dateRange)?.label`} accessibilityRole="button">
             <Calendar size={14} color={theme.colors.brand} />
             <Text style={styles.dateText}>{DATE_RANGES.find(d => d.value === dateRange)?.label}</Text>
             <ChevronDown size={14} color={theme.colors.muted} />
@@ -147,7 +147,7 @@ export default function Reports() {
                   key={d.value}
                   onPress={() => { setDateRange(d.value); setShowDatePicker(false); }}
                   style={[styles.dateOption, dateRange === d.value && styles.dateOptionActive]}
-                >
+                 accessibilityLabel={`d.label`} accessibilityRole="button">
                   <Text style={[styles.dateOptionTxt, dateRange === d.value && styles.dateOptionTxtActive]}>{d.label}</Text>
                 </Pressable>
               ))}
@@ -163,7 +163,7 @@ export default function Reports() {
                   key={key}
                   onPress={() => setActiveTab(key as any)}
                   style={[styles.tabBtn, active && styles.tabBtnActive]}
-                >
+                 accessibilityLabel={`label`} accessibilityRole="button">
                   <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                 </Pressable>

@@ -145,7 +145,7 @@ function MentorModal({ mentor, visible, onClose, onRequested }: {
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
         <View style={styles.modalHeader}>
-          <Pressable onPress={onClose} accessibilityLabel="Close">
+          <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
             <X size={22} color={theme.colors.onSurface} />
           </Pressable>
           <Text style={styles.modalTitle}>Mentor profile</Text>
@@ -326,7 +326,7 @@ function BookSessionModal({ visible, connections, onClose, onBooked }: {
         <View style={styles.sheet}>
           <View style={styles.modalHeaderPlain}>
             <Text style={styles.modalTitle}>Book a session</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Close">
+            <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
               <X size={22} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -429,7 +429,7 @@ function GoalModal({ visible, onClose, onCreated }: {
         <View style={styles.sheet}>
           <View style={styles.modalHeaderPlain}>
             <Text style={styles.modalTitle}>New goal</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Close">
+            <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
               <X size={22} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -452,7 +452,7 @@ function GoalModal({ visible, onClose, onCreated }: {
                 placeholder={`Milestone ${index + 1}`}
               />
             ))}
-            <Pressable onPress={() => setMilestones(prev => [...prev, ''])} style={styles.addRow}>
+            <Pressable onPress={() => setMilestones(prev => [...prev, ''])} style={styles.addRow} accessibilityLabel="Add milestone" accessibilityRole="button">
               <Plus size={14} color={theme.colors.brandPrimary} />
               <Text style={styles.addRowText}>Add milestone</Text>
             </Pressable>
@@ -498,7 +498,7 @@ function CancelSessionModal({ visible, session, onClose, onCancelled }: {
         <View style={[styles.sheet, { maxHeight: '40%' }]}>
           <View style={styles.modalHeaderPlain}>
             <Text style={styles.modalTitle}>Cancel session?</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Close">
+            <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
               <X size={22} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -709,7 +709,7 @@ export default function Mentorship() {
         {/* Tabs */}
         <View style={styles.tabBar}>
           {TABS.map(t => (
-            <Pressable key={t.key} onPress={() => setTab(t.key)} style={[styles.tab, tab === t.key && styles.tabActive]}>
+            <Pressable key={t.key} onPress={() => setTab(t.key)} style={[styles.tab, tab === t.key && styles.tabActive]} accessibilityLabel={`t.label`} accessibilityRole="button">
               <Text style={[styles.tabLabel, tab === t.key && { color: theme.colors.brandPrimary, fontWeight: '700' }]}>
                 {t.label}
               </Text>
@@ -730,7 +730,7 @@ export default function Mentorship() {
                 placeholderTextColor={theme.colors.muted}
               />
               {search.length > 0 && (
-                <Pressable onPress={() => setSearch('')} hitSlop={12}>
+                <Pressable onPress={() => setSearch('')} hitSlop={12} accessibilityLabel="Clear search" accessibilityRole="button">
                   <X size={14} color={theme.colors.muted} />
                 </Pressable>
               )}
@@ -974,7 +974,7 @@ export default function Mentorship() {
                     <Text style={[styles.cardTitle, { flex: 1 }]}>{goal.title}</Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       {goal.status === 'completed' && <CheckCircle2 size={18} color={theme.colors.success} />}
-                      <Pressable onPress={() => deleteGoal(goal)} hitSlop={8} accessibilityLabel="Delete goal">
+                      <Pressable onPress={() => deleteGoal(goal)} hitSlop={8} accessibilityLabel="Delete goal" accessibilityRole="button">
                         <X size={16} color={theme.colors.muted} />
                       </Pressable>
                     </View>
@@ -991,7 +991,7 @@ export default function Mentorship() {
                       style={styles.milestoneRow}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: milestone.done }}
-                    >
+                     accessibilityLabel="✓">
                       <View style={[styles.checkbox, milestone.done && styles.checkboxOn]}>
                         {milestone.done && <Text style={styles.checkMark}>✓</Text>}
                       </View>

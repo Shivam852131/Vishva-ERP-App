@@ -51,7 +51,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-004** | P2 | 3 competing loading patterns; 38 screens have no loading state | all screens |
 | **UI-005** | P2 | Only 33 of 110 screens render an error state | all screens |
 | **UI-006** | P2 | Only 54 of 110 screens render an empty state | all screens |
-| **UI-007** | P2 | 49 standalone screens have zero `accessibilityLabel` | all screens |
+| **UI-007** | P2 | 49 standalone screens have zero `accessibilityLabel` (closed in Phase 4.1: all 792 raw controls labelled; only 13 aliases + 6 control-less screens have none) | all screens |
 | **UI-008** | P3 | `theme.colors.dark` token exists but is referenced by 1 line (dark mode deferred; full design recorded in `docs/DARK_MODE_DESIGN.md`, Phase 3.6) | `src/theme.ts` |
 | **UI-009** | P2 | 89 of 110 screens did not use any responsive helper (closed in Phase 3.5: 96/110 on `theme.screen`) | all screens |
 | **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings | frontend |
@@ -382,6 +382,12 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
   with icon-only buttons.
 - **Verification:** lint rule (`@react-native/native`) or a static test asserting no
   `Pressable`/`TouchableOpacity` without `accessibilityLabel`.
+- **Status:** ✅ fixed in Phase 4.1 — see §4.2. An AST codemod labelled all 727 raw controls
+  in `app/**` (124 icon-only ones from the hand-authored map) plus the 65 in `src/**`, added
+  `accessibilityRole="button"` to 690 role-less controls and `hitSlop={8}` to 156 icon-only
+  targets, and labelled all 12 `Switch`es with `role="switch"`. Gate:
+  `frontend/tests/accessibility.test.ts` (no unlabelled/role-less control; icon-only controls
+  all have `hitSlop`).
 
 ### UI-008 — Dark-mode token present but unused (P3)
 
@@ -507,6 +513,36 @@ The warning collapse at 3.4 (3,548 → 772) is UI-001 itself: the repo's
 were the literals the codemod replaced. The 772 that remain are unrelated rules plus **204 raw
 hex warnings in `src/**` components — outside the approved UI-001 scope (`frontend/app/**` only)
 and still guarded by the same rule**.
+
+---
+
+## 4.2 Phase 4 remediation status (Accessibility — P2/P3 UI)
+
+> Phase 4 started 2026-10-28. Approved scope: UI-007 accessibility labels (4.1), UI-012 shared
+> destructive-action confirmation (4.2), UI-011 consolidate on `lucide` icons (4.3).
+
+| ID | Status | What changed | Verification |
+|---|---|---|---|
+| **UI-007** | ✅ Fixed | 4.1 — an AST codemod (`scripts/apply-a11y.js`) over `frontend/app/**` + `frontend/src/**` added **639 `accessibilityLabel`, 756 `accessibilityRole`, 156 `hitSlop`** across 97 files (totals 170/47/73 → **837/805/205**). Labels derive from each control's own text — static strings, string conditionals, `cond && <JSX>` guards and `||` defaults, template-wrapped as `` accessibilityLabel={`${expr}`} `` so the prop is always a `string` for tsc (one backtick-bearing expression brace-wrapped instead); the **124 icon-only controls** got hand-authored labels from `scripts/a11y-labels.json` (153 entries keyed `path:line`), including meaningful names for Trash2/X/Chevron buttons ("Delete book", "Clear search", "Next month", …). All 12 raw `Switch`es were labelled with `accessibilityRole="switch"`. `hitSlop={8}` went onto icon-only targets; full-screen backdrop `Pressable`s were exempted by style match. Shared components (`src/ui.tsx` Button/GradientButton/ChipBtn/PageHeader/Card, `ToastContext`, `UserManagement`, Jitsi modal) were labelled at the source so their call sites inherit it. `<TextInput>` (237) is out of gate scope — `placeholder` already acts as the hint on both platforms; explicit labels are a documented follow-up | `frontend/tests/accessibility.test.ts` (8 assertions: every raw `Pressable`/`TouchableOpacity`/`Switch` in `app/**` and `src/**` labelled; every control has a role; icon-only controls have `hitSlop`; every screen with controls has ≥1 label; zero-label screen list = 13 aliases + 6 control-less; inventory §1 cross-check = 837/805/205); `tsc` 0; suites green; eslint baseline unchanged |
+
+**Phase 4 verification snapshot:**
+
+| Check | Before 4.1 | After 4.1 |
+|---|---|---|
+| Raw controls labelled (app 727 + src 65 = 792) | 165/792 | **792/792** |
+| `accessibilityLabel` / `accessibilityRole` / `hitSlop` totals | 170 / 47 / 73 | **837 / 805 / 205** |
+| Screens with interactive controls but no label | 49 standalone | **0** |
+| Screens with zero `accessibilityLabel` | 62 | **19** (13 aliases + 6 control-less) |
+| `Switch`es labelled with `role="switch"` | 0/12 | **12/12** |
+| Frontend jest | 26/26 suites, 618/618 | 27/27 suites, 626/626 |
+| `tsc --noEmit` | 0 errors | 0 errors |
+| `eslint .` | 3 errors (all pre-existing), 772 warnings | 3 errors (all pre-existing), 772 warnings |
+
+The six control-less screens are `index.tsx` (splash), `analytics`, `events`, `gatepass`,
+`localshare-active` and `localshare-join` — they render no `Pressable`/`TouchableOpacity` at all,
+so there is nothing for a screen reader to operate but their text. The 13 aliases re-export a
+labelled screen. TextInput labels (237 inputs, 14 currently labelled) are the documented
+follow-up if accessibility QA later wants explicit field names beyond `placeholder`.
 
 ---
 

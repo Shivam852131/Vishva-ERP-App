@@ -163,7 +163,7 @@ export default function ResumeBuilder() {
                   return (
                     <Card key={s.key} style={{ padding: 0, overflow: 'hidden' }}>
                       <Pressable onPress={() => setActiveSection(isOpen ? null : s.key)}
-                        style={styles.sectionHeader}>
+                        style={styles.sectionHeader} accessibilityLabel={`s.title`} accessibilityRole="button">
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                           <Icon size={18} color={theme.colors.brand} />
                           <Text style={{ fontWeight: '700', color: theme.colors.text }}>{s.title}</Text>
@@ -192,7 +192,7 @@ export default function ResumeBuilder() {
                               </View>
                             </Card>
                           ))}
-                          <Pressable onPress={addEducation} style={styles.addBtn}>
+                          <Pressable onPress={addEducation} style={styles.addBtn} accessibilityLabel="Add Education" accessibilityRole="button">
                             <Plus size={16} color={theme.colors.brand} /><Text style={{ color: theme.colors.brand, fontWeight: '600' }}>Add Education</Text>
                           </Pressable>
                         </View>
@@ -204,11 +204,11 @@ export default function ResumeBuilder() {
                             {resume.skills.map((sk, i) => (
                               <View key={i} style={styles.skillTag}>
                                 <TextInput style={{ flex: 1, fontSize: 13, color: theme.colors.text }} value={sk} onChangeText={v => { const s = [...resume.skills]; s[i] = v; setResume(p => ({ ...p, skills: s })); }} placeholder="Skill" placeholderTextColor={theme.colors.muted} />
-                                <Pressable onPress={() => removeSkill(i)}><Trash2 size={14} color={theme.colors.error} /></Pressable>
+                                <Pressable onPress={() => removeSkill(i)} accessibilityLabel="Remove skill" accessibilityRole="button" hitSlop={8}><Trash2 size={14} color={theme.colors.error} /></Pressable>
                               </View>
                             ))}
                           </View>
-                          <Pressable onPress={addSkill} style={styles.addBtn}>
+                          <Pressable onPress={addSkill} style={styles.addBtn} accessibilityLabel="Add Skill" accessibilityRole="button">
                             <Plus size={16} color={theme.colors.brand} /><Text style={{ color: theme.colors.brand, fontWeight: '600' }}>Add Skill</Text>
                           </Pressable>
                         </View>
@@ -224,7 +224,7 @@ export default function ResumeBuilder() {
                               <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} value={exp.desc} onChangeText={v => { const e = [...resume.experience]; e[i].desc = v; setResume(p => ({ ...p, experience: e })); }} placeholder="Description" placeholderTextColor={theme.colors.muted} multiline />
                             </Card>
                           ))}
-                          <Pressable onPress={addExperience} style={styles.addBtn}>
+                          <Pressable onPress={addExperience} style={styles.addBtn} accessibilityLabel="Add Experience" accessibilityRole="button">
                             <Plus size={16} color={theme.colors.brand} /><Text style={{ color: theme.colors.brand, fontWeight: '600' }}>Add Experience</Text>
                           </Pressable>
                         </View>
@@ -239,7 +239,7 @@ export default function ResumeBuilder() {
                               <TextInput style={styles.input} value={proj.tech} onChangeText={v => { const p = [...resume.projects]; p[i].tech = v; setResume(pr => ({ ...pr, projects: p })); }} placeholder="Technologies" placeholderTextColor={theme.colors.muted} />
                             </Card>
                           ))}
-                          <Pressable onPress={addProject} style={styles.addBtn}>
+                          <Pressable onPress={addProject} style={styles.addBtn} accessibilityLabel="Add Project" accessibilityRole="button">
                             <Plus size={16} color={theme.colors.brand} /><Text style={{ color: theme.colors.brand, fontWeight: '600' }}>Add Project</Text>
                           </Pressable>
                         </View>

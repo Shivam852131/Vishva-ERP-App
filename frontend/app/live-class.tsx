@@ -196,7 +196,7 @@ function ChatPanel({ sessionId, initial, canPost }: {
             disabled={!text.trim() || sending}
             style={[styles.sendBtn, (!text.trim() || sending) && styles.sendBtnDisabled]}
             accessibilityLabel="Send message"
-          >
+           accessibilityRole="button" hitSlop={8}>
             {sending ? <ActivityIndicator color={theme.colors.white} size="small" /> : <Send size={16} color={theme.colors.white} />}
           </Pressable>
         </View>
@@ -315,7 +315,7 @@ function QAPanel({ sessionId, initial, isHost, enabled }: {
                   onPress={() => upvote(question)}
                   style={[styles.voteBtn, question.upvoted && styles.voteBtnActive]}
                   accessibilityLabel="Upvote question"
-                >
+                 accessibilityRole="button">
                   <ChevronUp size={14} color={question.upvoted ? theme.colors.white : theme.colors.brandPrimary} />
                   <Text style={[styles.voteCount, question.upvoted && styles.voteCountActive]}>{question.upvotes}</Text>
                 </Pressable>
@@ -352,7 +352,7 @@ function QAPanel({ sessionId, initial, isHost, enabled }: {
                     </View>
                   </View>
                 ) : (
-                  <Pressable onPress={() => setAnswering(question.id)} style={styles.answerLinkWrap}>
+                  <Pressable onPress={() => setAnswering(question.id)} style={styles.answerLinkWrap} accessibilityLabel="Answer this question" accessibilityRole="button">
                     <Text style={styles.answerLink}>Answer this question</Text>
                   </Pressable>
                 )
@@ -373,7 +373,7 @@ function QAPanel({ sessionId, initial, isHost, enabled }: {
               placeholderTextColor={theme.colors.muted}
               multiline
             />
-            <Pressable onPress={() => setAnonymous(v => !v)} style={styles.anonRow} accessibilityLabel="Toggle anonymous">
+            <Pressable onPress={() => setAnonymous(v => !v)} style={styles.anonRow} accessibilityLabel="Toggle anonymous" accessibilityRole="button">
               <View style={[styles.checkbox, anonymous && styles.checkboxOn]}>
                 {anonymous && <Text style={styles.checkMark}>\u2713</Text>}
               </View>
@@ -385,7 +385,7 @@ function QAPanel({ sessionId, initial, isHost, enabled }: {
             disabled={!text.trim() || busy}
             style={[styles.sendBtn, (!text.trim() || busy) && styles.sendBtnDisabled]}
             accessibilityLabel="Post question"
-          >
+           accessibilityRole="button" hitSlop={8}>
             {busy ? <ActivityIndicator color={theme.colors.white} size="small" /> : <Send size={16} color={theme.colors.white} />}
           </Pressable>
         </View>
@@ -478,7 +478,7 @@ function PollsPanel({ sessionId, initial, isHost }: {
             <View style={styles.pollForm}>
               <View style={styles.pollFormHeader}>
                 <Text style={styles.pollFormTitle}>New Poll</Text>
-                <Pressable onPress={() => setCreating(false)} accessibilityLabel="Cancel poll">
+                <Pressable onPress={() => setCreating(false)} accessibilityLabel="Cancel poll" accessibilityRole="button" hitSlop={8}>
                   <X size={16} color={theme.colors.muted} />
                 </Pressable>
               </View>
@@ -500,7 +500,7 @@ function PollsPanel({ sessionId, initial, isHost }: {
                 />
               ))}
               {options.length < 6 && (
-                <Pressable onPress={() => setOptions(prev => [...prev, ''])} style={styles.addOption}>
+                <Pressable onPress={() => setOptions(prev => [...prev, ''])} style={styles.addOption} accessibilityLabel="Add option" accessibilityRole="button">
                   <Plus size={14} color={theme.colors.brandPrimary} />
                   <Text style={styles.addOptionText}>Add option</Text>
                 </Pressable>
@@ -535,7 +535,7 @@ function PollsPanel({ sessionId, initial, isHost }: {
                 const pct = poll.total_votes ? Math.round((count / poll.total_votes) * 100) : 0;
                 const chosen = poll.my_vote === index;
                 return (
-                  <Pressable key={index} onPress={() => vote(poll, index)} disabled={poll.status !== 'open'} style={styles.pollOptionWrap}>
+                  <Pressable key={index} onPress={() => vote(poll, index)} disabled={poll.status !== 'open'} style={styles.pollOptionWrap} accessibilityLabel={`(chosen) ? '●' : '○'`} accessibilityRole="button">
                     <View style={styles.pollOptionHeader}>
                       <Text style={[styles.pollOptionText, chosen && styles.pollOptionChosen]}>
                         {chosen ? '\u25CF ' : '\u25CB '}{option}
@@ -550,7 +550,7 @@ function PollsPanel({ sessionId, initial, isHost }: {
               <View style={styles.pollFooter}>
                 <Text style={styles.pollTotal}>{poll.total_votes} vote{poll.total_votes === 1 ? '' : 's'}</Text>
                 {isHost && poll.status === 'open' && (
-                  <Pressable onPress={() => closePoll(poll.id)} style={styles.closePollBtn}>
+                  <Pressable onPress={() => closePoll(poll.id)} style={styles.closePollBtn} accessibilityLabel="Close poll" accessibilityRole="button">
                     <Text style={styles.closePollText}>Close poll</Text>
                   </Pressable>
                 )}
@@ -863,7 +863,7 @@ export default function LiveClassRoom() {
                 onPress={toggleHand}
                 style={[styles.handBtn, handRaised && styles.handBtnActive]}
                 accessibilityLabel={handRaised ? 'Lower hand' : 'Raise hand'}
-              >
+               accessibilityRole="button" hitSlop={8}>
                 <Hand size={16} color={handRaised ? theme.colors.white : theme.colors.warning} />
               </Pressable>
             ) : undefined
@@ -987,7 +987,7 @@ export default function LiveClassRoom() {
                   const Icon = t.icon;
                   const active = tab === t.key;
                   return (
-                    <Pressable key={t.key} onPress={() => setTab(t.key)} style={[styles.tab, active && styles.tabActive]}>
+                    <Pressable key={t.key} onPress={() => setTab(t.key)} style={[styles.tab, active && styles.tabActive]} accessibilityLabel={`t.label`} accessibilityRole="button">
                       <Icon size={14} color={active ? theme.colors.brandPrimary : theme.colors.muted} />
                       <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{t.label}</Text>
                     </Pressable>

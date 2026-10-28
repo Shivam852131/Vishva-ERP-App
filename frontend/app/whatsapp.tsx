@@ -88,7 +88,7 @@ export default function WhatsAppIntegration() {
             badge={<View style={styles.heroIcon}><MessageCircle size={22} color={theme.colors.white} /></View>}
             rightAction={
               <Pressable onPress={() => setLinked(!linked)}
-                style={[styles.linkBtn, linked ? styles.linkedBtn : styles.unlinkedBtn]}>
+                style={[styles.linkBtn, linked ? styles.linkedBtn : styles.unlinkedBtn]} accessibilityLabel={`(linked) ? 'Linked' : 'Link'`} accessibilityRole="button">
                 {linked ? <Link size={14} color={theme.colors.white} /> : <Unlink size={14} color={theme.colors.white} />}
                 <Text style={styles.linkText}>{linked ? 'Linked' : 'Link'}</Text>
               </Pressable>
@@ -97,11 +97,11 @@ export default function WhatsAppIntegration() {
           >
             <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 18 }}>
               <View style={styles.tabRow}>
-                <Pressable onPress={() => setActiveTab('chat')} style={[styles.tabBtn, activeTab === 'chat' && styles.tabActive]}>
+                <Pressable onPress={() => setActiveTab('chat')} style={[styles.tabBtn, activeTab === 'chat' && styles.tabActive]} accessibilityLabel="Chat" accessibilityRole="button">
                   <MessageCircle size={14} color={activeTab === 'chat' ? theme.colors.white : 'rgba(255,255,255,0.6)'} />
                   <Text style={[styles.tabText, activeTab === 'chat' && { color: theme.colors.white }]}>Chat</Text>
                 </Pressable>
-                <Pressable onPress={() => setActiveTab('settings')} style={[styles.tabBtn, activeTab === 'settings' && styles.tabActive]}>
+                <Pressable onPress={() => setActiveTab('settings')} style={[styles.tabBtn, activeTab === 'settings' && styles.tabActive]} accessibilityLabel="Settings" accessibilityRole="button">
                   <Settings size={14} color={activeTab === 'settings' ? theme.colors.white : 'rgba(255,255,255,0.6)'} />
                   <Text style={[styles.tabText, activeTab === 'settings' && { color: theme.colors.white }]}>Settings</Text>
                 </Pressable>
@@ -138,7 +138,7 @@ export default function WhatsAppIntegration() {
               <View style={styles.quickReplyRow}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                   {QUICK_REPLIES.map((reply, i) => (
-                    <Pressable key={i} style={styles.quickReplyChip} onPress={() => sendMessage(reply)}>
+                    <Pressable key={i} style={styles.quickReplyChip} onPress={() => sendMessage(reply)} accessibilityLabel={`reply`} accessibilityRole="button">
                       <Text style={{ fontSize: 11, color: theme.colors.whatsapp, fontWeight: '600' }}>{reply}</Text>
                     </Pressable>
                   ))}
@@ -148,7 +148,7 @@ export default function WhatsAppIntegration() {
               <View style={styles.inputRow}>
                 <TextInput style={styles.chatInput} value={chatInput} onChangeText={setChatInput}
                   placeholder="Type a message..." placeholderTextColor={theme.colors.muted} />
-                <Pressable style={[styles.sendBtn, sending && { opacity: 0.5 }]} onPress={() => sendMessage(chatInput)}>
+                <Pressable style={[styles.sendBtn, sending && { opacity: 0.5 }]} onPress={() => sendMessage(chatInput)} accessibilityLabel="Send message" accessibilityRole="button" hitSlop={8}>
                   <Send size={18} color={theme.colors.white} />
                 </Pressable>
               </View>
@@ -182,7 +182,7 @@ export default function WhatsAppIntegration() {
                         <Text style={{ fontSize: 11, color: theme.colors.muted }}>{feat.desc}</Text>
                       </View>
                       <Switch value={feat.enabled} onValueChange={() => toggleFeature(i)}
-                        trackColor={{ false: theme.colors.border, true: feat.color + '60' }} thumbColor={theme.colors.white} />
+                        trackColor={{ false: theme.colors.border, true: feat.color + '60' }} thumbColor={theme.colors.white}  accessibilityLabel={`${feat.label}`} accessibilityRole="switch"/>
                     </View>
                   </Card>
                 );
@@ -197,7 +197,7 @@ export default function WhatsAppIntegration() {
               ].map((action, i) => {
                 const Icon = action.icon;
                 return (
-                  <Pressable key={i}>
+                  <Pressable key={i} accessibilityLabel={`action.label`} accessibilityRole="button">
                     <Card style={{ padding: theme.screen.pad(14) }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                         <View style={[styles.actionIcon, { backgroundColor: action.color + '15' }]}>

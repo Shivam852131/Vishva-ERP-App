@@ -67,7 +67,7 @@ export default function LocalShareHome() {
           tone="dark"
           gradient={[theme.colors.brand, theme.colors.brandSecondary]}
           rightAction={
-            <Pressable onPress={() => router.push('/localshare-history')}>
+            <Pressable onPress={() => router.push('/localshare-history')} accessibilityLabel="Transfer history" accessibilityRole="button" hitSlop={8}>
               <History color={theme.colors.white} size={20} />
             </Pressable>
           }
@@ -106,7 +106,7 @@ export default function LocalShareHome() {
                 key={f}
                 style={[styles.filterBtn, filter === f && styles.filterActive]}
                 onPress={() => setFilter(f)}
-              >
+               accessibilityLabel={`f.charAt(0).toUpperCase() + f.slice(1)`} accessibilityRole="button">
                 <Text style={[styles.filterText, filter === f && styles.filterTextActive]}>
                   {f.charAt(0).toUpperCase() + f.slice(1)}
                 </Text>
@@ -139,7 +139,7 @@ export default function LocalShareHome() {
                   key={s.id}
                   style={styles.card}
                   onPress={() => router.push(`/localshare-active?id=${s.id}`)}
-                >
+                 accessibilityLabel={`s.title`} accessibilityRole="button">
                   <View style={styles.cardHeader}>
                     <View style={styles.cardIcon}>
                       <FileText size={18} color={theme.colors.brandPrimary} />
@@ -160,7 +160,7 @@ export default function LocalShareHome() {
                     <Text style={styles.shareCode}>{s.share_code}</Text>
                   </View>
                   {isTeacher && (
-                    <Pressable style={styles.deleteBtn} onPress={() => handleDelete(s)}>
+                    <Pressable style={styles.deleteBtn} onPress={() => handleDelete(s)} accessibilityLabel="Delete" accessibilityRole="button" hitSlop={8}>
                       <Trash2 size={16} color={theme.colors.error} />
                     </Pressable>
                   )}

@@ -29,8 +29,9 @@ The 110 files break down as **97 standalone screens** and **13 one-line alias re
 | Has an error state | **86** | 86 | 0 |
 | Screens with **zero** `theme.`/`COLORS.` refs | **13** | **0** | 13 |
 | Literal hex colours | **68** | 68 | 0 |
-| Screens with **zero** `accessibilityLabel` | **62** | **49** | 13 |
-| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 170 / 47 / 73 | — | — |
+| Screens with **zero** `accessibilityLabel` | **19** | **6** | 13 |
+| Screens with interactive controls but no label | **0** | 0 | 0 |
+| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 837 / 805 / 205 | — | — |
 | Screens using responsive helpers | **96** | 96 | 0 |
 | Screens referencing a confirmation prompt | **25** | 25 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
@@ -39,8 +40,9 @@ The 110 files break down as **97 standalone screens** and **13 one-line alias re
 **Headline numbers for the Phase 3 work:** **68** literal hex colours (down from 2,951 —
 UI-001 closed 2026-10-28, the rest live in exported-HTML/CSS templates and two comments),
 **96 of 110 screens on the `theme.screen` responsive helper** (UI-009 closed 2026-10-28), all
-77 stack screens on the shared `PageHeader` (Phase 3.1), and
-49 standalone screens with no accessibility label.
+77 stack screens on the shared `PageHeader` (Phase 3.1), and — since Phase 4.1 — every
+interactive control labelled (837 `accessibilityLabel`, 805 `accessibilityRole`, 205 `hitSlop`;
+the only 19 label-less screens are 13 aliases and 6 with no interactive controls).
 
 **Phase 2 (Stabilise) already landed here:** the 14 `Back = MISSING` rows are resolved
 (see the table above and `PROJECT_AUDIT.md` §2.1), and 6 screens now register an
@@ -106,109 +108,109 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | Screen | Role | Kind | LOC | Header | Back | Load | Empty | Err | A11y | Hex | Theme | Notes |
 |---|---|---|---:|---|---|---|---|---|---:|---:|---:|---|
 | `(college_admin)/hostel-admin` | CollegeAdmin | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../hostel` |
-| `(college_admin)/academic-enrollment` | CollegeAdmin | stack | 1066 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 93 | PageHeader renders the back chevron (scan false-positive) |
-| `(college_admin)/academic-management` | CollegeAdmin | stack | 1119 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 86 | PageHeader renders the back chevron (scan false-positive) |
-| `(college_admin)/assessments-admin` | CollegeAdmin | stack | 501 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 125 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/career-hub` | CollegeAdmin | stack | 601 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 127 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/google-settings` | CollegeAdmin | stack | 342 | PageHeader | yes | AsyncView | no | yes | 2 | 0 | 57 |  |
-| `(college_admin)/mentorship-admin` | CollegeAdmin | stack | 528 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 128 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/payments` | CollegeAdmin | stack | 514 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 123 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/payment-settings` | CollegeAdmin | stack | 313 | PageHeader | yes | AsyncView | no | yes | 0 | 1 | 60 | unsaved-change guard added (FUNC-006) |
-| `(college_admin)/placements` | CollegeAdmin | stack | 555 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 129 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/skill-admin` | CollegeAdmin | stack | 578 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 131 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/subscription` | CollegeAdmin | stack | 198 | PageHeader | yes | AsyncView | no | yes | 0 | 1 | 34 |  |
-| `(college_admin)/academics` | CollegeAdmin | tab | 710 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 140 |  |
-| `(college_admin)/attendance` | CollegeAdmin | tab | 2142 | custom | n/a | AsyncView | yes | yes | 5 | 0 | 286 |  |
-| `(college_admin)/dashboard` | CollegeAdmin | tab | 577 | custom | n/a | AsyncView | yes | yes | 5 | 0 | 192 |  |
+| `(college_admin)/academic-enrollment` | CollegeAdmin | stack | 1066 | PageHeader | yes | AsyncView | yes | yes | 20 | 0 | 93 | PageHeader renders the back chevron (scan false-positive) |
+| `(college_admin)/academic-management` | CollegeAdmin | stack | 1119 | PageHeader | yes | AsyncView | yes | yes | 23 | 0 | 86 | PageHeader renders the back chevron (scan false-positive) |
+| `(college_admin)/assessments-admin` | CollegeAdmin | stack | 501 | PageHeader | yes | AsyncView | yes | yes | 10 | 0 | 125 | shared `BackButton` added (FUNC-005) |
+| `(college_admin)/career-hub` | CollegeAdmin | stack | 601 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 127 | shared `BackButton` added (FUNC-005) |
+| `(college_admin)/google-settings` | CollegeAdmin | stack | 342 | PageHeader | yes | AsyncView | no | yes | 5 | 0 | 57 |  |
+| `(college_admin)/mentorship-admin` | CollegeAdmin | stack | 528 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 128 | shared `BackButton` added (FUNC-005) |
+| `(college_admin)/payments` | CollegeAdmin | stack | 514 | PageHeader | yes | AsyncView | yes | yes | 14 | 0 | 123 | shared `BackButton` added (FUNC-005) |
+| `(college_admin)/payment-settings` | CollegeAdmin | stack | 313 | PageHeader | yes | AsyncView | no | yes | 6 | 1 | 60 | unsaved-change guard added (FUNC-006) |
+| `(college_admin)/placements` | CollegeAdmin | stack | 555 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 129 | shared `BackButton` added (FUNC-005) |
+| `(college_admin)/skill-admin` | CollegeAdmin | stack | 578 | PageHeader | yes | AsyncView | yes | yes | 19 | 0 | 131 | shared `BackButton` added (FUNC-005) |
+| `(college_admin)/subscription` | CollegeAdmin | stack | 198 | PageHeader | yes | AsyncView | no | yes | 2 | 1 | 34 |  |
+| `(college_admin)/academics` | CollegeAdmin | tab | 710 | custom | n/a | AsyncView | yes | yes | 23 | 0 | 140 |  |
+| `(college_admin)/attendance` | CollegeAdmin | tab | 2142 | custom | n/a | AsyncView | yes | yes | 26 | 0 | 286 |  |
+| `(college_admin)/dashboard` | CollegeAdmin | tab | 577 | custom | n/a | AsyncView | yes | yes | 10 | 0 | 192 |  |
 | `(college_admin)/profile` | CollegeAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
-| `(college_admin)/reports` | CollegeAdmin | tab | 519 | custom | n/a | AsyncView | no | yes | 0 | 0 | 123 |  |
+| `(college_admin)/reports` | CollegeAdmin | tab | 519 | custom | n/a | AsyncView | no | yes | 4 | 0 | 123 |  |
 | `(college_admin)/users` | CollegeAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `@/src/screens/admin/UserManagement` |
-| `(faculty)/exam-generator` | Faculty | stack | 484 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 104 |  |
-| `(faculty)/question-paper` | Faculty | stack | 288 | PageHeader | yes | AsyncView | yes | yes | 0 | 6 | 63 | existing back control (`routerNav.back()`); unsaved-change guard added (FUNC-006) |
+| `(faculty)/exam-generator` | Faculty | stack | 484 | PageHeader | yes | AsyncView | yes | yes | 15 | 0 | 104 |  |
+| `(faculty)/question-paper` | Faculty | stack | 288 | PageHeader | yes | AsyncView | yes | yes | 9 | 6 | 63 | existing back control (`routerNav.back()`); unsaved-change guard added (FUNC-006) |
 | `(faculty)/ai` | Faculty | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/ai` |
 | `(faculty)/assignments` | Faculty | tab | 419 | custom | n/a | AsyncView | yes | yes | 7 | 0 | 47 |  |
 | `(faculty)/classes` | Faculty | tab | 592 | custom | n/a | AsyncView | yes | yes | 7 | 0 | 63 |  |
 | `(faculty)/dashboard` | Faculty | tab | 489 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 70 |  |
 | `(faculty)/profile` | Faculty | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
-| `(parent)/ai` | Parent | tab | 238 | custom | n/a | AsyncView | yes | yes | 0 | 0 | 64 |  |
-| `(parent)/attendance` | Parent | tab | 1303 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 198 |  |
-| `(parent)/dashboard` | Parent | tab | 564 | custom | n/a | AsyncView | yes | yes | 5 | 0 | 84 |  |
+| `(parent)/ai` | Parent | tab | 238 | custom | n/a | AsyncView | yes | yes | 4 | 0 | 64 |  |
+| `(parent)/attendance` | Parent | tab | 1303 | custom | n/a | AsyncView | yes | yes | 13 | 0 | 198 |  |
+| `(parent)/dashboard` | Parent | tab | 564 | custom | n/a | AsyncView | yes | yes | 6 | 0 | 84 |  |
 | `(parent)/fees` | Parent | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
 | `(parent)/profile` | Parent | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
 | `attendance-live` | Shared | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `./attendance-live-advanced` |
 | `index` | Shared | auth | 107 | none | n/a | inline spinner | no | no | 0 | 0 | 3 |  |
 | `landing` | Shared | auth | 585 | none | n/a | none | no | no | 2 | 0 | 36 |  |
 | `login` | Shared | auth | 756 | none | n/a | inline spinner | no | yes | 7 | 0 | 79 |  |
-| `phone-login` | Shared | auth | 494 | none | n/a | none | no | yes | 0 | 0 | 81 |  |
-| `admission` | Shared | stack | 409 | PageHeader | yes | none | yes | no | 0 | 0 | 48 | unsaved-change guard added (FUNC-006) |
-| `analytics` | Shared | stack | 251 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 61 |  |
-| `assessment-attempt` | Shared | stack | 671 | PageHeader | yes | AsyncView | no | yes | 2 | 0 | 133 |  |
-| `assets` | Shared | stack | 262 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 79 |  |
-| `assignment-checker` | Shared | stack | 227 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 56 |  |
-| `attendance` | Shared | stack | 1223 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 270 |  |
-| `attendance-advanced` | Shared | stack | 1179 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 233 |  |
+| `phone-login` | Shared | auth | 494 | none | n/a | none | no | yes | 4 | 0 | 81 |  |
+| `admission` | Shared | stack | 409 | PageHeader | yes | none | yes | no | 2 | 0 | 48 | unsaved-change guard added (FUNC-006) |
+| `analytics` | Shared | stack | 251 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 61 |  |
+| `assessment-attempt` | Shared | stack | 671 | PageHeader | yes | AsyncView | no | yes | 6 | 0 | 133 |  |
+| `assets` | Shared | stack | 262 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 79 |  |
+| `assignment-checker` | Shared | stack | 227 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 56 |  |
+| `attendance` | Shared | stack | 1223 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 270 |  |
+| `attendance-advanced` | Shared | stack | 1179 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 233 |  |
 | `attendance-history` | Shared | stack | 539 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 57 |  |
-| `attendance-live-advanced` | Shared | stack | 639 | PageHeader | yes | AsyncView | no | yes | 0 | 0 | 106 |  |
-| `bus-tracking` | Shared | stack | 334 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 77 |  |
-| `canteen` | Shared | stack | 606 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 57 | two-step wallet top-up (SEC-003) |
-| `career-advisor` | Shared | stack | 254 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 59 |  |
-| `career-dashboard` | Shared | stack | 924 | PageHeader | yes | AsyncView | no | yes | 0 | 0 | 139 |  |
-| `chat` | Shared | stack | 187 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 47 |  |
-| `complaints` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 90 |  |
-| `edit-profile` | Shared | stack | 222 | PageHeader | yes | inline spinner | no | no | 2 | 0 | 20 | unsaved-change guard added (FUNC-006) |
-| `email` | Shared | stack | 277 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 80 |  |
-| `events` | Shared | stack | 70 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 13 |  |
-| `exam-prep-attempt` | Shared | stack | 540 | PageHeader | yes | AsyncView | no | no | 0 | 0 | 109 |  |
-| `exam-prep-bookmarks` | Shared | stack | 189 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 43 |  |
-| `exam-prep-dashboard` | Shared | stack | 510 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 103 |  |
-| `exam-prep-practice` | Shared | stack | 662 | PageHeader | yes | AsyncView | no | no | 0 | 0 | 116 |  |
-| `exam-prep-question-bank` | Shared | stack | 401 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 77 |  |
-| `exam-prep-question-manager` | Shared | stack | 752 | PageHeader | yes | inline spinner | no | yes | 0 | 0 | 117 | unsaved-change guard added (FUNC-006) |
-| `exam-prep-quiz-builder` | Shared | stack | 685 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 129 | unsaved-change guard added (FUNC-006) |
-| `exams` | Shared | stack | 875 | PageHeader | yes | AsyncView | yes | yes | 3 | 9 | 148 |  |
-| `face-enroll` | Shared | stack | 1372 | PageHeader | yes | inline spinner | no | yes | 3 | 0 | 196 |  |
+| `attendance-live-advanced` | Shared | stack | 639 | PageHeader | yes | AsyncView | no | yes | 12 | 0 | 106 |  |
+| `bus-tracking` | Shared | stack | 334 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 77 |  |
+| `canteen` | Shared | stack | 606 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 57 | two-step wallet top-up (SEC-003) |
+| `career-advisor` | Shared | stack | 254 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 59 |  |
+| `career-dashboard` | Shared | stack | 924 | PageHeader | yes | AsyncView | no | yes | 6 | 0 | 139 |  |
+| `chat` | Shared | stack | 187 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 47 |  |
+| `complaints` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 90 |  |
+| `edit-profile` | Shared | stack | 222 | PageHeader | yes | inline spinner | no | no | 1 | 0 | 20 | unsaved-change guard added (FUNC-006) |
+| `email` | Shared | stack | 277 | PageHeader | yes | AsyncView | yes | yes | 8 | 0 | 80 |  |
+| `events` | Shared | stack | 70 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 13 |  |
+| `exam-prep-attempt` | Shared | stack | 540 | PageHeader | yes | AsyncView | no | no | 6 | 0 | 109 |  |
+| `exam-prep-bookmarks` | Shared | stack | 189 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 43 |  |
+| `exam-prep-dashboard` | Shared | stack | 510 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 103 |  |
+| `exam-prep-practice` | Shared | stack | 662 | PageHeader | yes | AsyncView | no | no | 12 | 0 | 116 |  |
+| `exam-prep-question-bank` | Shared | stack | 401 | PageHeader | yes | AsyncView | yes | yes | 10 | 0 | 77 |  |
+| `exam-prep-question-manager` | Shared | stack | 752 | PageHeader | yes | inline spinner | no | yes | 22 | 0 | 117 | unsaved-change guard added (FUNC-006) |
+| `exam-prep-quiz-builder` | Shared | stack | 685 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 129 | unsaved-change guard added (FUNC-006) |
+| `exams` | Shared | stack | 875 | PageHeader | yes | AsyncView | yes | yes | 15 | 9 | 148 |  |
+| `face-enroll` | Shared | stack | 1372 | PageHeader | yes | inline spinner | no | yes | 20 | 0 | 196 |  |
 | `faculty-attendance` | Shared | stack | 556 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 90 | PageHeader renders the back chevron (scan false-positive) |
 | `faculty-attendance-course` | Shared | stack | 559 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 73 | PageHeader renders the back chevron (scan false-positive) |
-| `fees` | Shared | stack | 393 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 83 |  |
+| `fees` | Shared | stack | 393 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 83 |  |
 | `gatepass` | Shared | stack | 305 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 37 |  |
-| `grievances` | Shared | stack | 221 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 60 |  |
-| `hostel` | Shared | stack | 1362 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 248 |  |
-| `id-card` | Shared | stack | 1418 | PageHeader | yes | inline spinner | no | no | 3 | 16 | 126 |  |
-| `interview-practice` | Shared | stack | 268 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 64 |  |
-| `leave-management` | Shared | stack | 1013 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 185 |  |
-| `library` | Shared | stack | 1463 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 271 |  |
-| `live-class` | Shared | stack | 1173 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 218 |  |
-| `live-classes` | Shared | stack | 629 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 165 |  |
+| `grievances` | Shared | stack | 221 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 60 |  |
+| `hostel` | Shared | stack | 1362 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 248 |  |
+| `id-card` | Shared | stack | 1418 | PageHeader | yes | inline spinner | no | no | 13 | 16 | 126 |  |
+| `interview-practice` | Shared | stack | 268 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 64 |  |
+| `leave-management` | Shared | stack | 1013 | PageHeader | yes | AsyncView | yes | yes | 21 | 0 | 185 |  |
+| `library` | Shared | stack | 1463 | PageHeader | yes | AsyncView | yes | yes | 28 | 0 | 271 |  |
+| `live-class` | Shared | stack | 1173 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 218 |  |
+| `live-classes` | Shared | stack | 629 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 165 |  |
 | `localshare-active` | Shared | stack | 326 | PageHeader | yes | AsyncView | no | yes | 0 | 0 | 60 |  |
-| `localshare-create` | Shared | stack | 202 | PageHeader | yes | none | no | no | 0 | 0 | 40 |  |
-| `localshare-history` | Shared | stack | 159 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 47 |  |
-| `localshare-home` | Shared | stack | 303 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 87 |  |
+| `localshare-create` | Shared | stack | 202 | PageHeader | yes | none | no | no | 2 | 0 | 40 |  |
+| `localshare-history` | Shared | stack | 159 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 47 |  |
+| `localshare-home` | Shared | stack | 303 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 87 |  |
 | `localshare-join` | Shared | stack | 176 | PageHeader | yes | none | yes | yes | 0 | 0 | 52 |  |
-| `localshare-transfer` | Shared | stack | 310 | PageHeader | yes | none | yes | no | 0 | 0 | 100 |  |
-| `mentorship` | Shared | stack | 1111 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 128 |  |
-| `notes` | Shared | stack | 551 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 129 |  |
-| `notifications` | Shared | stack | 587 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 113 |  |
-| `placement` | Shared | stack | 994 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 234 |  |
-| `push-notifications` | Shared | stack | 179 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 47 |  |
-| `report-card` | Shared | stack | 316 | PageHeader | yes | AsyncView | yes | yes | 0 | 13 | 66 |  |
-| `results` | Shared | stack | 135 | PageHeader | yes | AsyncView | yes | yes | 2 | 11 | 23 |  |
-| `resume-builder` | Shared | stack | 344 | PageHeader | yes | none | no | no | 0 | 11 | 67 |  |
-| `scan` | Shared | stack | 163 | PageHeader | yes | inline spinner | no | yes | 5 | 0 | 35 |  |
-| `screenshot-test` | Shared | stack | 346 | PageHeader | yes | none | no | no | 0 | 0 | 27 |  |
-| `selfie` | Shared | stack | 345 | PageHeader | yes | inline spinner | no | yes | 7 | 0 | 62 |  |
-| `session` | Shared | stack | 165 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 38 |  |
-| `skill-assessment` | Shared | stack | 785 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 167 |  |
-| `skill-profile` | Shared | stack | 1069 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 192 |  |
+| `localshare-transfer` | Shared | stack | 310 | PageHeader | yes | none | yes | no | 3 | 0 | 100 |  |
+| `mentorship` | Shared | stack | 1111 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 128 |  |
+| `notes` | Shared | stack | 551 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 129 |  |
+| `notifications` | Shared | stack | 587 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 113 |  |
+| `placement` | Shared | stack | 994 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 234 |  |
+| `push-notifications` | Shared | stack | 179 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 47 |  |
+| `report-card` | Shared | stack | 316 | PageHeader | yes | AsyncView | yes | yes | 2 | 13 | 66 |  |
+| `results` | Shared | stack | 135 | PageHeader | yes | AsyncView | yes | yes | 1 | 11 | 23 |  |
+| `resume-builder` | Shared | stack | 344 | PageHeader | yes | none | no | no | 6 | 11 | 67 |  |
+| `scan` | Shared | stack | 163 | PageHeader | yes | inline spinner | no | yes | 4 | 0 | 35 |  |
+| `screenshot-test` | Shared | stack | 346 | PageHeader | yes | none | no | no | 2 | 0 | 27 |  |
+| `selfie` | Shared | stack | 345 | PageHeader | yes | inline spinner | no | yes | 6 | 0 | 62 |  |
+| `session` | Shared | stack | 165 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 38 |  |
+| `skill-assessment` | Shared | stack | 785 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 167 |  |
+| `skill-profile` | Shared | stack | 1069 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 192 |  |
 | `start-session` | Shared | stack | 292 | PageHeader | yes | AsyncView | no | yes | 4 | 0 | 55 |  |
-| `study-planner` | Shared | stack | 243 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 66 |  |
-| `transport` | Shared | stack | 1117 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 221 |  |
-| `visitor` | Shared | stack | 547 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 72 |  |
-| `whatsapp` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 76 |  |
+| `study-planner` | Shared | stack | 243 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 66 |  |
+| `transport` | Shared | stack | 1117 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 221 |  |
+| `visitor` | Shared | stack | 547 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 72 |  |
+| `whatsapp` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 76 |  |
 | `(student)/fees` | Student | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
-| `(student)/ai` | Student | tab | 841 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 113 |  |
+| `(student)/ai` | Student | tab | 841 | custom | n/a | AsyncView | yes | yes | 8 | 0 | 113 |  |
 | `(student)/assignments` | Student | tab | 320 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 64 |  |
-| `(student)/dashboard` | Student | tab | 598 | custom | n/a | AsyncView | no | yes | 5 | 0 | 130 |  |
-| `(student)/profile` | Student | tab | 341 | custom | n/a | AsyncView | no | yes | 3 | 0 | 90 |  |
+| `(student)/dashboard` | Student | tab | 598 | custom | n/a | AsyncView | no | yes | 7 | 0 | 130 |  |
+| `(student)/profile` | Student | tab | 341 | custom | n/a | AsyncView | no | yes | 4 | 0 | 90 |  |
 | `(student)/timetable` | Student | tab | 170 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 37 |  |
 | `(super_admin)/colleges` | SuperAdmin | tab | 236 | custom | n/a | AsyncView | yes | yes | 9 | 0 | 48 |  |
 | `(super_admin)/dashboard` | SuperAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(college_admin)/dashboard` |

@@ -124,7 +124,7 @@ export default function Colleges() {
           accessibilityRole="button"
           onPress={() => open(null)}
           style={styles.fab}
-        >
+         hitSlop={8}>
           <Plus color={theme.colors.white} size={26} />
         </Pressable>
 

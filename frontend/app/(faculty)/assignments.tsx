@@ -96,7 +96,7 @@ export default function FacultyAssignments() {
             accessibilityRole="button"
             onPress={() => setOpen(true)}
             style={styles.addBtn}
-          >
+           hitSlop={8}>
             <Plus color={theme.colors.white} size={20} />
           </Pressable>
         </View>
@@ -189,7 +189,7 @@ export default function FacultyAssignments() {
                   testID="close-form"
                   accessibilityLabel="Close form"
                   onPress={() => setOpen(false)}
-                >
+                 accessibilityRole="button" hitSlop={8}>
                   <X color={theme.colors.onSurface} size={22} />
                 </Pressable>
               </View>

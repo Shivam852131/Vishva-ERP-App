@@ -78,7 +78,7 @@ export default function AssignmentChecker() {
             {!result ? (
               <>
                 <SectionTitle>Select Subject</SectionTitle>
-                <Pressable onPress={() => setShowSubjects(!showSubjects)} style={styles.picker}>
+                <Pressable onPress={() => setShowSubjects(!showSubjects)} style={styles.picker} accessibilityLabel={`subject || 'Choose a subject...'`} accessibilityRole="button">
                   <Text style={{ color: subject ? theme.colors.text : theme.colors.muted, fontSize: 14 }}>{subject || 'Choose a subject...'}</Text>
                   <ChevronRight size={16} color={theme.colors.muted} />
                 </Pressable>
@@ -86,7 +86,7 @@ export default function AssignmentChecker() {
                   <Card style={{ padding: 0 }}>
                     {SUBJECTS.map(s => (
                       <Pressable key={s} onPress={() => { setSubject(s); setShowSubjects(false); }}
-                        style={[styles.subjectItem, subject === s && styles.subjectActive]}>
+                        style={[styles.subjectItem, subject === s && styles.subjectActive]} accessibilityLabel={`s`} accessibilityRole="button">
                         <Text style={[styles.subjectText, subject === s && { color: theme.colors.white, fontWeight: '700' }]}>{s}</Text>
                       </Pressable>
                     ))}
@@ -98,7 +98,7 @@ export default function AssignmentChecker() {
                   placeholder="e.g., Binary Search Trees" placeholderTextColor={theme.colors.muted} />
 
                 <SectionTitle>Upload Assignment</SectionTitle>
-                <Pressable onPress={handleUpload} style={[styles.uploadArea, uploaded && styles.uploadedArea]}>
+                <Pressable onPress={handleUpload} style={[styles.uploadArea, uploaded && styles.uploadedArea]} accessibilityLabel={`(uploaded) ? 'Assignment Uploaded' : 'Tap to Upload'`} accessibilityRole="button">
                   {uploaded ? (
                     <View style={{ alignItems: 'center', gap: 8 }}>
                       <CheckCircle size={32} color={theme.colors.success} />

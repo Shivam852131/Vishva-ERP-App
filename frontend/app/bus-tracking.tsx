@@ -88,7 +88,7 @@ export default function BusTracking() {
 
         <View style={styles.tabs}>
           {(['live', 'schedule'] as const).map(t => (
-            <Pressable key={t} onPress={() => setTab(t)} style={[styles.tabBtn, tab === t && styles.tabActive]}>
+            <Pressable key={t} onPress={() => setTab(t)} style={[styles.tabBtn, tab === t && styles.tabActive]} accessibilityLabel={`(t === 'live') ? 'Live Tracking' : 'Schedule'`} accessibilityRole="button">
               <Text style={[styles.tabTxt, tab === t && styles.tabTxtActive]}>
                 {t === 'live' ? 'Live Tracking' : 'Schedule'}
               </Text>
@@ -128,7 +128,7 @@ export default function BusTracking() {
                 const nextStop = route.stops?.[0]?.name || 'N/A';
                 return (
                   <Animated.View key={route.id} entering={SlideInRight.delay(idx * 50)}>
-                    <Pressable onPress={() => setSelectedRoute(isSelected ? null : route.id)}>
+                    <Pressable onPress={() => setSelectedRoute(isSelected ? null : route.id)} accessibilityLabel={`route.route_name`} accessibilityRole="button">
                       <View style={[styles.routeCard, isSelected && styles.routeCardActive]}>
                         <View style={styles.routeTop}>
                           <View style={[styles.routeDot, { backgroundColor: color }]} />

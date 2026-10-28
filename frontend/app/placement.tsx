@@ -112,7 +112,7 @@ function DriveDetailModal({ drive, visible, onClose, onApplied }: {
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
         <View style={erpStyles.modalHeader}>
-          <Pressable onPress={onClose} hitSlop={12}>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close" accessibilityRole="button">
             <X size={22} color={theme.colors.onSurface} />
           </Pressable>
           <Text style={erpStyles.modalTitle}>Drive Details</Text>
@@ -269,7 +269,7 @@ function ApplicationRow({ application, onWithdraw, onStatusUpdate, isAdmin }: {
 
   return (
     <View style={erpStyles.appCard}>
-      <Pressable onPress={() => setExpanded(v => !v)} style={erpStyles.appCardHeader}>
+      <Pressable onPress={() => setExpanded(v => !v)} style={erpStyles.appCardHeader} accessibilityLabel={`application.company`} accessibilityRole="button">
         <CompanyAvatar company={application.company} size={40} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={erpStyles.appCardCompany} numberOfLines={1}>{application.company}</Text>
@@ -333,7 +333,7 @@ function ApplicationRow({ application, onWithdraw, onStatusUpdate, isAdmin }: {
               <Pressable
                 style={erpStyles.adminStatusBtn}
                 onPress={() => setShowStatusPicker(v => !v)}
-              >
+               accessibilityLabel="Update Status" accessibilityRole="button">
                 <Text style={erpStyles.adminStatusBtnText}>Update Status</Text>
                 <ChevronDown size={14} color={theme.colors.brandPrimary} />
               </Pressable>
@@ -349,7 +349,7 @@ function ApplicationRow({ application, onWithdraw, onStatusUpdate, isAdmin }: {
                           setShowStatusPicker(false);
                           onStatusUpdate(application.id, s);
                         }}
-                      >
+                       accessibilityLabel={`cfg.label`} accessibilityRole="button">
                         <View style={[erpStyles.badgeDot, { backgroundColor: cfg.dot }]} />
                         <Text style={erpStyles.statusOptionText}>{cfg.label}</Text>
                       </Pressable>
@@ -364,7 +364,7 @@ function ApplicationRow({ application, onWithdraw, onStatusUpdate, isAdmin }: {
             <Pressable
               style={erpStyles.withdrawBtn}
               onPress={() => onWithdraw(application.id)}
-            >
+             accessibilityLabel="Withdraw Application" accessibilityRole="button">
               <Text style={erpStyles.withdrawBtnText}>Withdraw Application</Text>
             </Pressable>
           )}
@@ -474,7 +474,7 @@ export default function Placement() {
           tone="dark"
           gradient={[theme.colors.onBrandSecondary, theme.colors.indigo900, theme.colors.indigo700]}
           rightAction={
-            <Pressable onPress={refreshAll} hitSlop={12}>
+            <Pressable onPress={refreshAll} hitSlop={12} accessibilityLabel="Refresh" accessibilityRole="button">
               <RefreshCw color="rgba(255,255,255,0.7)" size={18} />
             </Pressable>
           }
@@ -503,7 +503,7 @@ export default function Placement() {
               key={t.key}
               onPress={() => setTab(t.key)}
               style={[erpStyles.tabItem, tab === t.key && erpStyles.tabItemActive]}
-            >
+             accessibilityLabel={`t.label`} accessibilityRole="button">
               <Text style={[erpStyles.tabLabel, tab === t.key && erpStyles.tabLabelActive]}>
                 {t.label}
               </Text>
@@ -524,7 +524,7 @@ export default function Placement() {
                 placeholderTextColor={theme.colors.muted}
               />
               {search.length > 0 && (
-                <Pressable onPress={() => setSearch('')} hitSlop={8}>
+                <Pressable onPress={() => setSearch('')} hitSlop={8} accessibilityLabel="Clear search" accessibilityRole="button">
                   <X size={14} color={theme.colors.muted} />
                 </Pressable>
               )}
@@ -554,7 +554,7 @@ export default function Placement() {
                 emptyIcon={<Briefcase size={42} color={theme.colors.muted} />}
               >
                 {visibleDrives.map(drive => (
-                  <Pressable key={drive.id} onPress={() => setSelected(drive)} style={erpStyles.driveCard}>
+                  <Pressable key={drive.id} onPress={() => setSelected(drive)} style={erpStyles.driveCard} accessibilityLabel={`drive.company`} accessibilityRole="button">
                     <View style={erpStyles.driveCardTop}>
                       <CompanyAvatar company={drive.company} />
                       <View style={{ flex: 1, minWidth: 0 }}>
@@ -621,7 +621,7 @@ export default function Placement() {
                 placeholderTextColor={theme.colors.muted}
               />
               {appSearch.length > 0 && (
-                <Pressable onPress={() => setAppSearch('')} hitSlop={8}>
+                <Pressable onPress={() => setAppSearch('')} hitSlop={8} accessibilityLabel="Clear search" accessibilityRole="button">
                   <X size={14} color={theme.colors.muted} />
                 </Pressable>
               )}
@@ -685,7 +685,7 @@ export default function Placement() {
             ) : statsError ? (
               <View style={{ padding: theme.screen.pad(40), alignItems: 'center' }}>
                 <Text style={{ color: theme.colors.error, fontSize: 14, fontWeight: '600' }}>{statsError}</Text>
-                <Pressable onPress={refreshStats} style={{ marginTop: 12, paddingHorizontal: theme.screen.pad(20), paddingVertical: 10, backgroundColor: theme.colors.brandPrimary, borderRadius: theme.radius.md }}>
+                <Pressable onPress={refreshStats} style={{ marginTop: 12, paddingHorizontal: theme.screen.pad(20), paddingVertical: 10, backgroundColor: theme.colors.brandPrimary, borderRadius: theme.radius.md }} accessibilityLabel="Retry" accessibilityRole="button">
                   <Text style={{ color: theme.colors.white, fontWeight: '700', fontSize: 13 }}>Retry</Text>
                 </Pressable>
               </View>

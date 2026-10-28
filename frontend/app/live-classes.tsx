@@ -78,7 +78,7 @@ function SessionCard({ session, onDelete, onHost }: {
     <Pressable
       onPress={() => router.push(`/live-class?id=${session.id}`)}
       style={[styles.card, isLive && styles.cardLive]}
-    >
+     accessibilityLabel={`${session.title}`} accessibilityRole="button">
       {/* Top row: badge + actions */}
       <View style={styles.cardTop}>
         <StatusBadge status={session.status} />
@@ -88,7 +88,7 @@ function SessionCard({ session, onDelete, onHost }: {
               onPress={(e) => { e.stopPropagation(); setMenuOpen(v => !v); }}
               style={styles.actionsBtn}
               accessibilityLabel="More actions"
-            >
+             accessibilityRole="button" hitSlop={8}>
               <MoreVertical size={14} color={theme.colors.muted} />
             </Pressable>
             {menuOpen && (
@@ -97,7 +97,7 @@ function SessionCard({ session, onDelete, onHost }: {
                   <Pressable
                     style={styles.actionItem}
                     onPress={() => { setMenuOpen(false); router.push(`/live-class?id=${session.id}`); }}
-                  >
+                   accessibilityLabel="View" accessibilityRole="button">
                     <ChevronRight size={12} color={theme.colors.brandPrimary} />
                     <Text style={styles.actionText}>View</Text>
                   </Pressable>
@@ -106,7 +106,7 @@ function SessionCard({ session, onDelete, onHost }: {
                   <Pressable
                     style={styles.actionItem}
                     onPress={() => { setMenuOpen(false); onDelete(session.id); }}
-                  >
+                   accessibilityLabel="Delete" accessibilityRole="button">
                     <Trash2 size={12} color={theme.colors.error} />
                     <Text style={[styles.actionText, { color: theme.colors.error }]}>Delete</Text>
                   </Pressable>
@@ -239,14 +239,14 @@ function CreateClassModal({ visible, onClose, onCreated }: {
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.modalBackdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose}  accessibilityLabel="Close" accessibilityRole="button"/>
         <View style={styles.modalSheet}>
           <View style={styles.modalHeader}>
             <View>
               <Text style={styles.modalTitle}>Schedule Class</Text>
               <Text style={styles.modalSub}>Create a new live session for students</Text>
             </View>
-            <Pressable onPress={onClose} style={styles.modalCloseBtn} accessibilityLabel="Close">
+            <Pressable onPress={onClose} style={styles.modalCloseBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
               <X size={18} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -306,7 +306,7 @@ function CreateClassModal({ visible, onClose, onCreated }: {
               onPress={() => setCreateMeet(v => !v)}
               style={[styles.meetToggle, createMeet && styles.meetToggleActive]}
               accessibilityLabel="Create a Google Meet link for this class"
-            >
+             accessibilityRole="button">
               <View style={[styles.meetCheckbox, createMeet && styles.meetCheckboxActive]}>
                 {createMeet ? <CheckCircle2 size={14} color={theme.colors.white} /> : <View style={styles.meetCheckboxEmpty} />}
               </View>
@@ -426,7 +426,7 @@ export default function LiveClasses() {
           gradient={[theme.colors.brand, theme.colors.brandPrimary]}
           rightAction={
             canHost ? (
-              <Pressable onPress={() => setShowCreate(true)} style={styles.addBtn} accessibilityLabel="Schedule class">
+              <Pressable onPress={() => setShowCreate(true)} style={styles.addBtn} accessibilityLabel="Schedule class" accessibilityRole="button" hitSlop={8}>
                 <Plus color={theme.colors.white} size={20} />
               </Pressable>
             ) : undefined
@@ -466,7 +466,7 @@ export default function LiveClasses() {
               returnKeyType="search"
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery('')} style={styles.searchClear}>
+              <Pressable onPress={() => setSearchQuery('')} style={styles.searchClear} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
                 <X size={12} color={theme.colors.muted} />
               </Pressable>
             )}

@@ -107,7 +107,7 @@ export default function Exams() {
           <Pressable
             onPress={() => setActiveTab('schedule')}
             style={[styles.tabItem, activeTab === 'schedule' && styles.tabItemActive]}
-          >
+           accessibilityLabel="Schedule & Ticket" accessibilityRole="button">
             <Calendar size={16} color={activeTab === 'schedule' ? theme.colors.brand : theme.colors.onSurfaceTertiary} />
             <Text style={[styles.tabText, activeTab === 'schedule' && styles.tabTextActive]}>
               Schedule & Ticket
@@ -116,7 +116,7 @@ export default function Exams() {
           <Pressable
             onPress={() => setActiveTab('prep')}
             style={[styles.tabItem, activeTab === 'prep' && styles.tabItemActive]}
-          >
+           accessibilityLabel="Smart Exam Prep" accessibilityRole="button">
             <Brain size={16} color={activeTab === 'prep' ? theme.colors.brand : theme.colors.onSurfaceTertiary} />
             <Text style={[styles.tabText, activeTab === 'prep' && styles.tabTextActive]}>
               Smart Exam Prep
@@ -151,7 +151,7 @@ export default function Exams() {
                     onPress={() => setActiveTab('prep')}
                     style={styles.heroPromoBtn}
                     accessibilityRole="button"
-                  >
+                   accessibilityLabel="Explore Prep Hub">
                     <Text style={styles.heroPromoBtnTxt}>Explore Prep Hub</Text>
                     <ChevronRight size={14} color={theme.colors.brand} />
                   </Pressable>
@@ -227,7 +227,7 @@ export default function Exams() {
                     <Pressable
                       style={styles.quickPracticeBtn}
                       onPress={() => router.push('/exam-prep-practice' as any, { subject: ex.course_name } as any)}
-                    >
+                     accessibilityLabel="Practice MCQs for" accessibilityRole="button">
                       <Zap size={14} color={theme.colors.brand} />
                       <Text style={styles.quickPracticeTxt}>Practice MCQs for {ex.course_name}</Text>
                     </Pressable>
@@ -245,7 +245,7 @@ export default function Exams() {
                 <Pressable
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-dashboard' as any)}
-                >
+                 accessibilityLabel="AI Dashboard" accessibilityRole="button">
                   <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.brandTertiary }]}>
                     <Brain size={22} color={theme.colors.brand} />
                   </View>
@@ -257,7 +257,7 @@ export default function Exams() {
                 <Pressable
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-practice' as any)}
-                >
+                 accessibilityLabel="Practice Mode" accessibilityRole="button">
                   <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.emerald50 }]}>
                     <Zap size={22} color={theme.colors.success} />
                   </View>
@@ -269,7 +269,7 @@ export default function Exams() {
                 <Pressable
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-question-bank' as any)}
-                >
+                 accessibilityLabel="Question Bank" accessibilityRole="button">
                   <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.amber100 }]}>
                     <BookOpen size={22} color={theme.colors.amber600} />
                   </View>
@@ -281,7 +281,7 @@ export default function Exams() {
                 <Pressable
                   style={styles.gridCard}
                   onPress={() => router.push('/exam-prep-bookmarks' as any)}
-                >
+                 accessibilityLabel="Bookmarks" accessibilityRole="button">
                   <View style={[styles.gridIconWrap, { backgroundColor: theme.colors.pink50 }]}>
                     <Bookmark size={22} color={theme.colors.pink600} />
                   </View>
@@ -306,14 +306,14 @@ export default function Exams() {
                     <Pressable
                       style={styles.facultyBtnPrimary}
                       onPress={() => router.push('/exam-prep-question-manager' as any)}
-                    >
+                     accessibilityLabel="Question Manager" accessibilityRole="button">
                       <Plus size={16} color={theme.colors.white} />
                       <Text style={styles.facultyBtnPrimaryTxt}>Question Manager</Text>
                     </Pressable>
                     <Pressable
                       style={styles.facultyBtnSecondary}
                       onPress={() => router.push('/exam-prep-quiz-builder' as any)}
-                    >
+                     accessibilityLabel="Quiz Builder" accessibilityRole="button">
                       <BarChart3 size={16} color={theme.colors.brand} />
                       <Text style={styles.facultyBtnSecondaryTxt}>Quiz Builder</Text>
                     </Pressable>
@@ -339,7 +339,7 @@ export default function Exams() {
                   <Pressable
                     style={styles.emptyActionBtn}
                     onPress={() => router.push(isFaculty ? '/exam-prep-quiz-builder' as any : '/exam-prep-practice' as any)}
-                  >
+                   accessibilityLabel={`(isFaculty) ? 'Build a Quiz' : 'Start Practice Session'`} accessibilityRole="button">
                     <Text style={styles.emptyActionTxt}>
                       {isFaculty ? 'Build a Quiz' : 'Start Practice Session'}
                     </Text>
@@ -408,7 +408,7 @@ export default function Exams() {
                           <Pressable
                             style={styles.quizSecondaryBtn}
                             onPress={() => router.push('/exam-prep-quiz-builder' as any, { quizId: quiz.id } as any)}
-                          >
+                           accessibilityLabel="Analytics & Edit" accessibilityRole="button">
                             <BarChart3 size={15} color={theme.colors.brand} />
                             <Text style={styles.quizSecondaryBtnTxt}>Analytics & Edit</Text>
                           </Pressable>
@@ -422,7 +422,7 @@ export default function Exams() {
                             }
                             router.push('/exam-prep-attempt' as any, { quizId: quiz.id } as any);
                           }}
-                        >
+                         accessibilityLabel={`(quiz.is_practice) ? 'Start Practice' : 'Start Exam'`} accessibilityRole="button">
                           <Play size={15} color={theme.colors.white} />
                           <Text style={styles.quizPrimaryBtnTxt}>
                             {quiz.is_practice ? 'Start Practice' : 'Start Exam'}

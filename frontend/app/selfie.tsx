@@ -161,7 +161,7 @@ export default function SelfieScreen() {
             </Animated.View>
             <Text style={styles.successTitle}>{result.msg}</Text>
             {result.detail ? <Text style={styles.successSub}>{result.detail}</Text> : null}
-            <Pressable testID="selfie-done" onPress={() => router.back()} style={styles.cta} accessibilityLabel="Done">
+            <Pressable testID="selfie-done" onPress={() => router.back()} style={styles.cta} accessibilityLabel="Done" accessibilityRole="button">
               <Text style={styles.ctaTxt}>Done</Text>
             </Pressable>
           </View>
@@ -185,12 +185,12 @@ export default function SelfieScreen() {
                   <Text style={styles.permTitle}>Camera Access Needed</Text>
                   <Text style={styles.permSub}>Take a quick selfie so AI can verify it&apos;s really you checking in.</Text>
                   {permission.canAskAgain ? (
-                    <Pressable testID="grant-camera" onPress={requestPermission} style={styles.cta} accessibilityLabel="Allow camera">
+                    <Pressable testID="grant-camera" onPress={requestPermission} style={styles.cta} accessibilityLabel="Allow camera" accessibilityRole="button">
                       <Camera color={theme.colors.white} size={16} />
                       <Text style={styles.ctaTxt}>Allow Camera</Text>
                     </Pressable>
                   ) : (
-                    <Pressable testID="open-settings" onPress={() => Linking.openSettings()} style={styles.cta} accessibilityLabel="Open settings">
+                    <Pressable testID="open-settings" onPress={() => Linking.openSettings()} style={styles.cta} accessibilityLabel="Open settings" accessibilityRole="button">
                       <Settings color={theme.colors.white} size={16} />
                       <Text style={styles.ctaTxt}>Open Settings</Text>
                     </Pressable>
@@ -258,7 +258,7 @@ export default function SelfieScreen() {
                     style={styles.secondary}
                     disabled={status === 'verifying'}
                     accessibilityLabel="Retake photo"
-                  >
+                   accessibilityRole="button">
                     <RefreshCcw color={theme.colors.brandSecondary} size={16} />
                     <Text style={styles.secondaryTxt}>Retake</Text>
                   </Pressable>
@@ -268,13 +268,13 @@ export default function SelfieScreen() {
                     disabled={status !== 'liveness_ok'}
                     style={[styles.cta, { flex: 1, opacity: status !== 'liveness_ok' ? 0.5 : 1 }]}
                     accessibilityLabel={isEnrolled ? 'Verify and check in' : 'Enroll and check in'}
-                  >
+                   accessibilityRole="button">
                     <Shield color={theme.colors.white} size={16} />
                     <Text style={styles.ctaTxt}>{isEnrolled ? 'Verify & Check In' : 'Enroll & Check In'}</Text>
                   </Pressable>
                 </>
               ) : permission?.granted ? (
-                <Pressable testID="selfie-capture" onPress={capture} style={[styles.cta, { flex: 1 }]} accessibilityLabel="Capture selfie">
+                <Pressable testID="selfie-capture" onPress={capture} style={[styles.cta, { flex: 1 }]} accessibilityLabel="Capture selfie" accessibilityRole="button">
                   <ScanFace color={theme.colors.white} size={18} />
                   <Text style={styles.ctaTxt}>Capture Selfie</Text>
                 </Pressable>

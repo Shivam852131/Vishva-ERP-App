@@ -142,7 +142,7 @@ export default function PaymentSettingsScreen() {
                   </View>
                 </View>
                 <View style={styles.statusActions}>
-                  <TouchableOpacity style={styles.testBtn} onPress={handleTest} disabled={testing}>
+                  <TouchableOpacity style={styles.testBtn} onPress={handleTest} disabled={testing} accessibilityLabel="Test Connection" accessibilityRole="button">
                     {testing ? (
                       <ActivityIndicator color={theme.colors.brandPrimary} size="small" />
                     ) : (
@@ -152,7 +152,7 @@ export default function PaymentSettingsScreen() {
                       </>
                     )}
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
+                  <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} accessibilityLabel="Remove" accessibilityRole="button">
                     <Ionicons name="trash" size={16} color={theme.colors.error} />
                     <Text style={styles.deleteBtnText}>Remove</Text>
                   </TouchableOpacity>
@@ -178,14 +178,14 @@ export default function PaymentSettingsScreen() {
               <TouchableOpacity
                 style={[styles.modeBtn, mode === 'test' && styles.modeBtnActive]}
                 onPress={() => setMode('test')}
-              >
+               accessibilityLabel="Test Mode" accessibilityRole="button">
                 <Text style={[styles.modeBtnText, mode === 'test' && styles.modeBtnTextActive]}>Test Mode</Text>
                 <Text style={styles.modeDesc}>Sandbox environment</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.modeBtn, mode === 'live' && styles.modeBtnActiveLive]}
                 onPress={() => setMode('live')}
-              >
+               accessibilityLabel="Live Mode" accessibilityRole="button">
                 <Text style={[styles.modeBtnText, mode === 'live' && styles.modeBtnTextActive]}>Live Mode</Text>
                 <Text style={styles.modeDesc}>Real payments</Text>
               </TouchableOpacity>
@@ -223,7 +223,7 @@ export default function PaymentSettingsScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
               />
-              <TouchableOpacity style={styles.eyeBtn} onPress={() => setShowSecret(!showSecret)}>
+              <TouchableOpacity style={styles.eyeBtn} onPress={() => setShowSecret(!showSecret)} accessibilityLabel={showSecret ? 'Hide secret' : 'Show secret'} accessibilityRole="button" hitSlop={8}>
                 <Ionicons name={showSecret ? 'eye-off' : 'eye'} size={20} color={theme.colors.muted} />
               </TouchableOpacity>
             </View>
@@ -239,7 +239,7 @@ export default function PaymentSettingsScreen() {
               style={[styles.saveBtn, saving && { opacity: 0.6 }]}
               onPress={handleSave}
               disabled={saving}
-            >
+             accessibilityLabel={`(config?.configured) ? 'Update Configuration' : 'Save & Connect'`} accessibilityRole="button">
               {saving ? (
                 <ActivityIndicator color={theme.colors.white} size="small" />
               ) : (

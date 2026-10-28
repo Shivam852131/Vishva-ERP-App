@@ -292,7 +292,7 @@ export default function PhoneOTPLogin() {
                   ) : null}
 
                   <Pressable onPress={handleSendOTP} disabled={loading || phone.length < 10}
-                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, phone.length < 10 && styles.submitBtnDisabled]}>
+                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, phone.length < 10 && styles.submitBtnDisabled]} accessibilityLabel="Send OTP" accessibilityRole="button">
                     <LinearGradient
                       colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
@@ -350,7 +350,7 @@ export default function PhoneOTPLogin() {
                       {canResend ? 'Resend OTP' : `Resend in ${resendTimer}s`}
                     </Text>
                     {canResend && (
-                      <Pressable onPress={handleResend} style={styles.resendBtn}>
+                      <Pressable onPress={handleResend} style={styles.resendBtn} accessibilityLabel="Resend" accessibilityRole="button">
                         <RefreshCw size={14} color={theme.colors.brand} />
                         <Text style={styles.resendText}>Resend</Text>
                       </Pressable>
@@ -365,7 +365,7 @@ export default function PhoneOTPLogin() {
                   ) : null}
 
                   <Pressable onPress={handleVerifyOTP} disabled={loading || otp.join('').length !== 6}
-                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, otp.join('').length !== 6 && styles.submitBtnDisabled]}>
+                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, otp.join('').length !== 6 && styles.submitBtnDisabled]} accessibilityLabel="Verify OTP" accessibilityRole="button">
                     <LinearGradient
                       colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
@@ -382,7 +382,7 @@ export default function PhoneOTPLogin() {
                     </LinearGradient>
                   </Pressable>
 
-                  <Pressable onPress={() => { setStep('phone'); setOtp(['', '', '', '', '', '']); setError(''); }} style={styles.changePhoneBtn}>
+                  <Pressable onPress={() => { setStep('phone'); setOtp(['', '', '', '', '', '']); setError(''); }} style={styles.changePhoneBtn} accessibilityLabel="Change phone number" accessibilityRole="button">
                     <ArrowLeft size={14} color={theme.colors.brand} />
                     <Text style={styles.changePhoneText}>Change phone number</Text>
                   </Pressable>

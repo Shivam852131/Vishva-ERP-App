@@ -446,7 +446,7 @@ export default function AcademicEnrollmentScreen() {
                   onValueChange={toggleCoTeaching}
                   disabled={busySettings}
                   trackColor={{ true: theme.colors.brandPrimary, false: theme.colors.border }}
-                />
+                 accessibilityLabel="Allow co-teaching" accessibilityRole="switch"/>
               </View>
 
               <View style={styles.filters}>
@@ -475,7 +475,7 @@ export default function AcademicEnrollmentScreen() {
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
               >
                 {notice ? (
-                  <Pressable onPress={() => setNotice('')} style={styles.notice}>
+                  <Pressable onPress={() => setNotice('')} style={styles.notice} accessibilityLabel={`notice`} accessibilityRole="button">
                     <Text style={styles.noticeTxt}>{notice}</Text>
                     <X size={14} color={theme.colors.muted} />
                   </Pressable>
@@ -509,7 +509,7 @@ export default function AcademicEnrollmentScreen() {
                         <BadgePill label={a.active ? 'Active' : 'Off'} variant={a.active ? 'success' : 'neutral'} size="sm" />
                       </View>
                       <View style={styles.rowActions}>
-                        <Pressable testID={`assignment-edit-${a.id}`} onPress={() => openAssignment(a)} style={styles.miniBtn}>
+                        <Pressable testID={`assignment-edit-${a.id}`} onPress={() => openAssignment(a)} style={styles.miniBtn} accessibilityLabel="Edit" accessibilityRole="button">
                           <Pencil size={13} color={theme.colors.muted} />
                           <Text style={[styles.miniTxt, { color: theme.colors.muted }]}>Edit</Text>
                         </Pressable>
@@ -518,7 +518,7 @@ export default function AcademicEnrollmentScreen() {
                             testID={`assignment-deactivate-${a.id}`}
                             onPress={() => deactivateAssignment(a)}
                             style={styles.miniBtn}
-                          >
+                           accessibilityLabel={`(confirmDeactivate === a.id) ? 'Tap again to deactivate' : 'Deactivate'`} accessibilityRole="button">
                             <Text style={[styles.miniTxt, confirmDeactivate === a.id && { color: theme.colors.error }]}>
                               {confirmDeactivate === a.id ? 'Tap again to deactivate' : 'Deactivate'}
                             </Text>
@@ -580,15 +580,15 @@ export default function AcademicEnrollmentScreen() {
                 </ScrollView>
                 <SearchBar value={sq} onChangeText={(v: string) => setFilter(setSq, v)} placeholder="Search student name or roll number..." />
                 <View style={styles.toolbar}>
-                  <Pressable testID="roster-enroll" onPress={openEnroll} style={styles.toolBtn}>
+                  <Pressable testID="roster-enroll" onPress={openEnroll} style={styles.toolBtn} accessibilityLabel="Enroll" accessibilityRole="button">
                     <Plus size={14} color={theme.colors.brandPrimary} />
                     <Text style={styles.toolTxt}>Enroll</Text>
                   </Pressable>
-                  <Pressable testID="roster-subjects" onPress={openSubjectRoster} style={styles.toolBtn}>
+                  <Pressable testID="roster-subjects" onPress={openSubjectRoster} style={styles.toolBtn} accessibilityLabel="Subject roster" accessibilityRole="button">
                     <BookOpen size={14} color={theme.colors.brandPrimary} />
                     <Text style={styles.toolTxt}>Subject roster</Text>
                   </Pressable>
-                  <Pressable testID="roster-promote" onPress={openPromote} style={styles.toolBtn}>
+                  <Pressable testID="roster-promote" onPress={openPromote} style={styles.toolBtn} accessibilityLabel="Promote" accessibilityRole="button">
                     <GraduationCap size={14} color={theme.colors.brandPrimary} />
                     <Text style={styles.toolTxt}>Promote</Text>
                   </Pressable>
@@ -600,7 +600,7 @@ export default function AcademicEnrollmentScreen() {
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
               >
                 {notice ? (
-                  <Pressable onPress={() => setNotice('')} style={styles.notice}>
+                  <Pressable onPress={() => setNotice('')} style={styles.notice} accessibilityLabel={`notice`} accessibilityRole="button">
                     <Text style={styles.noticeTxt}>{notice}</Text>
                     <X size={14} color={theme.colors.muted} />
                   </Pressable>
@@ -638,7 +638,7 @@ export default function AcademicEnrollmentScreen() {
                           testID={`withdraw-${r.student_id}`}
                           onPress={() => withdraw(r)}
                           style={styles.miniBtn}
-                        >
+                         accessibilityLabel={`(confirmWithdraw === r.id) ? 'Tap again to withdraw' : 'Withdraw'`} accessibilityRole="button">
                           <Text style={[styles.miniTxt, confirmWithdraw === r.id && { color: theme.colors.error }]}>
                             {confirmWithdraw === r.id ? 'Tap again to withdraw' : 'Withdraw'}
                           </Text>
@@ -655,7 +655,7 @@ export default function AcademicEnrollmentScreen() {
                       onPress={() => setPage(p => Math.max(1, p - 1))}
                       disabled={page <= 1}
                       style={[styles.pagerBtn, page <= 1 && styles.pagerBtnOff]}
-                    >
+                     accessibilityLabel="‹ Prev" accessibilityRole="button">
                       <Text style={[styles.pagerTxt, page <= 1 && styles.pagerTxtOff]}>‹ Prev</Text>
                     </Pressable>
                     <Text style={styles.pagerInfo}>Page {page} of {totalPages} · {rosterTotal} students</Text>
@@ -664,7 +664,7 @@ export default function AcademicEnrollmentScreen() {
                       onPress={() => setPage(p => Math.min(totalPages, p + 1))}
                       disabled={page >= totalPages}
                       style={[styles.pagerBtn, page >= totalPages && styles.pagerBtnOff]}
-                    >
+                     accessibilityLabel="Next ›" accessibilityRole="button">
                       <Text style={[styles.pagerTxt, page >= totalPages && styles.pagerTxtOff]}>Next ›</Text>
                     </Pressable>
                   </View>
@@ -679,7 +679,7 @@ export default function AcademicEnrollmentScreen() {
           accessibilityLabel={tab === 'assignments' ? 'Assign faculty' : 'Enroll students'}
           onPress={() => (tab === 'assignments' ? openAssignment(null) : openEnroll())}
           style={styles.fab}
-        >
+         accessibilityRole="button" hitSlop={8}>
           <Plus color={theme.colors.onBrandPrimary} size={26} />
         </Pressable>
 
@@ -689,7 +689,7 @@ export default function AcademicEnrollmentScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{aEdit ? 'Edit Assignment' : 'Assign Faculty'}</Text>
-                <Pressable testID="assignment-close" onPress={() => setASheet(false)} hitSlop={10}>
+                <Pressable testID="assignment-close" onPress={() => setASheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -777,7 +777,7 @@ export default function AcademicEnrollmentScreen() {
                 </View>
 
                 {aErr ? <Text style={styles.err}>{aErr}</Text> : null}
-                <Pressable testID="assignment-save" onPress={saveAssignment} disabled={busy} style={styles.cta}>
+                <Pressable testID="assignment-save" onPress={saveAssignment} disabled={busy} style={styles.cta} accessibilityLabel={`(aEdit) ? 'Save Changes' : 'Assign Faculty'`} accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{aEdit ? 'Save Changes' : 'Assign Faculty'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -792,7 +792,7 @@ export default function AcademicEnrollmentScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Enroll Students</Text>
-                <Pressable testID="enroll-close" onPress={() => setESheet(false)} hitSlop={10}>
+                <Pressable testID="enroll-close" onPress={() => setESheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -870,7 +870,7 @@ export default function AcademicEnrollmentScreen() {
                 </View>
 
                 {eErr ? <Text style={styles.err}>{eErr}</Text> : null}
-                <Pressable testID="enroll-save" onPress={saveEnroll} disabled={busy} style={styles.cta}>
+                <Pressable testID="enroll-save" onPress={saveEnroll} disabled={busy} style={styles.cta} accessibilityLabel="Enroll" accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>Enroll {eSel.length || ''} Student{eSel.length === 1 ? '' : 's'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -885,7 +885,7 @@ export default function AcademicEnrollmentScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Build Subject Roster</Text>
-                <Pressable testID="subject-roster-close" onPress={() => setSbSheet(false)} hitSlop={10}>
+                <Pressable testID="subject-roster-close" onPress={() => setSbSheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -901,7 +901,7 @@ export default function AcademicEnrollmentScreen() {
                   <Text style={styles.meta}>Students currently in this class: {rosterTotal}</Text>
                 </Card>
                 {sbErr ? <Text style={styles.err}>{sbErr}</Text> : null}
-                <Pressable testID="subject-roster-save" onPress={saveSubjectRoster} disabled={busy} style={styles.cta}>
+                <Pressable testID="subject-roster-save" onPress={saveSubjectRoster} disabled={busy} style={styles.cta} accessibilityLabel="Build Roster" accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>Build Roster</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -916,7 +916,7 @@ export default function AcademicEnrollmentScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Promote Students</Text>
-                <Pressable testID="promote-close" onPress={() => setPSheet(false)} hitSlop={10}>
+                <Pressable testID="promote-close" onPress={() => setPSheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -981,7 +981,7 @@ export default function AcademicEnrollmentScreen() {
                 </View>
 
                 {pErr ? <Text style={styles.err}>{pErr}</Text> : null}
-                <Pressable testID="promote-save" onPress={savePromote} disabled={busy} style={styles.cta}>
+                <Pressable testID="promote-save" onPress={savePromote} disabled={busy} style={styles.cta} accessibilityLabel="Promote" accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>Promote {pSel.length || ''} Student{pSel.length === 1 ? '' : 's'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />

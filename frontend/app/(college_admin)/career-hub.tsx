@@ -100,7 +100,7 @@ export default function CareerHubAdmin() {
               <Pressable
                 onPress={() => router.push('/(college_admin)/placements' as any)}
                 style={styles.iconBtn}
-              >
+               accessibilityLabel="Open placements" accessibilityRole="button" hitSlop={8}>
                 <Briefcase color={theme.colors.white} size={18} />
               </Pressable>
             }
@@ -141,7 +141,7 @@ export default function CareerHubAdmin() {
                   key={key}
                   onPress={() => setTab(key)}
                   style={[styles.tabBtn, active && styles.tabBtnActive]}
-                >
+                 accessibilityLabel={`label`} accessibilityRole="button">
                   <Icon size={15} color={active ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                 </Pressable>
@@ -376,7 +376,7 @@ export default function CareerHubAdmin() {
                         key={action.title}
                         style={({ pressed }) => [styles.actionCard, pressed && { opacity: 0.75 }]}
                         onPress={() => router.push(action.route as any)}
-                      >
+                       accessibilityLabel={`action.title`} accessibilityRole="button">
                         <View style={[styles.actionIconWrap, { backgroundColor: action.color + '18' }]}>
                           <Icon size={20} color={action.color} />
                         </View>

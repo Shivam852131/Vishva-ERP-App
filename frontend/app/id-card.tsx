@@ -743,7 +743,7 @@ export default function IdCardScreen() {
         >
           {/* Card with flip */}
           <Animated.View style={[s.cardShadow, { transform: [{ scale: glowScale }] }]}>
-            <Pressable onPress={flipCard}>
+            <Pressable onPress={flipCard} accessibilityLabel="Flip card" accessibilityRole="button" hitSlop={8}>
               <View style={[s.cardContainer, { height: CARD_HEIGHT }]}>
                 <Animated.View style={[s.cardWrapper, { opacity: frontOpacity, transform: [{ rotateY: frontInterpolate }] }]}>
                   <FrontCard user={user} cardRef={cardFrontRef} />
@@ -766,7 +766,7 @@ export default function IdCardScreen() {
               onPress={shareCard}
               disabled={sharing}
               accessibilityLabel="Share digital ID card"
-            >
+             accessibilityRole="button">
               {sharing ? (
                 <ActivityIndicator size="small" color={accent} />
               ) : (
@@ -787,7 +787,7 @@ export default function IdCardScreen() {
               onPress={() => setShowDownloadModal(true)}
               disabled={downloading}
               accessibilityLabel="Download ID card"
-            >
+             accessibilityRole="button">
               {downloading ? (
                 <ActivityIndicator size="small" color={theme.colors.white} />
               ) : (
@@ -802,7 +802,7 @@ export default function IdCardScreen() {
               style={({ pressed }) => [s.actionBtn, s.verifyBtn, pressed && s.btnPressed]}
               onPress={() => setShowVerify(true)}
               accessibilityLabel="Verify ID card"
-            >
+             accessibilityRole="button">
               <Fingerprint size={16} color={accent} />
               <Text style={[s.verifyBtnText, { color: accent }]} numberOfLines={1}>Verify</Text>
             </Pressable>
@@ -849,8 +849,8 @@ export default function IdCardScreen() {
           <Pressable
             style={s.modalOverlay}
             onPress={() => !downloading && setShowDownloadModal(false)}
-          >
-            <Pressable style={s.downloadModal} onPress={e => e.stopPropagation()}>
+           accessibilityLabel="Download ID Card" accessibilityRole="button">
+            <Pressable style={s.downloadModal} onPress={e => e.stopPropagation()} accessibilityLabel="Download ID Card" accessibilityRole="button">
               <View style={s.downloadModalHeader}>
                 <View style={[s.downloadIconWrap, { backgroundColor: accent + '18' }]}>
                   <Download size={24} color={accent} />
@@ -871,7 +871,7 @@ export default function IdCardScreen() {
                   <Pressable
                     style={({ pressed }) => [s.downloadOptionItem, pressed && s.btnPressed]}
                     onPress={() => downloadCardImage('front')}
-                  >
+                   accessibilityLabel="Front Card (PNG)" accessibilityRole="button">
                     <View style={[s.optionIconBox, { backgroundColor: accent + '15' }]}>
                       <CreditCard size={20} color={accent} />
                     </View>
@@ -885,7 +885,7 @@ export default function IdCardScreen() {
                   <Pressable
                     style={({ pressed }) => [s.downloadOptionItem, pressed && s.btnPressed]}
                     onPress={() => downloadCardImage('back')}
-                  >
+                   accessibilityLabel="Back Card (PNG)" accessibilityRole="button">
                     <View style={[s.optionIconBox, { backgroundColor: accent + '15' }]}>
                       <QrCode size={20} color={accent} />
                     </View>
@@ -899,7 +899,7 @@ export default function IdCardScreen() {
                   <Pressable
                     style={({ pressed }) => [s.downloadOptionItem, pressed && s.btnPressed]}
                     onPress={downloadPrintablePDF}
-                  >
+                   accessibilityLabel="Printable Document (PDF / HTML)" accessibilityRole="button">
                     <View style={[s.optionIconBox, { backgroundColor: accent + '15' }]}>
                       <FileText size={20} color={accent} />
                     </View>
@@ -916,7 +916,7 @@ export default function IdCardScreen() {
                 style={({ pressed }) => [s.downloadCancelBtn, pressed && { opacity: 0.7 }]}
                 onPress={() => setShowDownloadModal(false)}
                 disabled={downloading}
-              >
+               accessibilityLabel="Cancel" accessibilityRole="button">
                 <Text style={s.downloadCancelTxt}>Cancel</Text>
               </Pressable>
             </Pressable>
@@ -932,8 +932,8 @@ export default function IdCardScreen() {
 
         {/* Verify Modal */}
         {showVerify && (
-          <Pressable style={s.verifyOverlay} onPress={() => setShowVerify(false)}>
-            <Pressable style={s.verifyModal} onPress={(e) => e.stopPropagation()}>
+          <Pressable style={s.verifyOverlay} onPress={() => setShowVerify(false)} accessibilityLabel="Identity Verification" accessibilityRole="button">
+            <Pressable style={s.verifyModal} onPress={(e) => e.stopPropagation()} accessibilityLabel="Identity Verification" accessibilityRole="button">
               <View style={s.verifyModalHeader}>
                 <View style={[s.verifyIconWrap, { backgroundColor: accent + '22' }]}>
                   <Shield size={28} color={accent} />
@@ -963,7 +963,7 @@ export default function IdCardScreen() {
                 </View>
               </View>
 
-              <Pressable style={({ pressed }) => [s.verifyCloseBtn, pressed && { opacity: 0.7 }]} onPress={() => setShowVerify(false)}>
+              <Pressable style={({ pressed }) => [s.verifyCloseBtn, pressed && { opacity: 0.7 }]} onPress={() => setShowVerify(false)} accessibilityLabel="Close" accessibilityRole="button">
                 <Text style={s.verifyCloseTxt}>Close</Text>
               </Pressable>
             </Pressable>

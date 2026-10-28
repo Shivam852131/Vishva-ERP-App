@@ -185,7 +185,7 @@ export default function GoogleSettingsScreen() {
                   <Text style={styles.stepTxt}>3. Paste its link here and connect</Text>
                 </View>
                 {serviceAccountEmail ? (
-                  <TouchableOpacity onPress={copyServiceAccountEmail} style={styles.emailChip} accessibilityLabel="Show service account email">
+                  <TouchableOpacity onPress={copyServiceAccountEmail} style={styles.emailChip} accessibilityLabel="Show service account email" accessibilityRole="button">
                     <Text style={styles.emailTxt} numberOfLines={1}>{serviceAccountEmail}</Text>
                     <Text style={styles.emailHint}>Tap to view</Text>
                   </TouchableOpacity>
@@ -201,7 +201,7 @@ export default function GoogleSettingsScreen() {
                   style={styles.input}
                   testID="sheet-url-input"
                 />
-                <TouchableOpacity onPress={connect} style={[styles.primaryBtn, working && { opacity: 0.6 }]} disabled={working}>
+                <TouchableOpacity onPress={connect} style={[styles.primaryBtn, working && { opacity: 0.6 }]} disabled={working} accessibilityLabel="Connect my spreadsheet" accessibilityRole="button">
                   {working ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.primaryBtnTxt}>Connect my spreadsheet</Text>}
                 </TouchableOpacity>
                 {!sheets?.configured ? (
@@ -252,11 +252,11 @@ export default function GoogleSettingsScreen() {
                     onValueChange={toggleEnabled}
                     trackColor={{ true: theme.colors.blue600A55, false: theme.colors.border }}
                     thumbColor={sheets.enabled ? theme.colors.blue600 : theme.colors.borderStrong}
-                  />
+                   accessibilityLabel="Auto-sync" accessibilityRole="switch"/>
                 </View>
 
                 <View style={styles.btnRow}>
-                  <TouchableOpacity onPress={syncNow} style={[styles.primaryBtn, { flex: 1 }, busy === 'sync' && { opacity: 0.6 }]} disabled={!!busy}>
+                  <TouchableOpacity onPress={syncNow} style={[styles.primaryBtn, { flex: 1 }, busy === 'sync' && { opacity: 0.6 }]} disabled={!!busy} accessibilityLabel="Sync now" accessibilityRole="button">
                     {busy === 'sync' ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.primaryBtnTxt}>Sync now</Text>}
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -266,7 +266,7 @@ export default function GoogleSettingsScreen() {
                         : Alert.alert('No spreadsheet', 'Reconnect Google Sheets first.')
                     }
                     style={[styles.secondaryBtn, { flex: 1 }]}
-                  >
+                   accessibilityLabel="Open sheet" accessibilityRole="button">
                     <Text style={styles.secondaryBtnTxt}>Open sheet</Text>
                   </TouchableOpacity>
                 </View>

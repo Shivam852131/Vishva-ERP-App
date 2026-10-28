@@ -119,7 +119,7 @@ ${qsHTML}</body></html>`;
 
           <View style={styles.tabs}>
             {(['generate', 'history'] as const).map(t => (
-              <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]}>
+              <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]} accessibilityLabel={`(t === 'generate') ? 'Generate' : 'History'`} accessibilityRole="button">
                 <Text style={[styles.tabTxt, activeTab === t && { color: theme.colors.white }]}>{t === 'generate' ? 'Generate' : 'History'}</Text>
               </Pressable>
             ))}
@@ -129,7 +129,7 @@ ${qsHTML}</body></html>`;
             {activeTab === 'generate' ? (
               <>
                 <SectionTitle>Select Subject</SectionTitle>
-                <Pressable onPress={() => setShowSubjects(!showSubjects)} style={styles.picker}>
+                <Pressable onPress={() => setShowSubjects(!showSubjects)} style={styles.picker} accessibilityLabel={`subject || 'Choose a subject...'`} accessibilityRole="button">
                   <Text style={{ color: subject ? theme.colors.text : theme.colors.muted, fontSize: 14 }}>
                     {subject || 'Choose a subject...'}
                   </Text>
@@ -147,7 +147,7 @@ ${qsHTML}</body></html>`;
                     >
                     {(subjects || []).map(s => (
                       <Pressable key={s} onPress={() => { setSubject(s); setShowSubjects(false); }}
-                        style={[styles.subjectItem, subject === s && styles.subjectActive]}>
+                        style={[styles.subjectItem, subject === s && styles.subjectActive]} accessibilityLabel={`s`} accessibilityRole="button">
                         <Text style={[styles.subjectText, subject === s && { color: theme.colors.white, fontWeight: '700' }]}>{s}</Text>
                         {subject === s && <Check size={16} color={theme.colors.white} />}
                       </Pressable>
@@ -160,7 +160,7 @@ ${qsHTML}</body></html>`;
                 <View style={styles.chipRow}>
                   {DIFFICULTIES.map(d => (
                     <Pressable key={d} onPress={() => setDifficulty(d)}
-                      style={[styles.chip, difficulty === d && styles.chipActive]}>
+                      style={[styles.chip, difficulty === d && styles.chipActive]} accessibilityLabel={`d`} accessibilityRole="button">
                       <Text style={[styles.chipText, difficulty === d && { color: theme.colors.white }]}>{d}</Text>
                     </Pressable>
                   ))}
@@ -170,7 +170,7 @@ ${qsHTML}</body></html>`;
                 <View style={styles.chipRow}>
                   {QUESTION_COUNTS.map(n => (
                     <Pressable key={n} onPress={() => setQuestionCount(n)}
-                      style={[styles.chip, questionCount === n && styles.chipActive]}>
+                      style={[styles.chip, questionCount === n && styles.chipActive]} accessibilityLabel={`n`} accessibilityRole="button">
                       <Text style={[styles.chipText, questionCount === n && { color: theme.colors.white }]}>{n}</Text>
                     </Pressable>
                   ))}
@@ -180,7 +180,7 @@ ${qsHTML}</body></html>`;
                 <View style={styles.chipRow}>
                   {MARKS_OPTIONS.map(m => (
                     <Pressable key={m} onPress={() => setTotalMarks(m)}
-                      style={[styles.chip, totalMarks === m && styles.chipActive]}>
+                      style={[styles.chip, totalMarks === m && styles.chipActive]} accessibilityLabel={`m`} accessibilityRole="button">
                       <Text style={[styles.chipText, totalMarks === m && { color: theme.colors.white }]}>{m}</Text>
                     </Pressable>
                   ))}
@@ -190,7 +190,7 @@ ${qsHTML}</body></html>`;
                 <View style={styles.chipRow}>
                   {Q_TYPES.map(t => (
                     <Pressable key={t.key} onPress={() => toggleType(t.key)}
-                      style={[styles.chip, selectedTypes.includes(t.key) && styles.chipActive]}>
+                      style={[styles.chip, selectedTypes.includes(t.key) && styles.chipActive]} accessibilityLabel={`t.label`} accessibilityRole="button">
                       <Text style={[styles.chipText, selectedTypes.includes(t.key) && { color: theme.colors.white }]}>{t.label}</Text>
                     </Pressable>
                   ))}
@@ -203,8 +203,8 @@ ${qsHTML}</body></html>`;
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontWeight: '800', fontSize: 16, color: theme.colors.text }}>Generated Paper</Text>
                       <View style={{ flexDirection: 'row', gap: 8 }}>
-                        <Pressable style={styles.iconBtn} onPress={handleDownload}><Download size={16} color={theme.colors.brand} /></Pressable>
-                        <Pressable onPress={() => setGeneratedPaper(null)} style={styles.iconBtn}><X size={16} color={theme.colors.error} /></Pressable>
+                        <Pressable style={styles.iconBtn} onPress={handleDownload} accessibilityLabel="Download question paper" accessibilityRole="button" hitSlop={8}><Download size={16} color={theme.colors.brand} /></Pressable>
+                        <Pressable onPress={() => setGeneratedPaper(null)} style={styles.iconBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={16} color={theme.colors.error} /></Pressable>
                       </View>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 12 }}>

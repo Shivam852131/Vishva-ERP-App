@@ -116,13 +116,13 @@ export default function SkillAdmin() {
               testID="back-btn"
               rightAction={
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Pressable onPress={() => setShowStudentPicker(!showStudentPicker)} style={styles.iconBtn}>
+                  <Pressable onPress={() => setShowStudentPicker(!showStudentPicker)} style={styles.iconBtn} accessibilityLabel="Choose students" accessibilityRole="button" hitSlop={8}>
                     <Users color={theme.colors.brand} size={16} />
                   </Pressable>
-                  <Pressable onPress={() => setCertModal(true)} style={styles.iconBtn}>
+                  <Pressable onPress={() => setCertModal(true)} style={styles.iconBtn} accessibilityLabel="Open certificates" accessibilityRole="button" hitSlop={8}>
                     <Shield color={theme.colors.brand} size={16} />
                   </Pressable>
-                  <Pressable onPress={() => setEndorseModal(true)} style={styles.iconBtn}>
+                  <Pressable onPress={() => setEndorseModal(true)} style={styles.iconBtn} accessibilityLabel="Open endorsements" accessibilityRole="button" hitSlop={8}>
                     <Award color={theme.colors.brand} size={16} />
                   </Pressable>
                 </View>
@@ -142,13 +142,13 @@ export default function SkillAdmin() {
                   <TextInput value={studentSearchQ} onChangeText={setStudentSearchQ} placeholder="Search students..." placeholderTextColor={theme.colors.muted} style={styles.searchInput} />
                 </View>
                 {selectedStudentId && (
-                  <Pressable onPress={() => { setSelectedStudentId(''); setStudentSearchQ(''); }} style={[styles.chip, styles.chipActive, { alignSelf: 'flex-start', marginBottom: 8 }]}>
+                  <Pressable onPress={() => { setSelectedStudentId(''); setStudentSearchQ(''); }} style={[styles.chip, styles.chipActive, { alignSelf: 'flex-start', marginBottom: 8 }]} accessibilityLabel="✕ Clear selection" accessibilityRole="button">
                     <Text style={[styles.chipTxt, styles.chipTxtActive]}>✕ Clear selection</Text>
                   </Pressable>
                 )}
                 <ScrollView style={{ maxHeight: 200 }} nestedScrollEnabled>
                   {(users as any[]).filter((u: any) => !studentSearchQ || u.name?.toLowerCase().includes(studentSearchQ.toLowerCase())).slice(0, 20).map((u: any) => (
-                    <Pressable key={u.id} onPress={() => { setSelectedStudentId(u.id); setShowStudentPicker(false); setStudentSearchQ(''); }} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
+                    <Pressable key={u.id} onPress={() => { setSelectedStudentId(u.id); setShowStudentPicker(false); setStudentSearchQ(''); }} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border }} accessibilityLabel={`u.name`} accessibilityRole="button">
                       <Text style={{ fontSize: 13, fontWeight: selectedStudentId === u.id ? '700' : '500', color: selectedStudentId === u.id ? theme.colors.brand : theme.colors.onSurface }}>{u.name}</Text>
                     </Pressable>
                   ))}
@@ -183,7 +183,7 @@ export default function SkillAdmin() {
                     key={key}
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
-                  >
+                   accessibilityLabel={`label`} accessibilityRole="button">
                     <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
@@ -209,7 +209,7 @@ export default function SkillAdmin() {
                 loadingNode={<ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />}
               >
                 {(filteredCatalog as any[]).map((c: any) => (
-                  <Pressable key={c.skill_key} onPress={() => setSelected(c)}>
+                  <Pressable key={c.skill_key} onPress={() => setSelected(c)} accessibilityLabel={`c.name`} accessibilityRole="button">
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <View style={{ flex: 1 }}>
@@ -309,7 +309,7 @@ export default function SkillAdmin() {
           {/* Certifications Tab */}
           {tab === 'certifications' && (
             <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
-              <Pressable onPress={() => setCertModal(true)} style={styles.addBtn}>
+              <Pressable onPress={() => setCertModal(true)} style={styles.addBtn} accessibilityLabel="Add Certification" accessibilityRole="button">
                 <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Add Certification</Text>
               </Pressable>
@@ -335,7 +335,7 @@ export default function SkillAdmin() {
           {/* Projects Tab */}
           {tab === 'projects' && (
             <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
-              <Pressable onPress={() => setProjectModal(true)} style={styles.addBtn}>
+              <Pressable onPress={() => setProjectModal(true)} style={styles.addBtn} accessibilityLabel="Add Project" accessibilityRole="button">
                 <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Add Project</Text>
               </Pressable>
@@ -367,7 +367,7 @@ export default function SkillAdmin() {
           {/* Endorsements Tab */}
           {tab === 'endorsements' && (
             <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
-              <Pressable onPress={() => setEndorseModal(true)} style={styles.addBtn}>
+              <Pressable onPress={() => setEndorseModal(true)} style={styles.addBtn} accessibilityLabel="Endorse Skill" accessibilityRole="button">
                 <Award size={16} color={theme.colors.white} />
                 <Text style={styles.addBtnTxt}>Endorse Skill</Text>
               </Pressable>
@@ -404,13 +404,13 @@ export default function SkillAdmin() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Endorse Skill</Text>
-                <Pressable onPress={() => setEndorseModal(false)}><X color={theme.colors.muted} size={22} /></Pressable>
+                <Pressable onPress={() => setEndorseModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
               </View>
               <ScrollView keyboardShouldPersistTaps="handled">
               <Text style={styles.label}>Skill</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 8 }}>
                 {(catalog as any[]).slice(0, 15).map((s: any) => (
-                  <Pressable key={s.skill_key} onPress={() => setEndorseForm(p => ({ ...p, skill_key: s.skill_key }))} style={[styles.chip, endorseForm.skill_key === s.skill_key && styles.chipActive]}>
+                  <Pressable key={s.skill_key} onPress={() => setEndorseForm(p => ({ ...p, skill_key: s.skill_key }))} style={[styles.chip, endorseForm.skill_key === s.skill_key && styles.chipActive]} accessibilityLabel={`s.name`} accessibilityRole="button">
                     <Text style={[styles.chipTxt, endorseForm.skill_key === s.skill_key && styles.chipTxtActive]}>{s.name}</Text>
                   </Pressable>
                 ))}
@@ -418,14 +418,14 @@ export default function SkillAdmin() {
               <Text style={styles.label}>Student</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 8 }}>
                 {(users as any[]).slice(0, 10).map((u: any) => (
-                  <Pressable key={u.id} onPress={() => setEndorseForm(p => ({ ...p, student_id: u.id }))} style={[styles.chip, endorseForm.student_id === u.id && styles.chipActive]}>
+                  <Pressable key={u.id} onPress={() => setEndorseForm(p => ({ ...p, student_id: u.id }))} style={[styles.chip, endorseForm.student_id === u.id && styles.chipActive]} accessibilityLabel={`u.name`} accessibilityRole="button">
                     <Text style={[styles.chipTxt, endorseForm.student_id === u.id && styles.chipTxtActive]}>{u.name}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
               <Text style={styles.label}>Note</Text>
               <TextInput value={endorseForm.note} onChangeText={v => setEndorseForm(p => ({ ...p, note: v }))} placeholder="Why you endorse this skill..." placeholderTextColor={theme.colors.muted} style={styles.input} />
-              <Pressable onPress={doEndorse} style={styles.cta}>
+              <Pressable onPress={doEndorse} style={styles.cta} accessibilityLabel="Endorse" accessibilityRole="button">
                 <Text style={styles.ctaTxt}>Endorse</Text>
               </Pressable>
               </ScrollView>
@@ -439,7 +439,7 @@ export default function SkillAdmin() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Add Certification</Text>
-                <Pressable onPress={() => setCertModal(false)}><X color={theme.colors.muted} size={22} /></Pressable>
+                <Pressable onPress={() => setCertModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
               </View>
               <ScrollView keyboardShouldPersistTaps="handled">
               {[
@@ -455,7 +455,7 @@ export default function SkillAdmin() {
                   <TextInput value={(certForm as any)[key]} onChangeText={v => setCertForm(p => ({ ...p, [key]: v }))} placeholder={placeholder} placeholderTextColor={theme.colors.muted} style={styles.input} />
                 </View>
               ))}
-              <Pressable onPress={doAddCert} style={styles.cta}>
+              <Pressable onPress={doAddCert} style={styles.cta} accessibilityLabel="Add Certification" accessibilityRole="button">
                 <Text style={styles.ctaTxt}>Add Certification</Text>
               </Pressable>
               </ScrollView>
@@ -469,7 +469,7 @@ export default function SkillAdmin() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Add Project</Text>
-                <Pressable onPress={() => setProjectModal(false)}><X color={theme.colors.muted} size={22} /></Pressable>
+                <Pressable onPress={() => setProjectModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
               </View>
               <ScrollView keyboardShouldPersistTaps="handled">
               <Text style={styles.label}>Title *</Text>
@@ -482,7 +482,7 @@ export default function SkillAdmin() {
               <TextInput value={projectForm.repo_url} onChangeText={v => setProjectForm(p => ({ ...p, repo_url: v }))} placeholder="https://github.com/..." placeholderTextColor={theme.colors.muted} style={styles.input} />
               <Text style={styles.label}>Demo URL</Text>
               <TextInput value={projectForm.demo_url} onChangeText={v => setProjectForm(p => ({ ...p, demo_url: v }))} placeholder="https://..." placeholderTextColor={theme.colors.muted} style={styles.input} />
-              <Pressable onPress={doAddProject} style={styles.cta}>
+              <Pressable onPress={doAddProject} style={styles.cta} accessibilityLabel="Add Project" accessibilityRole="button">
                 <Text style={styles.ctaTxt}>Add Project</Text>
               </Pressable>
               </ScrollView>
@@ -498,7 +498,7 @@ export default function SkillAdmin() {
                 <ScrollView>
                   <View style={styles.sheetHeader}>
                     <Text style={styles.sheetTitle}>{selected.name}</Text>
-                    <Pressable onPress={() => setSelected(null)}><X color={theme.colors.muted} size={22} /></Pressable>
+                    <Pressable onPress={() => setSelected(null)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
                   </View>
                   <Text style={styles.skillCat}>{selected.category}</Text>
                   <View style={[styles.levelBadge, { backgroundColor: (LEVEL_COLORS[selected.level] || theme.colors.gray500) + '15', alignSelf: 'flex-start', marginTop: 8 }]}>

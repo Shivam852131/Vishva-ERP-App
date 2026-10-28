@@ -134,7 +134,7 @@ function StudentCard({ student, index, onOverride }: {
       <Pressable
         onPress={() => setExpanded(!expanded)}
         style={[styles.studentCard, { borderLeftColor: statusColors[student.status] }]}
-      >
+       accessibilityLabel={`statusIcons[student.status]`} accessibilityRole="button">
         <View style={styles.studentHeader}>
           <View style={styles.studentInfo}>
             {statusIcons[student.status]}
@@ -181,7 +181,7 @@ function StudentCard({ student, index, onOverride }: {
                 <TouchableOpacity
                   style={styles.presentButton}
                   onPress={() => onOverride(student.student_id, 'present')}
-                >
+                 accessibilityLabel="Mark Present" accessibilityRole="button">
                   <UserCheck size={14} color={theme.colors.white} />
                   <Text style={styles.presentButtonText}>Mark Present</Text>
                 </TouchableOpacity>
@@ -190,7 +190,7 @@ function StudentCard({ student, index, onOverride }: {
                 <TouchableOpacity
                   style={styles.absentButton}
                   onPress={() => onOverride(student.student_id, 'absent')}
-                >
+                 accessibilityLabel="Mark Absent" accessibilityRole="button">
                   <UserX size={14} color={theme.colors.error} />
                   <Text style={styles.absentButtonText}>Mark Absent</Text>
                 </TouchableOpacity>
@@ -348,7 +348,7 @@ export default function AdvancedLiveAttendance() {
         backgroundColor="transparent"
         style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
         rightAction={
-          <TouchableOpacity onPress={() => setShowSettings(true)} style={styles.settingsBtn}>
+          <TouchableOpacity onPress={() => setShowSettings(true)} style={styles.settingsBtn} accessibilityLabel="Open settings" accessibilityRole="button" hitSlop={8}>
             <Settings size={20} color={theme.colors.muted} />
           </TouchableOpacity>
         }
@@ -424,7 +424,7 @@ export default function AdvancedLiveAttendance() {
             onChangeText={setSearch}
           />
           {search && (
-            <TouchableOpacity onPress={() => setSearch('')}>
+            <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
               <XCircle size={16} color={theme.colors.muted} />
             </TouchableOpacity>
           )}
@@ -438,7 +438,7 @@ export default function AdvancedLiveAttendance() {
                 backgroundColor: f === 'all' ? theme.colors.brand : statusColors[f]
               }]}
               onPress={() => setFilter(f)}
-            >
+             accessibilityLabel={`f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)`} accessibilityRole="button">
               <Text style={[styles.filterText, filter === f && { color: theme.colors.white }]}>
                 {f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)} ({data?.[f === 'all' ? 'total_enrolled' : f] || 0})
               </Text>
@@ -477,7 +477,7 @@ export default function AdvancedLiveAttendance() {
         <TouchableOpacity
           style={styles.refreshBtn}
           onPress={() => fetchData()}
-        >
+         accessibilityLabel="Refresh" accessibilityRole="button">
           <RefreshCw size={18} color={theme.colors.brand} />
           <Text style={styles.refreshBtnText}>Refresh</Text>
         </TouchableOpacity>
@@ -486,7 +486,7 @@ export default function AdvancedLiveAttendance() {
           style={[styles.notifyBtn, sending && styles.notifyBtnDisabled]}
           onPress={handleSendNotifications}
           disabled={sending}
-        >
+         accessibilityLabel={(sending ? 'Sending...' : `Notify Absent (${data?.absent || 0})`)} accessibilityRole="button">
           {sending ? (
             <ActivityIndicator color={theme.colors.white} size="small" />
           ) : (
@@ -504,7 +504,7 @@ export default function AdvancedLiveAttendance() {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Session Settings</Text>
-              <TouchableOpacity onPress={() => setShowSettings(false)}>
+              <TouchableOpacity onPress={() => setShowSettings(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                 <XCircle size={20} color={theme.colors.muted} />
               </TouchableOpacity>
             </View>
@@ -517,7 +517,7 @@ export default function AdvancedLiveAttendance() {
               <TouchableOpacity
                 style={[styles.toggle, autoRefresh && styles.toggleActive]}
                 onPress={() => setAutoRefresh(!autoRefresh)}
-              >
+               accessibilityLabel="Auto refresh" accessibilityRole="switch" accessibilityState={{ checked: autoRefresh }} hitSlop={8}>
                 <View style={[styles.toggleDot, autoRefresh && styles.toggleDotActive]} />
               </TouchableOpacity>
             </View>
@@ -525,7 +525,7 @@ export default function AdvancedLiveAttendance() {
             <TouchableOpacity style={styles.settingButton} onPress={() => {
               setShowSettings(false);
               fetchData();
-            }}>
+            }} accessibilityLabel="Force Refresh Now" accessibilityRole="button">
               <RefreshCw size={16} color={theme.colors.brandPrimary} />
               <Text style={styles.settingButtonText}>Force Refresh Now</Text>
             </TouchableOpacity>
@@ -533,7 +533,7 @@ export default function AdvancedLiveAttendance() {
             <TouchableOpacity style={styles.settingButton} onPress={() => {
               setShowSettings(false);
               Alert.alert('Export', 'Export feature coming soon!');
-            }}>
+            }} accessibilityLabel="Export Attendance" accessibilityRole="button">
               <Download size={16} color={theme.colors.brandPrimary} />
               <Text style={styles.settingButtonText}>Export Attendance</Text>
             </TouchableOpacity>

@@ -245,7 +245,7 @@ export default function Academics() {
                 onPress={() => router.push('/(college_admin)/academic-management')}
                 style={styles.iconBtn}
                 accessibilityLabel="Academic structure"
-              >
+               accessibilityRole="button" hitSlop={8}>
                 <Layers color={theme.colors.brand} size={18} />
               </Pressable>
               <Pressable
@@ -253,11 +253,11 @@ export default function Academics() {
                 onPress={() => router.push('/(college_admin)/academic-enrollment')}
                 style={styles.iconBtn}
                 accessibilityLabel="Enrollment and faculty assignments"
-              >
+               accessibilityRole="button" hitSlop={8}>
                 <Users color={theme.colors.brand} size={18} />
               </Pressable>
               {tab === 'timetable' && (
-                <Pressable onPress={() => setDupModal(true)} style={styles.iconBtn}>
+                <Pressable onPress={() => setDupModal(true)} style={styles.iconBtn} accessibilityLabel="Find duplicates" accessibilityRole="button" hitSlop={8}>
                   <Copy color={theme.colors.brand} size={18} />
                 </Pressable>
               )}
@@ -290,7 +290,7 @@ export default function Academics() {
               testID="tab-courses"
               onPress={() => setTab('courses')}
               style={[styles.tabBtn, tab === 'courses' && styles.tabActive]}
-            >
+             accessibilityLabel="Courses" accessibilityRole="button">
               <BookOpen color={tab === 'courses' ? theme.colors.white : theme.colors.muted} size={15} />
               <Text style={[styles.tabTxt, tab === 'courses' && styles.tabTxtActive]}>Courses</Text>
             </Pressable>
@@ -298,7 +298,7 @@ export default function Academics() {
               testID="tab-timetable"
               onPress={() => setTab('timetable')}
               style={[styles.tabBtn, tab === 'timetable' && styles.tabActive]}
-            >
+             accessibilityLabel="Timetable" accessibilityRole="button">
               <Clock color={tab === 'timetable' ? theme.colors.white : theme.colors.muted} size={15} />
               <Text style={[styles.tabTxt, tab === 'timetable' && styles.tabTxtActive]}>Timetable</Text>
             </Pressable>
@@ -306,7 +306,7 @@ export default function Academics() {
               testID="tab-analytics"
               onPress={() => setTab('analytics')}
               style={[styles.tabBtn, tab === 'analytics' && styles.tabActive]}
-            >
+             accessibilityLabel="Analytics" accessibilityRole="button">
               <Zap color={tab === 'analytics' ? theme.colors.white : theme.colors.muted} size={15} />
               <Text style={[styles.tabTxt, tab === 'analytics' && styles.tabTxtActive]}>Analytics</Text>
             </Pressable>
@@ -330,7 +330,7 @@ export default function Academics() {
                 placeholderTextColor={theme.colors.muted}
                 style={styles.searchInput}
               />
-              {q ? <Pressable onPress={() => setQ('')}><X color={theme.colors.muted} size={16} /></Pressable> : null}
+              {q ? <Pressable onPress={() => setQ('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={16} /></Pressable> : null}
             </View>
             <ScrollView
               contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 120 }}
@@ -347,7 +347,7 @@ export default function Academics() {
                   testID={`course-${c.code}`}
                   onPress={() => openCourse(c)}
                   style={styles.courseCard}
-                >
+                 accessibilityLabel={`c.name`} accessibilityRole="button">
                   <View style={[styles.courseBar, { backgroundColor: c.color || theme.colors.brandPrimary }]} />
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -400,7 +400,7 @@ export default function Academics() {
                 const course = courses.find(c => c.id === s.course_id);
                 const color = course?.color || COURSE_COLORS[0];
                 return (
-                  <Pressable key={s.id} onPress={() => openSlot(s)}>
+                  <Pressable key={s.id} onPress={() => openSlot(s)} accessibilityLabel={`s.start`} accessibilityRole="button">
                     <View key={s.id} style={styles.slotRow}>
                       <View style={[styles.timeBox, { backgroundColor: color + '10' }]}>
                         <Text style={[styles.timeTxt, { color }]}>{s.start}</Text>
@@ -416,7 +416,7 @@ export default function Academics() {
                         testID={`slot-del-${s.id}`}
                         onPress={() => deleteSlot(s.id)}
                         style={[styles.slotDel, confirmSlot === s.id && { backgroundColor: theme.colors.error }]}
-                      >
+                       accessibilityLabel="Delete slot" accessibilityRole="button" hitSlop={8}>
                         <Trash2 color={confirmSlot === s.id ? theme.colors.white : theme.colors.error} size={15} />
                       </Pressable>
                     </View>
@@ -487,7 +487,7 @@ export default function Academics() {
           accessibilityLabel={tab === 'courses' ? 'Add course' : 'Schedule class'}
           onPress={() => (tab === 'courses' ? openCourse(null) : openSlot())}
           style={styles.fab}
-        >
+         accessibilityRole="button" hitSlop={8}>
           <Plus color={theme.colors.white} size={26} />
         </Pressable>
 
@@ -497,7 +497,7 @@ export default function Academics() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{cEdit ? 'Edit Course' : 'Add Course'}</Text>
-                <Pressable testID="course-close" onPress={() => setCModal(false)} hitSlop={10}>
+                <Pressable testID="course-close" onPress={() => setCModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -522,14 +522,14 @@ export default function Academics() {
                       testID={`course-fac-${fx.id}`}
                       onPress={() => setCf(p => ({ ...p, faculty_id: p.faculty_id === fx.id ? '' : fx.id }))}
                       style={[styles.chip, cf.faculty_id === fx.id && styles.chipActive]}
-                    >
+                     accessibilityLabel={`fx.name`} accessibilityRole="button">
                       <Text style={[styles.chipTxt, cf.faculty_id === fx.id && styles.chipTxtActive]}>{fx.name}</Text>
                     </Pressable>
                   ))}
                   {faculty.length === 0 && <Text style={styles.meta}>No faculty accounts yet</Text>}
                 </View>
                 {cErr ? <Text style={styles.err}>{cErr}</Text> : null}
-                <Pressable testID="course-save" onPress={saveCourse} disabled={cBusy} style={styles.cta}>
+                <Pressable testID="course-save" onPress={saveCourse} disabled={cBusy} style={styles.cta} accessibilityLabel={`(cEdit) ? 'Save Changes' : 'Create Course'`} accessibilityRole="button">
                   {cBusy ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>{cEdit ? 'Save Changes' : 'Create Course'}</Text>}
                 </Pressable>
                 {cEdit && (
@@ -538,7 +538,7 @@ export default function Academics() {
                     onPress={deleteCourse}
                     disabled={cBusy}
                     style={[styles.delBtn, cDel && { backgroundColor: theme.colors.error }]}
-                  >
+                   accessibilityLabel={`(cDel) ? 'Tap again to confirm delete' : 'Delete course'`} accessibilityRole="button">
                     <Trash2 color={cDel ? theme.colors.white : theme.colors.error} size={16} />
                     <Text style={[styles.delTxt, cDel && { color: theme.colors.white }]}>{cDel ? 'Tap again to confirm delete' : 'Delete course'}</Text>
                   </Pressable>
@@ -555,7 +555,7 @@ export default function Academics() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{editSlot ? 'Edit Schedule' : 'Schedule a Class'}</Text>
-                <Pressable testID="slot-close" onPress={() => setSModal(false)} hitSlop={10}>
+                <Pressable testID="slot-close" onPress={() => setSModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -568,7 +568,7 @@ export default function Academics() {
                       testID={`slot-day-${d}`}
                       onPress={() => setSf(p => ({ ...p, day: d }))}
                       style={[styles.chip, sf.day === d && styles.chipActive]}
-                    >
+                     accessibilityLabel={`d`} accessibilityRole="button">
                       <Text style={[styles.chipTxt, sf.day === d && styles.chipTxtActive]}>{d}</Text>
                     </Pressable>
                   ))}
@@ -591,7 +591,7 @@ export default function Academics() {
                       testID={`slot-course-${c.code}`}
                       onPress={() => setSf(p => ({ ...p, course_id: c.id }))}
                       style={[styles.chip, sf.course_id === c.id && styles.chipActive]}
-                    >
+                     accessibilityLabel={`c.code`} accessibilityRole="button">
                       <Text style={[styles.chipTxt, sf.course_id === c.id && styles.chipTxtActive]}>{c.code}</Text>
                     </Pressable>
                   ))}
@@ -599,7 +599,7 @@ export default function Academics() {
                 <Text style={styles.label}>Room</Text>
                 <TextInput testID="slot-room" value={sf.room} onChangeText={v => setSf(p => ({ ...p, room: v }))} placeholder="Room 204" placeholderTextColor={theme.colors.muted} style={styles.input} />
                 {sErr ? <Text style={styles.err}>{sErr}</Text> : null}
-                <Pressable testID="slot-save" onPress={saveSlot} disabled={sBusy} style={styles.cta}>
+                <Pressable testID="slot-save" onPress={saveSlot} disabled={sBusy} style={styles.cta} accessibilityLabel={`(editSlot) ? 'Save Changes' : 'Add to Timetable'`} accessibilityRole="button">
                   {sBusy ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>{editSlot ? 'Save Changes' : 'Add to Timetable'}</Text>}
                 </Pressable>
                 <View style={{ height: 20 }} />
@@ -614,7 +614,7 @@ export default function Academics() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Duplicate Schedule</Text>
-                <Pressable onPress={() => setDupModal(false)} hitSlop={10}>
+                <Pressable onPress={() => setDupModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -625,7 +625,7 @@ export default function Academics() {
                     key={d}
                     onPress={() => setDupSource(d)}
                     style={[styles.chip, dupSource === d && styles.chipActive]}
-                  >
+                   accessibilityLabel={`d`} accessibilityRole="button">
                     <Text style={[styles.chipTxt, dupSource === d && styles.chipTxtActive]}>{d}</Text>
                   </Pressable>
                 ))}
@@ -637,12 +637,12 @@ export default function Academics() {
                     key={d}
                     onPress={() => setDupTarget(d)}
                     style={[styles.chip, dupTarget === d && styles.chipActive]}
-                  >
+                   accessibilityLabel={`d`} accessibilityRole="button">
                     <Text style={[styles.chipTxt, dupTarget === d && styles.chipTxtActive]}>{d}</Text>
                   </Pressable>
                 ))}
               </View>
-              <Pressable onPress={duplicateDay} style={styles.cta}>
+              <Pressable onPress={duplicateDay} style={styles.cta} accessibilityLabel="Duplicate Schedule" accessibilityRole="button">
                 <Text style={styles.ctaTxt}>Duplicate Schedule</Text>
               </Pressable>
               <View style={{ height: 20 }} />

@@ -228,10 +228,10 @@ export default function UserManagement() {
               </Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable testID="export-btn" accessibilityLabel="Export users" onPress={exportUsers} style={styles.iconBtn}>
+              <Pressable testID="export-btn" accessibilityLabel="Export users" onPress={exportUsers} style={styles.iconBtn} accessibilityRole="button" hitSlop={8}>
                 <Download color={theme.colors.brand} size={18} />
               </Pressable>
-              <Pressable testID="bulk-import-btn" accessibilityLabel="Bulk import users" onPress={() => setImportVisible(true)} style={styles.iconBtn}>
+              <Pressable testID="bulk-import-btn" accessibilityLabel="Bulk import users" onPress={() => setImportVisible(true)} style={styles.iconBtn} accessibilityRole="button" hitSlop={8}>
                 <Upload color={theme.colors.brand} size={18} />
               </Pressable>
             </View>
@@ -271,7 +271,7 @@ export default function UserManagement() {
               accessibilityLabel="Search users"
             />
             {q ? (
-              <Pressable testID="clear-search" accessibilityLabel="Clear search" onPress={() => setQ('')} hitSlop={8}>
+              <Pressable testID="clear-search" accessibilityLabel="Clear search" onPress={() => setQ('')} hitSlop={8} accessibilityRole="button">
                 <X color={theme.colors.muted} size={16} />
               </Pressable>
             ) : null}
@@ -284,7 +284,7 @@ export default function UserManagement() {
                 testID="sort-btn"
                 onPress={() => { setSortBy(sortBy === 'name' ? 'role' : sortBy === 'role' ? 'status' : 'name'); }}
                 style={styles.actionBtn}
-              >
+               accessibilityLabel={`sortBy === 'name' ? 'Name' : sortBy === 'role' ? 'Role' : 'Status'`} accessibilityRole="button">
                 <ArrowUpDown color={theme.colors.muted} size={14} />
                 <Text style={styles.actionBtnTxt}>{sortBy === 'name' ? 'Name' : sortBy === 'role' ? 'Role' : 'Status'}</Text>
               </Pressable>
@@ -292,7 +292,7 @@ export default function UserManagement() {
                 testID="filter-btn"
                 onPress={() => setShowFilters(!showFilters)}
                 style={[styles.actionBtn, showFilters && styles.actionBtnActive]}
-              >
+               accessibilityLabel="Filter" accessibilityRole="button">
                 <Filter color={showFilters ? '#fff' : theme.colors.muted} size={14} />
                 <Text style={[styles.actionBtnTxt, showFilters && { color: '#fff' }]}>Filter</Text>
               </Pressable>
@@ -302,18 +302,18 @@ export default function UserManagement() {
                 testID="bulk-toggle"
                 onPress={() => { setBulkMode(!bulkMode); setSelectedIds(new Set()); }}
                 style={[styles.actionBtn, bulkMode && { backgroundColor: theme.colors.brandPrimary }]}
-              >
+               accessibilityLabel={`(bulkMode) ? 'Cancel' : 'Select'`} accessibilityRole="button">
                 <Text style={[styles.actionBtnTxt, bulkMode && { color: '#fff' }]}>{bulkMode ? 'Cancel' : 'Select'}</Text>
               </Pressable>
               {bulkMode && selectedIds.size > 0 && (
                 <View style={{ flexDirection: 'row', gap: 4 }}>
-                  <Pressable onPress={() => bulkAction('suspend')} style={[styles.actionBtn, { borderColor: '#F59E0B' }]}>
+                  <Pressable onPress={() => bulkAction('suspend')} style={[styles.actionBtn, { borderColor: '#F59E0B' }]} accessibilityLabel="Suspend selected users" accessibilityRole="button" hitSlop={8}>
                     <Ban color="#F59E0B" size={12} />
                   </Pressable>
-                  <Pressable onPress={() => bulkAction('activate')} style={[styles.actionBtn, { borderColor: '#10B981' }]}>
+                  <Pressable onPress={() => bulkAction('activate')} style={[styles.actionBtn, { borderColor: '#10B981' }]} accessibilityLabel="Activate selected users" accessibilityRole="button" hitSlop={8}>
                     <CheckCircle2 color="#10B981" size={12} />
                   </Pressable>
-                  <Pressable onPress={() => bulkAction('delete')} style={[styles.actionBtn, { borderColor: '#EF4444' }]}>
+                  <Pressable onPress={() => bulkAction('delete')} style={[styles.actionBtn, { borderColor: '#EF4444' }]} accessibilityLabel="Delete selected users" accessibilityRole="button" hitSlop={8}>
                     <Trash2 color="#EF4444" size={12} />
                   </Pressable>
                 </View>
@@ -359,7 +359,7 @@ export default function UserManagement() {
         {bulkMode && selectedIds.size > 0 && (
           <View style={styles.bulkInfo}>
             <Text style={styles.bulkInfoTxt}>{selectedIds.size} selected</Text>
-            <Pressable onPress={() => setSelectedIds(new Set())}>
+            <Pressable onPress={() => setSelectedIds(new Set())} accessibilityLabel="Clear selection" accessibilityRole="button" hitSlop={8}>
               <X color={theme.colors.muted} size={16} />
             </Pressable>
           </View>
@@ -384,7 +384,7 @@ export default function UserManagement() {
                   accessibilityLabel={`View ${u.name}`}
                   onPress={() => bulkMode ? toggleBulkSelect(u.id) : openDetail(u)}
                   onLongPress={() => { setBulkMode(true); setSelectedIds(new Set([u.id])); }}
-                >
+                 accessibilityRole="button">
                   <Card style={[styles.row, isSelected && styles.rowSelected]}>
                     {bulkMode && (
                       <View style={[styles.checkbox, isSelected && styles.checkboxActive]}>
@@ -446,14 +446,14 @@ export default function UserManagement() {
           accessibilityLabel="Add user"
           onPress={() => { setFormUser(null); setFormVisible(true); }}
           style={styles.fab}
-        >
+         accessibilityRole="button" hitSlop={8}>
           <Plus color="#fff" size={26} />
         </Pressable>
 
         {/* Detail / Actions Modal */}
         <Modal visible={!!selected} transparent animationType="slide" onRequestClose={() => setSelected(null)}>
-          <Pressable style={styles.backdrop} onPress={() => setSelected(null)}>
-            <Pressable style={styles.sheet} onPress={() => {}}>
+          <Pressable style={styles.backdrop} onPress={() => setSelected(null)} accessibilityLabel="Close" accessibilityRole="button">
+            <Pressable style={styles.sheet} onPress={() => {}} accessibilityLabel="User details" accessibilityRole="button">
               {selected && (
                 <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                   {/* Header */}
@@ -479,7 +479,7 @@ export default function UserManagement() {
                         </View>
                       </View>
                     </View>
-                    <Pressable testID="detail-close" accessibilityLabel="Close" onPress={() => setSelected(null)} hitSlop={10}>
+                    <Pressable testID="detail-close" accessibilityLabel="Close" onPress={() => setSelected(null)} hitSlop={10} accessibilityRole="button">
                       <X color={theme.colors.muted} size={22} />
                     </Pressable>
                   </View>
@@ -491,7 +491,7 @@ export default function UserManagement() {
                         key={tab}
                         onPress={() => setDetailTab(tab)}
                         style={[styles.detailTab, detailTab === tab && styles.detailTabActive]}
-                      >
+                       accessibilityLabel={`tab === 'info' ? 'Info' : tab === 'activity' ? 'Activity' : 'Quick Actions'`} accessibilityRole="button">
                         <Text style={[styles.detailTabTxt, detailTab === tab && styles.detailTabTxtActive]}>
                           {tab === 'info' ? 'Info' : tab === 'activity' ? 'Activity' : 'Quick Actions'}
                         </Text>
@@ -561,7 +561,7 @@ export default function UserManagement() {
                   {/* Quick Actions Tab */}
                   {detailTab === 'quick' && (
                     <View style={styles.quickActions}>
-                      <Pressable style={styles.quickBtn} onPress={() => { openEdit(); }}>
+                      <Pressable style={styles.quickBtn} onPress={() => { openEdit(); }} accessibilityLabel="Edit Profile" accessibilityRole="button">
                         <View style={[styles.quickIcon, { backgroundColor: '#3B82F615' }]}>
                           <Pencil color="#3B82F6" size={18} />
                         </View>
@@ -571,7 +571,7 @@ export default function UserManagement() {
                         </View>
                         <ChevronRight color={theme.colors.muted} size={16} />
                       </Pressable>
-                      <Pressable style={styles.quickBtn} onPress={() => Alert.alert('Send Message', `Send a message to ${selected.name} via email`)}>
+                      <Pressable style={styles.quickBtn} onPress={() => Alert.alert('Send Message', `Send a message to ${selected.name} via email`)} accessibilityLabel="Send Message" accessibilityRole="button">
                         <View style={[styles.quickIcon, { backgroundColor: '#8B5CF615' }]}>
                           <Send color="#8B5CF6" size={18} />
                         </View>
@@ -581,7 +581,7 @@ export default function UserManagement() {
                         </View>
                         <ChevronRight color={theme.colors.muted} size={16} />
                       </Pressable>
-                      <Pressable style={styles.quickBtn} onPress={doStatus} disabled={busy}>
+                      <Pressable style={styles.quickBtn} onPress={doStatus} disabled={busy} accessibilityLabel={`(selected.status === 'suspended') ? 'Activate Account' : 'Suspend Account'`} accessibilityRole="button">
                         <View style={[styles.quickIcon, { backgroundColor: selected.status === 'suspended' ? '#10B98115' : '#F59E0B15' }]}>
                           {selected.status === 'suspended'
                             ? <CheckCircle2 color="#10B981" size={18} />
@@ -593,7 +593,7 @@ export default function UserManagement() {
                         </View>
                         <ChevronRight color={theme.colors.muted} size={16} />
                       </Pressable>
-                      <Pressable style={styles.quickBtn} onPress={doDelete} disabled={busy}>
+                      <Pressable style={styles.quickBtn} onPress={doDelete} disabled={busy} accessibilityLabel="Delete Account" accessibilityRole="button">
                         <View style={[styles.quickIcon, { backgroundColor: '#EF444415' }]}>
                           <Trash2 color="#EF4444" size={18} />
                         </View>

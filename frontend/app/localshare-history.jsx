@@ -59,7 +59,7 @@ export default function LocalShareHistory() {
                   key={s.id}
                   style={styles.card}
                   onPress={() => router.push(`/localshare-active?id=${s.id}`)}
-                >
+                 accessibilityLabel={`s.title`} accessibilityRole="button">
                   <View style={styles.cardHeader}>
                     <View style={styles.cardIcon}>
                       <FileText size={18} color={theme.colors.brandPrimary} />

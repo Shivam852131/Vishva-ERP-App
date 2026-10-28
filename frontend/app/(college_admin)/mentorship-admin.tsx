@@ -135,7 +135,7 @@ export default function MentorshipAdmin() {
               <Pressable
                 onPress={() => setBookSessionModal(true)}
                 style={[styles.iconBtn, { marginHorizontal: theme.spacing.lg }]}
-              >
+               accessibilityLabel="Book Session" accessibilityRole="button">
                 <Plus color={theme.colors.white} size={16} />
                 <Text style={{ color: theme.colors.white, fontSize: 12, fontWeight: '700' }}>Book Session</Text>
               </Pressable>
@@ -172,7 +172,7 @@ export default function MentorshipAdmin() {
                     key={key}
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
-                  >
+                   accessibilityLabel={`label`} accessibilityRole="button">
                     <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
@@ -229,7 +229,7 @@ export default function MentorshipAdmin() {
                 loadingNode={<ActivityIndicator color={theme.colors.brandPrimary} style={{ marginTop: 20 }} />}
               >
                 {(mentors as any[]).map((m: any) => (
-                  <Pressable key={m.id} onPress={() => setSelected(m)}>
+                  <Pressable key={m.id} onPress={() => setSelected(m)} accessibilityLabel={`m.name?.[0]?.toUpperCase()`} accessibilityRole="button">
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', gap: 12 }}>
                         <View style={styles.mentorAvatar}>
@@ -298,12 +298,12 @@ export default function MentorshipAdmin() {
                       </View>
                       <View style={{ gap: 6 }}>
                         {c.status === 'pending' && (
-                          <Pressable onPress={() => acceptConnection(c.id)} style={styles.actionBtn}>
+                          <Pressable onPress={() => acceptConnection(c.id)} style={styles.actionBtn} accessibilityLabel="Accept connection" accessibilityRole="button" hitSlop={8}>
                             <CheckCircle size={14} color={theme.colors.success} />
                           </Pressable>
                         )}
                         {c.status === 'active' && (
-                          <Pressable onPress={() => completeConnection(c.id)} style={styles.actionBtn}>
+                          <Pressable onPress={() => completeConnection(c.id)} style={styles.actionBtn} accessibilityLabel="Complete connection" accessibilityRole="button" hitSlop={8}>
                             <Award size={14} color={theme.colors.info} />
                           </Pressable>
                         )}
@@ -369,7 +369,7 @@ export default function MentorshipAdmin() {
                 <ScrollView>
                   <View style={styles.sheetHeader}>
                     <Text style={styles.sheetTitle}>{selected.name}</Text>
-                    <Pressable onPress={() => setSelected(null)}><X color={theme.colors.muted} size={22} /></Pressable>
+                    <Pressable onPress={() => setSelected(null)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
                   </View>
                   <Text style={styles.mentorHeadline}>{selected.headline} · {selected.company}</Text>
                   <Text style={styles.mentorBio} numberOfLines={4}>{selected.bio}</Text>
@@ -426,13 +426,13 @@ export default function MentorshipAdmin() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Book Session</Text>
-                <Pressable onPress={() => setBookSessionModal(false)}><X color={theme.colors.muted} size={22} /></Pressable>
+                <Pressable onPress={() => setBookSessionModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
               </View>
               <ScrollView keyboardShouldPersistTaps="handled">
                 <Text style={styles.label}>Connection *</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 8 }}>
                   {activeConnections.map((c: any) => (
-                    <Pressable key={c.id} onPress={() => setSessionForm(p => ({ ...p, connectionId: c.id }))} style={[styles.chip, sessionForm.connectionId === c.id && styles.chipActive]}>
+                    <Pressable key={c.id} onPress={() => setSessionForm(p => ({ ...p, connectionId: c.id }))} style={[styles.chip, sessionForm.connectionId === c.id && styles.chipActive]} accessibilityLabel={`c.mentor_name`} accessibilityRole="button">
                       <Text style={[styles.chipTxt, sessionForm.connectionId === c.id && styles.chipTxtActive]}>{c.mentor_name} → {c.student_name}</Text>
                     </Pressable>
                   ))}
@@ -446,7 +446,7 @@ export default function MentorshipAdmin() {
                 <TextInput value={sessionForm.durationMinutes} onChangeText={v => setSessionForm(p => ({ ...p, durationMinutes: v }))} placeholder="30" placeholderTextColor={theme.colors.muted} style={styles.input} keyboardType="number-pad" />
                 <Text style={styles.label}>Agenda</Text>
                 <TextInput value={sessionForm.agenda} onChangeText={v => setSessionForm(p => ({ ...p, agenda: v }))} placeholder="What to discuss..." placeholderTextColor={theme.colors.muted} style={[styles.input, { height: 80, textAlignVertical: 'top' }]} multiline />
-                <Pressable onPress={bookSession} disabled={sessionSaving} style={[styles.cta, sessionSaving && { opacity: 0.6 }]}>
+                <Pressable onPress={bookSession} disabled={sessionSaving} style={[styles.cta, sessionSaving && { opacity: 0.6 }]} accessibilityLabel="Book Session" accessibilityRole="button">
                   {sessionSaving ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>Book Session</Text>}
                 </Pressable>
                 <View style={{ height: 20 }} />

@@ -158,7 +158,7 @@ export default function CanteenScreen() {
                 <Text style={styles.balanceLabel}>Campus Wallet Balance</Text>
                 <Text style={styles.balanceValue}>₹{balance}</Text>
               </View>
-              <Pressable style={styles.topupButton} onPress={() => setShowTopupModal(true)}>
+              <Pressable style={styles.topupButton} onPress={() => setShowTopupModal(true)} accessibilityLabel="Top Up" accessibilityRole="button">
                 <Plus color={theme.colors.amber700} size={16} />
                 <Text style={styles.topupButtonText}>Top Up</Text>
               </Pressable>
@@ -186,7 +186,7 @@ export default function CanteenScreen() {
                     key={cat}
                     style={[styles.catChip, category === cat && styles.catChipActive]}
                     onPress={() => setCategory(cat)}
-                  >
+                   accessibilityLabel={`cat`} accessibilityRole="button">
                     <Text style={[styles.catChipText, category === cat && styles.catChipTextActive]}>
                       {cat}
                     </Text>
@@ -214,16 +214,16 @@ export default function CanteenScreen() {
                       <View style={styles.cartActionRow}>
                         {inCartCount > 0 ? (
                           <View style={styles.qtyControl}>
-                            <Pressable style={styles.qtyBtn} onPress={() => removeFromCart(item.id)}>
+                            <Pressable style={styles.qtyBtn} onPress={() => removeFromCart(item.id)} accessibilityLabel="-" accessibilityRole="button">
                               <Text style={styles.qtyBtnText}>-</Text>
                             </Pressable>
                             <Text style={styles.qtyVal}>{inCartCount}</Text>
-                            <Pressable style={styles.qtyBtn} onPress={() => addToCart(item)}>
+                            <Pressable style={styles.qtyBtn} onPress={() => addToCart(item)} accessibilityLabel="+" accessibilityRole="button">
                               <Text style={styles.qtyBtnText}>+</Text>
                             </Pressable>
                           </View>
                         ) : (
-                          <Pressable style={styles.addCartBtn} onPress={() => addToCart(item)}>
+                          <Pressable style={styles.addCartBtn} onPress={() => addToCart(item)} accessibilityLabel="ADD" accessibilityRole="button">
                             <Text style={styles.addCartBtnText}>ADD</Text>
                           </Pressable>
                         )}
@@ -329,7 +329,7 @@ export default function CanteenScreen() {
               />
 
               <View style={styles.modalActions}>
-                <Pressable style={styles.cancelBtn} onPress={() => setShowTopupModal(false)}>
+                <Pressable style={styles.cancelBtn} onPress={() => setShowTopupModal(false)} accessibilityLabel="Cancel" accessibilityRole="button">
                   <Text style={styles.cancelBtnText}>Cancel</Text>
                 </Pressable>
                 <GradientButton

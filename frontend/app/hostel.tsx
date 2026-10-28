@@ -385,7 +385,7 @@ export default function HostelManagementScreen() {
                 testID="admin-add-hostel-btn"
                 onPress={handleOpenAddHostel}
                 style={styles.headerActionBtn}
-              >
+               accessibilityLabel="Add Hostel" accessibilityRole="button">
                 <Plus size={18} color={theme.colors.white} />
                 <Text style={styles.headerActionText}>Add Hostel</Text>
               </Pressable>
@@ -472,7 +472,7 @@ export default function HostelManagementScreen() {
                   <Pressable
                     onPress={() => Linking.openURL(`tel:${allocatedHostel?.contact || '9876543210'}`)}
                     style={styles.callWardenBtn}
-                  >
+                   accessibilityLabel="Call Warden" accessibilityRole="button">
                     <Phone size={14} color={theme.colors.teal600} />
                     <Text style={styles.callWardenBtnText}>Call Warden</Text>
                   </Pressable>
@@ -485,48 +485,48 @@ export default function HostelManagementScreen() {
           <View style={styles.tabBar}>
             {isAdmin ? (
               <>
-                <Pressable testID="tab-hostels" onPress={() => setTab('hostels')} style={[styles.tabItem, tab === 'hostels' && styles.tabItemActive]}>
+                <Pressable testID="tab-hostels" onPress={() => setTab('hostels')} style={[styles.tabItem, tab === 'hostels' && styles.tabItemActive]} accessibilityLabel="Hostels" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'hostels' && styles.tabItemTextActive]}>Hostels</Text>
                 </Pressable>
-                <Pressable testID="tab-allocations" onPress={() => setTab('allocations')} style={[styles.tabItem, tab === 'allocations' && styles.tabItemActive]}>
+                <Pressable testID="tab-allocations" onPress={() => setTab('allocations')} style={[styles.tabItem, tab === 'allocations' && styles.tabItemActive]} accessibilityLabel="Allocations" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'allocations' && styles.tabItemTextActive]}>Allocations</Text>
                 </Pressable>
-                <Pressable testID="tab-gatepasses" onPress={() => setTab('gatepasses')} style={[styles.tabItem, tab === 'gatepasses' && styles.tabItemActive]}>
+                <Pressable testID="tab-gatepasses" onPress={() => setTab('gatepasses')} style={[styles.tabItem, tab === 'gatepasses' && styles.tabItemActive]} accessibilityLabel="Gate Passes (" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'gatepasses' && styles.tabItemTextActive]}>
                     Gate Passes ({pendingGatePasses.length})
                   </Text>
                 </Pressable>
-                <Pressable testID="tab-maintenance" onPress={() => setTab('maintenance')} style={[styles.tabItem, tab === 'maintenance' && styles.tabItemActive]}>
+                <Pressable testID="tab-maintenance" onPress={() => setTab('maintenance')} style={[styles.tabItem, tab === 'maintenance' && styles.tabItemActive]} accessibilityLabel="Repairs" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'maintenance' && styles.tabItemTextActive]}>Repairs</Text>
                 </Pressable>
-                <Pressable testID="tab-mess" onPress={() => setTab('mess')} style={[styles.tabItem, tab === 'mess' && styles.tabItemActive]}>
+                <Pressable testID="tab-mess" onPress={() => setTab('mess')} style={[styles.tabItem, tab === 'mess' && styles.tabItemActive]} accessibilityLabel="Mess Menu" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'mess' && styles.tabItemTextActive]}>Mess Menu</Text>
                 </Pressable>
               </>
             ) : isParent ? (
               <>
-                <Pressable testID="tab-myroom" onPress={() => setTab('myroom')} style={[styles.tabItem, tab === 'myroom' && styles.tabItemActive]}>
+                <Pressable testID="tab-myroom" onPress={() => setTab('myroom')} style={[styles.tabItem, tab === 'myroom' && styles.tabItemActive]} accessibilityLabel="Residence Info" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'myroom' && styles.tabItemTextActive]}>Residence Info</Text>
                 </Pressable>
-                <Pressable testID="tab-gatepass" onPress={() => setTab('gatepass')} style={[styles.tabItem, tab === 'gatepass' && styles.tabItemActive]}>
+                <Pressable testID="tab-gatepass" onPress={() => setTab('gatepass')} style={[styles.tabItem, tab === 'gatepass' && styles.tabItemActive]} accessibilityLabel="Ward Gate Passes" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'gatepass' && styles.tabItemTextActive]}>Ward Gate Passes</Text>
                 </Pressable>
-                <Pressable testID="tab-mess" onPress={() => setTab('mess')} style={[styles.tabItem, tab === 'mess' && styles.tabItemActive]}>
+                <Pressable testID="tab-mess" onPress={() => setTab('mess')} style={[styles.tabItem, tab === 'mess' && styles.tabItemActive]} accessibilityLabel="Mess Menu" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'mess' && styles.tabItemTextActive]}>Mess Menu</Text>
                 </Pressable>
               </>
             ) : (
               <>
-                <Pressable testID="tab-myroom" onPress={() => setTab('myroom')} style={[styles.tabItem, tab === 'myroom' && styles.tabItemActive]}>
+                <Pressable testID="tab-myroom" onPress={() => setTab('myroom')} style={[styles.tabItem, tab === 'myroom' && styles.tabItemActive]} accessibilityLabel="My Room" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'myroom' && styles.tabItemTextActive]}>My Room</Text>
                 </Pressable>
-                <Pressable testID="tab-gatepass" onPress={() => setTab('gatepass')} style={[styles.tabItem, tab === 'gatepass' && styles.tabItemActive]}>
+                <Pressable testID="tab-gatepass" onPress={() => setTab('gatepass')} style={[styles.tabItem, tab === 'gatepass' && styles.tabItemActive]} accessibilityLabel="Gate Pass" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'gatepass' && styles.tabItemTextActive]}>Gate Pass</Text>
                 </Pressable>
-                <Pressable testID="tab-complaints" onPress={() => setTab('complaints')} style={[styles.tabItem, tab === 'complaints' && styles.tabItemActive]}>
+                <Pressable testID="tab-complaints" onPress={() => setTab('complaints')} style={[styles.tabItem, tab === 'complaints' && styles.tabItemActive]} accessibilityLabel="Maintenance" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'complaints' && styles.tabItemTextActive]}>Maintenance</Text>
                 </Pressable>
-                <Pressable testID="tab-mess" onPress={() => setTab('mess')} style={[styles.tabItem, tab === 'mess' && styles.tabItemActive]}>
+                <Pressable testID="tab-mess" onPress={() => setTab('mess')} style={[styles.tabItem, tab === 'mess' && styles.tabItemActive]} accessibilityLabel="Mess Menu" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'mess' && styles.tabItemTextActive]}>Mess Menu</Text>
                 </Pressable>
               </>
@@ -567,7 +567,7 @@ export default function HostelManagementScreen() {
                     const pct = totalCap > 0 ? Math.min(100, Math.round((occupancy / totalCap) * 100)) : 0;
                     return (
                       <View key={h.id} style={styles.hostelCard}>
-                        <Pressable onPress={() => setExpandedHostel(isExpanded ? null : h.id)}>
+                        <Pressable onPress={() => setExpandedHostel(isExpanded ? null : h.id)} accessibilityLabel={`h.name`} accessibilityRole="button">
                           <View style={styles.hostelCardTop}>
                             <View style={styles.hostelIconWrap}>
                               <Building2 size={22} color={theme.colors.teal600} />
@@ -586,10 +586,10 @@ export default function HostelManagementScreen() {
                             </View>
 
                             <View style={styles.hostelCardActions}>
-                              <Pressable onPress={() => handleOpenEditHostel(h)} style={styles.iconActionBtn}>
+                              <Pressable onPress={() => handleOpenEditHostel(h)} style={styles.iconActionBtn} accessibilityLabel="Edit hostel" accessibilityRole="button" hitSlop={8}>
                                 <Pencil size={15} color={theme.colors.muted} />
                               </Pressable>
-                              <Pressable onPress={() => handleDeleteHostel(h)} style={styles.iconActionBtn}>
+                              <Pressable onPress={() => handleDeleteHostel(h)} style={styles.iconActionBtn} accessibilityLabel="Delete hostel" accessibilityRole="button" hitSlop={8}>
                                 <Trash2 size={15} color={theme.colors.error} />
                               </Pressable>
                             </View>
@@ -649,7 +649,7 @@ export default function HostelManagementScreen() {
                     setShowAssignModal(true);
                   }}
                   style={styles.adminIssueBtnSmall}
-                >
+                 accessibilityLabel="Assign Bed" accessibilityRole="button">
                   <Plus size={14} color={theme.colors.white} />
                   <Text style={styles.adminIssueBtnTextSmall}>Assign Bed</Text>
                 </Pressable>
@@ -678,7 +678,7 @@ export default function HostelManagementScreen() {
                       <Pressable
                         onPress={() => handleDeallocate(alloc)}
                         style={styles.vacateBtn}
-                      >
+                       accessibilityLabel="Vacate" accessibilityRole="button">
                         <DoorOpen size={14} color={theme.colors.red600} />
                         <Text style={styles.vacateBtnText}>Vacate</Text>
                       </Pressable>
@@ -711,7 +711,7 @@ export default function HostelManagementScreen() {
                     testID="request-gate-pass-btn"
                     onPress={() => setShowGatePassModal(true)}
                     style={styles.adminIssueBtnSmall}
-                  >
+                   accessibilityLabel="Request Pass" accessibilityRole="button">
                     <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.adminIssueBtnTextSmall}>Request Pass</Text>
                   </Pressable>
@@ -776,7 +776,7 @@ export default function HostelManagementScreen() {
                               testID={`approve-gp-${gp.id}`}
                               onPress={() => handleReviewGatePass(gp.id, true)}
                               style={styles.approveBtn}
-                            >
+                             accessibilityLabel="Approve & Issue" accessibilityRole="button">
                               <CheckCircle2 size={14} color={theme.colors.white} />
                               <Text style={styles.approveBtnText}>Approve & Issue</Text>
                             </Pressable>
@@ -784,7 +784,7 @@ export default function HostelManagementScreen() {
                             <Pressable
                               onPress={() => handleReviewGatePass(gp.id, false)}
                               style={styles.rejectBtn}
-                            >
+                             accessibilityLabel="Decline" accessibilityRole="button">
                               <X size={14} color={theme.colors.red600} />
                               <Text style={styles.rejectBtnText}>Decline</Text>
                             </Pressable>
@@ -824,7 +824,7 @@ export default function HostelManagementScreen() {
                     testID="lodge-ticket-btn"
                     onPress={() => setShowComplaintModal(true)}
                     style={styles.adminIssueBtnSmall}
-                  >
+                   accessibilityLabel="Lodge Ticket" accessibilityRole="button">
                     <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.adminIssueBtnTextSmall}>Lodge Ticket</Text>
                   </Pressable>
@@ -865,7 +865,7 @@ export default function HostelManagementScreen() {
                               testID={`resolve-ticket-${g.id}`}
                               onPress={() => handleResolveComplaint(g)}
                               style={styles.resolveBtn}
-                            >
+                             accessibilityLabel="Mark Resolved" accessibilityRole="button">
                               <CheckCircle2 size={14} color={theme.colors.emerald700} />
                               <Text style={styles.resolveBtnText}>Mark Resolved</Text>
                             </Pressable>
@@ -914,11 +914,11 @@ export default function HostelManagementScreen() {
               <View style={styles.sosCard}>
                 <Text style={styles.sosTitle}>Campus Emergency Contacts</Text>
                 <View style={styles.sosRow}>
-                  <Pressable onPress={() => Linking.openURL('tel:100')} style={styles.sosBtn}>
+                  <Pressable onPress={() => Linking.openURL('tel:100')} style={styles.sosBtn} accessibilityLabel="Campus Security" accessibilityRole="button">
                     <Phone size={14} color={theme.colors.red600} />
                     <Text style={styles.sosBtnText}>Campus Security</Text>
                   </Pressable>
-                  <Pressable onPress={() => Linking.openURL('tel:108')} style={styles.sosBtn}>
+                  <Pressable onPress={() => Linking.openURL('tel:108')} style={styles.sosBtn} accessibilityLabel="Health Clinic" accessibilityRole="button">
                     <Phone size={14} color={theme.colors.emerald700} />
                     <Text style={styles.sosBtnText}>Health Clinic</Text>
                   </Pressable>
@@ -971,7 +971,7 @@ export default function HostelManagementScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>{editHostelId ? 'Edit Hostel Details' : 'Add New Hostel Block'}</Text>
-                <Pressable onPress={() => setShowHostelModal(false)} style={styles.closeBtn}><X size={20} color={theme.colors.muted} /></Pressable>
+                <Pressable onPress={() => setShowHostelModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={20} color={theme.colors.muted} /></Pressable>
               </View>
 
               <ScrollView style={{ maxHeight: 420 }}>
@@ -981,7 +981,7 @@ export default function HostelManagementScreen() {
                 <Text style={styles.inputLabel}>Hostel Type</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
                   {['Boys', 'Girls', 'Co-Ed'].map((t) => (
-                    <Pressable key={t} onPress={() => setHostelType(t)} style={[styles.typeSelectBtn, hostelType === t && styles.typeSelectBtnActive]}>
+                    <Pressable key={t} onPress={() => setHostelType(t)} style={[styles.typeSelectBtn, hostelType === t && styles.typeSelectBtnActive]} accessibilityLabel={`t`} accessibilityRole="button">
                       <Text style={[styles.typeSelectText, hostelType === t && styles.typeSelectTextActive]}>{t}</Text>
                     </Pressable>
                   ))}
@@ -997,7 +997,7 @@ export default function HostelManagementScreen() {
                 <TextInput style={styles.input} keyboardType="phone-pad" placeholder="+91 98765 43210" placeholderTextColor={theme.colors.muted} value={hostelContact} onChangeText={setHostelContact} />
               </ScrollView>
 
-              <Pressable testID="submit-hostel-form-btn" disabled={savingHostel} onPress={handleSaveHostel} style={styles.submitBtn}>
+              <Pressable testID="submit-hostel-form-btn" disabled={savingHostel} onPress={handleSaveHostel} style={styles.submitBtn} accessibilityLabel={`(editHostelId) ? 'Update Hostel' : 'Create Hostel'`} accessibilityRole="button">
                 {savingHostel ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>{editHostelId ? 'Update Hostel' : 'Create Hostel'}</Text>}
               </Pressable>
             </View>
@@ -1012,13 +1012,13 @@ export default function HostelManagementScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Assign Room & Bed to Student</Text>
-                <Pressable onPress={() => setShowAssignModal(false)} style={styles.closeBtn}><X size={20} color={theme.colors.muted} /></Pressable>
+                <Pressable onPress={() => setShowAssignModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={20} color={theme.colors.muted} /></Pressable>
               </View>
 
               <Text style={styles.inputLabel}>Select Hostel Block *</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
                 {hostelsSafe.map((h) => (
-                  <Pressable key={h.id} onPress={() => setAssignHostelId(h.id)} style={[styles.modalChip, assignHostelId === h.id && styles.modalChipActive]}>
+                  <Pressable key={h.id} onPress={() => setAssignHostelId(h.id)} style={[styles.modalChip, assignHostelId === h.id && styles.modalChipActive]} accessibilityLabel={`h.name`} accessibilityRole="button">
                     <Text style={[styles.modalChipText, assignHostelId === h.id && styles.modalChipTextActive]}>{h.name}</Text>
                   </Pressable>
                 ))}
@@ -1038,7 +1038,7 @@ export default function HostelManagementScreen() {
                 </View>
               </View>
 
-              <Pressable testID="confirm-assign-bed-btn" disabled={assigningBed} onPress={handleAdminAssignBed} style={styles.submitBtn}>
+              <Pressable testID="confirm-assign-bed-btn" disabled={assigningBed} onPress={handleAdminAssignBed} style={styles.submitBtn} accessibilityLabel="Confirm Allocation" accessibilityRole="button">
                 {assigningBed ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Confirm Allocation</Text>}
               </Pressable>
             </View>
@@ -1053,7 +1053,7 @@ export default function HostelManagementScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Request Campus Outing / Gate Pass</Text>
-                <Pressable onPress={() => setShowGatePassModal(false)} style={styles.closeBtn}><X size={20} color={theme.colors.muted} /></Pressable>
+                <Pressable onPress={() => setShowGatePassModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={20} color={theme.colors.muted} /></Pressable>
               </View>
 
               <Text style={styles.inputLabel}>Reason for Outing *</Text>
@@ -1073,7 +1073,7 @@ export default function HostelManagementScreen() {
                 </View>
               </View>
 
-              <Pressable testID="submit-gatepass-request-btn" disabled={submittingGatePass} onPress={handleApplyGatePass} style={styles.submitBtn}>
+              <Pressable testID="submit-gatepass-request-btn" disabled={submittingGatePass} onPress={handleApplyGatePass} style={styles.submitBtn} accessibilityLabel="Submit to Warden" accessibilityRole="button">
                 {submittingGatePass ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Submit to Warden</Text>}
               </Pressable>
             </View>
@@ -1088,13 +1088,13 @@ export default function HostelManagementScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Lodge Maintenance & Repair Ticket</Text>
-                <Pressable onPress={() => setShowComplaintModal(false)} style={styles.closeBtn}><X size={20} color={theme.colors.muted} /></Pressable>
+                <Pressable onPress={() => setShowComplaintModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={20} color={theme.colors.muted} /></Pressable>
               </View>
 
               <Text style={styles.inputLabel}>Category *</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
                 {COMPLAINT_CATEGORIES.map((c) => (
-                  <Pressable key={c} onPress={() => setCompCategory(c)} style={[styles.modalChip, compCategory === c && styles.modalChipActive]}>
+                  <Pressable key={c} onPress={() => setCompCategory(c)} style={[styles.modalChip, compCategory === c && styles.modalChipActive]} accessibilityLabel={`c`} accessibilityRole="button">
                     <Text style={[styles.modalChipText, compCategory === c && styles.modalChipTextActive]}>{c}</Text>
                   </Pressable>
                 ))}
@@ -1106,7 +1106,7 @@ export default function HostelManagementScreen() {
               <Text style={styles.inputLabel}>Detailed Description *</Text>
               <TextInput style={[styles.input, { height: 75, textAlignVertical: 'top' }]} multiline placeholder="Describe the fault clearly for the maintenance team" placeholderTextColor={theme.colors.muted} value={compDesc} onChangeText={setCompDesc} />
 
-              <Pressable testID="submit-maintenance-ticket-btn" disabled={submittingComp} onPress={handleSubmitComplaint} style={styles.submitBtn}>
+              <Pressable testID="submit-maintenance-ticket-btn" disabled={submittingComp} onPress={handleSubmitComplaint} style={styles.submitBtn} accessibilityLabel="Dispatch Maintenance Ticket" accessibilityRole="button">
                 {submittingComp ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Dispatch Maintenance Ticket</Text>}
               </Pressable>
             </View>

@@ -47,7 +47,7 @@ const QUICK_PROMPTS = [
 function ToolCard({ tool, onPress }: { tool: typeof AI_TOOLS[0]; onPress: () => void }) {
   const Icon = tool.icon;
   return (
-    <Pressable style={styles.toolCard} onPress={onPress}>
+    <Pressable style={styles.toolCard} onPress={onPress} accessibilityLabel={`tool.title`} accessibilityRole="button">
       <View style={[styles.toolIconWrap, { backgroundColor: tool.color + '15' }]}>
         <Icon size={22} color={tool.color} />
       </View>
@@ -109,7 +109,7 @@ function HomeView({
   return (
     <ScrollView contentContainerStyle={styles.homeScroll} showsVerticalScrollIndicator={false}>
       {/* Quick Ask / Search Bar */}
-      <Pressable style={styles.askBar} onPress={() => onStartChat('')}>
+      <Pressable style={styles.askBar} onPress={() => onStartChat('')} accessibilityLabel="Ask a doubt, solve homework, or explore..." accessibilityRole="button">
         <View style={styles.askBarIcon}>
           <Sparkles size={18} color={theme.colors.brandPrimary} />
         </View>
@@ -146,7 +146,7 @@ function HomeView({
                   onSelectPersona(p.key);
                   onStartChat('');
                 }}
-              >
+               accessibilityLabel={`p.label`} accessibilityRole="button">
                 <View style={[styles.personaIconWrap, { backgroundColor: p.color + '15' }]}>
                   <Icon size={18} color={p.color} />
                 </View>
@@ -170,7 +170,7 @@ function HomeView({
           {QUICK_PROMPTS.map((action, i) => {
             const Icon = action.icon;
             return (
-              <Pressable key={i} style={styles.quickCard} onPress={() => onStartChat(action.prompt)}>
+              <Pressable key={i} style={styles.quickCard} onPress={() => onStartChat(action.prompt)} accessibilityLabel={`action.label`} accessibilityRole="button">
                 <View style={[styles.quickCardIcon, { backgroundColor: action.color + '16' }]}>
                   <Icon size={20} color={action.color} />
                 </View>
@@ -188,7 +188,7 @@ function HomeView({
       <View style={styles.sectionWrap}>
         <View style={styles.sectionRow}>
           <Text style={styles.sectionHeading}>Recent Discussions</Text>
-          <Pressable onPress={() => onStartChat('')}><Text style={styles.sectionAction}>Open Chat</Text></Pressable>
+          <Pressable onPress={() => onStartChat('')} accessibilityLabel="Open Chat" accessibilityRole="button"><Text style={styles.sectionAction}>Open Chat</Text></Pressable>
         </View>
         <AsyncView
           loading={conversationsLoading && !conversations}
@@ -199,7 +199,7 @@ function HomeView({
           emptySub="Start a chat and your recent conversations will appear here"
         >
           {(conversations || []).slice(0, 3).map((conv: any) => (
-            <Pressable key={conv.id} style={styles.convCard} onPress={() => onStartChat('')}>
+            <Pressable key={conv.id} style={styles.convCard} onPress={() => onStartChat('')} accessibilityLabel={`conv.title`} accessibilityRole="button">
               <View style={[styles.convDot, { backgroundColor: theme.colors.brandPrimary }]} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.convTitle} numberOfLines={1}>{conv.title}</Text>
@@ -253,7 +253,7 @@ function ChatView({ onBack, persona }: { onBack: () => void; persona: string }) 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
       <View style={styles.chatHeader}>
-        <Pressable onPress={onBack} style={styles.chatBackBtn} accessibilityLabel="Back to AI Hub">
+        <Pressable onPress={onBack} style={styles.chatBackBtn} accessibilityLabel="Back to AI Hub" accessibilityRole="button" hitSlop={8}>
           <ArrowLeft size={20} color={theme.colors.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
@@ -332,7 +332,7 @@ export default function AIHub() {
                   key={t.key}
                   onPress={() => setTab(t.key as any)}
                   style={[styles.segmentBtn, isActive && styles.segmentBtnActive]}
-                >
+                 accessibilityLabel={`t.label`} accessibilityRole="button">
                   <Icon
                     size={15}
                     color={isActive ? theme.colors.brandPrimary : theme.colors.muted}

@@ -652,7 +652,7 @@ export default function FaceEnrollScreen() {
       badge={<View style={[styles.statusDot, { backgroundColor: getStatusColor }]} />}
       rightAction={
         (step === 'liveness' || step === 'capture') ? (
-          <Pressable onPress={toggleCameraFacing} hitSlop={10} style={styles.headerFlipBtn} accessibilityLabel="Flip camera">
+          <Pressable onPress={toggleCameraFacing} hitSlop={10} style={styles.headerFlipBtn} accessibilityLabel="Flip camera" accessibilityRole="button">
             <FlipHorizontal color={theme.colors.white} size={18} />
           </Pressable>
         ) : (
@@ -717,15 +717,15 @@ export default function FaceEnrollScreen() {
             </View>
 
             <View style={styles.enrolledActions}>
-              <Pressable onPress={startVerifyFlow} style={styles.testVerifyBtn}>
+              <Pressable onPress={startVerifyFlow} style={styles.testVerifyBtn} accessibilityLabel="Test Face ID Match" accessibilityRole="button">
                 <ScanFace color={theme.colors.white} size={16} />
                 <Text style={styles.testVerifyTxt}>Test Face ID Match</Text>
               </Pressable>
-              <Pressable onPress={startEnrollFlow} style={styles.reenrollBtn}>
+              <Pressable onPress={startEnrollFlow} style={styles.reenrollBtn} accessibilityLabel="Re-enroll" accessibilityRole="button">
                 <RefreshCcw color={theme.colors.slate400} size={14} />
                 <Text style={styles.reenrollTxt}>Re-enroll</Text>
               </Pressable>
-              <Pressable onPress={() => setShowDeleteConfirm(true)} style={styles.deleteMiniBtn}>
+              <Pressable onPress={() => setShowDeleteConfirm(true)} style={styles.deleteMiniBtn} accessibilityLabel="Delete face" accessibilityRole="button" hitSlop={8}>
                 <Trash2 color={theme.colors.error} size={14} />
               </Pressable>
             </View>
@@ -773,7 +773,7 @@ export default function FaceEnrollScreen() {
               onPress={startEnrollFlow}
               style={[styles.cta, { backgroundColor: roleConfig.accentColor }]}
               accessibilityLabel="Start face enrollment"
-            >
+             accessibilityRole="button">
               <Camera color={theme.colors.white} size={18} />
               <Text style={styles.ctaTxt}>Start Face ID Enrollment</Text>
             </Pressable>
@@ -790,10 +790,10 @@ export default function FaceEnrollScreen() {
                 This permanently deletes your 128-D facial vector. You will need to re-enroll to use touchless check-in.
               </Text>
               <View style={styles.modalActions}>
-                <Pressable onPress={() => setShowDeleteConfirm(false)} style={styles.modalCancel}>
+                <Pressable onPress={() => setShowDeleteConfirm(false)} style={styles.modalCancel} accessibilityLabel="Cancel" accessibilityRole="button">
                   <Text style={styles.modalCancelTxt}>Cancel</Text>
                 </Pressable>
-                <Pressable onPress={doDelete} style={styles.modalDelete}>
+                <Pressable onPress={doDelete} style={styles.modalDelete} accessibilityLabel="Delete" accessibilityRole="button">
                   <Trash2 color={theme.colors.white} size={14} />
                   <Text style={styles.modalDeleteTxt}>Delete</Text>
                 </Pressable>
@@ -853,12 +853,12 @@ export default function FaceEnrollScreen() {
               <Text style={styles.permTitle}>Camera Access Required</Text>
               <Text style={styles.permSub}>Vishva ERP requires camera access for secure biometric liveness detection.</Text>
               {permission.canAskAgain ? (
-                <Pressable onPress={requestPermission} style={styles.cta}>
+                <Pressable onPress={requestPermission} style={styles.cta} accessibilityLabel="Enable Camera" accessibilityRole="button">
                   <Camera color={theme.colors.white} size={16} />
                   <Text style={styles.ctaTxt}>Enable Camera</Text>
                 </Pressable>
               ) : (
-                <Pressable onPress={() => Linking.openSettings()} style={styles.cta}>
+                <Pressable onPress={() => Linking.openSettings()} style={styles.cta} accessibilityLabel="Open App Settings" accessibilityRole="button">
                   <Settings color={theme.colors.white} size={16} />
                   <Text style={styles.ctaTxt}>Open App Settings</Text>
                 </Pressable>
@@ -942,7 +942,7 @@ export default function FaceEnrollScreen() {
 
         {/* Action Controls */}
         <View style={styles.actions}>
-          <Pressable onPress={() => setStep('welcome')} style={styles.secondaryBtn}>
+          <Pressable onPress={() => setStep('welcome')} style={styles.secondaryBtn} accessibilityLabel="Back" accessibilityRole="button">
             <ArrowLeft color={theme.colors.slate400} size={16} />
             <Text style={styles.secondaryTxt}>Back</Text>
           </Pressable>
@@ -951,7 +951,7 @@ export default function FaceEnrollScreen() {
             onPress={status === 'ready' ? () => setStep('enroll') : capturePhoto}
             disabled={status === 'capturing' || status === 'analyzing'}
             style={[styles.cta, { flex: 1, backgroundColor: status === 'ready' ? theme.colors.success : roleConfig.accentColor }]}
-          >
+           accessibilityLabel={`(status === 'ready') ? 'Liveness Confirmed — Continue' : 'Verify Challenge Frame'`} accessibilityRole="button">
             {status === 'capturing' || status === 'analyzing' ? (
               <ActivityIndicator color={theme.colors.white} size="small" />
             ) : status === 'ready' ? (
@@ -986,7 +986,7 @@ export default function FaceEnrollScreen() {
             <ScanFace color={theme.colors.brandSecondary} size={48} />
             <Text style={styles.permTitle}>Camera Access Required</Text>
             <Text style={styles.permSub}>We need camera access for face verification.</Text>
-            <Pressable onPress={requestPermission} style={styles.cta}>
+            <Pressable onPress={requestPermission} style={styles.cta} accessibilityLabel="Allow Camera" accessibilityRole="button">
               <Camera color={theme.colors.white} size={16} />
               <Text style={styles.ctaTxt}>Allow Camera</Text>
             </Pressable>
@@ -1044,7 +1044,7 @@ export default function FaceEnrollScreen() {
       <View style={styles.actions}>
         {captures.length > 0 ? (
           <>
-            <Pressable onPress={retake} style={styles.secondaryBtn} disabled={status === 'verifying'}>
+            <Pressable onPress={retake} style={styles.secondaryBtn} disabled={status === 'verifying'} accessibilityLabel="Retake" accessibilityRole="button">
               <RefreshCcw color={theme.colors.slate400} size={16} />
               <Text style={styles.secondaryTxt}>Retake</Text>
             </Pressable>
@@ -1052,7 +1052,7 @@ export default function FaceEnrollScreen() {
               onPress={doVerify}
               disabled={status !== 'ready'}
               style={[styles.cta, { flex: 1, backgroundColor: roleConfig.accentColor, opacity: status !== 'ready' ? 0.5 : 1 }]}
-            >
+             accessibilityLabel="Verify Identity" accessibilityRole="button">
               <Shield color={theme.colors.white} size={16} />
               <Text style={styles.ctaTxt}>Verify Identity</Text>
             </Pressable>
@@ -1062,7 +1062,7 @@ export default function FaceEnrollScreen() {
             onPress={capturePhoto}
             style={[styles.cta, { flex: 1, backgroundColor: roleConfig.accentColor }]}
             disabled={status === 'capturing' || status === 'analyzing'}
-          >
+           accessibilityLabel="Take Verification Photo" accessibilityRole="button">
             <Camera color={theme.colors.white} size={18} />
             <Text style={styles.ctaTxt}>Take Verification Photo</Text>
           </Pressable>
@@ -1121,11 +1121,11 @@ export default function FaceEnrollScreen() {
             </View>
 
             <View style={styles.reviewActions}>
-              <Pressable onPress={() => setStep('liveness')} style={styles.secondaryBtn}>
+              <Pressable onPress={() => setStep('liveness')} style={styles.secondaryBtn} accessibilityLabel="Back" accessibilityRole="button">
                 <ArrowLeft color={theme.colors.slate400} size={16} />
                 <Text style={styles.secondaryTxt}>Back</Text>
               </Pressable>
-              <Pressable onPress={doEnroll} style={[styles.cta, { flex: 1, backgroundColor: roleConfig.accentColor }]}>
+              <Pressable onPress={doEnroll} style={[styles.cta, { flex: 1, backgroundColor: roleConfig.accentColor }]} accessibilityLabel="Enroll Biometric Profile" accessibilityRole="button">
                 <Fingerprint color={theme.colors.white} size={18} />
                 <Text style={styles.ctaTxt}>Enroll Biometric Profile</Text>
               </Pressable>
@@ -1159,10 +1159,10 @@ export default function FaceEnrollScreen() {
         </View>
 
         <View style={styles.reviewActions}>
-          <Pressable onPress={() => setStep('welcome')} style={styles.secondaryBtn}>
+          <Pressable onPress={() => setStep('welcome')} style={styles.secondaryBtn} accessibilityLabel="Skip" accessibilityRole="button">
             <Text style={styles.secondaryTxt}>Skip</Text>
           </Pressable>
-          <Pressable onPress={startVerifyFlow} style={[styles.cta, { flex: 1, backgroundColor: theme.colors.success }]}>
+          <Pressable onPress={startVerifyFlow} style={[styles.cta, { flex: 1, backgroundColor: theme.colors.success }]} accessibilityLabel="Run Instant Match Test" accessibilityRole="button">
             <ScanFace color={theme.colors.white} size={18} />
             <Text style={styles.ctaTxt}>Run Instant Match Test</Text>
           </Pressable>
@@ -1200,7 +1200,7 @@ export default function FaceEnrollScreen() {
           </View>
         </View>
 
-        <Pressable onPress={() => router.back()} style={[styles.cta, { alignSelf: 'stretch', marginHorizontal: theme.spacing.xl, backgroundColor: theme.colors.success }]}>
+        <Pressable onPress={() => router.back()} style={[styles.cta, { alignSelf: 'stretch', marginHorizontal: theme.spacing.xl, backgroundColor: theme.colors.success }]} accessibilityLabel="Done" accessibilityRole="button">
           <Text style={styles.ctaTxt}>Done</Text>
         </Pressable>
       </View>

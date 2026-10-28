@@ -74,7 +74,7 @@ export default function AssetManagement() {
 
           <View style={styles.tabs}>
             {(['assets', 'maintenance', 'report'] as const).map(t => (
-              <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]}>
+              <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]} accessibilityLabel={`t === 'assets' ? 'Assets' : t === 'maintenance' ? 'Maintenance' : 'Report'`} accessibilityRole="button">
                 <Text style={[styles.tabTxt, activeTab === t && { color: theme.colors.white }]} numberOfLines={1}>
                   {t === 'assets' ? 'Assets' : t === 'maintenance' ? 'Maintenance' : 'Report'}
                 </Text>
@@ -99,7 +99,7 @@ export default function AssetManagement() {
                 >
                   {CATEGORIES.map(c => (
                     <Pressable key={c} onPress={() => setSelectedCategory(c)}
-                      style={[styles.filterChip, selectedCategory === c && styles.filterActive]}>
+                      style={[styles.filterChip, selectedCategory === c && styles.filterActive]} accessibilityLabel={`c`} accessibilityRole="button">
                       <Text style={[styles.filterText, selectedCategory === c && { color: theme.colors.white }]}>{c}</Text>
                     </Pressable>
                   ))}
@@ -118,7 +118,7 @@ export default function AssetManagement() {
                   }
                 >
                   {filteredAssets.map((asset: any) => (
-                    <Pressable key={asset.id} onPress={() => setSelectedAsset(selectedAsset === asset.id ? null : asset.id)}>
+                    <Pressable key={asset.id} onPress={() => setSelectedAsset(selectedAsset === asset.id ? null : asset.id)} accessibilityLabel={`asset.name`} accessibilityRole="button">
                       <Card style={{ padding: theme.screen.pad(14), gap: 8 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                           <View style={styles.assetIcon}><Monitor size={20} color={theme.colors.brand} /></View>
@@ -146,8 +146,8 @@ export default function AssetManagement() {
                               <Text style={styles.detailValue}>{asset.lastMaint}</Text>
                             </View>
                             <View style={{ flexDirection: 'row', gap: 8 }}>
-                              <Pressable style={styles.actionBtn}><Wrench size={14} color={theme.colors.brand} /><Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.brand }}>Report Issue</Text></Pressable>
-                              <Pressable style={styles.actionBtn}><CheckCircle size={14} color={theme.colors.success} /><Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.success }}>Transfer</Text></Pressable>
+                              <Pressable style={styles.actionBtn} accessibilityLabel="Report Issue" accessibilityRole="button"><Wrench size={14} color={theme.colors.brand} /><Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.brand }}>Report Issue</Text></Pressable>
+                              <Pressable style={styles.actionBtn} accessibilityLabel="Transfer" accessibilityRole="button"><CheckCircle size={14} color={theme.colors.success} /><Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.success }}>Transfer</Text></Pressable>
                             </View>
                           </View>
                         )}

@@ -370,7 +370,7 @@ export default function LeaveManagement() {
         style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
         rightAction={
           !isFaculty ? (
-            <Pressable onPress={() => setShowCreateModal(true)} style={styles.addBtn}>
+            <Pressable onPress={() => setShowCreateModal(true)} style={styles.addBtn} accessibilityLabel="Request leave" accessibilityRole="button" hitSlop={8}>
               <Plus size={20} color={theme.colors.white} />
             </Pressable>
           ) : null
@@ -418,7 +418,7 @@ export default function LeaveManagement() {
             onChangeText={setSearch}
           />
           {search.length > 0 && (
-            <Pressable onPress={() => setSearch('')}>
+            <Pressable onPress={() => setSearch('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
               <X size={14} color={theme.colors.muted} />
             </Pressable>
           )}
@@ -431,7 +431,7 @@ export default function LeaveManagement() {
                 backgroundColor: f === 'all' ? theme.colors.brandPrimary : getStatusColor(f),
               }]}
               onPress={() => setFilter(f)}
-            >
+             accessibilityLabel={`f.charAt(0).toUpperCase() + f.slice(1)`} accessibilityRole="button">
               <Text style={[styles.filterText, filter === f && { color: theme.colors.white }]}>
                 {f.charAt(0).toUpperCase() + f.slice(1)} ({f === 'all' ? stats.total : stats[f] || 0})
               </Text>
@@ -463,7 +463,7 @@ export default function LeaveManagement() {
                 <Pressable
                   style={styles.requestCard}
                   onPress={() => handleCardPress(request)}
-                >
+                 accessibilityLabel={`request.student_name`} accessibilityRole="button">
                   <View style={styles.cardTop}>
                     <View style={[styles.typeDot, { backgroundColor: typeInfo.color }]} />
                     <View style={styles.cardInfo}>
@@ -514,7 +514,7 @@ export default function LeaveManagement() {
                         style={styles.approveBtn}
                         onPress={() => handleAction(request.id, 'approved')}
                         disabled={!!processingAction}
-                      >
+                       accessibilityLabel="Approve" accessibilityRole="button">
                         {processingAction ? (
                           <ActivityIndicator color={theme.colors.white} size={12} />
                         ) : (
@@ -526,7 +526,7 @@ export default function LeaveManagement() {
                         style={styles.rejectBtn}
                         onPress={() => handleAction(request.id, 'rejected')}
                         disabled={!!processingAction}
-                      >
+                       accessibilityLabel="Reject" accessibilityRole="button">
                         {processingAction ? (
                           <ActivityIndicator color={theme.colors.error} size={12} />
                         ) : (
@@ -543,7 +543,7 @@ export default function LeaveManagement() {
                         style={styles.withdrawBtn}
                         onPress={() => handleWithdraw(request.id)}
                         disabled={!!processingAction}
-                      >
+                       accessibilityLabel="Withdraw" accessibilityRole="button">
                         <Ban size={14} color={theme.colors.error} />
                         <Text style={styles.withdrawBtnTxt}>Withdraw</Text>
                       </Pressable>
@@ -563,21 +563,21 @@ export default function LeaveManagement() {
 
       <Modal visible={showCreateModal} transparent animationType="slide" onRequestClose={handleCloseCreateModal}>
         <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={handleCloseCreateModal} />
+          <Pressable style={styles.modalBackdrop} onPress={handleCloseCreateModal}  accessibilityLabel="Close" accessibilityRole="button"/>
           <Animated.View entering={FadeInUp} style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <View>
                 <Text style={styles.modalTitle}>Request Leave</Text>
                 <Text style={styles.modalSub}>Fill in the details below</Text>
               </View>
-              <Pressable onPress={handleCloseCreateModal} style={styles.modalClose}>
+              <Pressable onPress={handleCloseCreateModal} style={styles.modalClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                 <X size={20} color={theme.colors.muted} />
               </Pressable>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: '70%' }}>
               <Text style={styles.formLabel}>Leave Type</Text>
-              <Pressable style={styles.typePicker} onPress={() => setShowTypePicker(!showTypePicker)}>
+              <Pressable style={styles.typePicker} onPress={() => setShowTypePicker(!showTypePicker)} accessibilityLabel={`${LEAVE_TYPES.find(t => t.key === leaveType)?.label}`} accessibilityRole="button">
                 <View style={styles.typePickerLeft}>
                   {LEAVE_TYPES.find(t => t.key === leaveType)?.icon}
                   <Text style={styles.typePickerText}>{LEAVE_TYPES.find(t => t.key === leaveType)?.label}</Text>
@@ -592,7 +592,7 @@ export default function LeaveManagement() {
                       key={t.key}
                       style={[styles.typeOption, leaveType === t.key && { backgroundColor: t.bgColor }]}
                       onPress={() => { setLeaveType(t.key); setShowTypePicker(false); }}
-                    >
+                     accessibilityLabel={`t.icon`} accessibilityRole="button">
                       <View style={styles.typeOptionLeft}>
                         {t.icon}
                         <Text style={[styles.typeOptionText, leaveType === t.key && { color: t.color }]}>{t.label}</Text>
@@ -647,14 +647,14 @@ export default function LeaveManagement() {
               />
               {formErrors.reason ? <Text style={styles.formError}>{formErrors.reason}</Text> : null}
               <Text style={styles.charCount}>{leaveReason.length} / 10 min</Text>
-              <Pressable onPress={() => setShowQuickReasons(!showQuickReasons)} style={styles.quickToggle}>
+              <Pressable onPress={() => setShowQuickReasons(!showQuickReasons)} style={styles.quickToggle} accessibilityLabel="Quick reasons" accessibilityRole="button">
                 <Text style={styles.quickToggleTxt}>Quick reasons</Text>
                 <ChevronDown size={14} color={theme.colors.brandPrimary} style={showQuickReasons ? { transform: [{ rotate: '180deg' }] } : {}} />
               </Pressable>
               {showQuickReasons && (
                 <View style={styles.quickReasons}>
                   {QUICK_REASONS.map(r => (
-                    <Pressable key={r} style={styles.quickChip} onPress={() => { setLeaveReason(r); setShowQuickReasons(false); if (formErrors.reason) setFormErrors(prev => ({ ...prev, reason: undefined })); }}>
+                    <Pressable key={r} style={styles.quickChip} onPress={() => { setLeaveReason(r); setShowQuickReasons(false); if (formErrors.reason) setFormErrors(prev => ({ ...prev, reason: undefined })); }} accessibilityLabel={`r`} accessibilityRole="button">
                       <Text style={styles.quickChipTxt}>{r}</Text>
                     </Pressable>
                   ))}
@@ -666,7 +666,7 @@ export default function LeaveManagement() {
                 <Pressable
                   style={[styles.courseChip, !selectedCourse && styles.courseChipActive]}
                   onPress={() => setSelectedCourse('')}
-                >
+                 accessibilityLabel="General" accessibilityRole="button">
                   <Text style={[styles.courseChipText, !selectedCourse && styles.courseChipTextActive]}>General</Text>
                 </Pressable>
                 {(courses || []).map((c: any) => (
@@ -674,7 +674,7 @@ export default function LeaveManagement() {
                     key={c.id || c._id}
                     style={[styles.courseChip, selectedCourse === (c.id || c._id) && styles.courseChipActive]}
                     onPress={() => setSelectedCourse(c.id || c._id)}
-                  >
+                   accessibilityLabel={`c.name`} accessibilityRole="button">
                     <Text style={[styles.courseChipText, selectedCourse === (c.id || c._id) && styles.courseChipTextActive]}>{c.name}</Text>
                   </Pressable>
                 ))}
@@ -685,7 +685,7 @@ export default function LeaveManagement() {
               style={[styles.submitBtn, submitting && styles.submitBtnDisabled]}
               onPress={handleSubmitLeave}
               disabled={submitting}
-            >
+             accessibilityLabel="Submit Request" accessibilityRole="button">
               {submitting ? (
                 <ActivityIndicator color={theme.colors.white} size="small" />
               ) : (
@@ -701,11 +701,11 @@ export default function LeaveManagement() {
 
       <Modal visible={showDetailModal} transparent animationType="slide" onRequestClose={handleCloseDetailModal}>
         <View style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={handleCloseDetailModal} />
+          <Pressable style={styles.modalBackdrop} onPress={handleCloseDetailModal}  accessibilityLabel="Close" accessibilityRole="button"/>
           <Animated.View entering={FadeIn} style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Leave Details</Text>
-              <Pressable onPress={handleCloseDetailModal} style={styles.modalClose}>
+              <Pressable onPress={handleCloseDetailModal} style={styles.modalClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                 <X size={20} color={theme.colors.muted} />
               </Pressable>
             </View>
@@ -810,7 +810,7 @@ export default function LeaveManagement() {
                         style={styles.actionRejectBtn}
                         onPress={() => handleAction(selectedRequest.id, 'rejected')}
                         disabled={!!processingAction}
-                      >
+                       accessibilityLabel="Reject" accessibilityRole="button">
                         {processingAction ? (
                           <ActivityIndicator color={theme.colors.error} size={14} />
                         ) : (
@@ -822,7 +822,7 @@ export default function LeaveManagement() {
                         style={styles.actionApproveBtn}
                         onPress={() => handleAction(selectedRequest.id, 'approved')}
                         disabled={!!processingAction}
-                      >
+                       accessibilityLabel="Approve" accessibilityRole="button">
                         {processingAction ? (
                           <ActivityIndicator color={theme.colors.white} size={14} />
                         ) : (
@@ -840,7 +840,7 @@ export default function LeaveManagement() {
                       style={styles.actionWithdrawBtn}
                       onPress={() => handleWithdraw(selectedRequest.id)}
                       disabled={!!processingAction}
-                    >
+                     accessibilityLabel="Withdraw Request" accessibilityRole="button">
                       {processingAction ? (
                         <ActivityIndicator color={theme.colors.error} size={14} />
                       ) : (

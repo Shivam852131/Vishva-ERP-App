@@ -228,7 +228,7 @@ export default function AdminDashboard() {
               <Pressable
                 onPress={() => setShowNotifPanel(true)}
                 style={styles.notifBadge}
-              >
+               accessibilityLabel="Open notifications" accessibilityRole="button">
                 <Bell color={theme.colors.white} size={20} />
                 {unreadNotifs > 0 && (
                   <View style={styles.notifCount}>
@@ -289,7 +289,7 @@ export default function AdminDashboard() {
             accessibilityLabel="Send announcement"
             style={styles.announceBtn}
             onPress={() => { setAnnErr(''); setAnnSuccess(false); setAnnVisible(true); }}
-          >
+           accessibilityRole="button">
             <Megaphone color={theme.colors.white} size={18} />
             <Text style={styles.announceTxt}>Send Announcement</Text>
             <Send color="rgba(255,255,255,0.6)" size={14} />
@@ -308,7 +308,7 @@ export default function AdminDashboard() {
                   else if (c.label === 'Fees Due') router.push('/(college_admin)/payments');
                   else if (c.label === 'Hostel') router.push('/(college_admin)/hostel-admin');
                 }}
-              >
+               accessibilityLabel={`c.icon`} accessibilityRole="button">
                 <LinearGradient colors={[c.color, c.color + 'cc']} style={styles.metricIcon}>{c.icon}</LinearGradient>
                 <Text style={styles.metricVal}>{c.value}</Text>
                 <Text style={styles.metricLbl}>{c.label}</Text>
@@ -352,7 +352,7 @@ export default function AdminDashboard() {
                 accessibilityLabel={l.label}
                 onPress={() => router.push(l.route as any)}
                 style={styles.linkCard}
-              >
+               accessibilityRole="button">
                 <LinearGradient colors={[l.color, l.color + 'aa']} style={styles.linkIcon}>{l.icon}</LinearGradient>
                 <Text style={styles.linkLabel} numberOfLines={1}>{l.label}</Text>
               </Pressable>
@@ -383,7 +383,7 @@ export default function AdminDashboard() {
                   </View>
                   <View style={styles.annMeta}>
                     <Text style={styles.annMetaTxt}>{new Date(a.created_at).toLocaleDateString()}</Text>
-                    <Pressable onPress={() => {}}>
+                    <Pressable onPress={() => {}} accessibilityLabel="Read more" accessibilityRole="button">
                       <Text style={styles.annMetaAction}>Read more</Text>
                     </Pressable>
                   </View>
@@ -423,7 +423,7 @@ export default function AdminDashboard() {
             <View style={styles.mSheet}>
               <View style={styles.mHeader}>
                 <Text style={styles.mTitle}>New Announcement</Text>
-                <Pressable testID="announce-close" accessibilityLabel="Close announcement form" onPress={() => setAnnVisible(false)} hitSlop={10}>
+                <Pressable testID="announce-close" accessibilityLabel="Close announcement form" onPress={() => setAnnVisible(false)} hitSlop={10} accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -453,7 +453,7 @@ export default function AdminDashboard() {
                     key={a}
                     onPress={() => setAnnAudience(a)}
                     style={[styles.audienceBtn, annAudience === a && styles.audienceBtnActive]}
-                  >
+                   accessibilityLabel={`a.charAt(0).toUpperCase() + a.slice(1)`} accessibilityRole="button">
                     <Text style={[styles.audienceBtnTxt, annAudience === a && styles.audienceBtnTxtActive]}>
                       {a.charAt(0).toUpperCase() + a.slice(1)}
                     </Text>
@@ -478,7 +478,7 @@ export default function AdminDashboard() {
             <View style={styles.mSheet}>
               <View style={styles.mHeader}>
                 <Text style={styles.mTitle}>Notifications</Text>
-                <Pressable onPress={() => setShowNotifPanel(false)} hitSlop={10}>
+                <Pressable onPress={() => setShowNotifPanel(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>

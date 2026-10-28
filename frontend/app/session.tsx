@@ -120,7 +120,7 @@ export default function LiveSession() {
                   </AsyncView>
                 </ScrollView>
                 {active ? (
-                  <Pressable testID="close-session" onPress={closeSession} disabled={closing} style={styles.closeBtn} accessibilityLabel="End session">
+                  <Pressable testID="close-session" onPress={closeSession} disabled={closing} style={styles.closeBtn} accessibilityLabel="End session" accessibilityRole="button">
                     {closing ? <ActivityIndicator color={theme.colors.white} /> : (
                       <>
                         <StopCircle color={theme.colors.white} size={18} />
@@ -129,7 +129,7 @@ export default function LiveSession() {
                     )}
                   </Pressable>
                 ) : (
-                  <Pressable testID="session-back" onPress={() => router.back()} style={[styles.closeBtn, { backgroundColor: theme.colors.brandPrimary }]} accessibilityLabel="Go back">
+                  <Pressable testID="session-back" onPress={() => router.back()} style={[styles.closeBtn, { backgroundColor: theme.colors.brandPrimary }]} accessibilityLabel="Go back" accessibilityRole="button">
                     <Text style={styles.closeTxt}>Done</Text>
                   </Pressable>
                 )}

@@ -73,7 +73,7 @@ export default function ParentAI() {
       <ErrorBoundary>
         <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.colors.surface }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <SafeAreaView edges={['top']} style={styles.chatHeader}>
-            <Pressable onPress={() => setActiveFeature(null)} style={styles.backBtn}>
+            <Pressable onPress={() => setActiveFeature(null)} style={styles.backBtn} accessibilityLabel="←" accessibilityRole="button">
               <Text style={{ fontSize: 18, color: theme.colors.brand }}>←</Text>
             </Pressable>
             <Text style={{ fontWeight: '700', fontSize: 16, color: theme.colors.text }}>AI Parent Chat</Text>
@@ -87,7 +87,7 @@ export default function ParentAI() {
                 <Text style={{ color: theme.colors.muted, textAlign: 'center', marginTop: 4 }}>Ask about your child's academics, attendance, fees, or anything else.</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
                   {CHAT_PROMPTS.map((p, i) => (
-                    <Pressable key={i} onPress={() => handleSend(p)} style={styles.chatPrompt}>
+                    <Pressable key={i} onPress={() => handleSend(p)} style={styles.chatPrompt} accessibilityLabel={`p`} accessibilityRole="button">
                       <Text style={{ fontSize: 12, color: theme.colors.brand }}>{p}</Text>
                     </Pressable>
                   ))}
@@ -107,7 +107,7 @@ export default function ParentAI() {
           </ScrollView>
           <View style={styles.chatInputRow}>
             <TextInput style={styles.chatInput} value={chatInput} onChangeText={setChatInput} placeholder="Ask about your child..." placeholderTextColor={theme.colors.muted} />
-            <Pressable onPress={() => handleSend()} style={styles.sendBtn}>
+            <Pressable onPress={() => handleSend()} style={styles.sendBtn} accessibilityLabel="Send message" accessibilityRole="button" hitSlop={8}>
               <Send size={18} color={theme.colors.white} />
             </Pressable>
           </View>
@@ -153,7 +153,7 @@ export default function ParentAI() {
               {FEATURE_CARDS.map((f) => {
                 const Icon = f.icon;
                 return (
-                  <Pressable key={f.key} onPress={() => f.key === 'chat' ? setActiveFeature('chat') : null} style={styles.featureCard}>
+                  <Pressable key={f.key} onPress={() => f.key === 'chat' ? setActiveFeature('chat') : null} style={styles.featureCard} accessibilityLabel={`f.title`} accessibilityRole="button">
                     <LinearGradient colors={[f.color + '15', f.color + '08']} style={styles.featureIcon}>
                       <Icon size={24} color={f.color} />
                     </LinearGradient>

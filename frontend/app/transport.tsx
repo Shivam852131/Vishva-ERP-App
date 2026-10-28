@@ -331,7 +331,7 @@ export default function TransportScreen() {
                 testID="admin-add-route-btn"
                 onPress={handleOpenAddRoute}
                 style={styles.headerActionBtn}
-              >
+               accessibilityLabel="Add Route" accessibilityRole="button">
                 <Plus size={18} color={theme.colors.white} />
                 <Text style={styles.headerActionText}>Add Route</Text>
               </Pressable>
@@ -417,7 +417,7 @@ export default function TransportScreen() {
                     <Pressable
                       onPress={() => Linking.openURL(`tel:${myRoute.driver_phone || '9876543210'}`)}
                       style={styles.callDriverBtn}
-                    >
+                     accessibilityLabel="Call Driver" accessibilityRole="button">
                       <Phone size={14} color={theme.colors.emerald700} />
                       <Text style={styles.callDriverBtnText}>Call Driver</Text>
                     </Pressable>
@@ -437,37 +437,37 @@ export default function TransportScreen() {
           <View style={styles.tabBar}>
             {isAdmin ? (
               <>
-                <Pressable onPress={() => setTab('routes')} style={[styles.tabItem, tab === 'routes' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('routes')} style={[styles.tabItem, tab === 'routes' && styles.tabItemActive]} accessibilityLabel="Fleet Routes" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'routes' && styles.tabItemTextActive]}>Fleet Routes</Text>
                 </Pressable>
-                <Pressable onPress={() => setTab('telemetry')} style={[styles.tabItem, tab === 'telemetry' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('telemetry')} style={[styles.tabItem, tab === 'telemetry' && styles.tabItemActive]} accessibilityLabel="Live Telemetry" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'telemetry' && styles.tabItemTextActive]}>Live Telemetry</Text>
                 </Pressable>
-                <Pressable onPress={() => setTab('manifest')} style={[styles.tabItem, tab === 'manifest' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('manifest')} style={[styles.tabItem, tab === 'manifest' && styles.tabItemActive]} accessibilityLabel="Passenger Manifest" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'manifest' && styles.tabItemTextActive]}>Passenger Manifest</Text>
                 </Pressable>
               </>
             ) : isParent ? (
               <>
-                <Pressable onPress={() => setTab('mybus')} style={[styles.tabItem, tab === 'mybus' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('mybus')} style={[styles.tabItem, tab === 'mybus' && styles.tabItemActive]} accessibilityLabel="Ward Transit" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'mybus' && styles.tabItemTextActive]}>Ward Transit</Text>
                 </Pressable>
-                <Pressable onPress={() => setTab('tracker')} style={[styles.tabItem, tab === 'tracker' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('tracker')} style={[styles.tabItem, tab === 'tracker' && styles.tabItemActive]} accessibilityLabel="Live Bus GPS" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'tracker' && styles.tabItemTextActive]}>Live Bus GPS</Text>
                 </Pressable>
-                <Pressable onPress={() => setTab('routes')} style={[styles.tabItem, tab === 'routes' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('routes')} style={[styles.tabItem, tab === 'routes' && styles.tabItemActive]} accessibilityLabel="All Routes" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'routes' && styles.tabItemTextActive]}>All Routes</Text>
                 </Pressable>
               </>
             ) : (
               <>
-                <Pressable onPress={() => setTab('mybus')} style={[styles.tabItem, tab === 'mybus' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('mybus')} style={[styles.tabItem, tab === 'mybus' && styles.tabItemActive]} accessibilityLabel="My Bus Pass" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'mybus' && styles.tabItemActive]}>My Bus Pass</Text>
                 </Pressable>
-                <Pressable onPress={() => setTab('tracker')} style={[styles.tabItem, tab === 'tracker' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('tracker')} style={[styles.tabItem, tab === 'tracker' && styles.tabItemActive]} accessibilityLabel="Live Tracker" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'tracker' && styles.tabItemTextActive]}>Live Tracker</Text>
                 </Pressable>
-                <Pressable onPress={() => setTab('routes')} style={[styles.tabItem, tab === 'routes' && styles.tabItemActive]}>
+                <Pressable onPress={() => setTab('routes')} style={[styles.tabItem, tab === 'routes' && styles.tabItemActive]} accessibilityLabel="Route Network" accessibilityRole="button">
                   <Text style={[styles.tabItemText, tab === 'routes' && styles.tabItemTextActive]}>Route Network</Text>
                 </Pressable>
               </>
@@ -521,10 +521,10 @@ export default function TransportScreen() {
 
                           {isAdmin && (
                             <View style={styles.routeActionIcons}>
-                              <Pressable onPress={() => handleOpenEditRoute(r)} style={styles.iconActionBtn}>
+                              <Pressable onPress={() => handleOpenEditRoute(r)} style={styles.iconActionBtn} accessibilityLabel="Edit route" accessibilityRole="button" hitSlop={8}>
                                 <Pencil size={15} color={theme.colors.muted} />
                               </Pressable>
-                              <Pressable onPress={() => handleDeleteRoute(r)} style={styles.iconActionBtn}>
+                              <Pressable onPress={() => handleDeleteRoute(r)} style={styles.iconActionBtn} accessibilityLabel="Delete route" accessibilityRole="button" hitSlop={8}>
                                 <Trash2 size={15} color={theme.colors.error} />
                               </Pressable>
                             </View>
@@ -556,7 +556,7 @@ export default function TransportScreen() {
                                 setShowBroadcastModal(true);
                               }}
                               style={styles.broadcastDelayBtn}
-                            >
+                             accessibilityLabel="Broadcast Delay Alert" accessibilityRole="button">
                               <Radio size={14} color={theme.colors.amber600} />
                               <Text style={styles.broadcastDelayBtnText}>Broadcast Delay Alert</Text>
                             </Pressable>
@@ -574,7 +574,7 @@ export default function TransportScreen() {
                                 setShowEnrollModal(true);
                               }}
                               style={styles.enrollBtn}
-                            >
+                             accessibilityLabel="Enroll for Bus Pass" accessibilityRole="button">
                               <Plus size={14} color={theme.colors.white} />
                               <Text style={styles.enrollBtnText}>Enroll for Bus Pass</Text>
                             </Pressable>
@@ -647,7 +647,7 @@ export default function TransportScreen() {
                       <Pressable
                         onPress={() => Linking.openURL(`tel:${route.driver_phone || '9876543210'}`)}
                         style={styles.telemetryContactBtn}
-                      >
+                       accessibilityLabel="Call Driver" accessibilityRole="button">
                         <Phone size={13} color={theme.colors.emerald700} />
                         <Text style={styles.telemetryContactText}>Call Driver</Text>
                       </Pressable>
@@ -677,7 +677,7 @@ export default function TransportScreen() {
                     key={r.id}
                     onPress={() => setSelectedRouteId(r.id)}
                     style={[styles.routeSelectorChip, selectedRouteId === r.id && styles.routeSelectorChipActive]}
-                  >
+                   accessibilityLabel={`r.route_name`} accessibilityRole="button">
                     <Text style={[styles.routeSelectorText, selectedRouteId === r.id && styles.routeSelectorTextActive]}>
                       {r.route_name}
                     </Text>
@@ -706,7 +706,7 @@ export default function TransportScreen() {
                       </View>
 
                       {p.phone ? (
-                        <Pressable onPress={() => Linking.openURL(`tel:${p.phone}`)} style={styles.phoneIconBtn}>
+                        <Pressable onPress={() => Linking.openURL(`tel:${p.phone}`)} style={styles.phoneIconBtn} accessibilityLabel="Call contact" accessibilityRole="button" hitSlop={8}>
                           <Phone size={14} color={theme.colors.emerald700} />
                         </Pressable>
                       ) : null}
@@ -755,7 +755,7 @@ export default function TransportScreen() {
                       disabled={deEnrolling}
                       onPress={handleDeEnroll}
                       style={styles.cancelPassBtn}
-                    >
+                     accessibilityLabel="Cancel Transport Pass" accessibilityRole="button">
                       {deEnrolling ? <ActivityIndicator color={theme.colors.red600} /> : <Text style={styles.cancelPassBtnText}>Cancel Transport Pass</Text>}
                     </Pressable>
                   )}
@@ -775,7 +775,7 @@ export default function TransportScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>{editRouteId ? 'Edit Bus Route' : 'Add New Bus Route'}</Text>
-                <Pressable onPress={() => setShowRouteModal(false)} style={styles.closeBtn}><X size={20} color={theme.colors.muted} /></Pressable>
+                <Pressable onPress={() => setShowRouteModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={20} color={theme.colors.muted} /></Pressable>
               </View>
 
               <ScrollView style={{ maxHeight: 420 }}>
@@ -826,7 +826,7 @@ export default function TransportScreen() {
                 />
               </ScrollView>
 
-              <Pressable testID="submit-route-form-btn" disabled={savingRoute} onPress={handleSaveRoute} style={styles.submitBtn}>
+              <Pressable testID="submit-route-form-btn" disabled={savingRoute} onPress={handleSaveRoute} style={styles.submitBtn} accessibilityLabel={`(editRouteId) ? 'Save Changes' : 'Create Route'`} accessibilityRole="button">
                 {savingRoute ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>{editRouteId ? 'Save Changes' : 'Create Route'}</Text>}
               </Pressable>
             </View>
@@ -841,7 +841,7 @@ export default function TransportScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Enroll for Campus Bus Pass</Text>
-                <Pressable onPress={() => setShowEnrollModal(false)} style={styles.closeBtn}><X size={20} color={theme.colors.muted} /></Pressable>
+                <Pressable onPress={() => setShowEnrollModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={20} color={theme.colors.muted} /></Pressable>
               </View>
 
               <Text style={styles.inputLabel}>Selected Route: {enrollRoute?.route_name}</Text>
@@ -856,7 +856,7 @@ export default function TransportScreen() {
                     key={i}
                     onPress={() => setSelectedStop(s.name)}
                     style={[styles.modalStopChip, selectedStop === s.name && styles.modalStopChipActive]}
-                  >
+                   accessibilityLabel={`s.name`} accessibilityRole="button">
                     <Text style={[styles.modalStopChipText, selectedStop === s.name && styles.modalStopChipTextActive]}>
                       {s.name} ({s.time})
                     </Text>
@@ -864,7 +864,7 @@ export default function TransportScreen() {
                 ))}
               </ScrollView>
 
-              <Pressable testID="confirm-enroll-route-btn" disabled={enrolling} onPress={handleEnroll} style={styles.submitBtn}>
+              <Pressable testID="confirm-enroll-route-btn" disabled={enrolling} onPress={handleEnroll} style={styles.submitBtn} accessibilityLabel="Confirm Enrollment" accessibilityRole="button">
                 {enrolling ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Confirm Enrollment</Text>}
               </Pressable>
             </View>
@@ -879,7 +879,7 @@ export default function TransportScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Broadcast Route Delay Alert</Text>
-                <Pressable onPress={() => setShowBroadcastModal(false)} style={styles.closeBtn}><X size={20} color={theme.colors.muted} /></Pressable>
+                <Pressable onPress={() => setShowBroadcastModal(false)} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X size={20} color={theme.colors.muted} /></Pressable>
               </View>
 
               <Text style={styles.inputLabel}>Delay in Minutes</Text>
@@ -888,7 +888,7 @@ export default function TransportScreen() {
               <Text style={styles.inputLabel}>Custom Message (Optional)</Text>
               <TextInput style={[styles.input, { height: 60, textAlignVertical: 'top' }]} multiline placeholder="e.g. Heavy traffic along Expressway, expect delay." placeholderTextColor={theme.colors.muted} value={broadcastMsg} onChangeText={setBroadcastMsg} />
 
-              <Pressable testID="confirm-broadcast-btn" disabled={broadcasting} onPress={handleBroadcastDelay} style={[styles.submitBtn, { backgroundColor: theme.colors.amber600 }]}>
+              <Pressable testID="confirm-broadcast-btn" disabled={broadcasting} onPress={handleBroadcastDelay} style={[styles.submitBtn, { backgroundColor: theme.colors.amber600 }]} accessibilityLabel="Broadcast Alert via Socket & Push" accessibilityRole="button">
                 {broadcasting ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.submitBtnText}>Broadcast Alert via Socket & Push</Text>}
               </Pressable>
             </View>

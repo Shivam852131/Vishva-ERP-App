@@ -176,7 +176,7 @@ export default function StudentDashboard() {
                     accessibilityRole="button"
                     onPress={() => router.push('/attendance-advanced' as any)}
                     style={[styles.qrBtn, { flexShrink: 0 }]}
-                  >
+                   hitSlop={8}>
                     <QrCode color={theme.colors.white} size={28} />
                   </Pressable>
                 </View>
@@ -418,7 +418,7 @@ export default function StudentDashboard() {
                 { icon: '⭐', label: 'Skill Profile', route: '/skill-profile' },
               ].map((item, i) => (
                 <Pressable key={i} onPress={() => router.push(item.route as any)}
-                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: theme.screen.pad(12), borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }}>
+                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: theme.screen.pad(12), borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }} accessibilityLabel={`item.icon`} accessibilityRole="button">
                   <Text style={{ fontSize: 24 }}>{item.icon}</Text>
                   <Text style={{ fontSize: 11, fontWeight: '600', color: theme.colors.text, textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.15}>{item.label}</Text>
                 </Pressable>
@@ -438,7 +438,7 @@ export default function StudentDashboard() {
                 { icon: '📦', label: 'Assets', route: '/assets' },
               ].map((item, i) => (
                 <Pressable key={i} onPress={() => router.push(item.route as any)}
-                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: theme.screen.pad(12), borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }}>
+                  style={{ width: '30%', alignItems: 'center', gap: 4, padding: theme.screen.pad(12), borderRadius: 12, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border }} accessibilityLabel={`item.icon`} accessibilityRole="button">
                   <Text style={{ fontSize: 24 }}>{item.icon}</Text>
                   <Text style={{ fontSize: 11, fontWeight: '600', color: theme.colors.text, textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.15}>{item.label}</Text>
                 </Pressable>

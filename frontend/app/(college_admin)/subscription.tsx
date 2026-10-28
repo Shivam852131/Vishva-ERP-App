@@ -114,7 +114,7 @@ export default function SubscriptionScreen() {
             key={plan.id}
             style={[styles.planCard, isSelected && styles.planCardSelected, isCurrent && styles.planCardCurrent]}
             onPress={() => handleSelectPlan(plan.id)}
-          >
+           accessibilityLabel="MOST POPULAR" accessibilityRole="button">
             {plan.id === 'pro' && <View style={styles.popularBadge}><Text style={styles.popularText}>MOST POPULAR</Text></View>}
             <View style={styles.planHeader}>
               <Text style={styles.planName}>{plan.name}</Text>
@@ -141,7 +141,7 @@ export default function SubscriptionScreen() {
                 style={[styles.subscribeBtn, loading && { opacity: 0.6 }]}
                 onPress={() => handleRazorpay(plan.id)}
                 disabled={loading}
-              >
+               accessibilityLabel="Subscribe with Razorpay" accessibilityRole="button">
                 {loading && selectedPlan === plan.id ? (
                   <ActivityIndicator color={theme.colors.white} size="small" />
                 ) : (

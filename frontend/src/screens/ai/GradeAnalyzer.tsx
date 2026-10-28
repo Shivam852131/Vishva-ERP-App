@@ -242,7 +242,7 @@ export default function GradeAnalyzer() {
           <View style={styles.centered}>
             <AlertTriangle size={32} color={theme.colors.error} />
             <Text style={{ color: theme.colors.error, marginTop: 8 }}>{error}</Text>
-            <Pressable onPress={refresh} style={styles.retryBtn} testID="retry-grades" accessibilityLabel="Retry loading grades">
+            <Pressable onPress={refresh} style={styles.retryBtn} testID="retry-grades" accessibilityLabel="Retry loading grades" accessibilityRole="button">
               <Text style={{ color: theme.colors.brandPrimary, fontWeight: '700', marginTop: 8 }}>Tap to retry</Text>
             </Pressable>
           </View>

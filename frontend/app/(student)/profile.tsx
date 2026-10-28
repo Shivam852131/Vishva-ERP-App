@@ -126,7 +126,7 @@ export default function Profile() {
                 accessibilityRole="button"
                 onPress={() => router.push('/edit-profile')}
                 style={styles.editBadge}
-              >
+               hitSlop={8}>
                 <Pencil size={14} color={theme.colors.white} />
               </Pressable>
             </View>
@@ -205,7 +205,7 @@ export default function Profile() {
               <Text style={styles.logoutTxt}>Log Out</Text>
             </Pressable>
 
-            <Pressable onPress={handleVersionTap} style={{ alignItems: 'center', marginTop: 16, padding: theme.screen.pad(8) }}>
+            <Pressable onPress={handleVersionTap} style={{ alignItems: 'center', marginTop: 16, padding: theme.screen.pad(8) }} accessibilityLabel="v1.0.0" accessibilityRole="button">
               <Text style={{ color: theme.colors.muted, fontSize: 10 }}>v1.0.0</Text>
             </Pressable>
           </View>

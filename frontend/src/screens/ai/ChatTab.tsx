@@ -209,7 +209,7 @@ function EmptyChatView({ onSelectPrompt }: { onSelectPrompt: (p: string) => void
             onPress={() => onSelectPrompt(prompt)}
             testID={`suggested-prompt-${i}`}
             accessibilityLabel={prompt}
-          >
+           accessibilityRole="button">
             <Lightbulb size={16} color={theme.colors.brandSecondary} />
             <Text style={styles.suggestedText}>{prompt}</Text>
             <ChevronRight size={14} color={theme.colors.muted} />
@@ -500,7 +500,7 @@ export default function ChatTab() {
               style={styles.backBtn}
               testID="history-back"
               accessibilityLabel="Go back"
-            >
+             accessibilityRole="button" hitSlop={8}>
               <ArrowLeft size={20} color={theme.colors.onSurface} />
             </Pressable>
             <Text style={styles.historyTitle}>Chat History</Text>
@@ -509,7 +509,7 @@ export default function ChatTab() {
               style={styles.newChatBtn}
               testID="new-chat"
               accessibilityLabel="Start new chat"
-            >
+             accessibilityRole="button">
               <Text style={styles.newChatTxt}>New</Text>
             </Pressable>
           </View>
@@ -573,7 +573,7 @@ export default function ChatTab() {
                     accessibilityLabel={p.label}
                     onPress={() => setPersona(p.key)}
                     style={[styles.personaBtn, active && { backgroundColor: p.color }]}
-                  >
+                   accessibilityRole="button">
                     <Icon size={14} color={active ? '#fff' : p.color} />
                     <Text style={[styles.personaTxt, active && { color: '#fff' }]}>{p.label}</Text>
                   </Pressable>
@@ -585,7 +585,7 @@ export default function ChatTab() {
               style={styles.historyBtn}
               testID="open-history"
               accessibilityLabel="Chat history"
-            >
+             accessibilityRole="button" hitSlop={8}>
               <History size={18} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -595,10 +595,10 @@ export default function ChatTab() {
             <View style={styles.errorBanner}>
               <AlertCircle color={theme.colors.error} size={14} />
               <Text style={styles.errorTxt}>{error}</Text>
-              <Pressable onPress={retryLastMessage} style={styles.retryBtn} testID="retry-btn" accessibilityLabel="Retry sending">
+              <Pressable onPress={retryLastMessage} style={styles.retryBtn} testID="retry-btn" accessibilityLabel="Retry sending" accessibilityRole="button" hitSlop={8}>
                 <RefreshCw size={12} color={theme.colors.error} />
               </Pressable>
-              <Pressable onPress={() => setError(null)} hitSlop={8} testID="dismiss-error" accessibilityLabel="Dismiss error">
+              <Pressable onPress={() => setError(null)} hitSlop={8} testID="dismiss-error" accessibilityLabel="Dismiss error" accessibilityRole="button">
                 <X color={theme.colors.error} size={14} />
               </Pressable>
             </View>
@@ -628,7 +628,7 @@ export default function ChatTab() {
                 style={styles.attachThumb}
               />
               <Text style={styles.attachTxt}>Photo attached — AI will read the problem</Text>
-              <Pressable onPress={removeImage} hitSlop={8} testID="remove-image" accessibilityLabel="Remove image">
+              <Pressable onPress={removeImage} hitSlop={8} testID="remove-image" accessibilityLabel="Remove image" accessibilityRole="button">
                 <X color={currentPersona.color} size={18} />
               </Pressable>
             </View>
@@ -648,7 +648,7 @@ export default function ChatTab() {
                 onPress={() => { setInput(a.prompt); setTimeout(() => send(a.prompt), 50); }}
                 testID={`quick-action-${i}`}
                 accessibilityLabel={a.label}
-              >
+               accessibilityRole="button">
                 <Lightbulb size={12} color={currentPersona.color} />
                 <Text style={[styles.quickTxt, { color: currentPersona.color }]}>{a.label}</Text>
               </Pressable>
@@ -662,7 +662,7 @@ export default function ChatTab() {
               style={[styles.attachBtn, { backgroundColor: currentPersona.bgLight }]}
               testID="chat-attach"
               accessibilityLabel="Attach image"
-            >
+             accessibilityRole="button" hitSlop={8}>
               <ImageIcon color={currentPersona.color} size={20} />
             </Pressable>
             <TextInput
@@ -686,7 +686,7 @@ export default function ChatTab() {
               ]}
               testID="chat-send"
               accessibilityLabel="Send message"
-            >
+             accessibilityRole="button" hitSlop={8}>
               {busy ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (

@@ -181,7 +181,7 @@ export default function ReportCardAnalysis() {
             gradient={[theme.colors.brand, theme.colors.violet600]}
             badge={<View style={styles.heroIcon}><Sparkles size={22} color={theme.colors.white} /></View>}
             rightAction={
-              <Pressable onPress={downloadOfficialTranscript} style={styles.exportBtn}>
+              <Pressable onPress={downloadOfficialTranscript} style={styles.exportBtn} accessibilityLabel="PDF" accessibilityRole="button">
                 <Download size={14} color={theme.colors.white} />
                 <Text style={styles.exportTxt}>PDF</Text>
               </Pressable>
@@ -192,7 +192,7 @@ export default function ReportCardAnalysis() {
           <View style={styles.semTabs}>
             {semesters.map((s, i) => (
               <Pressable key={i} onPress={() => setSelectedSem(i)}
-                style={[styles.semTab, selectedSem === i && styles.semTabActive]}>
+                style={[styles.semTab, selectedSem === i && styles.semTabActive]} accessibilityLabel={`s.name`} accessibilityRole="button">
                 <Text style={[styles.semTabText, selectedSem === i && { color: theme.colors.white }]}>{s.name}</Text>
               </Pressable>
             ))}

@@ -243,7 +243,7 @@ export default function ExamPrepAttemptScreen() {
             <SafeAreaView style={styles.loading} edges={['top']}>
               <AlertTriangle size={40} color={theme.colors.textSecondary} />
               <Text style={styles.loadingText}>This quiz could not be loaded.</Text>
-              <Pressable style={styles.retryBtn} onPress={() => router.back()}>
+              <Pressable style={styles.retryBtn} onPress={() => router.back()} accessibilityLabel="Go back" accessibilityRole="button">
                 <Text style={styles.retryBtnText}>Go back</Text>
               </Pressable>
             </SafeAreaView>
@@ -333,7 +333,7 @@ export default function ExamPrepAttemptScreen() {
             </Animated.View>
           ))}
 
-          <Pressable style={styles.doneBtn} onPress={() => router.back()}>
+          <Pressable style={styles.doneBtn} onPress={() => router.back()} accessibilityLabel="Back to Dashboard" accessibilityRole="button">
             <Text style={styles.doneBtnText}>Back to Dashboard</Text>
           </Pressable>
         </ScrollView>
@@ -406,7 +406,7 @@ export default function ExamPrepAttemptScreen() {
               key={i}
               style={[styles.option, isSelected && styles.optionSelected]}
               onPress={() => handleSelectOption(i)}
-            >
+             accessibilityLabel={`String.fromCharCode(65 + i)`} accessibilityRole="button">
               <View style={[styles.optLetter, isSelected && styles.optLetterSelected]}>
                 <Text style={[styles.optLetterText, isSelected && { color: theme.colors.white }]}>
                   {String.fromCharCode(65 + i)}
@@ -437,7 +437,7 @@ export default function ExamPrepAttemptScreen() {
           style={[styles.navBtn, currentIndex === 0 && { opacity: 0.4 }]}
           onPress={() => setCurrentIndex(i => Math.max(0, i - 1))}
           disabled={currentIndex === 0}
-        >
+         accessibilityLabel="Prev" accessibilityRole="button">
           <ChevronLeft size={18} color={theme.colors.text} />
           <Text style={styles.navBtnText}>Prev</Text>
         </Pressable>
@@ -446,7 +446,7 @@ export default function ExamPrepAttemptScreen() {
           <Pressable
             style={styles.nextBtn}
             onPress={() => setCurrentIndex(i => i + 1)}
-          >
+           accessibilityLabel="Next" accessibilityRole="button">
             <Text style={styles.nextBtnText}>Next</Text>
             <ChevronRight size={18} color={theme.colors.white} />
           </Pressable>
@@ -455,7 +455,7 @@ export default function ExamPrepAttemptScreen() {
             style={[styles.submitBtn, submitting && { opacity: 0.6 }]}
             onPress={() => handleSubmit(false)}
             disabled={submitting}
-          >
+           accessibilityLabel="Submit Quiz" accessibilityRole="button">
             {submitting
               ? <ActivityIndicator color={theme.colors.white} size="small" />
               : <><Trophy size={14} color={theme.colors.white} /><Text style={styles.nextBtnText}>Submit Quiz</Text></>}

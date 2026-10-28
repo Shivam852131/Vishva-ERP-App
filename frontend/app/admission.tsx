@@ -159,7 +159,7 @@ export default function AdmissionScreen() {
                     key={c.title}
                     style={[styles.courseChip, course === c.title && styles.courseChipActive]}
                     onPress={() => setCourse(c.title)}
-                  >
+                   accessibilityLabel={`c.title`} accessibilityRole="button">
                     <Text style={[styles.courseChipText, course === c.title && styles.courseChipTextActive]}>
                       {c.title}
                     </Text>
@@ -202,7 +202,7 @@ export default function AdmissionScreen() {
                     value={searchAppNo}
                     onChangeText={setSearchAppNo}
                   />
-                  <Pressable style={styles.searchBtn} onPress={handleTrack}>
+                  <Pressable style={styles.searchBtn} onPress={handleTrack} accessibilityLabel="Track application" accessibilityRole="button" hitSlop={8}>
                     <Search color={theme.colors.white} size={18} />
                   </Pressable>
                 </View>

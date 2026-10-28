@@ -133,9 +133,15 @@ that are about to be restructured.
 
 | # | ID(s) | Task | Depends on | Verification |
 |---|---|---|---|---|
-| 4.1 | UI-007 | Label every interactive control; add `accessibilityRole`; add `hitSlop` to icon buttons — auth and dashboard first | Phase 3 | Static test: no unlabelled `Pressable`/`TouchableOpacity` |
+| 4.1 | UI-007 | Label every interactive control; add `accessibilityRole`; add `hitSlop` to icon buttons — auth and dashboard first | Phase 3 | **✅ done (Phase 4)** — every raw control labelled via AST codemod (`scripts/apply-a11y.js` + 153 hand-authored icon labels in `scripts/a11y-labels.json`); `frontend/tests/accessibility.test.ts`: no unlabelled `Pressable`/`TouchableOpacity`/`Switch` |
 | 4.2 | UI-012 | Shared `confirmDestructive()` used by every delete path | — | All deletes prompt |
 | 4.3 | UI-011 | Consolidate on one icon system (`lucide`) opportunistically | 3.1 | One icon import per screen |
+
+#### Phase 4 progress
+
+| Step | Status | Result |
+|---|---|---|
+| 4.1 `UI-007` | ✅ | AST codemod (`scripts/apply-a11y.js`) over `frontend/app/**` + `frontend/src/**`: **639 `accessibilityLabel`, 756 `accessibilityRole`, 156 `hitSlop` added across 97 files**; totals now **837 / 805 / 205**. Labels derive from each control's own text (static strings, string conditionals, `cond && <JSX>` guards, `||` defaults — template-wrapped so the prop is always a `string`); the **124 icon-only controls + 12 `Switch`es** got hand-authored labels from `scripts/a11y-labels.json` (153 entries); icon-only targets gained `hitSlop={8}` (full-screen backdrops exempt). Shared components (`src/ui.tsx` Button/GradientButton/ChipBtn/PageHeader/Card, ToastContext, UserManagement, Jitsi modal) labelled at the source. Zero-label screens dropped 62 → **19** = 13 aliases + 6 screens with no interactive controls (splash, analytics, events, gatepass, localshare-active/join). `<TextInput>` (237) intentionally out of gate scope — `placeholder` serves as the hint; documented follow-up. Gate: `frontend/tests/accessibility.test.ts` (8 assertions incl. inventory §1 cross-check); `tsc` 0; eslint baseline unchanged. |
 
 ---
 

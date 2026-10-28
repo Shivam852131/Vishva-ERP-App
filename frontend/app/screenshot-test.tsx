@@ -248,12 +248,12 @@ export default function ScreenshotTestScreen() {
         backgroundColor="transparent"
         rightAction={
           running ? (
-            <Pressable onPress={stopCapture} style={styles.stopBtn}>
+            <Pressable onPress={stopCapture} style={styles.stopBtn} accessibilityLabel="Stop" accessibilityRole="button">
               <Square color={theme.colors.white} size={16} />
               <Text style={styles.stopBtnTxt}>Stop</Text>
             </Pressable>
           ) : (
-            <Pressable onPress={startCapture} style={styles.startBtn}>
+            <Pressable onPress={startCapture} style={styles.startBtn} accessibilityLabel="Start All" accessibilityRole="button">
               <Play color={theme.colors.white} size={16} />
               <Text style={styles.startBtnTxt}>Start All</Text>
             </Pressable>

@@ -180,7 +180,7 @@ export default function Assignments() {
                   accessibilityLabel="Close"
                   accessibilityRole="button"
                   onPress={() => setSel(null)}
-                >
+                 hitSlop={8}>
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>

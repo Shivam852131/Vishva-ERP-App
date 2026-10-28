@@ -474,12 +474,12 @@ export default function AcademicManagementScreen() {
                   </View>
                   <View style={styles.rowActions}>
                     {!s.is_current && (
-                      <Pressable testID={`session-current-${s.name}`} onPress={() => makeCurrent(s)} style={styles.miniBtn}>
+                      <Pressable testID={`session-current-${s.name}`} onPress={() => makeCurrent(s)} style={styles.miniBtn} accessibilityLabel="Make current" accessibilityRole="button">
                         <CheckCircle size={13} color={theme.colors.brand} />
                         <Text style={styles.miniTxt}>Make current</Text>
                       </Pressable>
                     )}
-                    <Pressable testID={`session-edit-${s.name}`} onPress={() => openSession(s)} style={styles.miniBtn}>
+                    <Pressable testID={`session-edit-${s.name}`} onPress={() => openSession(s)} style={styles.miniBtn} accessibilityLabel="Edit" accessibilityRole="button">
                       <Pencil size={13} color={theme.colors.muted} />
                       <Text style={[styles.miniTxt, { color: theme.colors.muted }]}>Edit</Text>
                     </Pressable>
@@ -530,11 +530,11 @@ export default function AcademicManagementScreen() {
                         <BadgePill label={activeProgram.active ? 'Active' : 'Inactive'} variant={activeProgram.active ? 'success' : 'neutral'} size="sm" />
                       </View>
                       <View style={styles.rowActions}>
-                        <Pressable testID="program-edit" onPress={() => openProgram(activeProgram)} style={styles.miniBtn}>
+                        <Pressable testID="program-edit" onPress={() => openProgram(activeProgram)} style={styles.miniBtn} accessibilityLabel="Edit" accessibilityRole="button">
                           <Pencil size={13} color={theme.colors.muted} />
                           <Text style={[styles.miniTxt, { color: theme.colors.muted }]}>Edit</Text>
                         </Pressable>
-                        <Pressable testID="program-toggle" onPress={() => toggleProgramActive(activeProgram)} style={styles.miniBtn}>
+                        <Pressable testID="program-toggle" onPress={() => toggleProgramActive(activeProgram)} style={styles.miniBtn} accessibilityLabel={`(activeProgram.active) ? 'Deactivate' : 'Reactivate'`} accessibilityRole="button">
                           <Text style={styles.miniTxt}>{activeProgram.active ? 'Deactivate' : 'Reactivate'}</Text>
                         </Pressable>
                       </View>
@@ -557,10 +557,10 @@ export default function AcademicManagementScreen() {
                           <Text style={styles.rowTitle} numberOfLines={2}>{b.name}</Text>
                         </View>
                         <BadgePill label={b.active ? 'Active' : 'Off'} variant={b.active ? 'success' : 'neutral'} size="sm" />
-                        <Pressable testID={`branch-edit-${b.code}`} onPress={() => openBranch(b)} hitSlop={8}>
+                        <Pressable testID={`branch-edit-${b.code}`} onPress={() => openBranch(b)} hitSlop={8} accessibilityLabel="Edit branch" accessibilityRole="button">
                           <Pencil size={16} color={theme.colors.muted} />
                         </Pressable>
-                        <Pressable testID={`branch-toggle-${b.code}`} onPress={() => toggleBranchActive(b)} hitSlop={8}>
+                        <Pressable testID={`branch-toggle-${b.code}`} onPress={() => toggleBranchActive(b)} hitSlop={8} accessibilityLabel="Toggle branch status" accessibilityRole="button">
                           <ChevronRight size={16} color={theme.colors.muted} />
                         </Pressable>
                       </View>
@@ -597,10 +597,10 @@ export default function AcademicManagementScreen() {
                           <Text style={styles.meta}>Year {s.year} · {branchName(s.branch_id)}</Text>
                         </View>
                         <BadgePill label={s.active ? 'Active' : 'Off'} variant={s.active ? 'success' : 'neutral'} size="sm" />
-                        <Pressable testID={`section-edit-${s.name}`} onPress={() => openSection(s)} hitSlop={8}>
+                        <Pressable testID={`section-edit-${s.name}`} onPress={() => openSection(s)} hitSlop={8} accessibilityLabel="Edit section" accessibilityRole="button">
                           <Pencil size={16} color={theme.colors.muted} />
                         </Pressable>
-                        <Pressable testID={`section-toggle-${s.name}`} onPress={() => toggleSectionActive(s)} hitSlop={8}>
+                        <Pressable testID={`section-toggle-${s.name}`} onPress={() => toggleSectionActive(s)} hitSlop={8} accessibilityLabel="Toggle section status" accessibilityRole="button">
                           <ChevronRight size={16} color={theme.colors.muted} />
                         </Pressable>
                       </View>
@@ -662,7 +662,7 @@ export default function AcademicManagementScreen() {
                   />
                 )}
                 {subjects.map(s => (
-                  <Pressable key={s.id} testID={`subject-${s.code}`} onPress={() => openSubject(s)}>
+                  <Pressable key={s.id} testID={`subject-${s.code}`} onPress={() => openSubject(s)} accessibilityLabel={`s.code`} accessibilityRole="button">
                     <Card style={styles.rowCard}>
                       <View style={styles.rowMain}>
                         <View style={styles.codeBadge}><Text style={styles.codeBadgeTxt}>{s.code}</Text></View>
@@ -678,7 +678,7 @@ export default function AcademicManagementScreen() {
                           variant={s.active ? 'success' : 'neutral'}
                           size="sm"
                         />
-                        <Pressable testID={`subject-toggle-${s.code}`} onPress={() => toggleSubjectActive(s)} hitSlop={8}>
+                        <Pressable testID={`subject-toggle-${s.code}`} onPress={() => toggleSubjectActive(s)} hitSlop={8} accessibilityLabel="Toggle subject status" accessibilityRole="button">
                           <ChevronRight size={16} color={theme.colors.muted} />
                         </Pressable>
                       </View>
@@ -695,7 +695,7 @@ export default function AcademicManagementScreen() {
           accessibilityLabel={tab === 'sessions' ? 'Add session' : tab === 'programs' ? 'Add programme' : 'Add subject'}
           onPress={onFab}
           style={styles.fab}
-        >
+         accessibilityRole="button" hitSlop={8}>
           <Plus color={theme.colors.onBrandPrimary} size={26} />
         </Pressable>
 
@@ -705,7 +705,7 @@ export default function AcademicManagementScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{sEdit ? 'Edit Session' : 'Add Academic Session'}</Text>
-                <Pressable testID="session-close" onPress={() => setSModal(false)} hitSlop={10}>
+                <Pressable testID="session-close" onPress={() => setSModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -750,10 +750,10 @@ export default function AcademicManagementScreen() {
                     value={sf.is_current}
                     onValueChange={v => setSf(p => ({ ...p, is_current: v }))}
                     trackColor={{ true: theme.colors.brandPrimary, false: theme.colors.border }}
-                  />
+                   accessibilityLabel="Set as current session" accessibilityRole="switch"/>
                 </View>
                 {sErr ? <Text style={styles.err}>{sErr}</Text> : null}
-                <Pressable testID="session-save" onPress={saveSession} disabled={busy} style={styles.cta}>
+                <Pressable testID="session-save" onPress={saveSession} disabled={busy} style={styles.cta} accessibilityLabel={`(sEdit) ? 'Save Changes' : 'Create Session'`} accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{sEdit ? 'Save Changes' : 'Create Session'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -768,7 +768,7 @@ export default function AcademicManagementScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{pEdit ? 'Edit Programme' : 'Add Programme'}</Text>
-                <Pressable testID="program-close" onPress={() => setPModal(false)} hitSlop={10}>
+                <Pressable testID="program-close" onPress={() => setPModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -819,7 +819,7 @@ export default function AcademicManagementScreen() {
                   </View>
                 </View>
                 {pErr ? <Text style={styles.err}>{pErr}</Text> : null}
-                <Pressable testID="program-save" onPress={saveProgram} disabled={busy} style={styles.cta}>
+                <Pressable testID="program-save" onPress={saveProgram} disabled={busy} style={styles.cta} accessibilityLabel={`(pEdit) ? 'Save Changes' : 'Create Programme'`} accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{pEdit ? 'Save Changes' : 'Create Programme'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -834,7 +834,7 @@ export default function AcademicManagementScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{bEdit ? 'Edit Branch' : 'Add Branch'}</Text>
-                <Pressable testID="branch-close" onPress={() => setBModal(false)} hitSlop={10}>
+                <Pressable testID="branch-close" onPress={() => setBModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -859,7 +859,7 @@ export default function AcademicManagementScreen() {
                   style={styles.input}
                 />
                 {bErr ? <Text style={styles.err}>{bErr}</Text> : null}
-                <Pressable testID="branch-save" onPress={saveBranch} disabled={busy} style={styles.cta}>
+                <Pressable testID="branch-save" onPress={saveBranch} disabled={busy} style={styles.cta} accessibilityLabel={`(bEdit) ? 'Save Changes' : 'Create Branch'`} accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{bEdit ? 'Save Changes' : 'Create Branch'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -874,7 +874,7 @@ export default function AcademicManagementScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{secEdit ? 'Edit Section' : 'Add Section'}</Text>
-                <Pressable testID="section-close" onPress={() => setSecModal(false)} hitSlop={10}>
+                <Pressable testID="section-close" onPress={() => setSecModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -912,7 +912,7 @@ export default function AcademicManagementScreen() {
                   ))}
                 </View>
                 {secErr ? <Text style={styles.err}>{secErr}</Text> : null}
-                <Pressable testID="section-save" onPress={saveSection} disabled={busy} style={styles.cta}>
+                <Pressable testID="section-save" onPress={saveSection} disabled={busy} style={styles.cta} accessibilityLabel={`(secEdit) ? 'Save Changes' : 'Create Section'`} accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{secEdit ? 'Save Changes' : 'Create Section'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -927,7 +927,7 @@ export default function AcademicManagementScreen() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{jEdit ? 'Edit Subject' : 'Add Subject'}</Text>
-                <Pressable testID="subject-close" onPress={() => setJModal(false)} hitSlop={10}>
+                <Pressable testID="subject-close" onPress={() => setJModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -1056,7 +1056,7 @@ export default function AcademicManagementScreen() {
                 </View>
 
                 {jErr ? <Text style={styles.err}>{jErr}</Text> : null}
-                <Pressable testID="subject-save" onPress={saveSubject} disabled={busy} style={styles.cta}>
+                <Pressable testID="subject-save" onPress={saveSubject} disabled={busy} style={styles.cta} accessibilityLabel={`(jEdit) ? 'Save Changes' : 'Create Subject'`} accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{jEdit ? 'Save Changes' : 'Create Subject'}</Text>}
                 </Pressable>
                 <View style={{ height: 24 }} />
@@ -1073,7 +1073,7 @@ function SectionHeader({ title, actionLabel, onAction }: { title: string; action
   return (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{title}</Text>
-      <Pressable onPress={onAction} hitSlop={8} style={styles.sectionAction} accessibilityRole="button">
+      <Pressable onPress={onAction} hitSlop={8} style={styles.sectionAction} accessibilityRole="button" accessibilityLabel={`actionLabel`}>
         <Plus size={14} color={theme.colors.brandPrimary} />
         <Text style={styles.sectionActionTxt}>{actionLabel}</Text>
       </Pressable>

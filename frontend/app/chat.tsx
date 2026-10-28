@@ -156,7 +156,7 @@ export default function Chat() {
               testID="chat-send"
               accessibilityLabel="Send message"
               accessibilityRole="button"
-            >
+             hitSlop={8}>
               {sending ? <ActivityIndicator color={theme.colors.white} size="small" /> : <Send color={theme.colors.white} size={18} />}
             </Pressable>
           </View>

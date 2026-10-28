@@ -205,7 +205,7 @@ function CourseAnalyticsCard({ course, index }: { course: AttendanceByCourse; in
       <Pressable
         onPress={() => setExpanded(!expanded)}
         style={styles.courseCard}
-      >
+       accessibilityLabel={`course.course_name`} accessibilityRole="button">
         <View style={styles.courseCardHeader}>
           <View style={[styles.courseColorBar, { backgroundColor: course.color || theme.colors.brandPrimary }]} />
           <View style={styles.courseInfo}>
@@ -282,7 +282,7 @@ function QuickActionButton({ icon, label, onPress, color, badge }: {
 
   return (
     <Animated.View style={[animatedStyle, styles.quickActionContainer]}>
-      <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} style={styles.quickAction}>
+      <Pressable onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} style={styles.quickAction} accessibilityLabel={label} accessibilityRole="button">
         <View style={[styles.quickActionIcon, { backgroundColor: color + '20' }]}>
           {icon}
         </View>
@@ -581,7 +581,7 @@ export default function AdvancedAttendance() {
               backgroundColor="transparent"
               style={{ flex: 1 }}
               rightAction={
-                <Pressable onPress={() => setShowLeaveModal(true)} hitSlop={10}>
+                <Pressable onPress={() => setShowLeaveModal(true)} hitSlop={10} accessibilityLabel="Request leave" accessibilityRole="button">
                   <FileText color={theme.colors.white} size={20} />
                 </Pressable>
               }
@@ -614,7 +614,7 @@ export default function AdvancedAttendance() {
               key={tab}
               onPress={() => setActiveTab(tab)}
               style={[styles.tab, activeTab === tab && styles.activeTab]}
-            >
+             accessibilityLabel={`tab.charAt(0).toUpperCase() + tab.slice(1)`} accessibilityRole="button">
               <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </Text>
@@ -729,7 +729,7 @@ export default function AdvancedAttendance() {
                             <Text style={styles.gpsConfirmText} numberOfLines={3} ellipsizeMode="tail">
                               We will use your location once to confirm you are inside the classroom zone.
                             </Text>
-                            <Pressable onPress={() => gpsCheckin(s)} style={styles.confirmButton}>
+                            <Pressable onPress={() => gpsCheckin(s)} style={styles.confirmButton} accessibilityLabel="Continue" accessibilityRole="button">
                               <Text style={styles.confirmButtonText}>Continue</Text>
                             </Pressable>
                           </View>
@@ -743,7 +743,7 @@ export default function AdvancedAttendance() {
                               else armAuto(s);
                             }}
                             style={[styles.checkinButton, { backgroundColor: M.color }]}
-                          >
+                           accessibilityLabel={`s.method === 'auto' && autoArmed ? 'Armed' : M.cta`} accessibilityRole="button">
                             {busyId === s.id ? (
                               <ActivityIndicator color={theme.colors.white} />
                             ) : (
@@ -832,14 +832,14 @@ export default function AdvancedAttendance() {
                 <Pressable onPress={() => {
                   if (heatmapMonth === 0) { setHeatmapMonth(11); setHeatmapYear(y => y - 1); }
                   else setHeatmapMonth(m => m - 1);
-                }}>
+                }} accessibilityLabel="Previous month" accessibilityRole="button" hitSlop={8}>
                   <ArrowLeft size={20} color={theme.colors.brandPrimary} />
                 </Pressable>
                 <Text style={styles.monthTitle}>{MONTHS[heatmapMonth]} {heatmapYear}</Text>
                 <Pressable onPress={() => {
                   if (heatmapMonth === 11) { setHeatmapMonth(0); setHeatmapYear(y => y + 1); }
                   else setHeatmapMonth(m => m + 1);
-                }}>
+                }} accessibilityLabel="Next month" accessibilityRole="button" hitSlop={8}>
                   <ArrowUpRight size={20} color={theme.colors.brandPrimary} />
                 </Pressable>
               </View>
@@ -928,7 +928,7 @@ export default function AdvancedAttendance() {
               <Pressable
                 onPress={toggleBgAutoCheckin}
                 style={[styles.enableButton, bgAutoEnabled && { backgroundColor: 'rgba(239,68,68,0.1)' }]}
-              >
+               accessibilityLabel={`(bgAutoEnabled) ? 'Disable' : 'Enable'`} accessibilityRole="button">
                 <Text style={[styles.enableButtonText, bgAutoEnabled && { color: theme.colors.error }]}>
                   {bgAutoEnabled ? 'Disable' : 'Enable'}
                 </Text>
@@ -944,7 +944,7 @@ export default function AdvancedAttendance() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Request Leave</Text>
-                <Pressable onPress={() => setShowLeaveModal(false)}>
+                <Pressable onPress={() => setShowLeaveModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                   <XSquare size={20} color={theme.colors.muted} />
                 </Pressable>
               </View>
@@ -994,7 +994,7 @@ export default function AdvancedAttendance() {
                     setLeaveSubmitting(false);
                   }
                 }}
-              >
+               accessibilityLabel={`(leaveSubmitting) ? 'Submitting…' : 'Submit Request'`} accessibilityRole="button">
                 <Text style={styles.submitButtonText}>
                   {leaveSubmitting ? 'Submitting…' : 'Submit Request'}
                 </Text>

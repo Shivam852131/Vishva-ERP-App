@@ -68,11 +68,11 @@ export default function ScanScreen() {
           <Text style={styles.permTitle}>Camera access needed</Text>
           <Text style={styles.permSub}>We use your camera only to scan the attendance QR code shown by your faculty.</Text>
           {permission.canAskAgain ? (
-            <Pressable testID="grant-camera" onPress={requestPermission} style={styles.permBtn} accessibilityLabel="Allow camera">
+            <Pressable testID="grant-camera" onPress={requestPermission} style={styles.permBtn} accessibilityLabel="Allow camera" accessibilityRole="button">
               <Text style={styles.permBtnTxt}>Allow Camera</Text>
             </Pressable>
           ) : (
-            <Pressable testID="open-settings" onPress={() => Linking.openSettings()} style={styles.permBtn} accessibilityLabel="Open settings">
+            <Pressable testID="open-settings" onPress={() => Linking.openSettings()} style={styles.permBtn} accessibilityLabel="Open settings" accessibilityRole="button">
               <Settings color={theme.colors.white} size={16} />
               <Text style={styles.permBtnTxt}>Open Settings</Text>
             </Pressable>
@@ -110,7 +110,7 @@ export default function ScanScreen() {
             <CheckCircle2 color={theme.colors.success} size={64} />
             <Text style={styles.successTitle}>{result.msg}</Text>
             {result.detail ? <Text style={styles.successSub}>{result.detail}</Text> : null}
-            <Pressable testID="scan-done" onPress={() => router.back()} style={styles.permBtn} accessibilityLabel="Done">
+            <Pressable testID="scan-done" onPress={() => router.back()} style={styles.permBtn} accessibilityLabel="Done" accessibilityRole="button">
               <Text style={styles.permBtnTxt}>Done</Text>
             </Pressable>
           </View>
@@ -130,7 +130,7 @@ export default function ScanScreen() {
                   keyboardType="number-pad"
                   maxLength={6}
                 />
-                <Pressable testID="manual-submit" onPress={submitManual} disabled={busy} style={styles.goBtn} accessibilityLabel="Check in with code">
+                <Pressable testID="manual-submit" onPress={submitManual} disabled={busy} style={styles.goBtn} accessibilityLabel="Check in with code" accessibilityRole="button">
                   {busy ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.permBtnTxt}>Check In</Text>}
                 </Pressable>
               </View>

@@ -66,7 +66,7 @@ function SelectableQuestion({ item, selected, onToggle }: {
   item: QuestionBankItem; selected: boolean; onToggle: () => void;
 }) {
   return (
-    <Pressable style={[styles.qRow, selected && styles.qRowSelected]} onPress={onToggle}>
+    <Pressable style={[styles.qRow, selected && styles.qRowSelected]} onPress={onToggle} accessibilityLabel={`item.question`} accessibilityRole="button">
       {selected ? <CheckSquare size={18} color={theme.colors.brand} /> : <Square size={18} color={theme.colors.textSecondary} />}
       <View style={{ flex: 1 }}>
         <Text style={styles.qText} numberOfLines={2}>{item.question}</Text>
@@ -110,11 +110,11 @@ function WindowField({ label, hint, date, time, onDate, onTime, presets }: {
       </View>
       <View style={styles.presetRow}>
         {presets.map(p => (
-          <Pressable key={p.label} style={styles.presetChip} onPress={p.run}>
+          <Pressable key={p.label} style={styles.presetChip} onPress={p.run} accessibilityLabel={`p.label`} accessibilityRole="button">
             <Text style={styles.presetText}>{p.label}</Text>
           </Pressable>
         ))}
-        <Pressable style={[styles.presetChip, styles.presetClear]} onPress={() => { onDate(''); onTime(''); }}>
+        <Pressable style={[styles.presetChip, styles.presetClear]} onPress={() => { onDate(''); onTime(''); }} accessibilityLabel="Clear" accessibilityRole="button">
           <Text style={[styles.presetText, { color: theme.colors.red600 }]}>Clear</Text>
         </Pressable>
       </View>
@@ -286,7 +286,7 @@ export default function ExamPrepQuizBuilderScreen() {
         backgroundColor={theme.colors.surface}
         style={{ borderBottomWidth: 1, borderBottomColor: theme.colors.border }}
         rightAction={
-          <Pressable style={[styles.publishBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving}>
+          <Pressable style={[styles.publishBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving} accessibilityLabel="Publish" accessibilityRole="button">
             {saving ? <ActivityIndicator size="small" color={theme.colors.white} /> : <Send size={14} color={theme.colors.white} />}
             <Text style={styles.publishBtnText}>Publish</Text>
           </Pressable>
@@ -304,7 +304,7 @@ export default function ExamPrepQuizBuilderScreen() {
       {/* Tab bar */}
       <View style={styles.tabBar}>
         {TABS.map(t => (
-          <Pressable key={t} style={[styles.tab, activeTab === t && styles.tabActive]} onPress={() => setActiveTab(t)}>
+          <Pressable key={t} style={[styles.tab, activeTab === t && styles.tabActive]} onPress={() => setActiveTab(t)} accessibilityLabel={`t`} accessibilityRole="button">
             <Text style={[styles.tabText, activeTab === t && styles.tabTextActive]}>{t}</Text>
           </Pressable>
         ))}
@@ -338,7 +338,7 @@ export default function ExamPrepQuizBuilderScreen() {
                 key={s || 'all'}
                 style={[styles.chip, subjectFilter === s && styles.chipActive]}
                 onPress={() => setSubjectFilter(s)}
-              >
+               accessibilityLabel={`s || 'All'`} accessibilityRole="button">
                 <Text style={[styles.chipText, subjectFilter === s && styles.chipTextActive]}>{s || 'All'}</Text>
               </Pressable>
             ))}
@@ -412,20 +412,20 @@ export default function ExamPrepQuizBuilderScreen() {
               <Text style={styles.switchLabel}>Practice Mode</Text>
               <Text style={styles.switchSub}>No timer, explanations shown after each answer</Text>
             </View>
-            <Switch value={isPractice} onValueChange={setIsPractice} trackColor={{ true: theme.colors.brand }} />
+            <Switch value={isPractice} onValueChange={setIsPractice} trackColor={{ true: theme.colors.brand }}  accessibilityLabel="Practice mode" accessibilityRole="switch"/>
           </View>
 
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>Shuffle Questions</Text>
-            <Switch value={shuffleQ} onValueChange={setShuffleQ} trackColor={{ true: theme.colors.brand }} />
+            <Switch value={shuffleQ} onValueChange={setShuffleQ} trackColor={{ true: theme.colors.brand }}  accessibilityLabel="Shuffle questions" accessibilityRole="switch"/>
           </View>
 
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>Shuffle Options</Text>
-            <Switch value={shuffleOpts} onValueChange={setShuffleOpts} trackColor={{ true: theme.colors.brand }} />
+            <Switch value={shuffleOpts} onValueChange={setShuffleOpts} trackColor={{ true: theme.colors.brand }}  accessibilityLabel="Shuffle options" accessibilityRole="switch"/>
           </View>
 
-          <Pressable style={[styles.saveBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(false)} disabled={saving}>
+          <Pressable style={[styles.saveBtn, saving && { opacity: 0.5 }]} onPress={() => handleSave(false)} disabled={saving} accessibilityLabel="Save as Draft" accessibilityRole="button">
             <Save size={16} color={theme.colors.white} />
             <Text style={styles.saveBtnText}>Save as Draft</Text>
           </Pressable>
@@ -485,13 +485,13 @@ export default function ExamPrepQuizBuilderScreen() {
           <Text style={styles.fieldLabel}>Status</Text>
           <View style={styles.chipRow}>
             {(['draft', 'published', 'closed'] as const).map(s => (
-              <Pressable key={s} style={[styles.chip, status === s && styles.chipActive]} onPress={() => setStatus(s)}>
+              <Pressable key={s} style={[styles.chip, status === s && styles.chipActive]} onPress={() => setStatus(s)} accessibilityLabel={`s`} accessibilityRole="button">
                 <Text style={[styles.chipText, status === s && styles.chipTextActive]}>{s}</Text>
               </Pressable>
             ))}
           </View>
 
-          <Pressable style={[styles.publishBtnFull, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving}>
+          <Pressable style={[styles.publishBtnFull, saving && { opacity: 0.5 }]} onPress={() => handleSave(true)} disabled={saving} accessibilityLabel="Save & Publish" accessibilityRole="button">
             <Send size={16} color={theme.colors.white} />
             <Text style={styles.saveBtnText}>Save & Publish</Text>
           </Pressable>

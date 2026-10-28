@@ -120,7 +120,7 @@ export default function LocalShareCreate() {
 
           <View style={styles.field}>
             <Text style={styles.label}>Files ({files.length}/10)</Text>
-            <Pressable style={styles.uploadBtn} onPress={pickFiles}>
+            <Pressable style={styles.uploadBtn} onPress={pickFiles} accessibilityLabel="Select Files" accessibilityRole="button">
               <Upload size={20} color={theme.colors.brandPrimary} />
               <Text style={styles.uploadText}>Select Files</Text>
             </Pressable>
@@ -131,7 +131,7 @@ export default function LocalShareCreate() {
               {files.map((file, index) => (
                 <View key={index} style={styles.fileRow}>
                   <FileCard file={file} showStatus={false} />
-                  <Pressable style={styles.removeBtn} onPress={() => removeFile(index)}>
+                  <Pressable style={styles.removeBtn} onPress={() => removeFile(index)} accessibilityLabel="Remove file" accessibilityRole="button" hitSlop={8}>
                     <X size={16} color={theme.colors.error} />
                   </Pressable>
                 </View>

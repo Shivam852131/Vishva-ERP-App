@@ -122,7 +122,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
               {isEdit ? <Save color={theme.colors.brand} size={20} /> : <UserPlus color={theme.colors.brand} size={20} />}
               <Text style={styles.title}>{isEdit ? 'Edit User' : 'Add User'}</Text>
             </View>
-            <Pressable testID="user-form-close" accessibilityLabel="Close" onPress={onClose} hitSlop={10}>
+            <Pressable testID="user-form-close" accessibilityLabel="Close" onPress={onClose} hitSlop={10} accessibilityRole="button">
               <X color={theme.colors.muted} size={22} />
             </Pressable>
           </View>
@@ -138,7 +138,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
                       accessibilityLabel={`Select role ${r.replace('_', ' ')}`}
                       onPress={() => setRole(r as UserRole)}
                       style={[styles.chip, role === r && styles.chipActive]}
-                    >
+                     accessibilityRole="button">
                       <Text style={[styles.chipTxt, role === r && styles.chipTxtActive]}>
                         {r.replace('_', ' ')}
                       </Text>
@@ -171,7 +171,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
                       accessibilityLabel={`Select college ${c.name}`}
                       onPress={() => set('college', f.college === c.name ? '' : c.name)}
                       style={[styles.chip, f.college === c.name && styles.chipActive]}
-                    >
+                     accessibilityRole="button">
                       <Text style={[styles.chipTxt, f.college === c.name && styles.chipTxtActive]}>{c.name}</Text>
                     </Pressable>
                   ))}
@@ -204,7 +204,7 @@ export default function UserFormModal({ visible, onClose, onSaved, editUser, meR
             )}
 
             {err ? <Text style={styles.err}>{err}</Text> : null}
-            <Pressable testID="form-save" accessibilityLabel="Save user" onPress={save} disabled={saving} style={styles.cta}>
+            <Pressable testID="form-save" accessibilityLabel="Save user" onPress={save} disabled={saving} style={styles.cta} accessibilityRole="button">
               {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaTxt}>{isEdit ? 'Save Changes' : 'Create User'}</Text>}
             </Pressable>
             <View style={{ height: 30 }} />

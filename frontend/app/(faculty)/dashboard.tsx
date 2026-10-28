@@ -152,7 +152,7 @@ export default function FacultyDashboard() {
                   accessibilityLabel="Notifications"
                   onPress={() => router.push('/notifications' as any)}
                   style={styles.notifBtn}
-                >
+                 accessibilityRole="button" hitSlop={8}>
                   <Bell color={theme.colors.white} size={20} />
                 </Pressable>
               </View>
@@ -373,7 +373,7 @@ export default function FacultyDashboard() {
                     borderColor: a.color + '30',
                   },
                 ]}
-              >
+               accessibilityRole="button">
                 <LinearGradient
                   colors={[a.color, a.color + 'cc']}
                   style={styles.actionIconWrap}

@@ -58,7 +58,7 @@ function QuestionItem({
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 30)} layout={Layout} style={styles.qCard}>
-      <Pressable onPress={() => setExpanded(e => !e)}>
+      <Pressable onPress={() => setExpanded(e => !e)} accessibilityLabel={`item.difficulty`} accessibilityRole="button">
         <View style={styles.qHeader}>
           <View style={[styles.diffBadge, { backgroundColor: diffColor(item.difficulty) + '20' }]}>
             <Text style={[styles.diffText, { color: diffColor(item.difficulty) }]}>{item.difficulty}</Text>
@@ -105,7 +105,7 @@ function QuestionItem({
           style={styles.bookmarkBtn}
           onPress={handleBookmark}
           disabled={bookmarking}
-        >
+         accessibilityLabel={`(isBookmarked) ? 'Bookmarked' : 'Bookmark'`} accessibilityRole="button">
           {bookmarking
             ? <ActivityIndicator size="small" color={theme.colors.brand} />
             : isBookmarked
@@ -118,10 +118,10 @@ function QuestionItem({
 
         {canManage && (
           <>
-            <Pressable style={styles.actionBtn} onPress={() => onEdit?.(item)}>
+            <Pressable style={styles.actionBtn} onPress={() => onEdit?.(item)} accessibilityLabel="Edit question" accessibilityRole="button" hitSlop={8}>
               <Edit2 size={14} color={theme.colors.textSecondary} />
             </Pressable>
-            <Pressable style={styles.actionBtn} onPress={() => onDelete?.(item.id)}>
+            <Pressable style={styles.actionBtn} onPress={() => onDelete?.(item.id)} accessibilityLabel="Delete question" accessibilityRole="button" hitSlop={8}>
               <Trash2 size={14} color={theme.colors.error} />
             </Pressable>
           </>
@@ -220,7 +220,7 @@ export default function ExamPrepQuestionBankScreen() {
             <Pressable
               style={styles.addBtn}
               onPress={() => router.push('/exam-prep-question-manager' as any)}
-            >
+             accessibilityLabel="Add question" accessibilityRole="button" hitSlop={8}>
               <Plus size={18} color={theme.colors.brand} />
             </Pressable>
           ) : undefined
@@ -252,12 +252,12 @@ export default function ExamPrepQuestionBankScreen() {
             returnKeyType="search"
           />
           {search ? (
-            <Pressable onPress={() => setSearch('')}>
+            <Pressable onPress={() => setSearch('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
               <X size={14} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
         </View>
-        <Pressable style={[styles.filterBtn, showFilters && styles.filterBtnActive]} onPress={() => setShowFilters(f => !f)}>
+        <Pressable style={[styles.filterBtn, showFilters && styles.filterBtnActive]} onPress={() => setShowFilters(f => !f)} accessibilityLabel="Toggle filters" accessibilityRole="button" hitSlop={8}>
           <Filter size={16} color={showFilters ? theme.colors.white : theme.colors.textSecondary} />
         </Pressable>
       </View>
@@ -272,7 +272,7 @@ export default function ExamPrepQuestionBankScreen() {
                 key={s || 'all'}
                 style={[styles.chip, subject === s && styles.chipActive]}
                 onPress={() => setSubject(s)}
-              >
+               accessibilityLabel={`s || 'All Subjects'`} accessibilityRole="button">
                 <Text style={[styles.chipText, subject === s && styles.chipTextActive]}>{s || 'All Subjects'}</Text>
               </Pressable>
             ))}
@@ -284,7 +284,7 @@ export default function ExamPrepQuestionBankScreen() {
                 key={d}
                 style={[styles.chip, difficulty === d && styles.chipActive]}
                 onPress={() => setDifficulty(d)}
-              >
+               accessibilityLabel={`d === 'all' ? 'All Difficulty' : d.charAt(0).toUpperCase() + d.slice(1)`} accessibilityRole="button">
                 <Text style={[styles.chipText, difficulty === d && styles.chipTextActive]}>
                   {d === 'all' ? 'All Difficulty' : d.charAt(0).toUpperCase() + d.slice(1)}
                 </Text>
@@ -315,7 +315,7 @@ export default function ExamPrepQuestionBankScreen() {
                 : 'Your faculty hasn\'t added questions to the bank yet.'}
             </Text>
             {canManage && (
-              <Pressable style={styles.addQuestionBtn} onPress={() => router.push('/exam-prep-question-manager' as any)}>
+              <Pressable style={styles.addQuestionBtn} onPress={() => router.push('/exam-prep-question-manager' as any)} accessibilityLabel="Add Questions" accessibilityRole="button">
                 <Plus size={16} color={theme.colors.white} />
                 <Text style={styles.addQuestionBtnText}>Add Questions</Text>
               </Pressable>

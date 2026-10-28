@@ -98,7 +98,7 @@ export function GoogleSignInWebView({ onSuccess, onError, children }: GoogleSign
         }}
         testID="google-signin-button"
         accessibilityLabel="Sign in with Google"
-      >
+       accessibilityRole="button">
         {children}
       </Pressable>
 
@@ -109,7 +109,7 @@ export function GoogleSignInWebView({ onSuccess, onError, children }: GoogleSign
               onPress={() => { setVisible(false); setBusy(false); }}
               style={styles.closeBtn}
               accessibilityLabel="Close Google sign-in"
-            >
+             accessibilityRole="button">
               <Text style={styles.closeTxt}>✕</Text>
             </Pressable>
             <Text style={styles.headerTitle}>Sign in with Google</Text>

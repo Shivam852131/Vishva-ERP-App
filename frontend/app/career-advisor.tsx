@@ -104,7 +104,7 @@ export default function CareerAdvisor() {
                     <Text style={{ fontWeight: '700', color: theme.colors.text }}>{q.q}</Text>
                     {q.options.map((opt, oi) => (
                       <Pressable key={oi} onPress={() => handleAnswer(q.key, oi)}
-                        style={[styles.optionBtn, answers[q.key] === oi && styles.optionActive]}>
+                        style={[styles.optionBtn, answers[q.key] === oi && styles.optionActive]} accessibilityLabel={`opt`} accessibilityRole="button">
                         {answers[q.key] === oi && <Check size={14} color={theme.colors.white} />}
                         <Text style={[styles.optionText, answers[q.key] === oi && { color: theme.colors.white }]}>{opt}</Text>
                       </Pressable>
@@ -153,7 +153,7 @@ export default function CareerAdvisor() {
                     const readiness = career.readiness || '';
 
                     return (
-                      <Pressable key={career.id || career.key || i} onPress={() => setSelectedCareer(selectedCareer === title ? null : title)}>
+                      <Pressable key={career.id || career.key || i} onPress={() => setSelectedCareer(selectedCareer === title ? null : title)} accessibilityLabel={`title`} accessibilityRole="button">
                         <Card style={{ padding: theme.screen.pad(16), gap: 10 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                             <View style={styles.careerIcon}>

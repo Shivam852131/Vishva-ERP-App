@@ -138,7 +138,7 @@ function SkillRow({ skill, onRemove }: { skill: SkillEntry; onRemove: () => void
             {skill.level_label}
           </Text>
         </View>
-        <Pressable onPress={onRemove} style={styles.removeBtn} accessibilityLabel={`Remove ${skill.name}`}>
+        <Pressable onPress={onRemove} style={styles.removeBtn} accessibilityLabel={`Remove ${skill.name}`} accessibilityRole="button" hitSlop={8}>
           <Trash2 size={13} color={theme.colors.muted} />
         </Pressable>
       </View>
@@ -198,7 +198,7 @@ function AddSkillModal({ visible, existing, onClose, onSaved }: {
               <Text style={styles.modalTitle}>Add Skill</Text>
               <Text style={styles.modalSubtitle}>Select a skill from the catalog</Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
+            <Pressable onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
               <X size={18} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -227,7 +227,7 @@ function AddSkillModal({ visible, existing, onClose, onSaved }: {
                   key={option.skill_key}
                   onPress={() => setSelected(option)}
                   style={[styles.pickRow, selected?.skill_key === option.skill_key && styles.pickRowActive]}
-                >
+                 accessibilityLabel={`CATEGORY_ICONS[option.category] || '📋'`} accessibilityRole="button">
                   <View style={styles.pickRowContent}>
                     <Text style={styles.pickCategoryIcon}>{CATEGORY_ICONS[option.category] || '📋'}</Text>
                     <View style={{ flex: 1 }}>
@@ -257,7 +257,7 @@ function AddSkillModal({ visible, existing, onClose, onSaved }: {
                     key={step.value}
                     onPress={() => setRating(step.value)}
                     style={[styles.ratingChip, rating === step.value && styles.ratingChipOn]}
-                  >
+                   accessibilityLabel={`step.label`} accessibilityRole="button">
                     <Text style={[styles.ratingChipText, rating === step.value && { color: theme.colors.white }]}>{step.label}</Text>
                   </Pressable>
                 ))}
@@ -321,7 +321,7 @@ function ProjectModal({ visible, onClose, onSaved }: {
               <Text style={styles.modalTitle}>Add Project</Text>
               <Text style={styles.modalSubtitle}>Document your project work</Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
+            <Pressable onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
               <X size={18} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -391,7 +391,7 @@ function CertificationModal({ visible, onClose, onSaved }: {
               <Text style={styles.modalTitle}>Add Certification</Text>
               <Text style={styles.modalSubtitle}>Add your professional credentials</Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
+            <Pressable onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
               <X size={18} color={theme.colors.muted} />
             </Pressable>
           </View>
@@ -526,7 +526,7 @@ export default function SkillProfileScreen() {
                   key={t.key}
                   onPress={() => setTab(t.key)}
                   style={[styles.tab, tab === t.key && styles.tabActive]}
-                >
+                 accessibilityLabel={`t.label`} accessibilityRole="button">
                   <t.icon size={14} color={tab === t.key ? theme.colors.brandPrimary : theme.colors.muted} />
                   <Text style={[styles.tabLabel, tab === t.key && styles.tabLabelActive]}>
                     {t.label}
@@ -540,7 +540,7 @@ export default function SkillProfileScreen() {
               <View style={styles.tabContent}>
                 <View style={styles.toolbar}>
                   <Text style={styles.toolbarTitle}>Skill Registry</Text>
-                  <Pressable onPress={() => setShowSkill(true)} style={styles.addBtn}>
+                  <Pressable onPress={() => setShowSkill(true)} style={styles.addBtn} accessibilityLabel="Add Skill" accessibilityRole="button">
                     <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.addBtnText}>Add Skill</Text>
                   </Pressable>
@@ -611,7 +611,7 @@ export default function SkillProfileScreen() {
               <View style={styles.tabContent}>
                 <View style={styles.toolbar}>
                   <Text style={styles.toolbarTitle}>Project Portfolio</Text>
-                  <Pressable onPress={() => setShowProject(true)} style={styles.addBtn}>
+                  <Pressable onPress={() => setShowProject(true)} style={styles.addBtn} accessibilityLabel="Add Project" accessibilityRole="button">
                     <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.addBtnText}>Add Project</Text>
                   </Pressable>
@@ -636,7 +636,7 @@ export default function SkillProfileScreen() {
                             <Text style={styles.projectDesc} numberOfLines={2}>{project.description}</Text>
                           ) : null}
                         </View>
-                        <Pressable onPress={() => removeItem('projects', project.id, 'project')} style={styles.removeBtn} accessibilityLabel="Remove project">
+                        <Pressable onPress={() => removeItem('projects', project.id, 'project')} style={styles.removeBtn} accessibilityLabel="Remove project" accessibilityRole="button" hitSlop={8}>
                           <Trash2 size={13} color={theme.colors.muted} />
                         </Pressable>
                       </View>
@@ -657,7 +657,7 @@ export default function SkillProfileScreen() {
               <View style={styles.tabContent}>
                 <View style={styles.toolbar}>
                   <Text style={styles.toolbarTitle}>Credentials & Certifications</Text>
-                  <Pressable onPress={() => setShowCert(true)} style={styles.addBtn}>
+                  <Pressable onPress={() => setShowCert(true)} style={styles.addBtn} accessibilityLabel="Add Cert" accessibilityRole="button">
                     <Plus size={14} color={theme.colors.white} />
                     <Text style={styles.addBtnText}>Add Cert</Text>
                   </Pressable>
@@ -690,7 +690,7 @@ export default function SkillProfileScreen() {
                           <Text style={styles.verifiedBadgeText}>VERIFIED</Text>
                         </View>
                       ) : (
-                        <Pressable onPress={() => removeItem('certifications', certification.id, 'certification')} style={styles.removeBtn} accessibilityLabel="Remove certification">
+                        <Pressable onPress={() => removeItem('certifications', certification.id, 'certification')} style={styles.removeBtn} accessibilityLabel="Remove certification" accessibilityRole="button" hitSlop={8}>
                           <Trash2 size={13} color={theme.colors.muted} />
                         </Pressable>
                       )}

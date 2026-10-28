@@ -81,15 +81,15 @@ export default function EmailIntegration() {
         <Animated.View style={{ flex: 1, backgroundColor: theme.colors.surface, opacity: fadeAnim }}>
           <SafeAreaView edges={['top']} style={{ flex: 1 }}>
             <View style={styles.detailHeader}>
-              <Pressable onPress={() => setSelectedEmail(null)} style={styles.backBtn}>
+              <Pressable onPress={() => setSelectedEmail(null)} style={styles.backBtn} accessibilityLabel="←" accessibilityRole="button">
                 <Text style={{ fontSize: 18, color: theme.colors.brand }}>←</Text>
               </Pressable>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '700', fontSize: 14, color: theme.colors.text }} numberOfLines={1}>{selected.subject}</Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 6 }}>
-                <Pressable style={styles.headerIconBtn}><Archive size={16} color={theme.colors.muted} /></Pressable>
-                <Pressable style={styles.headerIconBtn}><Trash2 size={16} color={theme.colors.muted} /></Pressable>
+                <Pressable style={styles.headerIconBtn} accessibilityLabel="Archive" accessibilityRole="button" hitSlop={8}><Archive size={16} color={theme.colors.muted} /></Pressable>
+                <Pressable style={styles.headerIconBtn} accessibilityLabel="Delete" accessibilityRole="button" hitSlop={8}><Trash2 size={16} color={theme.colors.muted} /></Pressable>
               </View>
             </View>
 
@@ -148,7 +148,7 @@ export default function EmailIntegration() {
             tone="dark"
             gradient={[theme.colors.brand, theme.colors.violet600]}
             badge={<View style={styles.heroIcon}><Mail size={22} color={theme.colors.white} /></View>}
-            rightAction={<Pressable style={styles.settingsBtn}><Settings size={18} color={theme.colors.white} /></Pressable>}
+            rightAction={<Pressable style={styles.settingsBtn} accessibilityLabel="Email settings" accessibilityRole="button" hitSlop={8}><Settings size={18} color={theme.colors.white} /></Pressable>}
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
@@ -163,7 +163,7 @@ export default function EmailIntegration() {
               const Icon = f.icon;
               return (
                 <Pressable key={f.key} onPress={() => setFilter(f.key)}
-                  style={[styles.filterChip, filter === f.key && styles.filterActive]}>
+                  style={[styles.filterChip, filter === f.key && styles.filterActive]} accessibilityLabel={`f.label`} accessibilityRole="button">
                   <Icon size={14} color={filter === f.key ? theme.colors.white : theme.colors.muted} />
                   <Text style={[styles.filterText, filter === f.key && { color: theme.colors.white }]}>{f.label}</Text>
                   <View style={[styles.filterBadge, filter === f.key && { backgroundColor: 'rgba(255,255,255,0.3)' }]}>
@@ -190,7 +190,7 @@ export default function EmailIntegration() {
               {filteredEmails.map(email => {
               const cat = EMAIL_CATEGORIES[email.category] || { color: theme.colors.muted, label: 'Other' };
               return (
-                <Pressable key={email.id} onPress={() => markRead(email.id)}>
+                <Pressable key={email.id} onPress={() => markRead(email.id)} accessibilityLabel={`email.from[0]`} accessibilityRole="button">
                   <Card style={[styles.emailCard, !email.read && styles.emailUnread]}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
                       <View style={[styles.senderAvatar, { backgroundColor: cat.color + '15' }]}>
@@ -210,7 +210,7 @@ export default function EmailIntegration() {
                           {email.hasAttachment && <Paperclip size={12} color={theme.colors.muted} />}
                         </View>
                       </View>
-                      <Pressable onPress={() => toggleStar(email.id)}>
+                      <Pressable onPress={() => toggleStar(email.id)} accessibilityLabel="Toggle star" accessibilityRole="button" hitSlop={8}>
                         <Star size={16} color={email.starred ? theme.colors.warning : theme.colors.slate200} fill={email.starred ? theme.colors.warning : 'transparent'} />
                       </Pressable>
                     </View>
@@ -236,7 +236,7 @@ export default function EmailIntegration() {
                       <Text style={{ fontSize: 10, color: theme.colors.muted }}>{pref.desc}</Text>
                     </View>
                     <Switch value={(emailPrefs as any)[pref.key]} onValueChange={v => setEmailPrefs(p => ({ ...p, [pref.key]: v }))}
-                      trackColor={{ false: theme.colors.border, true: pref.color + '60' }} thumbColor={theme.colors.white} />
+                      trackColor={{ false: theme.colors.border, true: pref.color + '60' }} thumbColor={theme.colors.white}  accessibilityLabel={`${pref.label}`} accessibilityRole="switch"/>
                   </View>
                 );
               })}

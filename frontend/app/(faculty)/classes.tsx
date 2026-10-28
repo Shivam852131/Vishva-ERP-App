@@ -142,7 +142,7 @@ export default function FacultyClasses() {
             accessibilityLabel="Start attendance session"
             onPress={() => setModalVisible(true)}
             style={styles.takeBtn}
-          >
+           accessibilityRole="button">
             <QrCode color={theme.colors.white} size={18} />
             <Text style={styles.takeTxt}>Take Attendance</Text>
           </Pressable>
@@ -189,7 +189,7 @@ export default function FacultyClasses() {
                           onPress={() => router.push(`/session?id=${s.id}` as any)}
                           style={{ flex: 1 }}
                           accessibilityLabel={`View ${s.course_name} live session`}
-                        >
+                         accessibilityRole="button">
                           <Text style={styles.sessionName}>
                             {s.course_name}
                           </Text>
@@ -212,7 +212,7 @@ export default function FacultyClasses() {
                           onPress={() => handleCloseSession(s.id)}
                           disabled={closingId === s.id}
                           style={styles.closeBtn}
-                        >
+                         accessibilityRole="button" hitSlop={8}>
                           {closingId === s.id ? (
                             <ActivityIndicator
                               size="small"
@@ -242,7 +242,7 @@ export default function FacultyClasses() {
                         onPress={() => router.push(`/attendance-live-advanced?sid=${s.id}` as any)}
                         style={styles.sessionRow}
                         accessibilityLabel={`View ${s.course_name} past session roll`}
-                      >
+                       accessibilityRole="button">
                         <View
                           style={[
                             styles.liveDot,
@@ -326,7 +326,7 @@ export default function FacultyClasses() {
                   testID="close-modal"
                   accessibilityLabel="Close modal"
                   onPress={() => setModalVisible(false)}
-                >
+                 accessibilityRole="button" hitSlop={8}>
                   <X color={theme.colors.onSurface} size={22} />
                 </Pressable>
               </View>
@@ -363,7 +363,7 @@ export default function FacultyClasses() {
                         styles.methodBtn,
                         active && styles.methodBtnActive,
                       ]}
-                    >
+                     accessibilityRole="button">
                       <Icon
                         size={18}
                         color={

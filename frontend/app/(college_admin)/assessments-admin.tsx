@@ -108,7 +108,7 @@ export default function AssessmentsAdmin() {
               backgroundColor={theme.colors.surface}
               testID="back-btn"
               rightAction={
-                <Pressable onPress={() => setCreateModal(true)} style={styles.iconBtn}>
+                <Pressable onPress={() => setCreateModal(true)} style={styles.iconBtn} accessibilityLabel="Create assessment" accessibilityRole="button" hitSlop={8}>
                   <Plus color={theme.colors.brand} size={20} />
                 </Pressable>
               }
@@ -146,7 +146,7 @@ export default function AssessmentsAdmin() {
                     key={key}
                     onPress={() => setTab(key as any)}
                     style={[styles.tabBtn, active && styles.tabBtnActive]}
-                  >
+                   accessibilityLabel={`label`} accessibilityRole="button">
                     <Icon size={14} color={active ? theme.colors.white : theme.colors.muted} />
                     <Text style={[styles.tabTxt, active && styles.tabTxtActive]}>{label}</Text>
                   </Pressable>
@@ -176,7 +176,7 @@ export default function AssessmentsAdmin() {
                 emptySub="Create an assessment to get started"
               >
                 {filtered.map((a: any) => (
-                  <Pressable key={a.id} onPress={() => setSelected(a)}>
+                  <Pressable key={a.id} onPress={() => setSelected(a)} accessibilityLabel={`a.title`} accessibilityRole="button">
                     <Card style={{ marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <View style={{ flex: 1 }}>
@@ -203,7 +203,7 @@ export default function AssessmentsAdmin() {
                           <Pressable
                             onPress={(e) => { e.stopPropagation(); doDeleteAssessment(a.id); }}
                             style={[styles.deleteBtn, confirmDelId === a.id && { backgroundColor: theme.colors.error }]}
-                          >
+                           accessibilityLabel="Delete assessment" accessibilityRole="button" hitSlop={8}>
                             <Trash2 size={12} color={confirmDelId === a.id ? theme.colors.white : theme.colors.error} />
                           </Pressable>
                         </View>
@@ -316,7 +316,7 @@ export default function AssessmentsAdmin() {
 
         {/* FAB */}
         {tab === 'catalog' && (
-          <Pressable onPress={() => setCreateModal(true)} style={styles.fab}>
+          <Pressable onPress={() => setCreateModal(true)} style={styles.fab} accessibilityLabel="Create assessment" accessibilityRole="button" hitSlop={8}>
             <Plus color={theme.colors.white} size={26} />
           </Pressable>
         )}
@@ -327,7 +327,7 @@ export default function AssessmentsAdmin() {
             <View style={styles.sheet}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Create Assessment</Text>
-                <Pressable onPress={() => setCreateModal(false)}><X color={theme.colors.muted} size={22} /></Pressable>
+                <Pressable onPress={() => setCreateModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
               </View>
               <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <Text style={styles.label}>Title *</Text>
@@ -337,7 +337,7 @@ export default function AssessmentsAdmin() {
                 <Text style={styles.label}>Skill</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 8 }}>
                   {(catalog as any[]).slice(0, 10).map((s: any) => (
-                    <Pressable key={s.skill_key} onPress={() => setForm(p => ({ ...p, skill_key: s.skill_key }))} style={[styles.chip, form.skill_key === s.skill_key && styles.chipActive]}>
+                    <Pressable key={s.skill_key} onPress={() => setForm(p => ({ ...p, skill_key: s.skill_key }))} style={[styles.chip, form.skill_key === s.skill_key && styles.chipActive]} accessibilityLabel={`s.name`} accessibilityRole="button">
                       <Text style={[styles.chipTxt, form.skill_key === s.skill_key && styles.chipTxtActive]}>{s.name}</Text>
                     </Pressable>
                   ))}
@@ -359,13 +359,13 @@ export default function AssessmentsAdmin() {
                 <Text style={styles.label}>Difficulty</Text>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {['easy', 'medium', 'hard'].map(d => (
-                    <Pressable key={d} onPress={() => setForm(p => ({ ...p, difficulty: d }))} style={[styles.chip, form.difficulty === d && { backgroundColor: DIFF_COLORS[d] }]}>
+                    <Pressable key={d} onPress={() => setForm(p => ({ ...p, difficulty: d }))} style={[styles.chip, form.difficulty === d && { backgroundColor: DIFF_COLORS[d] }]} accessibilityLabel={`d`} accessibilityRole="button">
                       <Text style={[styles.chipTxt, form.difficulty === d && { color: theme.colors.white }]}>{d}</Text>
                     </Pressable>
                   ))}
                 </View>
                 {formErr ? <Text style={styles.err}>{formErr}</Text> : null}
-                <Pressable onPress={saveAssessment} disabled={saving} style={styles.cta}>
+                <Pressable onPress={saveAssessment} disabled={saving} style={styles.cta} accessibilityLabel="Create Assessment" accessibilityRole="button">
                   {saving ? <ActivityIndicator color={theme.colors.white} /> : <Text style={styles.ctaTxt}>Create Assessment</Text>}
                 </Pressable>
                 <View style={{ height: 30 }} />
@@ -382,7 +382,7 @@ export default function AssessmentsAdmin() {
                 <ScrollView>
                   <View style={styles.sheetHeader}>
                     <Text style={styles.sheetTitle}>{selected.title}</Text>
-                    <Pressable onPress={() => setSelected(null)}><X color={theme.colors.muted} size={22} /></Pressable>
+                    <Pressable onPress={() => setSelected(null)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}><X color={theme.colors.muted} size={22} /></Pressable>
                   </View>
                   <Text style={styles.detailDesc}>{selected.description}</Text>
                   <View style={styles.detailRow}>

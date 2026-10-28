@@ -151,7 +151,7 @@ export default function ExamGeneratorScreen() {
         {[{ key: 'bank' as const, icon: 'library', label: 'Question Bank' },
           { key: 'generate' as const, icon: 'document-text', label: 'Generate' },
           { key: 'generated' as const, icon: 'list', label: 'Generated' }].map((t) => (
-          <TouchableOpacity key={t.key} style={[styles.tabBtn, tab === t.key && styles.tabBtnActive]} onPress={() => setTab(t.key)}>
+          <TouchableOpacity key={t.key} style={[styles.tabBtn, tab === t.key && styles.tabBtnActive]} onPress={() => setTab(t.key)} accessibilityLabel={`t.label`} accessibilityRole="button">
             <Ionicons name={t.icon as any} size={18} color={tab === t.key ? theme.colors.brandPrimary : theme.colors.muted} />
             <Text style={[styles.tabText, tab === t.key && styles.tabTextActive]}>{t.label}</Text>
           </TouchableOpacity>
@@ -161,15 +161,15 @@ export default function ExamGeneratorScreen() {
       {tab === 'bank' && (
         <View style={{ flex: 1 }}>
           <View style={styles.filterRow}>
-            <TouchableOpacity style={styles.filterBtn} onPress={() => setFilterSubject('')}>
+            <TouchableOpacity style={styles.filterBtn} onPress={() => setFilterSubject('')} accessibilityLabel="All" accessibilityRole="button">
               <Text style={[styles.filterText, !filterSubject && styles.filterTextActive]}>All</Text>
             </TouchableOpacity>
             {(subjects || []).map((s) => (
-              <TouchableOpacity key={s} style={[styles.filterBtn, filterSubject === s && styles.filterBtnActive]} onPress={() => setFilterSubject(s)}>
+              <TouchableOpacity key={s} style={[styles.filterBtn, filterSubject === s && styles.filterBtnActive]} onPress={() => setFilterSubject(s)} accessibilityLabel={`s`} accessibilityRole="button">
                 <Text style={[styles.filterText, filterSubject === s && styles.filterTextActive]}>{s}</Text>
               </TouchableOpacity>
             ))}
-            <TouchableOpacity style={styles.addBtn} onPress={() => setAddModal(true)}>
+            <TouchableOpacity style={styles.addBtn} onPress={() => setAddModal(true)} accessibilityLabel="Add question" accessibilityRole="button" hitSlop={8}>
               <Ionicons name="add-circle" size={32} color={theme.colors.brandPrimary} />
             </TouchableOpacity>
           </View>
@@ -195,7 +195,7 @@ export default function ExamGeneratorScreen() {
                     <Text style={[styles.diffText, { color: getDiffColor(q.difficulty) }]}>{q.difficulty.toUpperCase()}</Text>
                   </View>
                   <Text style={styles.qMarks}>{q.marks} marks</Text>
-                  <TouchableOpacity onPress={() => handleDeleteQuestion(q.id)}>
+                  <TouchableOpacity onPress={() => handleDeleteQuestion(q.id)} accessibilityLabel="Delete question" accessibilityRole="button" hitSlop={8}>
                     <Ionicons name="trash" size={18} color={theme.colors.error} />
                   </TouchableOpacity>
                 </View>
@@ -236,7 +236,7 @@ export default function ExamGeneratorScreen() {
               onRetry={refreshSubjects}
             >
             {(subjects || []).map((s) => (
-              <TouchableOpacity key={s} style={[styles.chip, genForm.subject === s && styles.chipActive]} onPress={() => setGenForm({ ...genForm, subject: s })}>
+              <TouchableOpacity key={s} style={[styles.chip, genForm.subject === s && styles.chipActive]} onPress={() => setGenForm({ ...genForm, subject: s })} accessibilityLabel={`s`} accessibilityRole="button">
                 <Text style={[styles.chipText, genForm.subject === s && styles.chipTextActive]}>{s}</Text>
               </TouchableOpacity>
             ))}
@@ -246,7 +246,7 @@ export default function ExamGeneratorScreen() {
           <Text style={styles.label}>Difficulty</Text>
           <View style={styles.diffRow}>
             {['mixed', 'easy', 'medium', 'hard'].map((d) => (
-              <TouchableOpacity key={d} style={[styles.diffBtn, genForm.difficulty === d && styles.diffBtnActive]} onPress={() => setGenForm({ ...genForm, difficulty: d })}>
+              <TouchableOpacity key={d} style={[styles.diffBtn, genForm.difficulty === d && styles.diffBtnActive]} onPress={() => setGenForm({ ...genForm, difficulty: d })} accessibilityLabel={`d`} accessibilityRole="button">
                 <Text style={[styles.diffBtnText, genForm.difficulty === d && styles.diffBtnTextActive]}>{d}</Text>
               </TouchableOpacity>
             ))}
@@ -264,7 +264,7 @@ export default function ExamGeneratorScreen() {
           <Text style={styles.label}>Instructions</Text>
           <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={genForm.instructions} onChangeText={(t) => setGenForm({ ...genForm, instructions: t })} multiline placeholder="Answer all questions..." placeholderTextColor={theme.colors.slate600} />
 
-          <TouchableOpacity style={[styles.generateBtn, generating && { opacity: 0.6 }]} onPress={handleGenerate} disabled={generating}>
+          <TouchableOpacity style={[styles.generateBtn, generating && { opacity: 0.6 }]} onPress={handleGenerate} disabled={generating} accessibilityLabel="Generate Exam Paper" accessibilityRole="button">
             {generating ? <ActivityIndicator color={theme.colors.white} /> : (
               <>
                 <Ionicons name="document-text" size={20} color={theme.colors.white} />
@@ -325,7 +325,7 @@ export default function ExamGeneratorScreen() {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Question</Text>
-              <TouchableOpacity onPress={() => setAddModal(false)}>
+              <TouchableOpacity onPress={() => setAddModal(false)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                 <Ionicons name="close" size={24} color={theme.colors.slate400} />
               </TouchableOpacity>
             </View>
@@ -342,7 +342,7 @@ export default function ExamGeneratorScreen() {
               <Text style={styles.label}>Question Type</Text>
               <View style={styles.typeRow}>
                 {['mcq', 'true_false', 'short_answer', 'long_answer'].map((t) => (
-                  <TouchableOpacity key={t} style={[styles.typeBtn, newQ.question_type === t && styles.typeBtnActive]} onPress={() => setNewQ({ ...newQ, question_type: t })}>
+                  <TouchableOpacity key={t} style={[styles.typeBtn, newQ.question_type === t && styles.typeBtnActive]} onPress={() => setNewQ({ ...newQ, question_type: t })} accessibilityLabel={`t.replace('_', ' ')`} accessibilityRole="button">
                     <Text style={[styles.typeBtnText, newQ.question_type === t && styles.typeBtnTextActive]}>{t.replace('_', ' ')}</Text>
                   </TouchableOpacity>
                 ))}
@@ -353,11 +353,11 @@ export default function ExamGeneratorScreen() {
 
               <Text style={styles.label}>Attach Question Photo</Text>
               <View style={styles.photoRow}>
-                <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('camera')}>
+                <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('camera')} accessibilityLabel="Camera" accessibilityRole="button">
                   <Ionicons name="camera" size={18} color={theme.colors.white} />
                   <Text style={styles.photoBtnText}>Camera</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('library')}>
+                <TouchableOpacity style={styles.photoBtn} onPress={() => pickQuestionPhoto('library')} accessibilityLabel="Gallery" accessibilityRole="button">
                   <Ionicons name="image" size={18} color={theme.colors.white} />
                   <Text style={styles.photoBtnText}>Gallery</Text>
                 </TouchableOpacity>
@@ -366,7 +366,7 @@ export default function ExamGeneratorScreen() {
                 <View style={styles.photoAttached}>
                   <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
                   <Text style={styles.photoAttachedText}>Photo attached</Text>
-                  <TouchableOpacity onPress={() => setNewQ({ ...newQ, image_base64: '' })}>
+                  <TouchableOpacity onPress={() => setNewQ({ ...newQ, image_base64: '' })} accessibilityLabel="Remove" accessibilityRole="button">
                     <Text style={styles.removePhotoText}>Remove</Text>
                   </TouchableOpacity>
                 </View>
@@ -386,7 +386,7 @@ export default function ExamGeneratorScreen() {
               <Text style={styles.label}>Difficulty</Text>
               <View style={styles.diffRow}>
                 {['easy', 'medium', 'hard'].map((d) => (
-                  <TouchableOpacity key={d} style={[styles.diffBtn, newQ.difficulty === d && styles.diffBtnActive]} onPress={() => setNewQ({ ...newQ, difficulty: d })}>
+                  <TouchableOpacity key={d} style={[styles.diffBtn, newQ.difficulty === d && styles.diffBtnActive]} onPress={() => setNewQ({ ...newQ, difficulty: d })} accessibilityLabel={`d`} accessibilityRole="button">
                     <Text style={[styles.diffBtnText, newQ.difficulty === d && styles.diffBtnTextActive]}>{d}</Text>
                   </TouchableOpacity>
                 ))}
@@ -395,7 +395,7 @@ export default function ExamGeneratorScreen() {
               <Text style={styles.label}>Marks</Text>
               <TextInput style={styles.input} value={String(newQ.marks)} onChangeText={(t) => setNewQ({ ...newQ, marks: parseInt(t) || 1 })} keyboardType="numeric" placeholder="1" placeholderTextColor={theme.colors.slate600} />
 
-              <TouchableOpacity style={styles.saveBtn} onPress={handleAddQuestion}>
+              <TouchableOpacity style={styles.saveBtn} onPress={handleAddQuestion} accessibilityLabel="Add to Question Bank" accessibilityRole="button">
                 <Ionicons name="add-circle" size={20} color={theme.colors.white} />
                 <Text style={styles.saveBtnText}>Add to Question Bank</Text>
               </TouchableOpacity>

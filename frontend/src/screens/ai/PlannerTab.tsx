@@ -188,7 +188,7 @@ export default function PlannerTab() {
                   accessibilityLabel="Decrease days"
                   onPress={() => setDays((d) => Math.max(1, d - 1))}
                   style={styles.stepBtn}
-                >
+                 accessibilityRole="button">
                   <Text style={styles.stepTxt}>−</Text>
                 </Pressable>
                 <Text style={styles.stepVal}>{days}</Text>
@@ -197,7 +197,7 @@ export default function PlannerTab() {
                   accessibilityLabel="Increase days"
                   onPress={() => setDays((d) => Math.min(30, d + 1))}
                   style={styles.stepBtn}
-                >
+                 accessibilityRole="button">
                   <Text style={styles.stepTxt}>+</Text>
                 </Pressable>
               </View>
@@ -210,7 +210,7 @@ export default function PlannerTab() {
                   accessibilityLabel="Decrease hours"
                   onPress={() => setHoursPerDay((h) => Math.max(1, h - 1))}
                   style={styles.stepBtn}
-                >
+                 accessibilityRole="button">
                   <Text style={styles.stepTxt}>−</Text>
                 </Pressable>
                 <Text style={styles.stepVal}>{hoursPerDay}</Text>
@@ -219,7 +219,7 @@ export default function PlannerTab() {
                   accessibilityLabel="Increase hours"
                   onPress={() => setHoursPerDay((h) => Math.min(12, h + 1))}
                   style={styles.stepBtn}
-                >
+                 accessibilityRole="button">
                   <Text style={styles.stepTxt}>+</Text>
                 </Pressable>
               </View>
@@ -260,7 +260,7 @@ export default function PlannerTab() {
                   accessibilityLabel={`Expand ${plan.plan?.title || 'plan'}`}
                   onPress={() => toggleExpand(plan.id)}
                   style={styles.planHeader}
-                >
+                 accessibilityRole="button">
                   <View style={{ flex: 1 }}>
                     <Text style={styles.planTitle}>
                       {plan.plan?.title || 'Study Plan'}
@@ -275,7 +275,7 @@ export default function PlannerTab() {
                       accessibilityLabel="Delete plan"
                       onPress={() => deletePlan(plan.id)}
                       hitSlop={10}
-                    >
+                     accessibilityRole="button">
                       <Trash2 color={theme.colors.error} size={18} />
                     </Pressable>
                     {isExpanded ? (
@@ -358,7 +358,7 @@ export default function PlannerTab() {
                               accessibilityLabel={`Toggle task: ${task.task}`}
                               style={styles.taskRow}
                               onPress={() => toggleTask(plan.id, di, ti)}
-                            >
+                             accessibilityRole="button">
                               {task.done ? (
                                 <CheckCircle2
                                   color={theme.colors.success}

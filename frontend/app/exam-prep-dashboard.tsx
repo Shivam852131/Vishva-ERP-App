@@ -102,7 +102,7 @@ function QuizCard({ quiz, index }: { quiz: ExamPrepQuiz; index: number }) {
       <Pressable
         style={[styles.startBtn, !isOpen && { opacity: 0.5 }]}
         onPress={handleStart}
-      >
+       accessibilityLabel={`(quiz.is_practice) ? 'Practice' : 'Start Exam'`} accessibilityRole="button">
         <Play size={14} color={theme.colors.white} />
         <Text style={styles.startBtnText}>{quiz.is_practice ? 'Practice' : 'Start Exam'}</Text>
       </Pressable>
@@ -182,7 +182,7 @@ export default function ExamPrepDashboardScreen() {
         tone="dark"
         gradient={[theme.colors.brand, theme.colors.violet600]}
         rightAction={
-          <Pressable style={styles.bookmarkBtn} onPress={() => router.push('/exam-prep-bookmarks' as any)}>
+          <Pressable style={styles.bookmarkBtn} onPress={() => router.push('/exam-prep-bookmarks' as any)} accessibilityLabel="Open bookmarks" accessibilityRole="button" hitSlop={8}>
             <Bookmark size={20} color={theme.colors.white} />
           </Pressable>
         }
@@ -215,7 +215,7 @@ export default function ExamPrepDashboardScreen() {
               key={key}
               style={[styles.tab, active && styles.tabActive]}
               onPress={() => setActiveTab(key as any)}
-            >
+             accessibilityLabel={`label`} accessibilityRole="button">
               <Icon size={14} color={active ? theme.colors.brand : theme.colors.textSecondary} />
               <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text>
             </Pressable>
@@ -238,7 +238,7 @@ export default function ExamPrepDashboardScreen() {
               <Pressable
                 style={[styles.quickBtn, { backgroundColor: theme.colors.blue50 }]}
                 onPress={() => router.push('/exam-prep-practice' as any)}
-              >
+               accessibilityLabel="Start Practice" accessibilityRole="button">
                 <BookOpen size={24} color={theme.colors.blue600} />
                 <Text style={[styles.quickBtnLabel, { color: theme.colors.blue600 }]}>Start Practice</Text>
                 <Text style={styles.quickBtnSub}>Untimed, with explanations</Text>
@@ -246,7 +246,7 @@ export default function ExamPrepDashboardScreen() {
               <Pressable
                 style={[styles.quickBtn, { backgroundColor: theme.colors.green50 }]}
                 onPress={() => router.push('/exam-prep-question-bank' as any)}
-              >
+               accessibilityLabel="Question Bank" accessibilityRole="button">
                 <BookOpen size={24} color={theme.colors.emerald600} />
                 <Text style={[styles.quickBtnLabel, { color: theme.colors.emerald600 }]}>Question Bank</Text>
                 <Text style={styles.quickBtnSub}>Browse & bookmark</Text>
@@ -309,7 +309,7 @@ export default function ExamPrepDashboardScreen() {
                 <Brain size={48} color={theme.colors.textSecondary} />
                 <Text style={styles.emptyTitle}>No data yet</Text>
                 <Text style={styles.emptyBody}>Take a practice session or quiz to see your personalized dashboard.</Text>
-                <Pressable style={styles.emptyBtn} onPress={() => router.push('/exam-prep-practice' as any)}>
+                <Pressable style={styles.emptyBtn} onPress={() => router.push('/exam-prep-practice' as any)} accessibilityLabel="Start Practice" accessibilityRole="button">
                   <Text style={styles.emptyBtnText}>Start Practice</Text>
                 </Pressable>
               </View>

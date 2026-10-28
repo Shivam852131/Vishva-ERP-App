@@ -110,7 +110,7 @@ function AssessmentCard({ assessment, onAction, startingId }: {
 
   return (
     <Animated.View style={[animatedStyle, { marginBottom: 12 }]}>
-      <Pressable onPress={() => onAction(assessment)} style={styles.assessmentCard}>
+      <Pressable onPress={() => onAction(assessment)} style={styles.assessmentCard} accessibilityLabel={`assessment.title`} accessibilityRole="button">
         <View style={[styles.cardAccent, { backgroundColor: diffMeta.color }]} />
         <View style={styles.cardContent}>
           <View style={styles.cardHeader}>
@@ -191,7 +191,7 @@ function AssessmentCard({ assessment, onAction, startingId }: {
           )}
 
           <View style={styles.cardFooter}>
-            <Pressable onPress={() => setExpanded(!expanded)} style={styles.expandBtn}>
+            <Pressable onPress={() => setExpanded(!expanded)} style={styles.expandBtn} accessibilityLabel={`(expanded) ? 'Less' : 'Details'`} accessibilityRole="button">
               <Text style={styles.expandText}>{expanded ? 'Less' : 'Details'}</Text>
               {expanded ? <ChevronUp size={12} color={theme.colors.brandPrimary} /> : <ChevronDown size={12} color={theme.colors.brandPrimary} />}
             </Pressable>
@@ -234,7 +234,7 @@ function HistoryCard({ item }: { item: AssessmentHistoryItem }) {
     <Pressable
       onPress={() => router.push(`/assessment-attempt?attemptId=${item.id}&review=1`)}
       style={styles.historyCard}
-    >
+     accessibilityLabel={`item.assessment_title`} accessibilityRole="button">
       <View style={[styles.historyAccent, { backgroundColor: color }]} />
       <View style={styles.historyContent}>
         <View style={styles.historyHeader}>
@@ -529,7 +529,7 @@ export default function SkillAssessment() {
         {/* Tabs */}
         <View style={styles.tabBar}>
           {TABS.map(t => (
-            <Pressable key={t.key} onPress={() => setTab(t.key)} style={[styles.tab, tab === t.key && styles.tabActive]}>
+            <Pressable key={t.key} onPress={() => setTab(t.key)} style={[styles.tab, tab === t.key && styles.tabActive]} accessibilityLabel={`t.label`} accessibilityRole="button">
               <t.icon size={14} color={tab === t.key ? theme.colors.brandPrimary : theme.colors.muted} />
               <Text style={[styles.tabLabel, tab === t.key && { color: theme.colors.brandPrimary, fontWeight: '700' }]}>
                 {t.label}
@@ -557,7 +557,7 @@ export default function SkillAssessment() {
                     onChangeText={setSearchQuery}
                   />
                   {searchQuery.length > 0 && (
-                    <Pressable onPress={() => setSearchQuery('')}>
+                    <Pressable onPress={() => setSearchQuery('')} accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={8}>
                       <X size={14} color={theme.colors.muted} />
                     </Pressable>
                   )}

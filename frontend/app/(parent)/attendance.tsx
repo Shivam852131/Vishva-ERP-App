@@ -182,7 +182,7 @@ export default function ParentAttendanceScreen() {
             onPress={() => setShowLeaveModal(true)}
             style={styles.applyLeaveBtn}
             accessibilityLabel="Apply Leave for Ward"
-          >
+           accessibilityRole="button">
             <Plus size={16} color={theme.colors.white} />
             <Text style={styles.applyLeaveBtnText}>Apply Leave</Text>
           </Pressable>
@@ -282,7 +282,7 @@ export default function ParentAttendanceScreen() {
             <Pressable
               onPress={() => setActiveTab('overview')}
               style={[styles.tabBtn, activeTab === 'overview' && styles.tabBtnActive]}
-            >
+             accessibilityLabel="Summary" accessibilityRole="button">
               <Award size={16} color={activeTab === 'overview' ? theme.colors.brand : theme.colors.muted} />
               <Text style={[styles.tabBtnText, activeTab === 'overview' && styles.tabBtnTextActive]}>
                 Summary
@@ -292,7 +292,7 @@ export default function ParentAttendanceScreen() {
             <Pressable
               onPress={() => setActiveTab('courses')}
               style={[styles.tabBtn, activeTab === 'courses' && styles.tabBtnActive]}
-            >
+             accessibilityLabel="Courses (" accessibilityRole="button">
               <BookOpen size={16} color={activeTab === 'courses' ? theme.colors.brand : theme.colors.muted} />
               <Text style={[styles.tabBtnText, activeTab === 'courses' && styles.tabBtnTextActive]}>
                 Courses ({byCourse.length})
@@ -302,7 +302,7 @@ export default function ParentAttendanceScreen() {
             <Pressable
               onPress={() => setActiveTab('timeline')}
               style={[styles.tabBtn, activeTab === 'timeline' && styles.tabBtnActive]}
-            >
+             accessibilityLabel="Recent (" accessibilityRole="button">
               <Clock size={16} color={activeTab === 'timeline' ? theme.colors.brand : theme.colors.muted} />
               <Text style={[styles.tabBtnText, activeTab === 'timeline' && styles.tabBtnTextActive]}>
                 Recent ({records.length})
@@ -312,7 +312,7 @@ export default function ParentAttendanceScreen() {
             <Pressable
               onPress={() => setActiveTab('leaves')}
               style={[styles.tabBtn, activeTab === 'leaves' && styles.tabBtnActive]}
-            >
+             accessibilityLabel="Leaves (" accessibilityRole="button">
               <FileText size={16} color={activeTab === 'leaves' ? theme.colors.brand : theme.colors.muted} />
               <Text style={[styles.tabBtnText, activeTab === 'leaves' && styles.tabBtnTextActive]}>
                 Leaves ({(leaveRequests || []).length})
@@ -393,7 +393,7 @@ export default function ParentAttendanceScreen() {
                     onPress={() => contactFaculty('call')}
                     style={styles.advisorCallBtn}
                     accessibilityLabel="Call Class Advisor"
-                  >
+                   accessibilityRole="button">
                     <Phone size={14} color={theme.colors.brandPrimary} />
                     <Text style={styles.advisorCallBtnText}>Call Advisor</Text>
                   </Pressable>
@@ -401,7 +401,7 @@ export default function ParentAttendanceScreen() {
                     onPress={() => contactFaculty('msg')}
                     style={styles.advisorMsgBtn}
                     accessibilityLabel="Message Class Advisor"
-                  >
+                   accessibilityRole="button">
                     <MessageCircle size={14} color={theme.colors.white} />
                     <Text style={styles.advisorMsgBtnText}>Send Message</Text>
                   </Pressable>
@@ -478,7 +478,7 @@ export default function ParentAttendanceScreen() {
                             setShowLeaveModal(true);
                           }}
                           style={styles.courseExcuseBtn}
-                        >
+                         accessibilityLabel="Submit Excuse" accessibilityRole="button">
                           <Text style={styles.courseExcuseBtnText}>Submit Excuse</Text>
                         </Pressable>
                       </View>
@@ -556,7 +556,7 @@ export default function ParentAttendanceScreen() {
                 <Pressable
                   onPress={() => setShowLeaveModal(true)}
                   style={styles.smallAddBtn}
-                >
+                 accessibilityLabel="New Request" accessibilityRole="button">
                   <Plus size={14} color={theme.colors.brand} />
                   <Text style={styles.smallAddBtnText}>New Request</Text>
                 </Pressable>
@@ -636,7 +636,7 @@ export default function ParentAttendanceScreen() {
                   <Text style={styles.modalTitle}>Submit Leave Note</Text>
                   <Text style={styles.modalSubtitle}>Excuse request for {child?.name || 'your ward'}</Text>
                 </View>
-                <Pressable onPress={() => setShowLeaveModal(false)} style={styles.modalCloseBtn}>
+                <Pressable onPress={() => setShowLeaveModal(false)} style={styles.modalCloseBtn} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
                   <X size={20} color={theme.colors.muted} />
                 </Pressable>
               </View>
@@ -669,7 +669,7 @@ export default function ParentAttendanceScreen() {
                       <Pressable
                         onPress={() => setSelectedCourseId('')}
                         style={[styles.courseChip, !selectedCourseId && styles.courseChipActive]}
-                      >
+                       accessibilityLabel="Full Day" accessibilityRole="button">
                         <Text style={[styles.courseChipText, !selectedCourseId && styles.courseChipTextActive]}>
                           Full Day
                         </Text>
@@ -679,7 +679,7 @@ export default function ParentAttendanceScreen() {
                           key={c.course_id}
                           onPress={() => setSelectedCourseId(c.course_id)}
                           style={[styles.courseChip, selectedCourseId === c.course_id && styles.courseChipActive]}
-                        >
+                         accessibilityLabel={`c.course_name`} accessibilityRole="button">
                           <Text
                             style={[
                               styles.courseChipText,
@@ -698,7 +698,7 @@ export default function ParentAttendanceScreen() {
                   onPress={handleApplyLeave}
                   disabled={submittingLeave}
                   style={styles.submitBtn}
-                >
+                 accessibilityLabel="Submit to Faculty Advisor" accessibilityRole="button">
                   {submittingLeave ? (
                     <ActivityIndicator color={theme.colors.white} size="small" />
                   ) : (

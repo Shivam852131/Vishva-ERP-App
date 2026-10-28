@@ -106,7 +106,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <Text style={styles.toastText} numberOfLines={2}>
               {toast.message}
             </Text>
-            <Pressable onPress={hideToast} hitSlop={10} style={styles.closeBtn}>
+            <Pressable onPress={hideToast} hitSlop={10} style={styles.closeBtn} accessibilityLabel="Dismiss notification" accessibilityRole="button">
               <X size={14} color={theme.colors.muted} />
             </Pressable>
           </View>

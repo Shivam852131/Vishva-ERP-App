@@ -386,7 +386,7 @@ export default function AttendancePredictor() {
           <View style={styles.centered}>
             <AlertTriangle size={32} color={theme.colors.error} />
             <Text style={{ color: theme.colors.error, marginTop: 8 }}>{error}</Text>
-            <Pressable onPress={refresh} testID="retry-attendance" accessibilityLabel="Retry loading attendance">
+            <Pressable onPress={refresh} testID="retry-attendance" accessibilityLabel="Retry loading attendance" accessibilityRole="button">
               <Text style={{ color: theme.colors.brandPrimary, fontWeight: '700', marginTop: 8 }}>Tap to retry</Text>
             </Pressable>
           </View>

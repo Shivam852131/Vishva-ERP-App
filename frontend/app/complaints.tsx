@@ -93,7 +93,7 @@ export default function ComplaintManagement() {
           {activeTab !== 'detail' && (
             <View style={styles.tabs}>
               {(['list', 'new'] as const).map(t => (
-                <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]}>
+                <Pressable key={t} onPress={() => setActiveTab(t)} style={[styles.tabBtn, activeTab === t && styles.tabActive]} accessibilityLabel={`(t === 'list') ? 'My Complaints' : 'New Complaint'`} accessibilityRole="button">
                   <Text style={[styles.tabTxt, activeTab === t && { color: theme.colors.white }]}>{t === 'list' ? 'My Complaints' : 'New Complaint'}</Text>
                 </Pressable>
               ))}
@@ -106,7 +106,7 @@ export default function ComplaintManagement() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                   {['all', 'pending', 'in_progress', 'resolved'].map(f => (
                     <Pressable key={f} onPress={() => setFilter(f)}
-                      style={[styles.filterChip, filter === f && styles.filterActive]}>
+                      style={[styles.filterChip, filter === f && styles.filterActive]} accessibilityLabel={`f === 'all' ? 'All' : f.replace('_', ' ')`} accessibilityRole="button">
                       <Text style={[styles.filterText, filter === f && { color: theme.colors.white }]}>{f === 'all' ? 'All' : f.replace('_', ' ')}</Text>
                     </Pressable>
                   ))}
@@ -128,7 +128,7 @@ export default function ComplaintManagement() {
                     const cat = CATEGORIES.find(ct => ct.key === c.category);
                     const Icon = cat?.icon || AlertTriangle;
                     return (
-                      <Pressable key={c.id} onPress={() => { setSelectedComplaint(c.id); setActiveTab('detail'); }}>
+                      <Pressable key={c.id} onPress={() => { setSelectedComplaint(c.id); setActiveTab('detail'); }} accessibilityLabel={`c.title`} accessibilityRole="button">
                         <Card style={{ padding: theme.screen.pad(14), gap: 8 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                             <View style={[styles.catIcon, { backgroundColor: (cat?.color || theme.colors.slate500) + '15' }]}>
@@ -164,7 +164,7 @@ export default function ComplaintManagement() {
                     const Icon = cat.icon;
                     return (
                       <Pressable key={cat.key} onPress={() => setNewComplaint(p => ({ ...p, category: cat.key }))}
-                        style={[styles.catCard, newComplaint.category === cat.key && { borderColor: cat.color, backgroundColor: cat.color + '08' }]}>
+                        style={[styles.catCard, newComplaint.category === cat.key && { borderColor: cat.color, backgroundColor: cat.color + '08' }]} accessibilityLabel={`cat.label`} accessibilityRole="button">
                         <Icon size={18} color={cat.color} />
                         <Text style={{ fontSize: 11, fontWeight: '600', color: theme.colors.text }}>{cat.label}</Text>
                       </Pressable>
@@ -176,7 +176,7 @@ export default function ComplaintManagement() {
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {['low', 'medium', 'high'].map(p => (
                     <Pressable key={p} onPress={() => setNewComplaint(prev => ({ ...prev, priority: p }))}
-                      style={[styles.priorityBtn, newComplaint.priority === p && (p === 'high' ? styles.priBtnHigh : p === 'medium' ? styles.priBtnMed : styles.priBtnLow)]}>
+                      style={[styles.priorityBtn, newComplaint.priority === p && (p === 'high' ? styles.priBtnHigh : p === 'medium' ? styles.priBtnMed : styles.priBtnLow)]} accessibilityLabel={`p`} accessibilityRole="button">
                       <Text style={{ fontSize: 12, fontWeight: '700', color: newComplaint.priority === p ? theme.colors.white : theme.colors.muted }}>{p}</Text>
                     </Pressable>
                   ))}

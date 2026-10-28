@@ -75,7 +75,7 @@ export default function Grievances() {
               testID="add-grievance"
               accessibilityRole="button"
               accessibilityLabel="Raise a grievance"
-            >
+             hitSlop={8}>
               <Plus color={theme.colors.white} size={18} />
             </Pressable>
           }
@@ -124,7 +124,7 @@ export default function Grievances() {
             <View style={styles.sheet}>
               <View style={styles.sheetHead}>
                 <Text style={styles.sheetTitle}>Raise a Grievance</Text>
-                <Pressable onPress={() => setShowForm(false)} accessibilityLabel="Close form">
+                <Pressable onPress={() => setShowForm(false)} accessibilityLabel="Close form" accessibilityRole="button" hitSlop={8}>
                   <X color={theme.colors.muted} size={22} />
                 </Pressable>
               </View>
@@ -138,7 +138,7 @@ export default function Grievances() {
                     style={[styles.catChip, category === c && styles.catActive]}
                     testID={`cat-${c}`}
                     accessibilityLabel={`Category ${c}`}
-                  >
+                   accessibilityRole="button">
                     <Text style={[styles.catTxt, category === c && styles.catTxtActive]}>{c}</Text>
                   </Pressable>
                 ))}
@@ -170,7 +170,7 @@ export default function Grievances() {
                 style={styles.anonRow}
                 testID="grievance-anon"
                 accessibilityLabel="Toggle anonymous submission"
-              >
+               accessibilityRole="button">
                 <View style={[styles.checkbox, anonymous && styles.checkboxActive]}>
                   {anonymous && <CheckCircle2 size={14} color={theme.colors.white} />}
                 </View>
