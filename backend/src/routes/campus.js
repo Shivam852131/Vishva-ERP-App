@@ -66,7 +66,11 @@ function createCampusRouter(io) {
   router.get('/hostels', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const hostels = await db.collection('hostels').find({ ...collegeFilter(req) }).toArray();
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [hostels, total] = await Promise.all([
+        db.collection('hostels').find({ ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+        db.collection('hostels').countDocuments({ ...collegeFilter(req) }),
+      ]);
       const mapped = hostels.map(h => ({
         id: String(h._id),
         name: h.name || '',
@@ -79,7 +83,7 @@ function createCampusRouter(io) {
         description: h.description || '',
         created_at: h.createdAt || '',
       }));
-      res.json(mapped);
+      sendPaginated(res, mapped, total);
     } catch (e) {
       sendError(res, e);
     }
@@ -226,7 +230,11 @@ function createCampusRouter(io) {
         filter = { ...filter, hostelId: oid(req.query.hostel_id) };
       }
 
-      const allocations = await db.collection('hostel_allocations').find(filter).sort({ startDate: -1 }).toArray();
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [allocations, total] = await Promise.all([
+        db.collection('hostel_allocations').find(filter).sort({ startDate: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('hostel_allocations').countDocuments(filter),
+      ]);
 
       const hostelIds = [...new Set(allocations.map(a => String(a.hostelId)))];
       const studentIds = [...new Set(allocations.map(a => String(a.studentId)))];
@@ -239,7 +247,7 @@ function createCampusRouter(io) {
       const studentMap = new Map();
       for (const s of students) studentMap.set(String(s._id), s);
 
-      res.json(allocations.map(a => ({
+      sendPaginated(res, allocations.map(a => ({
         id: String(a._id),
         hostel_id: String(a.hostelId),
         hostel_name: hostelMap.get(String(a.hostelId))?.name || '',
@@ -249,7 +257,7 @@ function createCampusRouter(io) {
         student_email: studentMap.get(String(a.studentId))?.email || '',
         allocated_at: a.startDate || '',
         active: a.status === 'active',
-      })));
+      })), total);
     } catch (e) {
       sendError(res, e);
     }
@@ -419,7 +427,11 @@ function createCampusRouter(io) {
   router.get('/transport/routes', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const routes = await db.collection('transport_routes').find({ ...collegeFilter(req) }).toArray();
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [routes, total] = await Promise.all([
+        db.collection('transport_routes').find({ ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+        db.collection('transport_routes').countDocuments({ ...collegeFilter(req) }),
+      ]);
       const mapped = routes.map(r => ({
         id: String(r._id),
         route_name: r.route_name || r.name || '',
@@ -433,7 +445,7 @@ function createCampusRouter(io) {
         stops: (r.stops || []).map(s => ({ name: s.name || '', time: s.time || '' })),
         active: r.active !== false,
       }));
-      res.json(mapped);
+      sendPaginated(res, mapped, total);
     } catch (e) {
       sendError(res, e);
     }
@@ -442,11 +454,19 @@ function createCampusRouter(io) {
   router.get('/transport/routes/:id/students', requireRole('college_admin', 'super_admin', 'faculty'), requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const enrollments = await db.collection('transport_enrollments').find({
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [enrollments, total] = await Promise.all([
+        db.collection('transport_enrollments').find({
         routeId: oid(req.params.id),
         status: 'active',
         ...collegeFilter(req),
-      }).toArray();
+      }).skip(skip).limit(limit).toArray(),
+        db.collection('transport_enrollments').countDocuments({
+        routeId: oid(req.params.id),
+        status: 'active',
+        ...collegeFilter(req),
+      }),
+      ]);
 
       const studentIds = enrollments.map(e => e.studentId);
       const students = studentIds.length
@@ -468,7 +488,7 @@ function createCampusRouter(io) {
         };
       });
 
-      res.json(mapped);
+      sendPaginated(res, mapped, total);
     } catch (e) {
       sendError(res, e);
     }
@@ -695,11 +715,13 @@ function createCampusRouter(io) {
   router.get('/assets', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const assets = await db.collection('assets')
-        .find({ ...collegeFilter(req) })
-        .sort({ name: 1 })
-        .toArray();
-      res.json(assets.map(serializeAsset));
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [assets, total] = await Promise.all([
+        db.collection('assets').find({ ...collegeFilter(req) })
+        .sort({ name: 1 }).skip(skip).limit(limit).toArray(),
+        db.collection('assets').countDocuments({ ...collegeFilter(req) }),
+      ]);
+      sendPaginated(res, assets.map(serializeAsset), total);
     } catch (e) {
       sendError(res, e.message, 500);
     }
@@ -708,16 +730,18 @@ function createCampusRouter(io) {
   router.get('/maintenance', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const maintenance = await db.collection('asset_maintenance')
-        .find({ ...collegeFilter(req) })
-        .sort({ createdAt: -1 })
-        .toArray();
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [maintenance, total] = await Promise.all([
+        db.collection('asset_maintenance').find({ ...collegeFilter(req) })
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('asset_maintenance').countDocuments({ ...collegeFilter(req) }),
+      ]);
       const assetIds = [...new Set(maintenance.map(m => String(m.assetId)).filter(Boolean))];
       const assets = assetIds.length
         ? await db.collection('assets').find({ _id: { $in: assetIds.map(id => oid(id)).filter(Boolean) }, ...collegeFilter(req) }).toArray()
         : [];
       const assetMap = new Map(assets.map(a => [String(a._id), a]));
-      res.json(maintenance.map(m => serializeMaintenance(m, assetMap)));
+      sendPaginated(res, maintenance.map(m => serializeMaintenance(m, assetMap)), total);
     } catch (e) {
       sendError(res, e.message, 500);
     }
@@ -730,11 +754,13 @@ function createCampusRouter(io) {
       if (req.user.role === 'student') {
         filter.userId = oid(req.user._id);
       }
-      const grievances = await db.collection('grievances')
-        .find(filter)
-        .sort({ createdAt: -1 })
-        .toArray();
-      res.json(grievances.map(serializeGrievance));
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [grievances, total] = await Promise.all([
+        db.collection('grievances').find(filter)
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('grievances').countDocuments(filter),
+      ]);
+      sendPaginated(res, grievances.map(serializeGrievance), total);
     } catch (e) {
       sendError(res, e);
     }
@@ -823,11 +849,13 @@ function createCampusRouter(io) {
   router.get('/visitors', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const visitors = await db.collection('visitors')
-        .find({ ...collegeFilter(req) })
-        .sort({ createdAt: -1 })
-        .toArray();
-      res.json(visitors.map(serializeVisitor));
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [visitors, total] = await Promise.all([
+        db.collection('visitors').find({ ...collegeFilter(req) })
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('visitors').countDocuments({ ...collegeFilter(req) }),
+      ]);
+      sendPaginated(res, visitors.map(serializeVisitor), total);
     } catch (e) {
       sendError(res, e.message, 500);
     }
@@ -879,10 +907,12 @@ function createCampusRouter(io) {
         });
         filter.userId = ward ? oid(ward._id) : oid(req.user._id);
       }
-      const passes = await db.collection('gate_passes')
-        .find(filter)
-        .sort({ createdAt: -1 })
-        .toArray();
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [passes, total] = await Promise.all([
+        db.collection('gate_passes').find(filter)
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('gate_passes').countDocuments(filter),
+      ]);
 
       const userIds = [...new Set(passes.map(p => String(p.userId)).filter(Boolean))];
       const hostelIds = [...new Set(passes.map(p => String(p.hostelId)).filter(Boolean))];
@@ -916,7 +946,7 @@ function createCampusRouter(io) {
         reviewed_at: p.reviewed_at || '',
       }));
 
-      res.json(mapped);
+      sendPaginated(res, mapped, total);
     } catch (e) {
       sendError(res, e);
     }

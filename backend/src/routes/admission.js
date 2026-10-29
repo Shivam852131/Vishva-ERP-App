@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { requireRole, requireCollegeAccess, collegeFilter, isAdmin } = require('../auth');
-const { sendError, nowIso, makeCode } = require('../utils');
+const { sendError, nowIso, makeCode, paginationParams, sendPaginated } = require('../utils');
 
 const router = express.Router();
 
@@ -91,12 +91,14 @@ router.get('/status', requireCollegeAccess, async (req, res) => {
 router.get('/admin/list', requireRole(...ADMIN_ROLES), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
-    const applications = await db.collection('admission_applications')
-      .find({ ...collegeFilter(req) })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [applications, total] = await Promise.all([
+      db.collection('admission_applications').find({ ...collegeFilter(req) })
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('admission_applications').countDocuments({ ...collegeFilter(req) }),
+    ]);
 
-    res.json({ success: true, applications });
+    sendPaginated(res, { success: true, applications }, total);
   } catch (err) {
     sendError(res, err);
   }

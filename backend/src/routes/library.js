@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { serializeUser, sendError, makeCode, nowIso } = require('../utils');
+const { serializeUser, sendError, makeCode, nowIso, paginationParams, sendPaginated } = require('../utils');
 const { collegeFilter, requireCollegeAccess, requireRole } = require('../auth');
 
 const router = express.Router();
@@ -57,12 +57,14 @@ router.get('/books', requireCollegeAccess, async (req, res) => {
       ];
     }
 
-    const books = await db.collection('books')
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [books, total] = await Promise.all([
+      db.collection('books').find(filter)
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('books').countDocuments(filter),
+    ]);
 
-    res.json(books);
+    sendPaginated(res, books, total);
   } catch (err) {
     sendError(res, err);
   }
@@ -77,10 +79,12 @@ router.get('/all-issues', requireRole('college_admin', 'super_admin', 'faculty')
 
     if (status) filter.status = status;
 
-    const issues = await db.collection('book_issues')
-      .find(filter)
-      .sort({ issueDate: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [issues, total] = await Promise.all([
+      db.collection('book_issues').find(filter)
+      .sort({ issueDate: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('book_issues').countDocuments(filter),
+    ]);
 
     const bookIds = [...new Set(issues.map(i => i.bookId).filter(Boolean))];
     const userIds = [...new Set(issues.map(i => i.userId).filter(Boolean))];
@@ -112,7 +116,7 @@ router.get('/all-issues', requireRole('college_admin', 'super_admin', 'faculty')
       result = result.filter(i => i.isOverdue);
     }
 
-    res.json(result);
+    sendPaginated(res, result, total);
   } catch (err) {
     sendError(res, err);
   }
@@ -144,10 +148,12 @@ router.get('/my-issues', requireCollegeAccess, async (req, res) => {
     const filter = { ...collegeFilter(req), userId: oid(targetUserId) };
     if (active === 'true') filter.status = 'issued';
 
-    const issues = await db.collection('book_issues')
-      .find(filter)
-      .sort({ issueDate: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [issues, total] = await Promise.all([
+      db.collection('book_issues').find(filter)
+      .sort({ issueDate: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('book_issues').countDocuments(filter),
+    ]);
 
     const bookIds = [...new Set(issues.map(i => i.bookId).filter(Boolean))];
     const books = await db.collection('books')
@@ -162,7 +168,7 @@ router.get('/my-issues', requireCollegeAccess, async (req, res) => {
       book: bookMap[i.bookId.toString()] || null,
     }));
 
-    res.json(result);
+    sendPaginated(res, result, total);
   } catch (err) {
     sendError(res, err);
   }

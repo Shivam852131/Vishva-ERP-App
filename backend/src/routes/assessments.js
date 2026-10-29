@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { sendError, nowIso, roomForUser } = require('../utils');
+const { sendError, nowIso, roomForUser, paginationParams, sendPaginated } = require('../utils');
 const { ensureCareerSeed, QUESTION_BANK, SKILL_BY_KEY } = require('../careerData');
 const { applyAssessmentResult } = require('../skillProfile');
 const { collegeFilter, requireRole } = require('../auth');
@@ -53,7 +53,11 @@ function createAssessmentsRouter(io) {
     if (req.query.skillKey) filter.skillKey = req.query.skillKey;
     if (req.query.difficulty) filter.difficulty = req.query.difficulty;
 
-    const assessments = await db.collection('assessments').find(filter).sort({ category: 1, title: 1 }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [assessments, total] = await Promise.all([
+      db.collection('assessments').find(filter).sort({ category: 1, title: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('assessments').countDocuments(filter),
+    ]);
 
     const myAttempts = await db.collection('assessment_attempts')
       .find({ studentId: oid(req.user._id), status: 'submitted', ...collegeFilter(req) })
@@ -72,7 +76,7 @@ function createAssessmentsRouter(io) {
       .toArray();
     const inProgressMap = new Map(inProgress.map(a => [String(a.assessmentId), a]));
 
-    res.json(assessments.map(a => {
+    sendPaginated(res, assessments.map(a => {
       const best = bestByAssessment.get(String(a._id));
       const active = inProgressMap.get(String(a._id));
       return serializeAssessment(a, {
@@ -81,7 +85,7 @@ function createAssessmentsRouter(io) {
         passed: best ? best.passed : false,
         in_progress_attempt_id: active ? String(active._id) : null,
       });
-    }));
+    }), total);
   });
 
   router.post('/', requireRole('faculty', 'college_admin', 'super_admin'), async (req, res) => {
@@ -132,13 +136,14 @@ function createAssessmentsRouter(io) {
 
   router.get('/history', async (req, res) => {
     const db = getDB();
-    const attempts = await db.collection('assessment_attempts')
-      .find({ studentId: oid(req.user._id), status: 'submitted', ...collegeFilter(req) })
-      .sort({ submittedAt: -1 })
-      .limit(50)
-      .toArray();
+    const filter = { studentId: oid(req.user._id), status: 'submitted', ...collegeFilter(req) };
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 50, maxSize: 50 });
+    const [attempts, total] = await Promise.all([
+      db.collection('assessment_attempts').find(filter).sort({ submittedAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('assessment_attempts').countDocuments(filter),
+    ]);
 
-    res.json(attempts.map(a => ({
+    sendPaginated(res, attempts.map(a => ({
       id: String(a._id),
       assessment_id: String(a.assessmentId),
       assessment_title: a.assessmentTitle,
@@ -149,7 +154,7 @@ function createAssessmentsRouter(io) {
       passed: a.passed,
       time_taken_seconds: a.timeTakenSeconds,
       submitted_at: a.submittedAt,
-    })));
+    })), total);
   });
 
   router.get('/leaderboard', async (req, res) => {

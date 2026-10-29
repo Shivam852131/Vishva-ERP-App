@@ -146,14 +146,18 @@ router.get('/courses', async (req, res) => {
       filter._id = { $in: oids.length ? oids : courseIds.length ? courseIds : [] };
     }
 
-    const courses = await db.collection('courses').find({ ...filter, ...collegeFilter(req) }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [courses, total] = await Promise.all([
+      db.collection('courses').find({ ...filter, ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+      db.collection('courses').countDocuments({ ...filter, ...collegeFilter(req) }),
+    ]);
     const facultyIds = [...new Set(courses.map(c => c.facultyId).filter(Boolean))];
     const facultyMap = new Map();
     if (facultyIds.length) {
       const facultyUsers = await db.collection('users').find({ _id: { $in: facultyIds }, ...collegeFilter(req) }).toArray();
       for (const u of facultyUsers) facultyMap.set(String(u._id), u);
     }
-    res.json(courses.map(c => serializeCourse(c, facultyMap)));
+    sendPaginated(res, courses.map(c => serializeCourse(c, facultyMap)), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -279,12 +283,18 @@ router.get('/timetable', async (req, res) => {
       if (!courseIds || !courseIds.length) {
         // No linked subjects means no visible timetable. Never fall back to the
         // whole college's slots — that would expose other classes' schedules.
+        res.set('X-Total-Count', '0');
         return res.json([]);
       }
       filter.courseId = { $in: courseIds };
     }
 
-    const slots = await db.collection('timetable_slots').find({ ...filter, ...collegeFilter(req) }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const slotFilter = { ...filter, ...collegeFilter(req) };
+    const [slots, total] = await Promise.all([
+      db.collection('timetable_slots').find(slotFilter).skip(skip).limit(limit).toArray(),
+      db.collection('timetable_slots').countDocuments(slotFilter),
+    ]);
 
     const courseIds = [...new Set(slots.map(s => s.courseId))];
     const courseMap = await getCourseMap(db, courseIds, req);
@@ -294,7 +304,7 @@ router.get('/timetable', async (req, res) => {
       const facultyUsers = await db.collection('users').find({ _id: { $in: facultyIds }, ...collegeFilter(req) }).toArray();
       for (const u of facultyUsers) facultyMap.set(String(u._id), u);
     }
-    res.json(slots.map(s => serializeTimetableSlot(s, courseMap, facultyMap)));
+    sendPaginated(res, slots.map(s => serializeTimetableSlot(s, courseMap, facultyMap)), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -400,7 +410,11 @@ router.get('/assignments', async (req, res) => {
       }
     }
 
-    const assignments = await db.collection('assignments').find({ ...filter, ...collegeFilter(req) }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [assignments, total] = await Promise.all([
+      db.collection('assignments').find({ ...filter, ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+      db.collection('assignments').countDocuments({ ...filter, ...collegeFilter(req) }),
+    ]);
     const courseIds = [...new Set(assignments.map(a => a.courseId))];
     const courseMap = await getCourseMap(db, courseIds, req);
 
@@ -417,11 +431,9 @@ router.get('/assignments', async (req, res) => {
       if (!submissionMap.has(key)) submissionMap.set(key, s);
     }
 
-    res.json(
-      assignments.map(a =>
+    sendPaginated(res, assignments.map(a =>
         serializeAssignment(a, courseMap, submissionMap.get(String(a._id)) || null)
-      )
-    );
+      ), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -549,9 +561,11 @@ router.get('/assignments/:id/submissions', requireRole('faculty', 'college_admin
     const assignment = await db.collection('assignments').findOne({ _id: aid, ...collegeFilter(req) });
     if (!assignment) return sendError(res, 'Assignment not found.', 404);
 
-    const submissions = await db.collection('submissions')
-      .find({ assignmentId: aid, ...collegeFilter(req) })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [submissions, total] = await Promise.all([
+      db.collection('submissions').find({ assignmentId: aid, ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+      db.collection('submissions').countDocuments({ assignmentId: aid, ...collegeFilter(req) }),
+    ]);
 
     const studentIds = [...new Set(submissions.map(s => s.studentId))];
     const students = studentIds.length
@@ -560,8 +574,7 @@ router.get('/assignments/:id/submissions', requireRole('faculty', 'college_admin
     const studentMap = new Map();
     for (const s of students) studentMap.set(String(s._id), s);
 
-    res.json(
-      submissions.map(sub => ({
+    sendPaginated(res, submissions.map(sub => ({
         id: String(sub._id),
         assignment_id: String(sub.assignmentId),
         student_id: String(sub.studentId),
@@ -570,8 +583,7 @@ router.get('/assignments/:id/submissions', requireRole('faculty', 'college_admin
         submitted_at: sub.submittedAt,
         marks: sub.marks,
         feedback: sub.feedback,
-      }))
-    );
+      })), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -611,10 +623,14 @@ router.get('/notes', async (req, res) => {
       }
     }
 
-    const notes = await db.collection('notes').find({ ...filter, ...collegeFilter(req) }).sort({ createdAt: -1 }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [notes, total] = await Promise.all([
+      db.collection('notes').find({ ...filter, ...collegeFilter(req) }).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('notes').countDocuments({ ...filter, ...collegeFilter(req) }),
+    ]);
     const courseIds = [...new Set(notes.map(n => n.courseId).filter(Boolean))];
     const courseMap = await getCourseMap(db, courseIds, req);
-    res.json(notes.map(n => serializeNote(n, courseMap)));
+    sendPaginated(res, notes.map(n => serializeNote(n, courseMap)), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -694,12 +710,15 @@ router.get('/exams', async (req, res) => {
       }
     }
 
-    const exams = await db.collection('exams').find({ ...filter, ...collegeFilter(req) }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [exams, total] = await Promise.all([
+      db.collection('exams').find({ ...filter, ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+      db.collection('exams').countDocuments({ ...filter, ...collegeFilter(req) }),
+    ]);
     const courseIds = [...new Set(exams.map(e => e.courseId))];
     const courseMap = await getCourseMap(db, courseIds, req);
 
-    res.json(
-      exams.map(exam => {
+    sendPaginated(res, exams.map(exam => {
         const course = courseMap.get(String(exam.courseId));
         return {
           id: String(exam._id),
@@ -712,8 +731,7 @@ router.get('/exams', async (req, res) => {
           duration: exam.duration,
           total_marks: exam.totalMarks,
         };
-      })
-    );
+      }), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -849,7 +867,11 @@ router.post('/exams/generate', requireRole('faculty', 'college_admin', 'super_ad
 router.get('/generated-exams', async (req, res) => {
   try {
     const db = getDB();
-    const generated = await db.collection('generated_exams').find({ ...collegeFilter(req) }).sort({ createdAt: -1 }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [generated, total] = await Promise.all([
+      db.collection('generated_exams').find({ ...collegeFilter(req) }).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('generated_exams').countDocuments({ ...collegeFilter(req) }),
+    ]);
 
     const creatorIds = [...new Set(generated.map(g => g.createdById).filter(Boolean))];
     const creators = creatorIds.length
@@ -858,8 +880,7 @@ router.get('/generated-exams', async (req, res) => {
     const creatorMap = new Map();
     for (const c of creators) creatorMap.set(String(c._id), c);
 
-    res.json(
-      generated.map(g => ({
+    sendPaginated(res, generated.map(g => ({
         id: String(g._id),
         title: g.title,
         type: g.type,
@@ -867,8 +888,7 @@ router.get('/generated-exams', async (req, res) => {
         total_marks: g.totalMarks,
         created_at: g.createdAt,
         created_by_name: creatorMap.get(String(g.createdById))?.name || '',
-      }))
-    );
+      })), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -1035,12 +1055,15 @@ router.get('/results/me', requireRole('student'), async (req, res) => {
     const user = await authUser(req);
     const sid = oid(String(user._id));
 
-    const results = await db.collection('exam_results').find({ studentId: sid, ...collegeFilter(req) }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [results, total] = await Promise.all([
+      db.collection('exam_results').find({ studentId: sid, ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+      db.collection('exam_results').countDocuments({ studentId: sid, ...collegeFilter(req) }),
+    ]);
     const courseIds = [...new Set(results.map(r => r.courseId).filter(Boolean))];
     const courseMap = await getCourseMap(db, courseIds, req);
 
-    res.json(
-      results.map(r => {
+    sendPaginated(res, results.map(r => {
         const course = courseMap.get(String(r.courseId));
         return {
           id: String(r._id),
@@ -1051,8 +1074,7 @@ router.get('/results/me', requireRole('student'), async (req, res) => {
           grade: r.grade,
           semester: r.semester,
         };
-      })
-    );
+      }), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }
@@ -1061,17 +1083,19 @@ router.get('/results/me', requireRole('student'), async (req, res) => {
 router.get('/events', async (req, res) => {
   try {
     const db = getDB();
-    const events = await db.collection('events').find({ ...collegeFilter(req) }).sort({ date: -1 }).toArray();
-    res.json(
-      events.map(e => ({
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [events, total] = await Promise.all([
+      db.collection('events').find({ ...collegeFilter(req) }).sort({ date: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('events').countDocuments({ ...collegeFilter(req) }),
+    ]);
+    sendPaginated(res, events.map(e => ({
         id: String(e._id),
         title: e.title,
         description: e.description,
         date: e.date,
         type: e.type,
         audience: e.audience,
-      }))
-    );
+      })), total);
   } catch (e) {
     sendError(res, e.message, 500);
   }

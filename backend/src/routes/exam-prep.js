@@ -71,7 +71,7 @@
 
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { sendError, nowIso, roomForUser } = require('../utils');
+const { sendError, nowIso, roomForUser, paginationParams, sendPaginated } = require('../utils');
 const { collegeFilter } = require('../auth');
 const multer = require('multer');
 const { generateAIResponse, generateVisionResponse } = require('../ml/llmService');
@@ -875,13 +875,14 @@ ${ocr_text}`;
     if (education_level) filter.educationLevel = education_level;
     if (difficulty) filter.difficulty = difficulty;
 
-    const quizzes = await db.collection('exam_prep_quizzes')
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .limit(100)
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 100, maxSize: 100 });
+    const [quizzes, total] = await Promise.all([
+      db.collection('exam_prep_quizzes').find(filter)
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('exam_prep_quizzes').countDocuments(filter),
+    ]);
 
-    res.json(quizzes.map(serializeQuiz));
+    sendPaginated(res, quizzes.map(serializeQuiz), total);
   });
 
   // GET /exam-prep/quizzes/:id
@@ -1434,18 +1435,19 @@ ${ocr_text}`;
   router.get('/my-attempts', async (req, res) => {
     if (!requireStudent(req, res)) return;
     const db = getDB();
-    const attempts = await db.collection('exam_prep_attempts')
-      .find(andFilters(
-        { studentId: oid(req.user._id) },
-        // Only settled attempts that actually carry a score.
-        { $or: [{ status: 'submitted' }, { status: 'expired', scorePercent: { $exists: true } }] },
-        collegeFilter(req),
-      ))
-      .sort({ submittedAt: -1 })
-      .limit(50)
-      .toArray();
+    const filter = andFilters(
+      { studentId: oid(req.user._id) },
+      // Only settled attempts that actually carry a score.
+      { $or: [{ status: 'submitted' }, { status: 'expired', scorePercent: { $exists: true } }] },
+      collegeFilter(req),
+    );
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 50, maxSize: 50 });
+    const [attempts, total] = await Promise.all([
+      db.collection('exam_prep_attempts').find(filter).sort({ submittedAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('exam_prep_attempts').countDocuments(filter),
+    ]);
 
-    res.json(attempts.map(a => ({
+    sendPaginated(res, attempts.map(a => ({
       id: String(a._id),
       quiz_id: String(a.quizId),
       quiz_title: a.quizTitle,
@@ -1457,7 +1459,7 @@ ${ocr_text}`;
       submitted_at: a.submittedAt,
       is_practice: a.isPractice || false,
       expired: a.status === 'expired',
-    })));
+    })), total);
   });
 
   // ════════════════════════════════════════════════════════════════
@@ -1685,10 +1687,12 @@ ${ocr_text}`;
 
   router.get('/bookmarks', async (req, res) => {
     const db = getDB();
-    const bookmarks = await db.collection('exam_prep_bookmarks')
-      .find({ studentId: oid(req.user._id), ...collegeFilter(req) })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [bookmarks, total] = await Promise.all([
+      db.collection('exam_prep_bookmarks').find({ studentId: oid(req.user._id), ...collegeFilter(req) })
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('exam_prep_bookmarks').countDocuments({ studentId: oid(req.user._id), ...collegeFilter(req) }),
+    ]);
 
     const questionIds = bookmarks.map(b => b.questionId);
     const questions = await db.collection('exam_prep_questions')
@@ -1699,13 +1703,13 @@ ${ocr_text}`;
     const hideAnswer = req.user.role === 'student';
 
     const qMap = new Map(questions.map(q => [String(q._id), q]));
-    res.json(bookmarks.map(b => ({
+    sendPaginated(res, bookmarks.map(b => ({
       id: String(b._id),
       question_id: String(b.questionId),
       note: b.note || '',
       created_at: b.createdAt,
       question: qMap.has(String(b.questionId)) ? serializeQuestion(qMap.get(String(b.questionId)), { hideAnswer }) : null,
-    })));
+    })), total);
   });
 
   router.post('/bookmarks', async (req, res) => {

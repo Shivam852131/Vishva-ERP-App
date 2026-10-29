@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { authUser, requireRole, collegeFilter, requireCollegeAccess } = require('../auth');
-const { serializeUserWithCollege, sendError, nowIso } = require('../utils');
+const { serializeUserWithCollege, sendError, nowIso, paginationParams, sendPaginated } = require('../utils');
 
 const router = express.Router();
 
@@ -386,11 +386,13 @@ router.get('/reminders', async (req, res) => {
     const db = getDB();
     const user = await authUser(req);
     const cf = collegeFilter(req);
-    const reminders = await db.collection('reminders')
-      .find({ ...cf, userId: oid(String(user._id)) })
-      .sort({ priority: 1 })
-      .toArray();
-    res.json(reminders);
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [reminders, total] = await Promise.all([
+      db.collection('reminders').find({ ...cf, userId: oid(String(user._id)) })
+      .sort({ priority: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('reminders').countDocuments({ ...cf, userId: oid(String(user._id)) }),
+    ]);
+    sendPaginated(res, reminders, total);
   } catch (e) {
     sendError(res, e.message, 500);
   }

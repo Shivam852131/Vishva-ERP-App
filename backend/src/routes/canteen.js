@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { requireCollegeAccess } = require('../auth');
-const { sendError, nowIso } = require('../utils');
+const { sendError, nowIso, paginationParams, sendPaginated } = require('../utils');
 const { verifyRazorpaySignature } = require('../razorpay');
 const { getCollegePaymentConfig } = require('./payment-config');
 const { getWalletBalance, creditWallet } = require('../wallet');
@@ -40,12 +40,14 @@ router.get('/wallet', requireCollegeAccess, async (req, res) => {
     const db = getDB();
     const userId = String(req.user.id || req.user._id);
 
-    const transactions = await db.collection('wallet_transactions')
-      .find({ userId })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [transactions, total] = await Promise.all([
+      db.collection('wallet_transactions').find({ userId })
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('wallet_transactions').countDocuments({ userId }),
+    ]);
 
-    res.json({ success: true, balance: await getWalletBalance(db, userId), transactions });
+    sendPaginated(res, { success: true, balance: await getWalletBalance(db, userId), transactions }, total);
   } catch (err) {
     sendError(res, err);
   }
@@ -268,12 +270,14 @@ router.get('/orders', requireCollegeAccess, async (req, res) => {
     const db = getDB();
     const userId = String(req.user.id || req.user._id);
 
-    const orders = await db.collection('canteen_orders')
-      .find({ studentId: userId })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [orders, total] = await Promise.all([
+      db.collection('canteen_orders').find({ studentId: userId })
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('canteen_orders').countDocuments({ studentId: userId }),
+    ]);
 
-    res.json({ success: true, orders });
+    sendPaginated(res, { success: true, orders }, total);
   } catch (err) {
     sendError(res, err);
   }

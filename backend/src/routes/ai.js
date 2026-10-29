@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { serializeUser, sendError, makeCode, nowIso, roomForUser } = require('../utils');
+const { serializeUser, sendError, makeCode, nowIso, roomForUser, paginationParams, sendPaginated } = require('../utils');
 const { generateAIResponse, streamAIResponse, generateVisionResponse, generateStudyPlanWithAI, checkProviderHealth } = require('../ml/llmService');
 const { getPerformanceInsights } = require('../ml/performancePredictor');
 const { collegeFilter, requireCollegeAccess } = require('../auth');
@@ -11,12 +11,14 @@ function createAiRouter(io) {
   router.get('/sessions', async (req, res) => {
     try {
       const db = getDB();
-      const sessions = await db.collection('ai_sessions')
-        .find({ userId: oid(req.user._id), ...collegeFilter(req) })
-        .sort({ createdAt: -1 })
-        .toArray();
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [sessions, total] = await Promise.all([
+        db.collection('ai_sessions').find({ userId: oid(req.user._id), ...collegeFilter(req) })
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('ai_sessions').countDocuments({ userId: oid(req.user._id), ...collegeFilter(req) }),
+      ]);
 
-      res.json(sessions);
+      sendPaginated(res, sessions, total);
     } catch (err) {
       sendError(res, err);
     }
@@ -361,12 +363,14 @@ function createAiRouter(io) {
   router.get('/study-plans', async (req, res) => {
     try {
       const db = getDB();
-      const plans = await db.collection('study_plans')
-        .find({ userId: oid(req.user._id), ...collegeFilter(req) })
-        .sort({ createdAt: -1 })
-        .toArray();
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [plans, total] = await Promise.all([
+        db.collection('study_plans').find({ userId: oid(req.user._id), ...collegeFilter(req) })
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('study_plans').countDocuments({ userId: oid(req.user._id), ...collegeFilter(req) }),
+      ]);
 
-      res.json(plans);
+      sendPaginated(res, plans, total);
     } catch (err) {
       sendError(res, err);
     }
@@ -442,18 +446,19 @@ function createAiRouter(io) {
   router.get('/submissions', async (req, res) => {
     try {
       const db = getDB();
-      const submissions = await db.collection('ai_assignment_checks')
-        .find({ userId: oid(req.user._id), ...collegeFilter(req) })
-        .sort({ createdAt: -1 })
-        .limit(25)
-        .toArray();
-      res.json(submissions.map(s => ({
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 25, maxSize: 25 });
+      const [submissions, total] = await Promise.all([
+        db.collection('ai_assignment_checks').find({ userId: oid(req.user._id), ...collegeFilter(req) })
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('ai_assignment_checks').countDocuments({ userId: oid(req.user._id), ...collegeFilter(req) }),
+      ]);
+      sendPaginated(res, submissions.map(s => ({
         id: String(s._id),
         subject: s.subject,
         topic: s.topic,
         score: s.result?.score || 0,
         created_at: s.createdAt,
-      })));
+      })), total);
     } catch (err) {
       sendError(res, err.message, 500);
     }

@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { requireRole, requireCollegeAccess, collegeFilter } = require('../auth');
-const { sendError, nowIso, makeCode } = require('../utils');
+const { sendError, nowIso, makeCode, paginationParams, sendPaginated } = require('../utils');
 
 const router = express.Router();
 
@@ -43,12 +43,14 @@ router.get('/my-passes', requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const studentId = String(req.user.id || req.user._id);
-    const passes = await db.collection('gate_passes')
-      .find({ studentId })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [passes, total] = await Promise.all([
+      db.collection('gate_passes').find({ studentId })
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('gate_passes').countDocuments({ studentId }),
+    ]);
 
-    res.json({ success: true, passes });
+    sendPaginated(res, { success: true, passes }, total);
   } catch (err) {
     sendError(res, err);
   }
@@ -60,13 +62,14 @@ router.get('/my-passes', requireCollegeAccess, async (req, res) => {
 router.get('/all', requireRole(...APPROVER_ROLES), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
-    const passes = await db.collection('gate_passes')
-      .find({ ...collegeFilter(req) })
-      .sort({ createdAt: -1 })
-      .limit(100)
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 100, maxSize: 100 });
+    const [passes, total] = await Promise.all([
+      db.collection('gate_passes').find({ ...collegeFilter(req) })
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('gate_passes').countDocuments({ ...collegeFilter(req) }),
+    ]);
 
-    res.json({ success: true, passes });
+    sendPaginated(res, { success: true, passes }, total);
   } catch (err) {
     sendError(res, err);
   }

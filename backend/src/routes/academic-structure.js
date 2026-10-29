@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { requireRole, collegeFilter } = require('../auth');
-const { sendError, nowIso, paginationParams } = require('../utils');
+const { sendError, nowIso, paginationParams, sendPaginated } = require('../utils');
 
 /**
  * Structured academic management.
@@ -272,12 +272,13 @@ function createAcademicRouter() {
     const db = getDB();
     const filter = { ...collegeFilter(req) };
     if (req.query.active === '1') filter.active = { $ne: false };
-    const sessions = await db
-      .collection('academic_sessions')
-      .find(filter)
-      .sort({ startDate: -1, createdAt: -1 })
-      .toArray();
-    res.json(sessions.map(serializeSession));
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [sessions, total] = await Promise.all([
+      db.collection('academic_sessions').find(filter)
+      .sort({ startDate: -1, createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('academic_sessions').countDocuments(filter),
+    ]);
+    sendPaginated(res, sessions.map(serializeSession), total);
   });
 
   router.post('/academic/sessions', MANAGE, async (req, res) => {
@@ -370,8 +371,12 @@ function createAcademicRouter() {
     const db = getDB();
     const filter = { ...collegeFilter(req) };
     if (req.query.active === '1') filter.active = { $ne: false };
-    const programs = await db.collection('programs').find(filter).sort({ name: 1 }).toArray();
-    res.json(programs.map(serializeProgram));
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [programs, total] = await Promise.all([
+      db.collection('programs').find(filter).sort({ name: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('programs').countDocuments(filter),
+    ]);
+    sendPaginated(res, programs.map(serializeProgram), total);
   });
 
   router.post('/academic/programs', MANAGE, async (req, res) => {
@@ -456,8 +461,12 @@ function createAcademicRouter() {
       filter.programId = pid;
     }
     if (req.query.active === '1') filter.active = { $ne: false };
-    const branches = await db.collection('branches').find(filter).sort({ code: 1, name: 1 }).toArray();
-    res.json(branches.map(serializeBranch));
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [branches, total] = await Promise.all([
+      db.collection('branches').find(filter).sort({ code: 1, name: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('branches').countDocuments(filter),
+    ]);
+    sendPaginated(res, branches.map(serializeBranch), total);
   });
 
   router.post('/academic/branches', MANAGE, async (req, res) => {
@@ -526,8 +535,12 @@ function createAcademicRouter() {
     }
     if (req.query.year) filter.year = toPositiveInt(req.query.year, 1);
     if (req.query.active === '1') filter.active = { $ne: false };
-    const sections = await db.collection('sections').find(filter).sort({ year: 1, name: 1 }).toArray();
-    res.json(sections.map(serializeSection));
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [sections, total] = await Promise.all([
+      db.collection('sections').find(filter).sort({ year: 1, name: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('sections').countDocuments(filter),
+    ]);
+    sendPaginated(res, sections.map(serializeSection), total);
   });
 
   router.post('/academic/sections', MANAGE, async (req, res) => {
@@ -636,8 +649,12 @@ function createAcademicRouter() {
       filter._id = { $in: bothForms(await enrolledCourseIds(db, req, user._id)) };
     }
 
-    const subjects = await db.collection('courses').find(filter).sort({ semester: 1, name: 1 }).toArray();
-    res.json(subjects.map(serializeSubject));
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [subjects, total] = await Promise.all([
+      db.collection('courses').find(filter).sort({ semester: 1, name: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('courses').countDocuments(filter),
+    ]);
+    sendPaginated(res, subjects.map(serializeSubject), total);
   });
 
   router.post('/academic/subjects', MANAGE, async (req, res) => {
@@ -827,7 +844,11 @@ function createAcademicRouter() {
       filter.facultyId = fid;
     }
 
-    const rows = await db.collection('faculty_assignments').find(filter).sort({ createdAt: -1 }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [rows, total] = await Promise.all([
+      db.collection('faculty_assignments').find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('faculty_assignments').countDocuments(filter),
+    ]);
 
     const courseIds = [...new Set(rows.map((r) => String(r.courseId)))];
     const facultyIds = [...new Set(rows.map((r) => String(r.facultyId)))];
@@ -849,7 +870,7 @@ function createAcademicRouter() {
     const facultyMap = new Map(faculty.map((f) => [String(f._id), f]));
     const sectionMap = new Map(sections.map((s) => [String(s._id), s]));
 
-    res.json(rows.map((row) => serializeAssignment(row, courseMap, facultyMap, sectionMap)));
+    sendPaginated(res, rows.map((row) => serializeAssignment(row, courseMap, facultyMap, sectionMap)), total);
   });
 
   router.post('/academic/assignments', MANAGE, async (req, res) => {

@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { requireRole } = require('../auth');
-const { sendError } = require('../utils');
+const { sendError, paginationParams, sendPaginated } = require('../utils');
 
 const router = express.Router();
 
@@ -23,8 +23,12 @@ function serializeCollege(college) {
 
 router.get('/colleges', async (_req, res) => {
   const db = getDB();
-  const colleges = await db.collection('colleges').find().toArray();
-  res.json(colleges.map(serializeCollege));
+  const { skip, limit } = paginationParams(_req.query, { defaultSize: 500, maxSize: 500 });
+  const [colleges, total] = await Promise.all([
+    db.collection('colleges').find().skip(skip).limit(limit).toArray(),
+    db.collection('colleges').countDocuments({}),
+  ]);
+  sendPaginated(res, colleges.map(serializeCollege), total);
 });
 
 router.post('/colleges', requireRole('super_admin'), async (req, res) => {

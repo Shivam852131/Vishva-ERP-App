@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { sendError, nowIso, roomForUser, emitToCollege } = require('../utils');
+const { sendError, nowIso, roomForUser, emitToCollege, paginationParams, sendPaginated } = require('../utils');
 const { requireRole, collegeFilter } = require('../auth');
 const { ensureCareerSeed, SKILL_BY_KEY, PLACEMENT_ROUNDS, departmentMatches } = require('../careerData');
 const { getSkillMap } = require('../skillProfile');
@@ -183,7 +183,11 @@ function createPlacementRouter(io) {
       ];
     }
 
-    const drives = await db.collection('placement_drives').find(filter).sort({ deadline: 1 }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [drives, total] = await Promise.all([
+      db.collection('placement_drives').find(filter).sort({ deadline: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('placement_drives').countDocuments(filter),
+    ]);
 
     const [skillMap, academics, myApplications] = await Promise.all([
       getSkillMap(req.user._id),
@@ -208,7 +212,12 @@ function createPlacementRouter(io) {
       });
     }));
 
-    res.json(eligibleOnly === 'true' ? enriched.filter(d => d.eligibility.eligible) : enriched);
+    // Caveat: eligibleOnly filters AFTER paging (eligibility depends on the
+    // per-user skill map, so it cannot move into the Mongo filter). X-Total-Count
+    // is therefore the unfiltered drive count; with the 500 default page this
+    // only differs for campuses with more drives than that.
+    const visible = eligibleOnly === 'true' ? enriched.filter(d => d.eligibility.eligible) : enriched;
+    sendPaginated(res, visible, total);
   });
 
   router.get('/drives/:id', async (req, res) => {
@@ -350,13 +359,14 @@ function createPlacementRouter(io) {
     if (req.query.driveId) filter.driveId = oid(req.query.driveId);
     if (req.query.status) filter.status = req.query.status;
 
-    const applications = await db.collection('placement_applications')
-      .find(filter)
-      .sort({ appliedAt: -1 })
-      .limit(300)
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 300, maxSize: 300 });
+    const [applications, total] = await Promise.all([
+      db.collection('placement_applications').find(filter)
+      .sort({ appliedAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('placement_applications').countDocuments(filter),
+    ]);
 
-    res.json(applications.map(a => serializeApplication(a)));
+    sendPaginated(res, applications.map(a => serializeApplication(a)), total);
   });
 
   router.get('/applications/:id', async (req, res) => {

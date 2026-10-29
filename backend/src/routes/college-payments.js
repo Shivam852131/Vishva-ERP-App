@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const { getDB, oid } = require('../db');
 const { requireRole } = require('../auth');
 const { decrypt } = require('../encryption');
-const { sendError, nowIso, makeCode } = require('../utils');
+const { sendError, nowIso, makeCode, paginationParams, sendPaginated } = require('../utils');
 
 const router = express.Router();
 
@@ -212,13 +212,14 @@ router.get('/college-payments/history', requireRole('student', 'college_admin', 
       filter.studentId = String(req.user._id);
     }
 
-    const payments = await db.collection('fee_payments')
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .limit(100)
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 100, maxSize: 100 });
+    const [payments, total] = await Promise.all([
+      db.collection('fee_payments').find(filter)
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('fee_payments').countDocuments(filter),
+    ]);
 
-    res.json(payments.map(p => ({
+    sendPaginated(res, payments.map(p => ({
       id: p.feePaymentId,
       collegeId: p.collegeId,
       studentId: p.studentId,
@@ -233,7 +234,7 @@ router.get('/college-payments/history', requireRole('student', 'college_admin', 
       receipt: p.receipt,
       paidAt: p.paidAt,
       createdAt: p.createdAt,
-    })));
+    })), total);
   } catch (e) {
     sendError(res, e);
   }

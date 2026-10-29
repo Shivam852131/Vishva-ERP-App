@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { sendError, nowIso, roomForUser } = require('../utils');
+const { sendError, nowIso, roomForUser, paginationParams, sendPaginated } = require('../utils');
 const { ensureCareerSeed, SKILL_BY_KEY, CAREER_BY_KEY } = require('../careerData');
 const { getSkillMap } = require('../skillProfile');
 const { collegeFilter, requireCollegeAccess } = require('../auth');
@@ -112,8 +112,10 @@ function createMentorshipRouter(io) {
     }
 
     const collegeQ = collegeFilter(req);
-    const [mentors, connections, skillMap] = await Promise.all([
-      db.collection('mentors').find({ ...filter, ...collegeQ }).toArray(),
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [mentors, mentorTotal, connections, skillMap] = await Promise.all([
+      db.collection('mentors').find({ ...filter, ...collegeQ }).skip(skip).limit(limit).toArray(),
+      db.collection('mentors').countDocuments({ ...filter, ...collegeQ }),
       db.collection('mentorship_connections').find({ studentId: oid(req.user._id), ...collegeQ }).toArray(),
       getSkillMap(req.user._id),
     ]);
@@ -137,11 +139,15 @@ function createMentorshipRouter(io) {
       });
     });
 
+    // Relevance depends on the per-student skill map, so it cannot be pushed
+    // into the Mongo sort — ordering applies within the returned page. With
+    // the 500 default that page contains every realistic mentor roster, so
+    // visible ordering matches the previous unbounded behaviour.
     if (sort === 'rating') enriched.sort((a, b) => b.rating - a.rating);
     else if (sort === 'experience') enriched.sort((a, b) => b.experience_years - a.experience_years);
     else enriched.sort((a, b) => b.relevance - a.relevance || b.rating - a.rating);
 
-    res.json(enriched);
+    sendPaginated(res, enriched, mentorTotal);
   });
 
   router.get('/mentors/:id', async (req, res) => {
@@ -214,12 +220,14 @@ function createMentorshipRouter(io) {
     const filter = { studentId: oid(req.user._id), ...collegeFilter(req) };
     if (req.query.status) filter.status = req.query.status;
 
-    const connections = await db.collection('mentorship_connections')
-      .find(filter)
-      .sort({ requestedAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [connections, total] = await Promise.all([
+      db.collection('mentorship_connections').find(filter)
+      .sort({ requestedAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('mentorship_connections').countDocuments(filter),
+    ]);
 
-    res.json(connections.map(serializeConnection));
+    sendPaginated(res, connections.map(serializeConnection), total);
   });
 
   router.patch('/connections/:id', async (req, res) => {
@@ -279,12 +287,14 @@ function createMentorshipRouter(io) {
     if (req.query.status) filter.status = req.query.status;
     if (req.query.connectionId) filter.connectionId = oid(req.query.connectionId);
 
-    const sessions = await db.collection('mentorship_sessions')
-      .find(filter)
-      .sort({ scheduledAt: 1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [sessions, total] = await Promise.all([
+      db.collection('mentorship_sessions').find(filter)
+      .sort({ scheduledAt: 1 }).skip(skip).limit(limit).toArray(),
+      db.collection('mentorship_sessions').countDocuments(filter),
+    ]);
 
-    res.json(sessions.map(serializeSession));
+    sendPaginated(res, sessions.map(serializeSession), total);
   });
 
   router.post('/sessions', async (req, res) => {
@@ -430,11 +440,13 @@ function createMentorshipRouter(io) {
   // ── Goals ──────────────────────────────────────────────────────────────────
   router.get('/goals', async (req, res) => {
     const db = getDB();
-    const goals = await db.collection('mentorship_goals')
-      .find({ studentId: oid(req.user._id), ...collegeFilter(req) })
-      .sort({ createdAt: -1 })
-      .toArray();
-    res.json(goals.map(serializeGoal));
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [goals, total] = await Promise.all([
+      db.collection('mentorship_goals').find({ studentId: oid(req.user._id), ...collegeFilter(req) })
+      .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+      db.collection('mentorship_goals').countDocuments({ studentId: oid(req.user._id), ...collegeFilter(req) }),
+    ]);
+    sendPaginated(res, goals.map(serializeGoal), total);
   });
 
   router.post('/goals', async (req, res) => {

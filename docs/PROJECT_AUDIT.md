@@ -59,7 +59,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt; closed in Phase 4.2: shared `confirmDestructive()`, 21 alert pairs migrated, 0 unguarded delete paths) | all screens |
 | **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
 | **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) (closed in Phase 5.1: one aggregation, constant 2 route queries, + reverse index) | `chat.js` |
-| **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` | `gatepass.js` |
+| **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` (closed in Phase 5.2: 59 endpoints paginated, 41 documented exemptions, gate test) | `gatepass.js` |
 | **PERF-003** | P2 | 15 screens exceed 1,000 LOC with no memoisation boundaries | `attendance`, `library`, `hostel`, … |
 | **PERF-004** | P3 | TTL query cache (`utils.js`) has no invalidation on most write paths | `src/utils.js` |
 | **ARCH-001** | P2 | No backend migration tooling for a schemaless store — tenant-field backfills are manual | backend |
@@ -577,15 +577,19 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 | ID | Status | What changed | Verification |
 |---|---|---|---|
 | **PERF-001** | ✅ Fixed | 5.1 — `GET /api/chat/users` (`backend/src/routes/chat.js`) rewritten from **1 + N queries** (one `chat_messages.findOne` per user in the college) to **2 route queries issued in parallel**: the users list, and one aggregation (`$match` on `{senderId: me} OR {receiverId: me}` → `$sort {createdAt: -1}` → `$group` by the conversation partner keeping `$first`). That is a constant **3 queries per request including auth**, for any college size. Response shape and semantics are unchanged (latest message wins in either direction; users with no conversation get `null`). The forward compound index `{senderId: 1, receiverId: 1, createdAt: -1}` already existed in `src/db.js`; the **reverse `{receiverId: 1, senderId: 1, createdAt: -1}`** was added so the "they sent it" `$or` branch is an index seek too | `backend/tests/chat-users.test.js` (3 assertions: response correctness with out-of-order inserts and a no-message user; **constant query count** — 2 users queries (auth `findOne` + list `find`) + exactly 1 chat_messages `aggregate`, counted by wrapping `db.collection` with a depth guard because the driver's `findOne` is implemented on top of `find`; `explain()` of the exact pipeline shows the OR subplan with **IXSCAN on both branches and no COLLSCAN**). Backend jest: **13/13 suites, 126/126 tests** |
+| **PERF-002** | ✅ Fixed | 5.2 — **every list endpoint paginated.** An AST audit of all 31 route files found 103 list-ish GET handlers: **85 unbounded** (`find().toArray()` with no `skip`/`limit`), 18 hard-limited, 10 already paged. **59 converted** — 49 by the idempotent codemod `scripts/apply-pagination.js` (const-bound chains inside `try {}`, `.map()` derivations, `{success, items}` envelopes, projection options, `_req`-named request params, per-file `../utils` import injection) + 10 hand-fixed (enrichment/ternary/multi-branch handlers: attendance `/classrooms` `/schedules` `/sessions/mine`, attendance-analytics `/leave-requests`, assessments `/history`, exam-prep `/my-attempts`, academics `/timetable`, live-classes `/`, placement `/drives`, mentorship `/mentors`). Convention: `paginationParams(req.query, {defaultSize, maxSize})` + `sendPaginated(res, items, total)` — **response body unchanged (plain array)**, total in the **`X-Total-Count`** header for the Phase 6 load-more UI. Sizing: existing literal `.limit(N)` → `N/N` (exact preservation, e.g. `/gatepass/all` stays 100); unbounded → `500/500` (bounded worst case without truncating what the no-paging frontend currently shows). Documented caveats: `/drives` `eligibleOnly` filters page-then-filter (X-Total-Count is pre-filter); `/mentors` relevance sort applies within the page. **41 exemptions** reviewed into the gate's table: aggregates/stats/reports (23), thread page-windows needing frontend load-more first (3), detail/profile views (11), manual-pagination contracts kept as-is (3), export (1) | `backend/tests/pagination.test.js` (4 assertions: **static AST coverage scan** — every `find().toArray()` + `res.json` handler must call `paginationParams` or sit in the EXEMPT table, and stale exemptions fail so the table cannot rot; **live**: `page`/`pageSize` windows don't overlap, `X-Total-Count` is the unpaged total, body stays an array). Backend jest: **14/14 suites, 130/130 tests** |
 
 **Phase 5 verification snapshot (grows with each step):**
 
-| Check | After 5.1 |
-|---|---|
-| `/chat/users` database queries per request | **3** (auth + users list + one aggregation) — was 2 + N |
-| `chat_messages` indexes | forward **+ reverse** `{receiverId, senderId, createdAt}` (165 total, 0 failed) |
-| Aggregation plan (`explain`) | OR subplan, IXSCAN ×2, no COLLSCAN |
-| Backend jest | 13/13 suites, 126/126 |
+| Check | After 5.1 | After 5.2 |
+|---|---|---|
+| `/chat/users` database queries per request | **3** (auth + users list + one aggregation) — was 2 + N | unchanged |
+| `chat_messages` indexes | forward **+ reverse** `{receiverId, senderId, createdAt}` (165 total, 0 failed) | unchanged |
+| Aggregation plan (`explain`) | OR subplan, IXSCAN ×2, no COLLSCAN | unchanged |
+| List-ish GET handlers (`find().toArray()` + `res.json`) | 10 paginated | **every one paginated or in the reviewed exemption table (41)** — gate test enforces 0 violations |
+| Unbounded list reads | 85 | **0** |
+| Largest single list response | unbounded | **500 items max** (`X-Total-Count` carries the rest) |
+| Backend jest | 13/13 suites, 126/126 | **14/14 suites, 130/130** |
 
 ---
 
@@ -623,6 +627,13 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
   consistently.
 - **Recommended fix:** adopt `paginationParams` on every list endpoint; return `total`.
 - **Verification:** each list endpoint accepts `page`/`limit` and returns a total.
+- **Status:** ✅ fixed in Phase 5.2 — see §4.3. The audit found the problem was far wider than
+  the original three examples: **85 of 103 list-ish GET handlers were unbounded**. All 58
+  convertible handlers now use `paginationParams` + `sendPaginated` (body stays a plain array —
+  no frontend change; the total is in the `X-Total-Count` header for the Phase 6 load-more UI).
+  The 41 non-convertible handlers (aggregates, thread page-windows, detail views, existing
+  manual-pagination contracts, one export) are individually reviewed and exempted in
+  `backend/tests/pagination.test.js`, whose static scan keeps future list handlers honest.
 
 ### PERF-003 — Fifteen screens exceed 1,000 LOC (P2)
 

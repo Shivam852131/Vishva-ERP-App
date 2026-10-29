@@ -301,11 +301,13 @@ function createFeesRouter(io) {
       const db = getDB();
       const filter = { ...collegeFilter(req) };
 
-      const fees = await db.collection('fees')
-        .find(filter)
-        .sort({ createdAt: -1 })
-        .toArray();
-      res.json(fees);
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [fees, total] = await Promise.all([
+        db.collection('fees').find(filter)
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('fees').countDocuments(filter),
+      ]);
+      sendPaginated(res, fees, total);
     } catch (e) {
       sendError(res, e);
     }
@@ -370,11 +372,13 @@ function createFeesRouter(io) {
   router.get('/fees/receipts', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const receipts = await db.collection('payment_receipts')
-        .find({ userId: oid(req.user._id), ...collegeFilter(req) })
-        .sort({ createdAt: -1 })
-        .toArray();
-      res.json(receipts);
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [receipts, total] = await Promise.all([
+        db.collection('payment_receipts').find({ userId: oid(req.user._id), ...collegeFilter(req) })
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('payment_receipts').countDocuments({ userId: oid(req.user._id), ...collegeFilter(req) }),
+      ]);
+      sendPaginated(res, receipts, total);
     } catch (e) {
       sendError(res, e);
     }
@@ -385,16 +389,23 @@ function createFeesRouter(io) {
       const db = getDB();
       const now = new Date();
       const in7 = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-      const fees = await db.collection('fees')
-        .find({
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [fees, total] = await Promise.all([
+        db.collection('fees').find({
           userId: oid(req.user._id),
           status: 'pending',
           dueDate: { $gte: now.toISOString(), $lte: in7.toISOString() },
           ...collegeFilter(req),
         })
-        .sort({ dueDate: 1 })
-        .toArray();
-      res.json(fees);
+        .sort({ dueDate: 1 }).skip(skip).limit(limit).toArray(),
+        db.collection('fees').countDocuments({
+          userId: oid(req.user._id),
+          status: 'pending',
+          dueDate: { $gte: now.toISOString(), $lte: in7.toISOString() },
+          ...collegeFilter(req),
+        }),
+      ]);
+      sendPaginated(res, fees, total);
     } catch (e) {
       sendError(res, e);
     }
@@ -405,11 +416,13 @@ function createFeesRouter(io) {
       const db = getDB();
       const filter = { ...collegeFilter(req) };
 
-      const payments = await db.collection('fee_payments')
-        .find(filter)
-        .sort({ createdAt: -1 })
-        .toArray();
-      res.json(payments);
+      const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+      const [payments, total] = await Promise.all([
+        db.collection('fee_payments').find(filter)
+        .sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+        db.collection('fee_payments').countDocuments(filter),
+      ]);
+      sendPaginated(res, payments, total);
     } catch (e) {
       sendError(res, e);
     }

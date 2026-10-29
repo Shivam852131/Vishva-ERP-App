@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { authUser, requireRole, collegeFilter, requireCollegeAccess } = require('../auth');
-const { serializeUser, sendError, makeCode, nowIso, isoDate, emitToCollege } = require('../utils');
+const { serializeUser, sendError, makeCode, nowIso, isoDate, emitToCollege, paginationParams, sendPaginated } = require('../utils');
 const { verifyFace, encodeFace } = require('../faceVerify');
 const { queueSheetSync } = require('../services/googleSheets');
 
@@ -202,11 +202,17 @@ function createAttendanceRouter(io) {
     const user = await authUser(req);
     const db = getDB();
     const fid = oid(user._id);
-    const sessions = await db
-      .collection('attendance_sessions')
-      .find({ facultyId: fid, ...collegeFilter(req) })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [sessions, total] = await Promise.all([
+      db
+        .collection('attendance_sessions')
+        .find({ facultyId: fid, ...collegeFilter(req) })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+      db.collection('attendance_sessions').countDocuments({ facultyId: fid, ...collegeFilter(req) }),
+    ]);
     const enriched = await Promise.all(
       sessions.map(async (session) => {
         const course = await db.collection('courses').findOne({ _id: oid(session.courseId), ...collegeFilter(req) });
@@ -229,7 +235,7 @@ function createAttendanceRouter(io) {
         };
       })
     );
-    res.json(enriched);
+    sendPaginated(res, enriched, total);
   });
 
   router.post('/attendance/sessions', requireRole('faculty', 'college_admin', 'super_admin'), async (req, res) => {
@@ -777,7 +783,11 @@ function createAttendanceRouter(io) {
 
   router.get('/classrooms', async (req, res) => {
     const db = getDB();
-    const classrooms = await db.collection('classrooms').find({ ...collegeFilter(req) }).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [classrooms, total] = await Promise.all([
+      db.collection('classrooms').find({ ...collegeFilter(req) }).skip(skip).limit(limit).toArray(),
+      db.collection('classrooms').countDocuments({ ...collegeFilter(req) }),
+    ]);
     const results = await Promise.all(
       classrooms.map(async (c) => {
         const scheduleCount = await db.collection('schedules').countDocuments({ classroomId: c._id, ...collegeFilter(req) });
@@ -797,7 +807,7 @@ function createAttendanceRouter(io) {
         };
       })
     );
-    res.json(results);
+    sendPaginated(res, results, total);
   });
 
   router.post('/classrooms', requireRole('college_admin', 'super_admin'), async (req, res) => {
@@ -859,7 +869,11 @@ function createAttendanceRouter(io) {
       const courseIds = await getTaughtCourseIds(req, user._id);
       filter.courseId = { $in: courseIds };
     }
-    const schedules = await db.collection('schedules').find(filter).toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [schedules, total] = await Promise.all([
+      db.collection('schedules').find(filter).skip(skip).limit(limit).toArray(),
+      db.collection('schedules').countDocuments(filter),
+    ]);
     const enriched = await Promise.all(
       schedules.map(async (s) => {
         const [course, classroom] = await Promise.all([
@@ -880,7 +894,7 @@ function createAttendanceRouter(io) {
         };
       })
     );
-    res.json(enriched);
+    sendPaginated(res, enriched, total);
   });
 
   router.post('/schedules', requireRole('college_admin', 'super_admin'), async (req, res) => {

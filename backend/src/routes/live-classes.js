@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { sendError, nowIso, roomForUser, emitToCollege } = require('../utils');
+const { sendError, nowIso, roomForUser, emitToCollege, paginationParams, sendPaginated } = require('../utils');
 const { requireRole, collegeFilter } = require('../auth');
 const { createMeetEvent } = require('../services/googleMeet');
 const { inAppRoomForSession, detectMeetingProvider, signJitsiToken } = require('../services/jitsi');
@@ -74,11 +74,16 @@ function createLiveClassesRouter(io) {
     if (courseId) filter.courseId = oid(courseId);
     if (scope === 'mine' && isHostRole(req.user)) filter.hostId = oid(req.user._id);
 
-    const sessions = await db.collection('live_sessions')
-      .find(filter)
-      .sort({ status: 1, scheduledAt: 1 })
-      .limit(100)
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 100, maxSize: 100 });
+    const [sessions, total] = await Promise.all([
+      db.collection('live_sessions')
+        .find(filter)
+        .sort({ status: 1, scheduledAt: 1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+      db.collection('live_sessions').countDocuments(filter),
+    ]);
 
     const ids = sessions.map(s => s._id);
     const [participants, myEnrollments] = await Promise.all([
@@ -96,11 +101,11 @@ function createLiveClassesRouter(io) {
     const countMap = new Map(participants.map(p => [String(p._id), p]));
     const joinedSet = new Set(myEnrollments.map(p => String(p.sessionId)));
 
-    res.json(sessions.map(s => serializeSession(s, {
+    sendPaginated(res, sessions.map(s => serializeSession(s, {
       participant_count: countMap.get(String(s._id))?.total || 0,
       active_count: countMap.get(String(s._id))?.active || 0,
       joined: joinedSet.has(String(s._id)),
-    })));
+    })), total);
   });
 
   router.post('/', requireRole('faculty', 'college_admin', 'super_admin'), async (req, res) => {

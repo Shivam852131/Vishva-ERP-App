@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { authUser, requireRole, collegeFilter } = require('../auth');
-const { sendError, isoDate, emitToCollege } = require('../utils');
+const { sendError, isoDate, emitToCollege, paginationParams, sendPaginated } = require('../utils');
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -342,10 +342,16 @@ function createAttendanceAnalyticsRouter(io) {
       filter = { courseId: { $in: courseIds } };
     }
 
-    const requests = await db.collection('leave_requests')
-      .find({ ...filter, ...collegeFilter(req) })
-      .sort({ createdAt: -1 })
-      .toArray();
+    const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const [requests, total] = await Promise.all([
+      db.collection('leave_requests')
+        .find({ ...filter, ...collegeFilter(req) })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+      db.collection('leave_requests').countDocuments({ ...filter, ...collegeFilter(req) }),
+    ]);
 
     const enriched = await Promise.all(requests.map(async (leaveReq) => {
       let courseName = '';
@@ -368,7 +374,7 @@ function createAttendanceAnalyticsRouter(io) {
       };
     }));
 
-    res.json(enriched);
+    sendPaginated(res, enriched, total);
   });
 
   // ── Approve/reject leave request ──

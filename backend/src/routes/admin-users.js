@@ -37,8 +37,12 @@ router.get('/emails', requireCollegeAccess, async (req, res) => {
   const db = getDB();
   const filter = { ...collegeFilter(req), email: { $exists: true } };
   if (req.query.role) filter.role = req.query.role;
-  const users = await db.collection('users').find(filter, { projection: { email: 1, name: 1, role: 1 } }).toArray();
-  res.json(users.map(u => ({ email: u.email, name: u.name, role: u.role })));
+  const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+  const [users, total] = await Promise.all([
+    db.collection('users').find(filter, { projection: { email: 1, name: 1, role: 1 } }).skip(skip).limit(limit).toArray(),
+    db.collection('users').countDocuments(filter),
+  ]);
+  sendPaginated(res, users.map(u => ({ email: u.email, name: u.name, role: u.role })), total);
 });
 
 router.post('/', requireCollegeAccess, async (req, res) => {
