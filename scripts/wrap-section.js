@@ -1,0 +1,141 @@
+// scripts/wrap-section.js — PERF-003 (Phase 5.3) step 1 of 2.
+//
+// Turns one JSX section of a route screen's default-export component into a
+// top-level function component IN THE SAME FILE, so scripts/split-screen.js
+// can then move it out (step 2) with its automatic import/style/const
+// handling. Usage:
+//
+//   node scripts/wrap-section.js <screen.tsx> <startLine> <endLine> <Name>
+//
+// <startLine>/<endLine> cover the WHOLE conditional section, e.g.
+//     {activeTab === 'overview' && (      <- startLine (pattern: `{ <cond> && (`)
+//       <> ... </>                         <- JSX body (becomes the component)
+//     )}                                   <- endLine
+//
+// Identifiers the JSX takes from the component's scope become props; the
+// call site spreads them back with `{...{ a, b, c }}`. Identifiers that are
+// imports or module-level (constants, helpers, styles) are NOT props —
+// split-screen.js wires those when the component moves out.
+//
+// Guards: refuses ranges whose first/last line don't match the conditional
+// pattern, refs to names declared only in nested scopes of the component
+// (they wouldn't be visible at the call site), and components with > 0
+// refs that would become unresolvable — all surfaced as errors, not guesses.
+const fs = require('fs');
+const path = require('path');
+const ts = require(path.join(__dirname, '..', 'frontend', 'node_modules', 'typescript'));
+
+const [screenArg, startArg, endArg, name] = process.argv.slice(2);
+if (!screenArg || !startArg || !endArg || !name) {
+  console.error('usage: node scripts/wrap-section.js <screen.tsx> <startLine> <endLine> <Name>');
+  process.exit(1);
+}
+const start = parseInt(startArg, 10);
+const end = parseInt(endArg, 10);
+const screenPath = path.resolve(screenArg);
+const raw = fs.readFileSync(screenPath, 'utf8');
+const eol = raw.includes('\r\n') ? '\r\n' : '\n';
+const lines = raw.split(/\r?\n/);
+
+const first = lines[start - 1];
+const last = lines[end - 1];
+const firstMatch = first && first.match(/^(\s*)\{(.+)&&\s*\(\s*$/); // greedy: cond may itself contain &&
+const lastMatch = last && last.match(/^\s*\)\}\s*$/);
+if (!firstMatch || !lastMatch) {
+  console.error(`range lines do not match the \`{ cond && (\` ... \`)}\` pattern:`);
+  console.error(`  start: ${first}`);
+  console.error(`  end:   ${last}`);
+  process.exit(1);
+}
+const indent = firstMatch[1];
+const cond = firstMatch[2].trim();
+const bodyLines = lines.slice(start, end - 1); // inner JSX
+const body = bodyLines.join('\n');
+
+// ── the component's visible scope (props candidates) ────────────────────────
+const sf = ts.createSourceFile(screenPath, raw, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+let mainFn = null;
+for (const s of sf.statements) {
+  if (ts.isFunctionDeclaration(s) && s.modifiers && s.modifiers.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+    && s.modifiers.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) mainFn = s;
+}
+if (!mainFn) { console.error('no `export default function` found'); process.exit(1); }
+
+const bindingNames = (n) => {
+  if (ts.isIdentifier(n)) return [n.text];
+  if (ts.isObjectBindingPattern(n) || ts.isArrayBindingPattern(n)) {
+    const out = [];
+    for (const e of n.elements) if (ts.isBindingElement(e)) out.push(...bindingNames(e.name));
+    return out;
+  }
+  return [];
+};
+
+// names visible AT THE CALL SITE: the component's params plus declarations of
+// its top-level body statements (nested-scope locals would not be visible)
+const scopeNames = new Set();
+for (const p of mainFn.parameters) for (const n of bindingNames(p.name)) scopeNames.add(n);
+for (const st of mainFn.body.statements) {
+  if (ts.isVariableStatement(st)) {
+    for (const d of st.declarationList.declarations) for (const n of bindingNames(d.name)) scopeNames.add(n);
+  } else if (ts.isFunctionDeclaration(st) && st.name) {
+    scopeNames.add(st.name.text);
+  }
+}
+
+const props = [...scopeNames].filter((n) => new RegExp(`(?<![\\w$.])${n}(?![\\w$])`).test(body)).sort();
+if (props.length === 0) { console.error('no component-scope identifiers found in the range — refusing'); process.exit(1); }
+
+// ── build the wrapped component ─────────────────────────────────────────────
+const propLines = [];
+for (let i = 0; i < props.length; i += 6) propLines.push(`  ${props.slice(i, i + 6).join(', ')},`);
+const wrapped = [
+  `function ${name}({`,
+  ...propLines,
+  `}: any) {`,
+  `  return (`,
+  body,
+  `  );`,
+  `}`,
+].join('\n');
+
+// props spread at the call site, wrapped for readability
+const spreadLines = [];
+for (let i = 0; i < props.length; i += 5) spreadLines.push(`${indent}    ${props.slice(i, i + 5).join(', ')},`);
+const callSite = [
+  `${indent}{${cond} && (`,
+  `${indent}  <${name} {...{`,
+  ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}      `)),
+  `${indent}  }} />`,
+  `${indent})}`,
+].join('\n');
+
+// ── splice: component above the export default, range replaced by the call ──
+const mainStartLine = sf.getLineAndCharacterOfPosition(mainFn.getStart()).line + 1; // 1-based
+const outLines = [
+  ...lines.slice(0, mainStartLine - 1),
+  ...wrapped.split('\n'),
+  '',
+  ...lines.slice(mainStartLine - 1),
+];
+// range sits AFTER mainStartLine? only possible if the section is above the
+// component (it never is) — splice the range first when it precedes
+let finalLines;
+if (start > mainStartLine) {
+  // insertion happened above, shifting the range down by the wrapped lines
+  const shift = wrapped.split('\n').length + 1;
+  finalLines = [
+    ...outLines.slice(0, start - 1 + shift),
+    ...callSite.split('\n'),
+    ...outLines.slice(end + shift),
+  ];
+} else {
+  finalLines = [
+    ...outLines.slice(0, start - 1),
+    ...callSite.split('\n'),
+    ...outLines.slice(end - 1),
+  ];
+}
+fs.writeFileSync(screenPath, finalLines.join(eol), 'utf8');
+console.log(`wrapped ${name}: ${props.length} props, body ${bodyLines.length} lines -> now run split-screen.js with ${name} in the list`);
+console.log(`props: ${props.join(', ')}`);

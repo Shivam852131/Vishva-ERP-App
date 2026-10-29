@@ -147,7 +147,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `assessment-attempt` | Shared | stack | 678 | PageHeader | yes | AsyncView | no | yes | 6 | 0 | 133 |  |
 | `assets` | Shared | stack | 262 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 79 |  |
 | `assignment-checker` | Shared | stack | 227 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 56 |  |
-| `attendance` | Shared | stack | 1223 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 270 |  |
+| `attendance` | Shared | stack | 577 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 76 |  |
 | `attendance-advanced` | Shared | stack | 1179 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 233 |  |
 | `attendance-history` | Shared | stack | 539 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 57 |  |
 | `attendance-live-advanced` | Shared | stack | 639 | PageHeader | yes | AsyncView | no | yes | 12 | 0 | 106 |  |
@@ -253,13 +253,13 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `face-enroll` | 1,372 | camera screen — documented inline-spinner exemption |
 | `hostel` | 1,362 | 220 theme refs, 0 hex |
 | `(parent)/attendance` | 1,304 | 174 theme refs, 0 hex |
-| `attendance` | 1,223 | 241 theme refs, 0 hex |
+| `attendance` | 577 | 0 hex — split into `src/screens/attendance-student/` in Phase 5.3 (PERF-003) |
 | `attendance-advanced` | 1,179 | 209 theme refs, 0 hex |
 | `live-class` | 1,173 | 194 theme refs, 0 hex |
 | `(college_admin)/academic-management` | 1,119 | 79 theme refs, 0 hex |
 
-Fourteen standalone screens exceed 1,000 lines (fifteen before `(college_admin)/attendance`
-was split in Phase 5.3). Thirteen render through the shared `AsyncView`;
+Thirteen standalone screens exceed 1,000 lines (fifteen before the two `attendance` screens
+were split in Phase 5.3). Eleven render through the shared `AsyncView`;
 the two camera/static ones (`id-card`, `face-enroll`) are documented inline-spinner exemptions.
 None of them carries a raw hex literal in its styles any more (UI-001).
 

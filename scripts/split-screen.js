@@ -36,6 +36,17 @@ const src = fs.readFileSync(screenPath, 'utf8');
 const sf = ts.createSourceFile(screenPath, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const rel = (p) => path.relative(path.dirname(screenPath), p).replace(/\\/g, '/').replace(/\.tsx?$/, '');
 
+// all identifiers a declaration binds (handles `const { width: SCREEN_WIDTH }`)
+const bindingNames = (name) => {
+  if (ts.isIdentifier(name)) return [name.text];
+  if (ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)) {
+    const out = [];
+    for (const e of name.elements) if (ts.isBindingElement(e)) out.push(...bindingNames(e.name));
+    return out;
+  }
+  return [];
+};
+
 // ── collect module structure ────────────────────────────────────────────────
 const imports = [];      // { node, isTypeOnly, defaultName, named: [{name, isType}] , spec }
 const consts = [];       // { node, name, text } — single-identifier module consts
@@ -64,8 +75,10 @@ for (const stmt of sf.statements) {
         && d.initializer.arguments[0]
         && ts.isObjectLiteralExpression(d.initializer.arguments[0])) {
         stylesObj = d.initializer.arguments[0];
-      } else if (ts.isIdentifier(d.name) && d.initializer) {
-        consts.push({ node: stmt, name: d.name.text, text: stmt.getText(sf) });
+      } else if (d.initializer) {
+        for (const nm of bindingNames(d.name)) {
+          consts.push({ node: stmt, name: nm, text: stmt.getText(sf) });
+        }
       }
     }
   } else if (ts.isFunctionDeclaration(stmt) && stmt.name) {
@@ -115,11 +128,81 @@ for (const name of want) {
   }
 }
 const mainKeys = [...mainStyleKeys].filter((k) => !sharedKeys.has(k) && !want.some((n) => fnStyles[n].has(k)));
+// style VALUES that move out of the module styles block (component-local keys
+// and the shared block) are usage roots too: `quickActionContainer` used
+// SCREEN_WIDTH even though no component *body* mentions it
+const relocatedStyleTexts = [
+  ...Object.values(localKeys).flatMap((keys) => keys.map((k) => styleEntry.get(k))),
+  ...[...sharedKeys].map((k) => styleEntry.get(k)),
+];
 
-// module consts used by extracted components
+// module consts used by extracted components — and helper functions those
+// components (or those consts) reference. Mutually recursive fixpoint: a
+// helper used by a moved const also moves, a const used by a moved helper
+// also moves, until nothing changes.
 const movedConsts = [];
-for (const c of consts) {
-  if (want.some((n) => new RegExp(`(?<![\\w$.])${c.name}(?![\\w$])`).test(fnText[n]))) movedConsts.push(c);
+const movedConstNames = new Set();
+const movedFuncs = []; // { name, node }
+const movedFuncNames = new Set();
+const reFor = (name) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`);
+{
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const c of consts) {
+      if (movedConstNames.has(c.name)) continue;
+      const re = reFor(c.name);
+      if (want.some((n) => re.test(fnText[n]))
+        || relocatedStyleTexts.some((t) => re.test(t))
+        || movedFuncs.some((f) => re.test(f.node.getText(sf)))) {
+        movedConsts.push(c);
+        movedConstNames.add(c.name);
+        changed = true;
+      }
+    }
+    for (const [name, node] of funcs) {
+      if (want.includes(name) || movedFuncNames.has(name)) continue;
+      const text = node.getText(sf);
+      if (/^export\s+default/.test(text)) continue; // the screen itself stays
+      const re = reFor(name);
+      if (want.some((n) => re.test(fnText[n]))
+        || movedConsts.some((c) => re.test(c.text))
+        || movedFuncs.some((f) => re.test(f.node.getText(sf)))) {
+        movedFuncs.push({ name, node });
+        movedFuncNames.add(name);
+        changed = true;
+      }
+    }
+  }
+}
+// a declaration statement moves as a WHOLE: if one of its names moves, every
+// name it binds moves too (imports on both sides are per-name, so an unused
+// import is harmless while a half-moved statement is not)
+for (const c of [...movedConsts]) {
+  const stmt = c.node;
+  for (const d of stmt.declarationList.declarations) {
+    for (const nm of bindingNames(d.name)) {
+      if (!movedConstNames.has(nm)) {
+        movedConstNames.add(nm);
+        movedConsts.push(consts.find((x) => x.node === stmt && x.name === nm)
+          || { node: stmt, name: nm, text: stmt.getText(sf) });
+      }
+    }
+  }
+}
+// a moved helper/const that reaches into the module `styles` would break in
+// its new file (styles stays with the screen) — surface it instead of guessing
+for (const f of movedFuncs) {
+  if (/(?<![\w$.])styles\./.test(f.node.getText(sf))) {
+    console.error(`helper ${f.name} references styles. — handle it manually`);
+    process.exit(1);
+  }
+}
+for (const c of movedConsts) {
+  if (/(?<![\w$.])styles\./.test(c.text)) {
+    console.error(`const ${c.name} references styles. — handle it manually`);
+    process.exit(1);
+  }
 }
 
 // ── import filtering helper ─────────────────────────────────────────────────
@@ -162,28 +245,35 @@ const outDir = path.join(frontendRoot, 'src', 'screens', feature);
 fs.mkdirSync(outDir, { recursive: true });
 const written = [];
 for (const name of want) {
-  const constImports = movedConsts
-    .filter((c) => new RegExp(`(?<![\\w$.])${c.name}(?![\\w$])`).test(fnText[name]))
-    .map((c) => c.name);
-  const extra = constImports.length
-    ? [`import { ${constImports.join(', ')} } from './constants';`]
-    : [];
   // style keys shared with other consumers live in sharedStyles — rewrite
   // those references; single-consumer keys stay as local `styles.x`
   let fnOut = fnText[name];
   for (const k of fnStyles[name]) {
     if (sharedKeys.has(k)) fnOut = fnOut.replace(new RegExp(`(?<![\\w$.])styles\\.${k}(?![\\w$])`, 'g'), `sharedStyles.${k}`);
   }
-  const usesShared = [...fnStyles[name]].some((k) => sharedKeys.has(k));
-  if (usesShared) extra.push(`import sharedStyles from './sharedStyles';`);
   const localText = localKeys[name].length
     ? localKeys[name].map((k) => indentEntry(styleEntry.get(k))).join(',\n')
     : '';
-  if (localText) {
-    if (/\btheme\./.test(localText) && !/(?<![\w$.])theme(?![\w$])/.test(fnOut)) {
-      extra.push(`import { theme } from '@/src/theme';`);
-    }
-  }
+  // imports must see the body AND the relocated local style values (they can
+  // reference module consts/helpers the body does not — SCREEN_WIDTH, ...)
+  const combined = `${fnOut}\n${localText}`;
+  const constImports = [...new Set(movedConsts
+    .filter((c) => reFor(c.name).test(combined))
+    .map((c) => c.name))];
+  const extra = constImports.length
+    ? [`import { ${constImports.join(', ')} } from './constants';`]
+    : [];
+  const helperImports = movedFuncs
+    .filter((f) => reFor(f.name).test(combined))
+    .map((f) => f.name);
+  if (helperImports.length) extra.push(`import { ${helperImports.join(', ')} } from './helpers';`);
+  // extracted components that render a sibling extracted component
+  const siblingImports = want
+    .filter((o) => o !== name && reFor(o).test(fnOut))
+    .map((o) => o);
+  for (const o of siblingImports) extra.push(`import ${o} from './${o}';`);
+  const usesShared = [...fnStyles[name]].some((k) => sharedKeys.has(k));
+  if (usesShared) extra.push(`import sharedStyles from './sharedStyles';`);
   // filter imports against the function text AND its local styles text so
   // StyleSheet/theme used only by the styles block are still imported
   // (`StyleSheet.create` is appended after filtering — include it explicitly)
@@ -200,35 +290,86 @@ for (const name of want) {
 
 // constants.ts (only if there are moved consts)
 if (movedConsts.length) {
-  const constBody = movedConsts
-    .map((c) => c.text.replace(/^const /, 'export const '))
+  // entries are per bound name; a multi-name declaration has one shared text
+  const constStmts = [...new Set(movedConsts.map((c) => c.node))];
+  const constTexts = constStmts.map((s) => s.getText(sf));
+  const joined = constTexts.join('\n\n');
+  // a module const that returns JSX cannot live in a .ts file — refuse rather
+  // than emit something only the tsx loader could parse
+  if (/(=>|return)\s*\(?\s*<[A-Za-z(/]/.test(joined)) {
+    console.error('a moved const contains JSX — handle it manually');
+    process.exit(1);
+  }
+  const extraLines = [];
+  const helperNames = movedFuncs.filter((f) => constTexts.some((t) => reFor(f.name).test(t))).map((f) => f.name);
+  if (helperNames.length) extraLines.push(`import { ${helperNames.join(', ')} } from './helpers';`);
+  const impBlock = emitImports(joined, extraLines);
+  const constBody = constStmts
+    .map((s) => s.getText(sf).replace(/^const /, 'export const '))
     .join('\n\n');
-  fs.writeFileSync(path.join(outDir, 'constants.ts'), `${constBody}\n`, 'utf8');
+  fs.writeFileSync(path.join(outDir, 'constants.ts'), `${impBlock ? `${impBlock}\n\n` : ''}${constBody}\n`, 'utf8');
   written.push(path.join(outDir, 'constants.ts'));
+}
+
+// helpers.tsx (only if non-listed functions were pulled along)
+if (movedFuncs.length) {
+  const helperTexts = movedFuncs.map((f) => f.node.getText(sf));
+  const exported = helperTexts
+    .map((t) => t.replace(/^async function /, 'export async function ').replace(/^function /, 'export function '))
+    .join('\n\n');
+  const extraLines = [];
+  const constNames = movedConsts.filter((c) => helperTexts.some((t) => reFor(c.name).test(t))).map((c) => c.name);
+  if (constNames.length) extraLines.push(`import { ${constNames.join(', ')} } from './constants';`);
+  const impBlock = emitImports(helperTexts.join('\n\n'), extraLines);
+  fs.writeFileSync(path.join(outDir, 'helpers.tsx'), `${impBlock ? `${impBlock}\n\n` : ''}${exported}\n`, 'utf8');
+  written.push(path.join(outDir, 'helpers.tsx'));
 }
 
 // sharedStyles.ts (only if shared keys exist)
 if (sharedKeys.size) {
   const sharedText = [...sharedKeys].map((k) => indentEntry(styleEntry.get(k))).join(',\n');
-  const themeNeeded = /\btheme\./.test(sharedText);
+  const lines = [`import { StyleSheet } from 'react-native';`];
+  if (/\btheme\./.test(sharedText)) lines.push(`import { theme } from '@/src/theme';`);
+  const sharedConstNames = [...new Set(movedConsts.filter((c) => reFor(c.name).test(sharedText)).map((c) => c.name))];
+  if (sharedConstNames.length) lines.push(`import { ${sharedConstNames.join(', ')} } from './constants';`);
   fs.writeFileSync(
     path.join(outDir, 'sharedStyles.ts'),
-    `import { StyleSheet } from 'react-native';\n${themeNeeded ? "import { theme } from '@/src/theme';\n" : ''}\n// Style keys consumed by more than one component of this screen.\nexport default StyleSheet.create({\n${sharedText}\n});\n`,
+    `${lines.join('\n')}\n\n// Style keys consumed by more than one component of this screen.\nexport default StyleSheet.create({\n${sharedText}\n});\n`,
     'utf8',
   );
   written.push(path.join(outDir, 'sharedStyles.ts'));
 }
 
 // ── rewrite the main file ───────────────────────────────────────────────────
-// 1. drop moved consts from mainText FIRST (they sit above the removed
-//    functions, so their original offsets are still valid here); apply in
-//    DESCENDING offset order so each removal cannot invalidate the next
+// 1. drop moved consts AND moved helpers from mainText. Offsets from the
+//    original parse are NOT valid here (the extracted functions are already
+//    gone and may have sat above them), so re-parse mainText and locate each
+//    drop statement in ITS coordinates, applying removals in descending order.
+const sfMain = ts.createSourceFile(screenPath, mainText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+const dropNodes = [];
+for (const stmt of sfMain.statements) {
+  if (ts.isFunctionDeclaration(stmt) && stmt.name && movedFuncNames.has(stmt.name.text)) {
+    dropNodes.push(stmt);
+  } else if (ts.isVariableStatement(stmt)) {
+    const names = stmt.declarationList.declarations.flatMap((d) => bindingNames(d.name));
+    const hit = names.filter((n) => movedConstNames.has(n));
+    if (hit.length) {
+      if (hit.length !== names.length) {
+        console.error(`moved const shares a declaration statement with an unmoved one (${names.join(', ')}) — split it manually`);
+        process.exit(1);
+      }
+      dropNodes.push(stmt);
+    }
+  }
+}
 let out = mainText;
-for (const c of [...movedConsts].sort((a, b) => b.node.getFullStart() - a.node.getFullStart())) {
-  out = out.slice(0, c.node.getFullStart()) + out.slice(c.node.getEnd());
+for (const node of dropNodes.sort((a, b) => b.getFullStart() - a.getFullStart())) {
+  out = out.slice(0, node.getFullStart()) + out.slice(node.getEnd());
 }
 const extraImports = [];
 if (movedConsts.length) extraImports.push(`import { ${movedConsts.map((c) => c.name).join(', ')} } from '@/src/screens/${feature}/constants';`);
+const mainHelperImports = movedFuncs.filter((f) => reFor(f.name).test(out)).map((f) => f.name);
+if (mainHelperImports.length) extraImports.push(`import { ${mainHelperImports.join(', ')} } from '@/src/screens/${feature}/helpers';`);
 if (sharedKeys.size) extraImports.push(`import sharedStyles from '@/src/screens/${feature}/sharedStyles';`);
 for (const name of want) extraImports.push(`import ${name} from '@/src/screens/${feature}/${name}';`);
 // 2. replace the styles object with the reduced one. offsets shifted above,
