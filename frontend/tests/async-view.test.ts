@@ -69,9 +69,24 @@ function screenFile(name: string): string | null {
   return null;
 }
 
-function usesAsyncView(name: string): boolean {
+/**
+ * The screen plus the components it pulled out into src/screens/<feature>/
+ * (PERF-003 splits). The screen still renders those — the gate must see them.
+ */
+function screenSources(name: string): string[] {
   const file = screenFile(name);
-  return file !== null && /<AsyncView[\s/>]/.test(fs.readFileSync(file, 'utf8'));
+  if (file === null) return [];
+  const src = fs.readFileSync(file, 'utf8');
+  const files = [file];
+  for (const m of src.matchAll(/from '(@\/src\/screens\/[^']+)'/g)) {
+    const p = path.join(__dirname, '..', m[1].replace('@/', '').replace(/\.tsx?$/, '') + '.tsx');
+    if (fs.existsSync(p)) files.push(p);
+  }
+  return files;
+}
+
+function usesAsyncView(name: string): boolean {
+  return screenSources(name).some((f) => /<AsyncView[\s/>]/.test(fs.readFileSync(f, 'utf8')));
 }
 
 describe('UI-004/005/006: screens render loading/error/empty through AsyncView', () => {

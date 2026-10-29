@@ -120,7 +120,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(college_admin)/skill-admin` | CollegeAdmin | stack | 578 | PageHeader | yes | AsyncView | yes | yes | 19 | 0 | 131 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/subscription` | CollegeAdmin | stack | 198 | PageHeader | yes | AsyncView | no | yes | 2 | 1 | 34 |  |
 | `(college_admin)/academics` | CollegeAdmin | tab | 710 | custom | n/a | AsyncView | yes | yes | 23 | 0 | 140 |  |
-| `(college_admin)/attendance` | CollegeAdmin | tab | 2142 | custom | n/a | AsyncView | yes | yes | 26 | 0 | 286 |  |
+| `(college_admin)/attendance` | CollegeAdmin | tab | 343 | custom | n/a | AsyncView | yes | yes | 26 | 0 | 22 |  |
 | `(college_admin)/dashboard` | CollegeAdmin | tab | 577 | custom | n/a | AsyncView | yes | yes | 10 | 0 | 192 |  |
 | `(college_admin)/profile` | CollegeAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
 | `(college_admin)/reports` | CollegeAdmin | tab | 519 | custom | n/a | AsyncView | no | yes | 4 | 0 | 123 |  |
@@ -247,7 +247,7 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 
 | Screen | LOC | Notes |
 |---|---:|---|
-| `(college_admin)/attendance` | 2,143 | 251 theme refs, 0 hex; tab root (custom header) |
+| `(college_admin)/attendance` | 343 | 0 hex; tab root (custom header) — split into `src/screens/attendance-admin/` in Phase 5.3 (PERF-003); theme refs now live across the screen + its 8 extracted components |
 | `library` | 1,463 | 237 theme refs, 0 hex |
 | `id-card` | 1,418 | **no backend call** (`FUNC-010`); 16 hex remain in its print-CSS template |
 | `face-enroll` | 1,372 | camera screen — documented inline-spinner exemption |
@@ -258,7 +258,8 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `live-class` | 1,173 | 194 theme refs, 0 hex |
 | `(college_admin)/academic-management` | 1,119 | 79 theme refs, 0 hex |
 
-Fifteen standalone screens exceed 1,000 lines. Thirteen render through the shared `AsyncView`;
+Fourteen standalone screens exceed 1,000 lines (fifteen before `(college_admin)/attendance`
+was split in Phase 5.3). Thirteen render through the shared `AsyncView`;
 the two camera/static ones (`id-card`, `face-enroll`) are documented inline-spinner exemptions.
 None of them carries a raw hex literal in its styles any more (UI-001).
 

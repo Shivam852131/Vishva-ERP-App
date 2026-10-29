@@ -60,7 +60,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
 | **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) (closed in Phase 5.1: one aggregation, constant 2 route queries, + reverse index) | `chat.js` |
 | **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` (closed in Phase 5.2: 59 endpoints paginated, 41 documented exemptions, gate test) | `gatepass.js` |
-| **PERF-003** | P2 | 15 screens exceed 1,000 LOC with no memoisation boundaries | `attendance`, `library`, `hostel`, … |
+| **PERF-003** | P2 | 15 screens exceed 1,000 LOC with no memoisation boundaries (`attendance`, `library`, `hostel`, …) (in progress in Phase 5.3: attendance split 2,143→343 LOC, 14 remain) | `attendance`, `library`, `hostel`, … |
 | **PERF-004** | P3 | TTL query cache (`utils.js`) has no invalidation on most write paths | `src/utils.js` |
 | **ARCH-001** | P2 | No backend migration tooling for a schemaless store — tenant-field backfills are manual | backend |
 | **ARCH-002** | P2 | Two lockfiles (`package-lock.json` + Yarn `packageManager`) in `frontend/` | frontend |
@@ -578,18 +578,23 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 |---|---|---|---|
 | **PERF-001** | ✅ Fixed | 5.1 — `GET /api/chat/users` (`backend/src/routes/chat.js`) rewritten from **1 + N queries** (one `chat_messages.findOne` per user in the college) to **2 route queries issued in parallel**: the users list, and one aggregation (`$match` on `{senderId: me} OR {receiverId: me}` → `$sort {createdAt: -1}` → `$group` by the conversation partner keeping `$first`). That is a constant **3 queries per request including auth**, for any college size. Response shape and semantics are unchanged (latest message wins in either direction; users with no conversation get `null`). The forward compound index `{senderId: 1, receiverId: 1, createdAt: -1}` already existed in `src/db.js`; the **reverse `{receiverId: 1, senderId: 1, createdAt: -1}`** was added so the "they sent it" `$or` branch is an index seek too | `backend/tests/chat-users.test.js` (3 assertions: response correctness with out-of-order inserts and a no-message user; **constant query count** — 2 users queries (auth `findOne` + list `find`) + exactly 1 chat_messages `aggregate`, counted by wrapping `db.collection` with a depth guard because the driver's `findOne` is implemented on top of `find`; `explain()` of the exact pipeline shows the OR subplan with **IXSCAN on both branches and no COLLSCAN**). Backend jest: **13/13 suites, 126/126 tests** |
 | **PERF-002** | ✅ Fixed | 5.2 — **every list endpoint paginated.** An AST audit of all 31 route files found 103 list-ish GET handlers: **85 unbounded** (`find().toArray()` with no `skip`/`limit`), 18 hard-limited, 10 already paged. **59 converted** — 49 by the idempotent codemod `scripts/apply-pagination.js` (const-bound chains inside `try {}`, `.map()` derivations, `{success, items}` envelopes, projection options, `_req`-named request params, per-file `../utils` import injection) + 10 hand-fixed (enrichment/ternary/multi-branch handlers: attendance `/classrooms` `/schedules` `/sessions/mine`, attendance-analytics `/leave-requests`, assessments `/history`, exam-prep `/my-attempts`, academics `/timetable`, live-classes `/`, placement `/drives`, mentorship `/mentors`). Convention: `paginationParams(req.query, {defaultSize, maxSize})` + `sendPaginated(res, items, total)` — **response body unchanged (plain array)**, total in the **`X-Total-Count`** header for the Phase 6 load-more UI. Sizing: existing literal `.limit(N)` → `N/N` (exact preservation, e.g. `/gatepass/all` stays 100); unbounded → `500/500` (bounded worst case without truncating what the no-paging frontend currently shows). Documented caveats: `/drives` `eligibleOnly` filters page-then-filter (X-Total-Count is pre-filter); `/mentors` relevance sort applies within the page. **41 exemptions** reviewed into the gate's table: aggregates/stats/reports (23), thread page-windows needing frontend load-more first (3), detail/profile views (11), manual-pagination contracts kept as-is (3), export (1) | `backend/tests/pagination.test.js` (4 assertions: **static AST coverage scan** — every `find().toArray()` + `res.json` handler must call `paginationParams` or sit in the EXEMPT table, and stale exemptions fail so the table cannot rot; **live**: `page`/`pageSize` windows don't overlap, `X-Total-Count` is the unpaged total, body stays an array). Backend jest: **14/14 suites, 130/130 tests** |
+| **PERF-003** | 🔄 In progress | 5.3 — screen splitting with the generic AST splitter `scripts/split-screen.js` (kept; takes `<screen.tsx> <feature-dir> <CompA,...>`): moves top-level section components to `frontend/src/screens/<feature>/<Name>.tsx` with per-component import filtering, shared module consts to `constants.ts`, and the StyleSheet split by `styles.<key>` usage (single-consumer keys local, shared keys → `sharedStyles.ts` with references rewritten); aborts on style spreads / dynamic `styles[` / non-literal keys. **1 of 15 done — `(college_admin)/attendance`: 2,143 → 343 LOC**, 8 components into `src/screens/attendance-admin/` (OverviewTab 541, ReportsTab 246, ScheduleModal 229, SchedulesTab 177, LiveTab 158, ClassroomsTab 149, ClassroomModal 131, NotificationModal 122 + `constants.ts` + `sharedStyles.ts`) — all under the 600-LOC target. 14 screens remain >1,000 LOC (`SCREEN_INVENTORY.md` §5). Discovered, documented not fixed (behaviour-preservation mandate): pre-existing template-literal `accessibilityLabel={...}` a11y bugs (10+ sites in this screen at HEAD) and 139 hex literals in Phase 3's `src/screens/**` extracts outside UI-001's `app/`-only count | `npx tsc --noEmit` **0 errors** (strict, behaviour gate) + frontend jest **29/29 suites, 637/637 tests**; gates updated: `tests/async-view.test.ts` counts `<AsyncView` across the screen **and** its `src/screens/...` imports (`screenSources()`); `SCREEN_INVENTORY.md` regenerated (attendance row only; hex total still 68) |
 
 **Phase 5 verification snapshot (grows with each step):**
 
-| Check | After 5.1 | After 5.2 |
-|---|---|---|
-| `/chat/users` database queries per request | **3** (auth + users list + one aggregation) — was 2 + N | unchanged |
-| `chat_messages` indexes | forward **+ reverse** `{receiverId, senderId, createdAt}` (165 total, 0 failed) | unchanged |
-| Aggregation plan (`explain`) | OR subplan, IXSCAN ×2, no COLLSCAN | unchanged |
-| List-ish GET handlers (`find().toArray()` + `res.json`) | 10 paginated | **every one paginated or in the reviewed exemption table (41)** — gate test enforces 0 violations |
-| Unbounded list reads | 85 | **0** |
-| Largest single list response | unbounded | **500 items max** (`X-Total-Count` carries the rest) |
-| Backend jest | 13/13 suites, 126/126 | **14/14 suites, 130/130** |
+| Check | After 5.1 | After 5.2 | After 5.3 (split 1) |
+|---|---|---|---|
+| `/chat/users` database queries per request | **3** (auth + users list + one aggregation) — was 2 + N | unchanged | unchanged |
+| `chat_messages` indexes | forward **+ reverse** `{receiverId, senderId, createdAt}` (165 total, 0 failed) | unchanged | unchanged |
+| Aggregation plan (`explain`) | OR subplan, IXSCAN ×2, no COLLSCAN | unchanged | unchanged |
+| List-ish GET handlers (`find().toArray()` + `res.json`) | 10 paginated | **every one paginated or in the reviewed exemption table (41)** — gate test enforces 0 violations | unchanged |
+| Unbounded list reads | 85 | **0** | 0 |
+| Largest single list response | unbounded | **500 items max** (`X-Total-Count` carries the rest) | unchanged |
+| Screens >1,000 LOC | 15 | 15 | **14** (`(college_admin)/attendance` 2,143 → 343) |
+| Largest extracted component | — | — | 541 LOC (`OverviewTab`) — under the 600 target |
+| Frontend `tsc --noEmit` | 0 errors | 0 errors | **0 errors** |
+| Frontend jest | 29/29 suites, 637/637 | 29/29 suites, 637/637 | **29/29 suites, 637/637** |
+| Backend jest | 13/13 suites, 126/126 | **14/14 suites, 130/130** | unchanged |
 
 ---
 
@@ -645,6 +650,18 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
   source (colour tokens, `AsyncView`), so what remains is the component-size problem itself.
 - **Recommended fix:** extract section components and memoise during the Phase 3 pass; split
   `attendance` first (it is the largest screen and a tab root on every role's home).
+- **Status:** 🔄 in progress in Phase 5.3 (1 of 15 split) — the "extract during Phase 3" plan
+  was not executed then, so 5.3 does it with the generic AST splitter `scripts/split-screen.js`
+  (per-component files under `src/screens/<feature>/`, per-component imports, StyleSheet split
+  by usage into local + `sharedStyles.ts`, shared module consts into `constants.ts`).
+  **`(college_admin)/attendance` done: 2,143 → 343 LOC**, 8 components into
+  `src/screens/attendance-admin/` (largest 541, all under the 600-LOC target);
+  `tsc --noEmit` 0 errors, frontend jest 29/29 suites 637/637 tests.
+  Two findings discovered while splitting, documented rather than fixed (behaviour-preservation
+  mandate of 5.3): (a) pre-existing a11y bug — template-literal
+  `accessibilityLabel={\`t.label\`}` renders the literal string "t.label", at 10+ sites in this
+  screen at HEAD; (b) 139 hex literals live in Phase 3's `src/screens/**` extracts
+  (admin/ai dirs) that UI-001's `app/`-only count never saw.
 
 ### PERF-004 — Query cache invalidation gaps (P3)
 
