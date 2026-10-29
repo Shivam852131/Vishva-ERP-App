@@ -12,15 +12,24 @@
 //     <screens>/<feature>/<Name>.tsx (export default);
 //   - imports are filtered per component by identifier usage;
 //   - module-level constants used by any extracted component move to
-//     <feature>/constants.ts (imported by main + components);
+//     <feature>/constants.ts (imported by main + components) — emitted as
+//     constants.tsx when a moved const holds JSX, and it also carries any
+//     screen-local type/interface declarations the moved code references
+//     (wired with `import type`, dropped from the main file);
+//   - helper functions referenced by the moved code move to
+//     <feature>/helpers.tsx (mutual fixpoint with consts/types);
 //   - the StyleSheet is split by `styles.<key>` usage: single-consumer keys
 //     live with their consumer, keys shared by several consumers move to
 //     <feature>/sharedStyles.ts;
 //   - the main file keeps the default-export screen and imports the rest.
 //
+// NOT idempotent — a second run on the same screen re-imports sharedStyles
+// and re-partitions style keys, breaking the first run's output. Run once.
+//
 // Guards: aborts on styles spread assignments, on `styles[` dynamic access,
-// and on module-level consts with destructuring patterns that an extracted
-// component references (those need a human).
+// on helpers/consts that reference `styles.` (they must stay with the main
+// file), and on a moved const that shares its declaration statement with an
+// unmoved name (those need a human).
 const fs = require('fs');
 const path = require('path');
 const ts = require(path.join(__dirname, '..', 'frontend', 'node_modules', 'typescript'));
@@ -50,6 +59,7 @@ const bindingNames = (name) => {
 // ── collect module structure ────────────────────────────────────────────────
 const imports = [];      // { node, isTypeOnly, defaultName, named: [{name, isType}] , spec }
 const consts = [];       // { node, name, text } — single-identifier module consts
+const types = [];        // { node, name, text } — top-level type/interface declarations
 let stylesObj = null;    // ObjectLiteralExpression of StyleSheet.create({...})
 const funcs = new Map(); // name -> FunctionDeclaration
 
@@ -83,6 +93,8 @@ for (const stmt of sf.statements) {
     }
   } else if (ts.isFunctionDeclaration(stmt) && stmt.name) {
     funcs.set(stmt.name.text, stmt);
+  } else if ((ts.isTypeAliasDeclaration(stmt) || ts.isInterfaceDeclaration(stmt)) && stmt.name) {
+    types.push({ node: stmt, name: stmt.name.text, text: stmt.getText(sf) });
   }
 }
 
@@ -144,6 +156,8 @@ const movedConsts = [];
 const movedConstNames = new Set();
 const movedFuncs = []; // { name, node }
 const movedFuncNames = new Set();
+const movedTypes = []; // { name, node, text }
+const movedTypeNames = new Set();
 const reFor = (name) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`);
 {
   let changed = true;
@@ -154,7 +168,8 @@ const reFor = (name) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`);
       const re = reFor(c.name);
       if (want.some((n) => re.test(fnText[n]))
         || relocatedStyleTexts.some((t) => re.test(t))
-        || movedFuncs.some((f) => re.test(f.node.getText(sf)))) {
+        || movedFuncs.some((f) => re.test(f.node.getText(sf)))
+        || movedTypes.some((t) => re.test(t.text))) {
         movedConsts.push(c);
         movedConstNames.add(c.name);
         changed = true;
@@ -167,9 +182,25 @@ const reFor = (name) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`);
       const re = reFor(name);
       if (want.some((n) => re.test(fnText[n]))
         || movedConsts.some((c) => re.test(c.text))
-        || movedFuncs.some((f) => re.test(f.node.getText(sf)))) {
+        || movedFuncs.some((f) => re.test(f.node.getText(sf)))
+        || movedTypes.some((t) => re.test(t.text))) {
         movedFuncs.push({ name, node });
         movedFuncNames.add(name);
+        changed = true;
+      }
+    }
+    // screen-local types used by moved code move with it; a moved type may
+    // itself reference other screen-local types (mutual fixpoint)
+    for (const t of types) {
+      if (movedTypeNames.has(t.name)) continue;
+      const re = reFor(t.name);
+      if (want.some((n) => re.test(fnText[n]))
+        || relocatedStyleTexts.some((s) => re.test(s))
+        || movedConsts.some((c) => re.test(c.text))
+        || movedFuncs.some((f) => re.test(f.node.getText(sf)))
+        || movedTypes.some((m) => re.test(m.text))) {
+        movedTypes.push(t);
+        movedTypeNames.add(t.name);
         changed = true;
       }
     }
@@ -263,6 +294,11 @@ for (const name of want) {
   const extra = constImports.length
     ? [`import { ${constImports.join(', ')} } from './constants';`]
     : [];
+  // moved screen-local types (isolatedModules: import them type-only)
+  const typeImports = [...new Set(movedTypes
+    .filter((t) => reFor(t.name).test(combined))
+    .map((t) => t.name))];
+  if (typeImports.length) extra.push(`import type { ${typeImports.join(', ')} } from './constants';`);
   const helperImports = movedFuncs
     .filter((f) => reFor(f.name).test(combined))
     .map((f) => f.name);
@@ -288,18 +324,20 @@ for (const name of want) {
   written.push(file);
 }
 
-// constants.ts (only if there are moved consts)
-if (movedConsts.length) {
+// constants.ts/.tsx (only if there are moved consts or types)
+if (movedConsts.length || movedTypes.length) {
   // entries are per bound name; a multi-name declaration has one shared text
   const constStmts = [...new Set(movedConsts.map((c) => c.node))];
   const constTexts = constStmts.map((s) => s.getText(sf));
-  const joined = constTexts.join('\n\n');
-  // a module const that returns JSX cannot live in a .ts file — refuse rather
-  // than emit something only the tsx loader could parse
-  if (/(=>|return)\s*\(?\s*<[A-Za-z(/]/.test(joined)) {
-    console.error('a moved const contains JSX — handle it manually');
-    process.exit(1);
-  }
+  const typeStmts = [...new Set(movedTypes.map((t) => t.node))];
+  const typeTexts = typeStmts.map((s) => s.getText(sf));
+  const joined = [...constTexts, ...typeTexts].join('\n\n');
+  // a module const holding JSX (<Stethoscope …/>) cannot live in a .ts file —
+  // emit constants.tsx instead (every import is extensionless, so it resolves).
+  // Generics (`Record<string, X>`) never produce a self-closing tag or a
+  // closing tag, so those two shapes identify JSX reliably.
+  const hasJsx = /<[A-Za-z][A-Za-z0-9]*\s[^<>]*\/>/.test(joined) || /<\/[A-Za-z]/.test(joined);
+  const constantsFile = hasJsx ? 'constants.tsx' : 'constants.ts';
   const extraLines = [];
   const helperNames = movedFuncs.filter((f) => constTexts.some((t) => reFor(f.name).test(t))).map((f) => f.name);
   if (helperNames.length) extraLines.push(`import { ${helperNames.join(', ')} } from './helpers';`);
@@ -307,8 +345,12 @@ if (movedConsts.length) {
   const constBody = constStmts
     .map((s) => s.getText(sf).replace(/^const /, 'export const '))
     .join('\n\n');
-  fs.writeFileSync(path.join(outDir, 'constants.ts'), `${impBlock ? `${impBlock}\n\n` : ''}${constBody}\n`, 'utf8');
-  written.push(path.join(outDir, 'constants.ts'));
+  const typeBody = typeStmts
+    .map((s) => s.getText(sf).replace(/^(type|interface) /, 'export $1 '))
+    .join('\n\n');
+  const body = [typeBody, constBody].filter(Boolean).join('\n\n');
+  fs.writeFileSync(path.join(outDir, constantsFile), `${impBlock ? `${impBlock}\n\n` : ''}${body}\n`, 'utf8');
+  written.push(path.join(outDir, constantsFile));
 }
 
 // helpers.tsx (only if non-listed functions were pulled along)
@@ -320,6 +362,8 @@ if (movedFuncs.length) {
   const extraLines = [];
   const constNames = movedConsts.filter((c) => helperTexts.some((t) => reFor(c.name).test(t))).map((c) => c.name);
   if (constNames.length) extraLines.push(`import { ${constNames.join(', ')} } from './constants';`);
+  const helperTypeNames = movedTypes.filter((t) => helperTexts.some((x) => reFor(t.name).test(x))).map((t) => t.name);
+  if (helperTypeNames.length) extraLines.push(`import type { ${helperTypeNames.join(', ')} } from './constants';`);
   const impBlock = emitImports(helperTexts.join('\n\n'), extraLines);
   fs.writeFileSync(path.join(outDir, 'helpers.tsx'), `${impBlock ? `${impBlock}\n\n` : ''}${exported}\n`, 'utf8');
   written.push(path.join(outDir, 'helpers.tsx'));
@@ -350,6 +394,9 @@ const dropNodes = [];
 for (const stmt of sfMain.statements) {
   if (ts.isFunctionDeclaration(stmt) && stmt.name && movedFuncNames.has(stmt.name.text)) {
     dropNodes.push(stmt);
+  } else if ((ts.isTypeAliasDeclaration(stmt) || ts.isInterfaceDeclaration(stmt))
+    && stmt.name && movedTypeNames.has(stmt.name.text)) {
+    dropNodes.push(stmt);
   } else if (ts.isVariableStatement(stmt)) {
     const names = stmt.declarationList.declarations.flatMap((d) => bindingNames(d.name));
     const hit = names.filter((n) => movedConstNames.has(n));
@@ -368,6 +415,8 @@ for (const node of dropNodes.sort((a, b) => b.getFullStart() - a.getFullStart())
 }
 const extraImports = [];
 if (movedConsts.length) extraImports.push(`import { ${movedConsts.map((c) => c.name).join(', ')} } from '@/src/screens/${feature}/constants';`);
+const mainTypeImports = movedTypes.filter((t) => reFor(t.name).test(out)).map((t) => t.name);
+if (mainTypeImports.length) extraImports.push(`import type { ${mainTypeImports.join(', ')} } from '@/src/screens/${feature}/constants';`);
 const mainHelperImports = movedFuncs.filter((f) => reFor(f.name).test(out)).map((f) => f.name);
 if (mainHelperImports.length) extraImports.push(`import { ${mainHelperImports.join(', ')} } from '@/src/screens/${feature}/helpers';`);
 if (sharedKeys.size) extraImports.push(`import sharedStyles from '@/src/screens/${feature}/sharedStyles';`);
