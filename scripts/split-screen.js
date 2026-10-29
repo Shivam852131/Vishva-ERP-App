@@ -73,6 +73,7 @@ for (const stmt of sf.statements) {
       named: c && c.namedBindings && ts.isNamedImports(c.namedBindings)
         ? c.namedBindings.elements.map((e) => ({
             name: e.name.text,
+            imported: e.propertyName ? e.propertyName.text : null, // `AppImage as Image`
             isType: !!e.isTypeOnly,
           }))
         : [],
@@ -256,7 +257,10 @@ const emitImports = (text, extraLines = []) => {
     const parts = [];
     if (imp.defaultName) parts.push(imp.defaultName);
     const named = imp.named.filter((n) => new RegExp(`(?<![\\w$.])${n.name}(?![\\w$])`).test(text));
-    if (named.length) parts.push(`{ ${named.map((n) => (n.isType ? `type ${n.name}` : n.name)).join(', ')} }`);
+    if (named.length) parts.push(`{ ${named.map((n) => {
+      const local = n.imported && n.imported !== n.name ? `${n.imported} as ${n.name}` : n.name;
+      return (n.isType ? `type ` : '') + local;
+    }).join(', ')} }`);
     lines.push(`import ${imp.isTypeOnly ? 'type ' : ''}${parts.join(', ')} from '${imp.spec}';`);
   }
   return lines.join('\n');

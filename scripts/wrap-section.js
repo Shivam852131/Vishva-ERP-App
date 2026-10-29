@@ -44,9 +44,9 @@ const last = lines[end - 1];
 //   (b) `<Tag ...>` … `</Tag>` — bare element (e.g. a Modal), call site is the
 //       element itself
 const condMatch = first && first.match(/^(\s*)\{(.+)&&\s*\(\s*$/); // greedy: cond may itself contain &&
-const elMatch = first && first.match(/^(\s*)<([A-Z][A-Za-z0-9]*)\b/);
+const elMatch = first && first.match(/^(\s*)<([A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*)\b/);
 const lastMatch = last && last.match(/^\s*\)\}\s*$/);
-const elCloseMatch = last && elMatch && last.match(new RegExp(`^\\s*</${elMatch[2]}>\\s*$`));
+const elCloseMatch = last && elMatch && last.match(new RegExp(`^\\s*</${elMatch[2].replace(/\./g, '\\.')}>\\s*$`));
 const mode = condMatch && lastMatch ? 'cond' : (elMatch && elCloseMatch ? 'element' : null);
 if (!mode) {
   console.error('range lines do not match the `{ cond && (` … `)}` or `<Tag>` … `</Tag>` pattern:');

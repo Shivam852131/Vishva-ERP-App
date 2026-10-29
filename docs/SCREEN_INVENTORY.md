@@ -175,7 +175,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `gatepass` | Shared | stack | 305 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 37 |  |
 | `grievances` | Shared | stack | 221 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 60 |  |
 | `hostel` | Shared | stack | 1358 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 248 |  |
-| `id-card` | Shared | stack | 1418 | PageHeader | yes | inline spinner | no | no | 13 | 16 | 126 |  |
+| `id-card` | Shared | stack | 474 | PageHeader | yes | inline spinner | no | no | 13 | 16 | 3 |  |
 | `interview-practice` | Shared | stack | 268 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 64 |  |
 | `leave-management` | Shared | stack | 551 | PageHeader | yes | AsyncView | yes | yes | 21 | 0 | 80 |  |
 | `library` | Shared | stack | 544 | PageHeader | yes | AsyncView | yes | yes | 28 | 0 | 37 |  |
@@ -249,7 +249,7 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 |---|---:|---|
 | `(college_admin)/attendance` | 343 | 0 hex; tab root (custom header) — split into `src/screens/attendance-admin/` in Phase 5.3 (PERF-003); theme refs now live across the screen + its 8 extracted components |
 | `library` | 544 | 0 hex — split into `src/screens/library/` in Phase 5.3 (PERF-003) |
-| `id-card` | 1,418 | **no backend call** (`FUNC-010`); 16 hex remain in its print-CSS template |
+| `id-card` | 474 | **no backend call** (`FUNC-010`); 16 hex remain in its print-CSS template — split into `src/screens/id-card/` in Phase 5.3 (PERF-003) |
 | `face-enroll` | 1,372 | camera screen — documented inline-spinner exemption |
 | `hostel` | 1,362 | 220 theme refs, 0 hex |
 | `(parent)/attendance` | 1,304 | 174 theme refs, 0 hex |
@@ -258,14 +258,14 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `live-class` | 486 | 0 hex — split into `src/screens/live-class/` in Phase 5.3 (PERF-003) |
 | `(college_admin)/academic-management` | 525 | 0 hex — split into `src/screens/academic-management/` in Phase 5.3 (PERF-003) |
 
-Six standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). Four render
+Five standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). Four render
 through the shared `AsyncView`;
-the two camera/static ones (`id-card`, `face-enroll`) are documented inline-spinner exemptions.
+the camera/static one (`face-enroll`) is a documented inline-spinner exemption.
 None of them carries a raw hex literal in its styles any more (UI-001).
 
 ## 6. Screens with no backend call (10 standalone)
 
-`id-card` (1,418 LOC), `index`, `landing`, `login` (auth goes through `AuthContext.login`),
+`id-card` (474 LOC after the 5.3 split), `index`, `landing`, `login` (auth goes through `AuthContext.login`),
 `resume-builder` (fully local), `screenshot-test` (dev harness), and the four LocalShare transfer/home/create/join screens
 (WebRTC local networking by design). Only **`id-card`** is flagged for review (`FUNC-010`).
 

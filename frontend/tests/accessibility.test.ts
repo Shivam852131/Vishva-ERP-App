@@ -54,6 +54,25 @@ function collect(dir: string): string[] {
   return out;
 }
 
+/**
+ * A screen plus the components it pulled out into src/screens/<feature>/
+ * (PERF-003 splits). Split screens keep their labelled controls — the gate
+ * must see them, or the screen looks label-less.
+ */
+function screenSources(file: string): string[] {
+  const src = fs.readFileSync(file, 'utf8');
+  const files = [file];
+  for (const m of src.matchAll(/from '(@\/src\/screens\/[^']+)'/g)) {
+    const p = path.join(FRONTEND, m[1].replace('@/', '').replace(/\.tsx?$/, '') + '.tsx');
+    if (fs.existsSync(p)) files.push(p);
+  }
+  return files;
+}
+
+function screenHasLabel(file: string): boolean {
+  return screenSources(file).some((f) => /\baccessibilityLabel=/.test(fs.readFileSync(f, 'utf8')));
+}
+
 function hasContent(children: readonly ts.Node[], sf: ts.SourceFile): boolean {
   const expr = (e: ts.Expression | undefined): boolean => {
     if (!e) return false;
@@ -159,7 +178,7 @@ describe('UI-007: every interactive control is labelled, roled and tappable', ()
           .map((ext) => path.join(APP, `${screen}${ext}`))
           .find((p) => fs.existsSync(p));
         if (!file) throw new Error(`no source file for screen ${screen}`);
-        return !/\baccessibilityLabel=/.test(fs.readFileSync(file, 'utf8'));
+        return !screenHasLabel(file);
       });
     expect(missing.map(([s]) => s)).toEqual([]);
   });
@@ -167,17 +186,18 @@ describe('UI-007: every interactive control is labelled, roled and tappable', ()
   it('the only screens without labels are control-less aliases and splash/analytics-class screens', () => {
     const zero: string[] = [];
     for (const f of collect(APP)) {
-      const src = fs.readFileSync(f, 'utf8');
-      if (!/\baccessibilityLabel=/.test(src)) zero.push(path.relative(APP, f).split(path.sep).join('/'));
+      if (!screenHasLabel(f)) zero.push(path.relative(APP, f).split(path.sep).join('/'));
     }
     expect(zero.sort()).toEqual([
-      '(college_admin)/hostel-admin.tsx', '(college_admin)/profile.tsx', '(college_admin)/users.tsx',
+      '(college_admin)/hostel-admin.tsx', '(college_admin)/profile.tsx',
       '(faculty)/ai.tsx', '(faculty)/profile.tsx', '(parent)/fees.tsx', '(parent)/profile.tsx',
       '(student)/fees.tsx', '(super_admin)/dashboard.tsx', '(super_admin)/profile.tsx',
       '(super_admin)/reports.tsx', '(super_admin)/users.tsx',
       'analytics.tsx', 'attendance-live.tsx', 'events.tsx', 'gatepass.tsx', 'index.tsx',
       'localshare-active.jsx', 'localshare-join.jsx',
-    ]); // 13 aliases + 6 screens with zero interactive controls
+    ]); // 12 aliases + 6 screens with zero interactive controls
+    // `(college_admin)/users.tsx` no longer lists: it renders the labelled
+    // `src/screens/admin/UserManagement` extract (screenSources()).
   });
 
   it('SCREEN_INVENTORY section 1 reports the live accessibility counts', () => {
