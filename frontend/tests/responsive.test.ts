@@ -70,6 +70,32 @@ function screenFile(name: string): string | null {
   return null;
 }
 
+const usesHelper = (src: string) => /theme\.screen\./.test(src);
+
+/**
+ * The screen plus the `@/src/screens/...` files it imports (PERF-003 splits
+ * move section components — and their `theme.screen` references — out of the
+ * route file). Follows one level, which covers every current screen.
+ */
+function screenSources(name: string): string[] {
+  const file = screenFile(name);
+  if (file === null) return [];
+  const src = fs.readFileSync(file, 'utf8');
+  const files = [file];
+  for (const m of src.matchAll(/from '(@\/src\/screens\/[^']+)'/g)) {
+    for (const ext of ['.tsx', '.ts']) {
+      const p = path.join(__dirname, '..', m[1].replace('@/', '').replace(/\.tsx?$/, '') + ext);
+      if (fs.existsSync(p)) { files.push(p); break; }
+    }
+  }
+  return files;
+}
+
+/** A screen (with its extracts) uses the responsive helper. */
+function screenUsesHelper(name: string): boolean {
+  return screenSources(name).some((f) => usesHelper(fs.readFileSync(f, 'utf8')));
+}
+
 /** Backtick template literals (exported HTML/CSS) and comments, removed. */
 function stripNonCode(src: string): string {
   return src
@@ -85,7 +111,6 @@ describe('UI-009: screens use the shared responsive helper', () => {
   const rows = inventoryRows();
   const standalone = rows.filter((r) => !r.alias);
   const aliases = rows.filter((r) => r.alias);
-  const usesHelper = (src: string) => /theme\.screen\./.test(src);
 
   it('parses the inventory and the file tree', () => {
     expect(files.length).toBe(110);
@@ -98,10 +123,9 @@ describe('UI-009: screens use the shared responsive helper', () => {
     const adopters = files.filter((f) => usesHelper(fs.readFileSync(f, 'utf8')));
     expect(adopters.length).toBeGreaterThanOrEqual(Math.ceil(files.length * MIN_RATIO)); // 88 of 110
 
-    const standaloneAdopters = standalone.filter((r) => {
-      const f = screenFile(r.name);
-      return !!f && usesHelper(fs.readFileSync(f, 'utf8'));
-    });
+    // count the screen AND its PERF-003 extracts: the references still exist,
+    // they just moved from the route file into src/screens/<feature>/
+    const standaloneAdopters = standalone.filter((r) => screenUsesHelper(r.name));
     expect(standaloneAdopters.length).toBeGreaterThanOrEqual(
       Math.ceil(standalone.length * MIN_RATIO), // 78 of 97
     );
@@ -187,10 +211,17 @@ describe('UI-009: screens use the shared responsive helper', () => {
       /^\|\s*Screens using responsive helpers\s*\|\s*\*\*(\d+)\*\*\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|/m,
     );
     expect(m).not.toBeNull();
-    const liveAll = files.filter((f) => usesHelper(fs.readFileSync(f, 'utf8'))).length;
+    // a screen counts as using the helper if the route file or any of its
+    // PERF-003 extracts (src/screens/<feature>/) reference theme.screen
+    const fileUsesHelper = (f: string): boolean => {
+      if (usesHelper(fs.readFileSync(f, 'utf8'))) return true;
+      const rel = path.relative(APP_DIR, f).replace(/\.tsx?$/, '').replace(/\\/g, '/');
+      return screenUsesHelper(rel);
+    };
+    const liveAll = files.filter(fileUsesHelper).length;
     const liveAlias = aliases.filter((r) => {
       const f = screenFile(r.name);
-      return !!f && usesHelper(fs.readFileSync(f, 'utf8'));
+      return !!f && fileUsesHelper(f);
     }).length;
     expect(Number(m![1])).toBe(liveAll); // All 110
     expect(Number(m![2])).toBe(liveAll - liveAlias); // Standalone 97

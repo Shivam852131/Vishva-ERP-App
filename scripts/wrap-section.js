@@ -39,17 +39,25 @@ const lines = raw.split(/\r?\n/);
 
 const first = lines[start - 1];
 const last = lines[end - 1];
-const firstMatch = first && first.match(/^(\s*)\{(.+)&&\s*\(\s*$/); // greedy: cond may itself contain &&
+// two accepted shapes:
+//   (a) `{ cond && (` … `)}`  — conditional section, call site keeps the cond
+//   (b) `<Tag ...>` … `</Tag>` — bare element (e.g. a Modal), call site is the
+//       element itself
+const condMatch = first && first.match(/^(\s*)\{(.+)&&\s*\(\s*$/); // greedy: cond may itself contain &&
+const elMatch = first && first.match(/^(\s*)<([A-Z][A-Za-z0-9]*)\b/);
 const lastMatch = last && last.match(/^\s*\)\}\s*$/);
-if (!firstMatch || !lastMatch) {
-  console.error(`range lines do not match the \`{ cond && (\` ... \`)}\` pattern:`);
+const elCloseMatch = last && elMatch && last.match(new RegExp(`^\\s*</${elMatch[2]}>\\s*$`));
+const mode = condMatch && lastMatch ? 'cond' : (elMatch && elCloseMatch ? 'element' : null);
+if (!mode) {
+  console.error('range lines do not match the `{ cond && (` … `)}` or `<Tag>` … `</Tag>` pattern:');
   console.error(`  start: ${first}`);
   console.error(`  end:   ${last}`);
   process.exit(1);
 }
-const indent = firstMatch[1];
-const cond = firstMatch[2].trim();
-const bodyLines = lines.slice(start, end - 1); // inner JSX
+const indent = (condMatch || elMatch)[1];
+const cond = mode === 'cond' ? condMatch[2].trim() : null;
+// inner JSX: for cond mode strip the wrapper lines; for element mode keep them
+const bodyLines = mode === 'cond' ? lines.slice(start, end - 1) : lines.slice(start - 1, end);
 const body = bodyLines.join('\n');
 
 // ── the component's visible scope (props candidates) ────────────────────────
@@ -136,12 +144,16 @@ const wrapped = [
 // props spread at the call site, wrapped for readability
 const spreadLines = [];
 for (let i = 0; i < props.length; i += 5) spreadLines.push(`${indent}    ${props.slice(i, i + 5).join(', ')},`);
-const callSite = [
+const callSite = mode === 'cond' ? [
   `${indent}{${cond} && (`,
   `${indent}  <${name} {...{`,
   ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}      `)),
   `${indent}  }} />`,
   `${indent})}`,
+].join('\n') : [
+  `${indent}<${name} {...{`,
+  ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}    `)),
+  `${indent}}} />`,
 ].join('\n');
 
 // ── splice: component above the export default, range replaced by the call ──

@@ -109,7 +109,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 |---|---|---|---:|---|---|---|---|---|---:|---:|---:|---|
 | `(college_admin)/hostel-admin` | CollegeAdmin | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../hostel` |
 | `(college_admin)/academic-enrollment` | CollegeAdmin | stack | 1066 | PageHeader | yes | AsyncView | yes | yes | 20 | 0 | 93 | PageHeader renders the back chevron (scan false-positive) |
-| `(college_admin)/academic-management` | CollegeAdmin | stack | 1119 | PageHeader | yes | AsyncView | yes | yes | 23 | 0 | 86 | PageHeader renders the back chevron (scan false-positive) |
+| `(college_admin)/academic-management` | CollegeAdmin | stack | 525 | PageHeader | yes | AsyncView | yes | yes | 23 | 0 | 4 | PageHeader renders the back chevron (scan false-positive) |
 | `(college_admin)/assessments-admin` | CollegeAdmin | stack | 501 | PageHeader | yes | AsyncView | yes | yes | 10 | 0 | 125 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/career-hub` | CollegeAdmin | stack | 601 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 127 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/google-settings` | CollegeAdmin | stack | 342 | PageHeader | yes | AsyncView | no | yes | 5 | 0 | 57 |  |
@@ -256,9 +256,9 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `attendance` | 577 | 0 hex — split into `src/screens/attendance-student/` in Phase 5.3 (PERF-003) |
 | `attendance-advanced` | 577 | 0 hex — split into `src/screens/attendance-advanced/` in Phase 5.3 (PERF-003) |
 | `live-class` | 486 | 0 hex — split into `src/screens/live-class/` in Phase 5.3 (PERF-003) |
-| `(college_admin)/academic-management` | 1,119 | 79 theme refs, 0 hex |
+| `(college_admin)/academic-management` | 525 | 0 hex — split into `src/screens/academic-management/` in Phase 5.3 (PERF-003) |
 
-Nine standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). Seven render
+Eight standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). Six render
 through the shared `AsyncView`;
 the two camera/static ones (`id-card`, `face-enroll`) are documented inline-spinner exemptions.
 None of them carries a raw hex literal in its styles any more (UI-001).

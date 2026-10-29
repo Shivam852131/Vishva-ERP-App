@@ -14,6 +14,18 @@ import { theme } from '@/src/theme';
 import {
   PageHeader, TabSelector, AsyncView, EmptyState, BadgePill, SearchBar, ChipBtn, Card,
 } from '@/src/ui';
+import { SUBJECT_TYPES } from '@/src/screens/academic-management/constants';
+import { range } from '@/src/screens/academic-management/helpers';
+import sharedStyles from '@/src/screens/academic-management/sharedStyles';
+import SessionsSection from '@/src/screens/academic-management/SessionsSection';
+import ProgramsSection from '@/src/screens/academic-management/ProgramsSection';
+import SubjectsSection from '@/src/screens/academic-management/SubjectsSection';
+import SectionHeader from '@/src/screens/academic-management/SectionHeader';
+import SessionModal from '@/src/screens/academic-management/SessionModal';
+import ProgramModal from '@/src/screens/academic-management/ProgramModal';
+import BranchModal from '@/src/screens/academic-management/BranchModal';
+import SectionModal from '@/src/screens/academic-management/SectionModal';
+import SubjectModal from '@/src/screens/academic-management/SubjectModal';
 
 /**
  * College → Academic session → Programme (B.Tech/BCA/…) → Branch (CSE/…)
@@ -71,15 +83,7 @@ interface SubjectRow {
   session_ids: string[];
   active: boolean;
 }
-
-const SUBJECT_TYPES = ['theory', 'practical', 'lab', 'elective'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-function range(from: number, to: number): number[] {
-  const out: number[] = [];
-  for (let i = from; i <= to; i += 1) out.push(i);
-  return out;
-}
 
 export default function AcademicManagementScreen() {
   const [tab, setTab] = useState<'sessions' | 'programs' | 'subjects'>('sessions');
@@ -443,250 +447,28 @@ export default function AcademicManagementScreen() {
 
         <AsyncView loading={loading} error={error} onRetry={reload} empty={false}>
           {tab === 'sessions' && (
-            <ScrollView
-              contentContainerStyle={styles.list}
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
-            >
-              {sessions.length === 0 && (
-                <EmptyState
-                  title="No academic sessions yet"
-                  sub="Create 2025-2026 to start organising sessions"
-                  actionLabel="Add session"
-                  onAction={() => openSession(null)}
-                />
-              )}
-              {sessions.map(s => (
-                <Card key={s.id} style={styles.rowCard}>
-                  <View style={styles.rowMain}>
-                    <View style={[styles.iconBox, { backgroundColor: theme.colors.brandTertiary }]}>
-                      <Calendar size={18} color={theme.colors.brandPrimary} />
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.rowTitle} numberOfLines={1}>{s.name}</Text>
-                      <Text style={styles.meta} numberOfLines={1}>
-                        {s.start_date || s.end_date ? `${s.start_date || '—'} → ${s.end_date || '—'}` : 'No dates set'}
-                      </Text>
-                    </View>
-                    <View style={styles.pillRow}>
-                      {s.is_current && <BadgePill label="Current" variant="success" size="sm" />}
-                      {!s.active && <BadgePill label="Inactive" variant="neutral" size="sm" />}
-                    </View>
-                  </View>
-                  <View style={styles.rowActions}>
-                    {!s.is_current && (
-                      <Pressable testID={`session-current-${s.name}`} onPress={() => makeCurrent(s)} style={styles.miniBtn} accessibilityLabel="Make current" accessibilityRole="button">
-                        <CheckCircle size={13} color={theme.colors.brand} />
-                        <Text style={styles.miniTxt}>Make current</Text>
-                      </Pressable>
-                    )}
-                    <Pressable testID={`session-edit-${s.name}`} onPress={() => openSession(s)} style={styles.miniBtn} accessibilityLabel="Edit" accessibilityRole="button">
-                      <Pencil size={13} color={theme.colors.muted} />
-                      <Text style={[styles.miniTxt, { color: theme.colors.muted }]}>Edit</Text>
-                    </Pressable>
-                  </View>
-                </Card>
-              ))}
-            </ScrollView>
+            <SessionsSection {...{
+                makeCurrent, onRefresh, openSession, refreshing, sessions,
+            }} />
           )}
 
           {tab === 'programs' && (
-            <ScrollView
-              contentContainerStyle={styles.list}
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
-            >
-              {programs.length === 0 ? (
-                <EmptyState
-                  title="No programmes yet"
-                  sub="Add B.Tech, BCA, MBA or any programme your college offers"
-                  actionLabel="Add programme"
-                  onAction={() => openProgram(null)}
-                />
-              ) : (
-                <>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                    {programs.map(p => (
-                      <ChipBtn
-                        key={p.id}
-                        testID={`program-chip-${p.code}`}
-                        label={`${p.code} · ${p.name}`}
-                        active={activeProgram?.id === p.id}
-                        onPress={() => setSelProgram(p.id)}
-                      />
-                    ))}
-                  </ScrollView>
-
-                  {activeProgram && (
-                    <Card style={styles.rowCard}>
-                      <View style={styles.rowMain}>
-                        <View style={[styles.iconBox, { backgroundColor: theme.colors.brandTertiary }]}>
-                          <GraduationCap size={18} color={theme.colors.brandPrimary} />
-                        </View>
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={styles.rowTitle} numberOfLines={1}>{activeProgram.name}</Text>
-                          <Text style={styles.meta} numberOfLines={1}>
-                            {activeProgram.code} · {activeProgram.duration_years} years · {activeProgram.total_semesters} semesters
-                          </Text>
-                        </View>
-                        <BadgePill label={activeProgram.active ? 'Active' : 'Inactive'} variant={activeProgram.active ? 'success' : 'neutral'} size="sm" />
-                      </View>
-                      <View style={styles.rowActions}>
-                        <Pressable testID="program-edit" onPress={() => openProgram(activeProgram)} style={styles.miniBtn} accessibilityLabel="Edit" accessibilityRole="button">
-                          <Pencil size={13} color={theme.colors.muted} />
-                          <Text style={[styles.miniTxt, { color: theme.colors.muted }]}>Edit</Text>
-                        </Pressable>
-                        <Pressable testID="program-toggle" onPress={() => toggleProgramActive(activeProgram)} style={styles.miniBtn} accessibilityLabel={`(activeProgram.active) ? 'Deactivate' : 'Reactivate'`} accessibilityRole="button">
-                          <Text style={styles.miniTxt}>{activeProgram.active ? 'Deactivate' : 'Reactivate'}</Text>
-                        </Pressable>
-                      </View>
-                    </Card>
-                  )}
-
-                  <SectionHeader
-                    title={`Branches${activeProgram ? ` · ${activeProgram.name}` : ''}`}
-                    actionLabel="Add branch"
-                    onAction={() => openBranch(null)}
-                  />
-                  {programBranches.length === 0 && (
-                    <Text style={styles.hint}>No branches yet. Add CSE, IT, ECE… for this programme.</Text>
-                  )}
-                  {programBranches.map(b => (
-                    <Card key={b.id} style={styles.rowCard}>
-                      <View style={styles.rowMain}>
-                        <View style={styles.codeBadge}><Text style={styles.codeBadgeTxt}>{b.code}</Text></View>
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={styles.rowTitle} numberOfLines={2}>{b.name}</Text>
-                        </View>
-                        <BadgePill label={b.active ? 'Active' : 'Off'} variant={b.active ? 'success' : 'neutral'} size="sm" />
-                        <Pressable testID={`branch-edit-${b.code}`} onPress={() => openBranch(b)} hitSlop={8} accessibilityLabel="Edit branch" accessibilityRole="button">
-                          <Pencil size={16} color={theme.colors.muted} />
-                        </Pressable>
-                        <Pressable testID={`branch-toggle-${b.code}`} onPress={() => toggleBranchActive(b)} hitSlop={8} accessibilityLabel="Toggle branch status" accessibilityRole="button">
-                          <ChevronRight size={16} color={theme.colors.muted} />
-                        </Pressable>
-                      </View>
-                    </Card>
-                  ))}
-
-                  <SectionHeader
-                    title="Sections"
-                    actionLabel="Add section"
-                    onAction={() => openSection(null)}
-                  />
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                    <ChipBtn label="All years" active={!secYear} onPress={() => setSecYear('')} />
-                    {range(1, activeProgram?.duration_years || 3).map(y => (
-                      <ChipBtn
-                        key={y}
-                        label={`Year ${y}`}
-                        active={secYear === String(y)}
-                        onPress={() => setSecYear(String(y))}
-                      />
-                    ))}
-                  </ScrollView>
-                  {programSections.length === 0 && (
-                    <Text style={styles.hint}>No sections for this filter yet.</Text>
-                  )}
-                  {programSections.map(s => (
-                    <Card key={s.id} style={styles.rowCard}>
-                      <View style={styles.rowMain}>
-                        <View style={[styles.iconBox, { backgroundColor: theme.colors.surfaceTertiary }]}>
-                          <Users size={16} color={theme.colors.muted} />
-                        </View>
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={styles.rowTitle}>Section {s.name}</Text>
-                          <Text style={styles.meta}>Year {s.year} · {branchName(s.branch_id)}</Text>
-                        </View>
-                        <BadgePill label={s.active ? 'Active' : 'Off'} variant={s.active ? 'success' : 'neutral'} size="sm" />
-                        <Pressable testID={`section-edit-${s.name}`} onPress={() => openSection(s)} hitSlop={8} accessibilityLabel="Edit section" accessibilityRole="button">
-                          <Pencil size={16} color={theme.colors.muted} />
-                        </Pressable>
-                        <Pressable testID={`section-toggle-${s.name}`} onPress={() => toggleSectionActive(s)} hitSlop={8} accessibilityLabel="Toggle section status" accessibilityRole="button">
-                          <ChevronRight size={16} color={theme.colors.muted} />
-                        </Pressable>
-                      </View>
-                    </Card>
-                  ))}
-                </>
-              )}
-            </ScrollView>
+            <ProgramsSection {...{
+                activeProgram, branchName, branches, onRefresh, openBranch,
+                openProgram, openSection, programBranches, programSections, programs,
+                refreshing, secYear, sections, setSecYear, setSelProgram,
+                toggleBranchActive, toggleProgramActive, toggleSectionActive,
+            }} />
           )}
 
           {tab === 'subjects' && (
-            <>
-              <View style={styles.filters}>
-                <SearchBar value={q} onChangeText={setQ} placeholder="Search subject name or code..." testID="subject-search" />
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="All sessions" active={!fSession} onPress={() => setFSession('')} testID="filter-session-all" />
-                  {sessions.map(s => (
-                    <ChipBtn key={s.id} label={s.name} active={fSession === s.id} onPress={() => setFSession(s.id)} testID={`filter-session-${s.name}`} />
-                  ))}
-                </ScrollView>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="All programmes" active={!fProgram} onPress={() => { setFProgram(''); setFBranch(''); }} testID="filter-program-all" />
-                  {programs.map(p => (
-                    <ChipBtn key={p.id} label={p.name} active={fProgram === p.id} onPress={() => { setFProgram(p.id); setFBranch(''); }} testID={`filter-program-${p.code}`} />
-                  ))}
-                </ScrollView>
-                {fProgram && (
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                    <ChipBtn label="All branches" active={!fBranch} onPress={() => setFBranch('')} />
-                    {branches.filter(b => b.program_id === fProgram).map(b => (
-                      <ChipBtn key={b.id} label={b.code} active={fBranch === b.id} onPress={() => setFBranch(b.id)} />
-                    ))}
-                  </ScrollView>
-                )}
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="Any year" active={!fYear} onPress={() => setFYear('')} />
-                  {yearOptions.map(y => (
-                    <ChipBtn key={y} label={`Y${y}`} active={fYear === String(y)} onPress={() => setFYear(String(y))} />
-                  ))}
-                </ScrollView>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="Any semester" active={!fSem} onPress={() => setFSem('')} />
-                  {semOptions.map(sm => (
-                    <ChipBtn key={sm} label={`Sem ${sm}`} active={fSem === String(sm)} onPress={() => setFSem(String(sm))} />
-                  ))}
-                </ScrollView>
-              </View>
-
-              <ScrollView
-                contentContainerStyle={styles.list}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
-              >
-                {subjects.length === 0 && (
-                  <EmptyState
-                    title="No subjects match"
-                    sub="Adjust the filters or add a subject for this semester"
-                    actionLabel="Add subject"
-                    onAction={() => openSubject(null)}
-                  />
-                )}
-                {subjects.map(s => (
-                  <Pressable key={s.id} testID={`subject-${s.code}`} onPress={() => openSubject(s)} accessibilityLabel={`s.code`} accessibilityRole="button">
-                    <Card style={styles.rowCard}>
-                      <View style={styles.rowMain}>
-                        <View style={styles.codeBadge}><Text style={styles.codeBadgeTxt}>{s.code}</Text></View>
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={styles.rowTitle} numberOfLines={2}>{s.name}</Text>
-                          <Text style={styles.meta} numberOfLines={1}>
-                            {s.year ? `Year ${s.year} · Sem ${s.semester}` : 'Legacy subject'} · {s.subject_type}
-                            {s.credits != null ? ` · ${s.credits} credits` : ''}
-                          </Text>
-                        </View>
-                        <BadgePill
-                          label={s.active ? 'Active' : 'Inactive'}
-                          variant={s.active ? 'success' : 'neutral'}
-                          size="sm"
-                        />
-                        <Pressable testID={`subject-toggle-${s.code}`} onPress={() => toggleSubjectActive(s)} hitSlop={8} accessibilityLabel="Toggle subject status" accessibilityRole="button">
-                          <ChevronRight size={16} color={theme.colors.muted} />
-                        </Pressable>
-                      </View>
-                    </Card>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            </>
+            <SubjectsSection {...{
+                branches, fBranch, fProgram, fSem, fSession,
+                fYear, onRefresh, openSubject, programs, q,
+                refreshing, semOptions, sessions, setFBranch, setFProgram,
+                setFSem, setFSession, setFYear, setQ, subjects,
+                toggleSubjectActive, yearOptions,
+            }} />
           )}
         </AsyncView>
 
@@ -700,420 +482,44 @@ export default function AcademicManagementScreen() {
         </Pressable>
 
         {/* Session modal */}
-        <Modal visible={sModal} transparent animationType="slide" onRequestClose={() => setSModal(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>{sEdit ? 'Edit Session' : 'Add Academic Session'}</Text>
-                <Pressable testID="session-close" onPress={() => setSModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <Text style={styles.label}>Session name</Text>
-                <TextInput
-                  testID="session-name"
-                  value={sf.name}
-                  onChangeText={v => setSf(p => ({ ...p, name: v }))}
-                  placeholder="2025-2026"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Start (YYYY-MM-DD)</Text>
-                    <TextInput
-                      testID="session-start"
-                      value={sf.start}
-                      onChangeText={v => setSf(p => ({ ...p, start: v }))}
-                      placeholder="2025-07-01"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>End (YYYY-MM-DD)</Text>
-                    <TextInput
-                      testID="session-end"
-                      value={sf.end}
-                      onChangeText={v => setSf(p => ({ ...p, end: v }))}
-                      placeholder="2026-06-30"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                </View>
-                <View style={styles.switchRow}>
-                  <Text style={styles.label}>Set as current session</Text>
-                  <Switch
-                    testID="session-current"
-                    value={sf.is_current}
-                    onValueChange={v => setSf(p => ({ ...p, is_current: v }))}
-                    trackColor={{ true: theme.colors.brandPrimary, false: theme.colors.border }}
-                   accessibilityLabel="Set as current session" accessibilityRole="switch"/>
-                </View>
-                {sErr ? <Text style={styles.err}>{sErr}</Text> : null}
-                <Pressable testID="session-save" onPress={saveSession} disabled={busy} style={styles.cta} accessibilityLabel={`(sEdit) ? 'Save Changes' : 'Create Session'`} accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{sEdit ? 'Save Changes' : 'Create Session'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <SessionModal {...{
+            busy, sEdit, sErr, sModal, saveSession,
+            setSModal, setSf, sf,
+        }} />
 
         {/* Programme modal */}
-        <Modal visible={pModal} transparent animationType="slide" onRequestClose={() => setPModal(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>{pEdit ? 'Edit Programme' : 'Add Programme'}</Text>
-                <Pressable testID="program-close" onPress={() => setPModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <Text style={styles.label}>Programme name</Text>
-                <TextInput
-                  testID="program-name"
-                  value={pf.name}
-                  onChangeText={v => setPf(p => ({ ...p, name: v }))}
-                  placeholder="B.Tech"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-                <Text style={styles.label}>Code (optional — derived from name if blank)</Text>
-                <TextInput
-                  testID="program-code"
-                  value={pf.code}
-                  onChangeText={v => setPf(p => ({ ...p, code: v }))}
-                  placeholder="BTECH"
-                  autoCapitalize="characters"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Duration (years)</Text>
-                    <TextInput
-                      testID="program-duration"
-                      value={pf.duration}
-                      onChangeText={v => setPf(p => ({ ...p, duration: v }))}
-                      keyboardType="number-pad"
-                      placeholder="4"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Semesters / year</Text>
-                    <TextInput
-                      testID="program-sems"
-                      value={pf.sems}
-                      onChangeText={v => setPf(p => ({ ...p, sems: v }))}
-                      keyboardType="number-pad"
-                      placeholder="2"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                </View>
-                {pErr ? <Text style={styles.err}>{pErr}</Text> : null}
-                <Pressable testID="program-save" onPress={saveProgram} disabled={busy} style={styles.cta} accessibilityLabel={`(pEdit) ? 'Save Changes' : 'Create Programme'`} accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{pEdit ? 'Save Changes' : 'Create Programme'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <ProgramModal {...{
+            busy, pEdit, pErr, pModal, pf,
+            saveProgram, setPModal, setPf,
+        }} />
 
         {/* Branch modal */}
-        <Modal visible={bModal} transparent animationType="slide" onRequestClose={() => setBModal(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>{bEdit ? 'Edit Branch' : 'Add Branch'}</Text>
-                <Pressable testID="branch-close" onPress={() => setBModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <Text style={styles.label}>Branch name</Text>
-                <TextInput
-                  testID="branch-name"
-                  value={bf.name}
-                  onChangeText={v => setBf(p => ({ ...p, name: v }))}
-                  placeholder="Computer Science and Engineering"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-                <Text style={styles.label}>Short code (optional — initials used if blank)</Text>
-                <TextInput
-                  testID="branch-code"
-                  value={bf.code}
-                  onChangeText={v => setBf(p => ({ ...p, code: v }))}
-                  placeholder="CSE"
-                  autoCapitalize="characters"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-                {bErr ? <Text style={styles.err}>{bErr}</Text> : null}
-                <Pressable testID="branch-save" onPress={saveBranch} disabled={busy} style={styles.cta} accessibilityLabel={`(bEdit) ? 'Save Changes' : 'Create Branch'`} accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{bEdit ? 'Save Changes' : 'Create Branch'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <BranchModal {...{
+            bEdit, bErr, bModal, bf, busy,
+            saveBranch, setBModal, setBf,
+        }} />
 
         {/* Section modal */}
-        <Modal visible={secModal} transparent animationType="slide" onRequestClose={() => setSecModal(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>{secEdit ? 'Edit Section' : 'Add Section'}</Text>
-                <Pressable testID="section-close" onPress={() => setSecModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <Text style={styles.label}>Section name</Text>
-                <TextInput
-                  testID="section-name"
-                  value={secf.name}
-                  onChangeText={v => setSecf(p => ({ ...p, name: v }))}
-                  placeholder="A"
-                  autoCapitalize="characters"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-                <Text style={styles.label}>Academic year</Text>
-                <TextInput
-                  testID="section-year"
-                  value={secf.year}
-                  onChangeText={v => setSecf(p => ({ ...p, year: v }))}
-                  keyboardType="number-pad"
-                  placeholder="2"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-                <Text style={styles.label}>Branch (optional)</Text>
-                <View style={styles.chipRow}>
-                  <ChipBtn label="All branches" active={!secf.branch_id} onPress={() => setSecf(p => ({ ...p, branch_id: '' }))} />
-                  {programBranches.map(b => (
-                    <ChipBtn
-                      key={b.id}
-                      label={b.code}
-                      active={secf.branch_id === b.id}
-                      onPress={() => setSecf(p => ({ ...p, branch_id: b.id }))}
-                    />
-                  ))}
-                </View>
-                {secErr ? <Text style={styles.err}>{secErr}</Text> : null}
-                <Pressable testID="section-save" onPress={saveSection} disabled={busy} style={styles.cta} accessibilityLabel={`(secEdit) ? 'Save Changes' : 'Create Section'`} accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{secEdit ? 'Save Changes' : 'Create Section'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <SectionModal {...{
+            branches, busy, programBranches, saveSection, secEdit,
+            secErr, secModal, secf, setSecModal, setSecf,
+        }} />
 
         {/* Subject modal */}
-        <Modal visible={jModal} transparent animationType="slide" onRequestClose={() => setJModal(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>{jEdit ? 'Edit Subject' : 'Add Subject'}</Text>
-                <Pressable testID="subject-close" onPress={() => setJModal(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Subject code</Text>
-                    <TextInput
-                      testID="subject-code"
-                      value={jf.code}
-                      onChangeText={v => setJf(p => ({ ...p, code: v }))}
-                      placeholder="CS301"
-                      autoCapitalize="characters"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                  <View style={{ width: 90 }}>
-                    <Text style={styles.label}>Credits</Text>
-                    <TextInput
-                      testID="subject-credits"
-                      value={jf.credits}
-                      onChangeText={v => setJf(p => ({ ...p, credits: v }))}
-                      keyboardType="number-pad"
-                      placeholder="4"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                </View>
-                <Text style={styles.label}>Subject name</Text>
-                <TextInput
-                  testID="subject-name"
-                  value={jf.name}
-                  onChangeText={v => setJf(p => ({ ...p, name: v }))}
-                  placeholder="Database Management Systems"
-                  placeholderTextColor={theme.colors.muted}
-                  style={styles.input}
-                />
-
-                <Text style={styles.label}>Programme</Text>
-                <View style={styles.chipRow}>
-                  {programs.map(p => (
-                    <ChipBtn
-                      key={p.id}
-                      label={p.name}
-                      active={jf.program_id === p.id}
-                      onPress={() => setJf(prev => ({ ...prev, program_id: p.id, branch_id: '' }))}
-                      testID={`subject-program-${p.code}`}
-                    />
-                  ))}
-                  {programs.length === 0 && <Text style={styles.hint}>Create a programme first.</Text>}
-                </View>
-
-                <Text style={styles.label}>Branch (optional)</Text>
-                <View style={styles.chipRow}>
-                  <ChipBtn label="All branches" active={!jf.branch_id} onPress={() => setJf(p => ({ ...p, branch_id: '' }))} />
-                  {branches.filter(b => b.program_id === jf.program_id).map(b => (
-                    <ChipBtn
-                      key={b.id}
-                      label={b.code}
-                      active={jf.branch_id === b.id}
-                      onPress={() => setJf(p => ({ ...p, branch_id: b.id }))}
-                      testID={`subject-branch-${b.code}`}
-                    />
-                  ))}
-                </View>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Academic year</Text>
-                    <TextInput
-                      testID="subject-year"
-                      value={jf.year}
-                      onChangeText={v => setJf(p => ({ ...p, year: v }))}
-                      keyboardType="number-pad"
-                      placeholder="2"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Semester</Text>
-                    <TextInput
-                      testID="subject-semester"
-                      value={jf.semester}
-                      onChangeText={v => setJf(p => ({ ...p, semester: v }))}
-                      keyboardType="number-pad"
-                      placeholder="3"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                </View>
-
-                <Text style={styles.label}>Subject type</Text>
-                <View style={styles.chipRow}>
-                  {SUBJECT_TYPES.map(t => (
-                    <ChipBtn
-                      key={t}
-                      label={t[0].toUpperCase() + t.slice(1)}
-                      active={jf.subject_type === t}
-                      onPress={() => setJf(p => ({ ...p, subject_type: t }))}
-                      testID={`subject-type-${t}`}
-                    />
-                  ))}
-                </View>
-
-                <Text style={styles.label}>Academic sessions (empty = current session)</Text>
-                <View style={styles.chipRow}>
-                  {sessions.map(s => {
-                    const on = jf.session_ids.includes(s.id);
-                    return (
-                      <ChipBtn
-                        key={s.id}
-                        label={s.name}
-                        active={on}
-                        onPress={() => setJf(p => ({
-                          ...p,
-                          session_ids: on ? p.session_ids.filter(x => x !== s.id) : [...p.session_ids, s.id],
-                        }))}
-                        testID={`subject-session-${s.name}`}
-                      />
-                    );
-                  })}
-                </View>
-
-                {jErr ? <Text style={styles.err}>{jErr}</Text> : null}
-                <Pressable testID="subject-save" onPress={saveSubject} disabled={busy} style={styles.cta} accessibilityLabel={`(jEdit) ? 'Save Changes' : 'Create Subject'`} accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{jEdit ? 'Save Changes' : 'Create Subject'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <SubjectModal {...{
+            branches, busy, jEdit, jErr, jModal,
+            jf, programs, saveSubject, sessions, setJModal,
+            setJf,
+        }} />
       </SafeAreaView>
     </ErrorBoundary>
   );
 }
 
-function SectionHeader({ title, actionLabel, onAction }: { title: string; actionLabel: string; onAction: () => void }) {
-  return (
-    <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <Pressable onPress={onAction} hitSlop={8} style={styles.sectionAction} accessibilityRole="button" accessibilityLabel={`actionLabel`}>
-        <Plus size={14} color={theme.colors.brandPrimary} />
-        <Text style={styles.sectionActionTxt}>{actionLabel}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  list: { padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 120 },
-  rowCard: { padding: theme.screen.pad(theme.spacing.md) },
-  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  rowActions: { flexDirection: 'row', gap: 14, marginTop: 10, marginLeft: 48 },
-  rowTitle: { color: theme.colors.onSurface, fontWeight: '700', fontSize: 14 },
-  meta: { color: theme.colors.muted, fontSize: 11, marginTop: 2 },
-  hint: { color: theme.colors.muted, fontSize: 12, fontStyle: 'italic', paddingHorizontal: theme.screen.pad(4) },
-  iconBox: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  codeBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 6, borderRadius: theme.radius.sm, backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border },
-  codeBadgeTxt: { fontSize: 11, fontWeight: '800', color: theme.colors.onSurfaceTertiary, letterSpacing: 0.3 },
-  pillRow: { flexDirection: 'row', gap: 6, flexShrink: 0 },
-  miniBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  miniTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.brand },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 4 },
-  filters: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8, paddingBottom: 4 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 2 },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.onSurface },
-  sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sectionActionTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
   fab: {
     position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28,
     backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center',
     ...theme.shadow.md,
-  },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.screen.pad(theme.spacing.xl), maxHeight: '85%' },
-  sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm },
-  sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
-  label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  input: { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, padding: theme.screen.pad(13), fontSize: 15, color: theme.colors.onSurface },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  err: { color: theme.colors.error, marginTop: 12, fontSize: 13 },
-  cta: { backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md, marginTop: theme.spacing.lg, alignItems: 'center' },
-  ctaTxt: { color: theme.colors.onBrandPrimary, fontWeight: '700', fontSize: 15 },
+  }
 });
