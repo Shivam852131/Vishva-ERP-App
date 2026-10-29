@@ -151,11 +151,17 @@ that are about to be restructured.
 
 | # | ID(s) | Task | Depends on | Verification |
 |---|---|---|---|---|
-| 5.1 | PERF-001 | Rewrite `/chat/users` as a single aggregation; add index `{senderId, receiverId, createdAt}` | — | 1 query for the list; index used by `explain()` |
+| 5.1 | PERF-001 | Rewrite `/chat/users` as a single aggregation; add index `{senderId, receiverId, createdAt}` | — | **✅ done (Phase 5)** — 2 route queries in parallel (was 1 + N); forward index existed, reverse `{receiverId, senderId, createdAt}` added; `backend/tests/chat-users.test.js`: constant query count + explain() shows IXSCAN ×2 |
 | 5.2 | PERF-002 | `paginationParams` on all list endpoints | — | `page`/`limit` + `total` on every list |
 | 5.3 | PERF-003 | Split the fifteen >1,000-LOC screens (attendance first) | Phase 3 | LOC < 600 per component; behaviour unchanged |
 | 5.4 | PERF-004 | Cache invalidation on write paths | — | Read-after-write returns fresh data |
 | 5.5 | SEC-020 | Security audit trail reusing the attendance audit pattern | — | Audit row per sensitive mutation |
+
+#### Phase 5 progress
+
+| Step | Status | Result |
+|---|---|---|
+| 5.1 `PERF-001` | ✅ | `GET /api/chat/users` (`backend/src/routes/chat.js`) was **1 + N queries** — the users list, then one `chat_messages.findOne` per user for their last message (a 1,000-user college made 1,001 round trips per chat-screen open). Now **2 route queries issued in parallel**: the same users list, plus one aggregation (`$match` on `{senderId: me} OR {receiverId: me}` → `$sort {createdAt: -1}` → `$group` by conversation partner keeping `$first`) — a constant **3 queries per request including auth**, at any college size. Response shape/semantics unchanged. Index: the forward `{senderId, receiverId, createdAt}` already existed in `src/db.js` `INDEX_DEFS`; the **reverse `{receiverId, senderId, createdAt}`** was added so the "they sent it" `$or` branch is an index seek too. Gate: `backend/tests/chat-users.test.js` (3 assertions: correctness with out-of-order inserts and a no-message user; constant query count via a `db.collection` wrapper with a depth guard — the driver's `findOne` runs on top of `find`, so naive wrapping double-counts; `explain()` of the exact pipeline shows the OR subplan with **IXSCAN on both branches, no COLLSCAN**). Backend jest 13/13 suites, 126/126. |
 
 ---
 

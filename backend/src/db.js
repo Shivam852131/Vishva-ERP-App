@@ -94,7 +94,11 @@ const INDEX_DEFS = [
   ['fees', { userId: 1 }],
   ['fees', { collegeId: 1 }],
   ['fees', { collegeId: 1, userId: 1 }],
+  // PERF-001 (Phase 5.1): the forward index serves /chat/messages/:userId and
+  // the "I sent it" branch of /chat/users; the reverse serves the "they sent
+  // it" branch, so both $or branches of the users aggregation are IXSCANs.
   ['chat_messages', { senderId: 1, receiverId: 1, createdAt: -1 }],
+  ['chat_messages', { receiverId: 1, senderId: 1, createdAt: -1 }],
   ['chat_messages', { collegeId: 1 }],
   ['assignments', { courseId: 1 }],
   ['assignments', { collegeId: 1 }],

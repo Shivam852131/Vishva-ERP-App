@@ -58,7 +58,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) (closed in Phase 4.3: wrapper deleted, 27 sites on direct lucide components) | frontend |
 | **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt; closed in Phase 4.2: shared `confirmDestructive()`, 21 alert pairs migrated, 0 unguarded delete paths) | all screens |
 | **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
-| **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) | `chat.js` |
+| **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) (closed in Phase 5.1: one aggregation, constant 2 route queries, + reverse index) | `chat.js` |
 | **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` | `gatepass.js` |
 | **PERF-003** | P2 | 15 screens exceed 1,000 LOC with no memoisation boundaries | `attendance`, `library`, `hostel`, … |
 | **PERF-004** | P3 | TTL query cache (`utils.js`) has no invalidation on most write paths | `src/utils.js` |
@@ -568,6 +568,27 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 
 ---
 
+## 4.3 Phase 5 remediation status (Performance — P1/P2/P3)
+
+> Phase 5 started 2026-10-29. Approved scope: PERF-001 chat/users aggregation (5.1),
+> PERF-002 pagination on list endpoints (5.2), PERF-003 split >1,000-LOC screens (5.3),
+> PERF-004 cache invalidation on writes (5.4), SEC-020 security audit trail (5.5).
+
+| ID | Status | What changed | Verification |
+|---|---|---|---|
+| **PERF-001** | ✅ Fixed | 5.1 — `GET /api/chat/users` (`backend/src/routes/chat.js`) rewritten from **1 + N queries** (one `chat_messages.findOne` per user in the college) to **2 route queries issued in parallel**: the users list, and one aggregation (`$match` on `{senderId: me} OR {receiverId: me}` → `$sort {createdAt: -1}` → `$group` by the conversation partner keeping `$first`). That is a constant **3 queries per request including auth**, for any college size. Response shape and semantics are unchanged (latest message wins in either direction; users with no conversation get `null`). The forward compound index `{senderId: 1, receiverId: 1, createdAt: -1}` already existed in `src/db.js`; the **reverse `{receiverId: 1, senderId: 1, createdAt: -1}`** was added so the "they sent it" `$or` branch is an index seek too | `backend/tests/chat-users.test.js` (3 assertions: response correctness with out-of-order inserts and a no-message user; **constant query count** — 2 users queries (auth `findOne` + list `find`) + exactly 1 chat_messages `aggregate`, counted by wrapping `db.collection` with a depth guard because the driver's `findOne` is implemented on top of `find`; `explain()` of the exact pipeline shows the OR subplan with **IXSCAN on both branches and no COLLSCAN**). Backend jest: **13/13 suites, 126/126 tests** |
+
+**Phase 5 verification snapshot (grows with each step):**
+
+| Check | After 5.1 |
+|---|---|
+| `/chat/users` database queries per request | **3** (auth + users list + one aggregation) — was 2 + N |
+| `chat_messages` indexes | forward **+ reverse** `{receiverId, senderId, createdAt}` (165 total, 0 failed) |
+| Aggregation plan (`explain`) | OR subplan, IXSCAN ×2, no COLLSCAN |
+| Backend jest | 13/13 suites, 126/126 |
+
+---
+
 ## 5. Performance findings
 
 ### PERF-001 — `/chat/users` N+1 query (P1)
@@ -584,6 +605,14 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 - **Dependencies:** none.
 - **Verification:** query-count assertion in a test, or `explain()` before/after; the chat screen
   loads in one round-trip per list.
+- **Status:** ✅ fixed in Phase 5.1 — see §4.3. `GET /api/chat/users` now issues **2 route
+  queries in parallel** (the users list + one `$sort → $group` aggregation taking the last
+  message of every conversation), i.e. a constant 3 per request including auth — for any college
+  size. The forward index `{senderId, receiverId, createdAt}` already existed; the reverse
+  `{receiverId, senderId, createdAt}` was added so the "they sent it" `$or` branch is also an
+  index seek. Gate: `backend/tests/chat-users.test.js`. The two extra `findOne`s in
+  `POST /messages` (sender + receiver names) are a constant 2 per message, not an N+1, and were
+  left as-is.
 
 ### PERF-002 — Unbounded / unpaginated list reads (P2)
 
@@ -640,7 +669,7 @@ Legend: **W** working · **B** broken · **M** missing · **—** not applicable
 | Library | **B** | Works; 10 `sendError(res, err)` sites (FUNC-002) |
 | Skills | **B** | Works; 3 `sendError(res, err)` sites |
 | AI | **B** | Works; 13 `sendError(res, err)` sites; `aiLimiter` in place |
-| Chat | **B** | Works; FUNC-002 (3 sites) + PERF-001 N+1 |
+| Chat | **W** | FUNC-002 + PERF-001 both closed (Phase 2 / 5.1: `/chat/users` is a constant 2-route-query aggregation with a gate test) |
 | Exam prep | **W** | 31 endpoints, 26 `collegeFilter`; client has 1 trailing slash (FUNC-013) |
 | Mentorship | **W** | 15 endpoints, 29 tenant refs |
 | Live classes | **W** | Jitsi/Meet integration |

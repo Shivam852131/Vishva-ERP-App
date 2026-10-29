@@ -9,39 +9,46 @@ function createChatRouter(io) {
   router.get('/users', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const currentUserId = req.user._id;
+      const currentUserId = oid(req.user._id);
 
-      const users = await db.collection('users')
-        .find({
-          _id: { $ne: oid(currentUserId) },
-          ...collegeFilter(req),
-        })
-        .project({ name: 1, role: 1 })
-        .toArray();
+      // PERF-001: this used to be one `findOne` per user (an N+1: 1 + N
+      // queries). Both reads now run in parallel and the per-conversation
+      // "last message" is a single aggregation: sort desc, then keep the
+      // first message per conversation partner. The two $or branches (I sent
+      // it / they sent it) are index seeks on the forward + reverse compound
+      // indexes in db.js, so explain() shows IXSCAN for both.
+      const [users, lastByPeer] = await Promise.all([
+        db.collection('users')
+          .find({
+            _id: { $ne: currentUserId },
+            ...collegeFilter(req),
+          })
+          .project({ name: 1, role: 1 })
+          .toArray(),
+        db.collection('chat_messages').aggregate([
+          { $match: { $or: [
+            { senderId: currentUserId },
+            { receiverId: currentUserId },
+          ] } },
+          { $sort: { createdAt: -1 } },
+          { $group: {
+            _id: { $cond: [{ $eq: ['$senderId', currentUserId] }, '$receiverId', '$senderId'] },
+            content: { $first: '$content' },
+            createdAt: { $first: '$createdAt' },
+          } },
+        ]).toArray(),
+      ]);
 
-      const result = await Promise.all(users.map(async (user) => {
-        const lastMessage = await db.collection('chat_messages')
-          .findOne(
-            {
-              $or: [
-                { senderId: oid(currentUserId), receiverId: user._id },
-                { senderId: user._id, receiverId: oid(currentUserId) },
-              ],
-            },
-            { sort: { createdAt: -1 } }
-          );
+      const lastMessageByUser = new Map(
+        lastByPeer.map((m) => [m._id.toString(), { content: m.content, createdAt: m.createdAt }])
+      );
 
-        return {
-          id: user._id.toString(),
-          name: user.name,
-          role: user.role,
-          lastMessage: lastMessage
-            ? { content: lastMessage.content, createdAt: lastMessage.createdAt }
-            : null,
-        };
-      }));
-
-      res.json(result);
+      res.json(users.map((user) => ({
+        id: user._id.toString(),
+        name: user.name,
+        role: user.role,
+        lastMessage: lastMessageByUser.get(user._id.toString()) || null,
+      })));
     } catch (err) {
       sendError(res, err);
     }
