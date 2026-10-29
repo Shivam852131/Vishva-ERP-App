@@ -86,6 +86,40 @@ for (const st of mainFn.body.statements) {
 const props = [...scopeNames].filter((n) => new RegExp(`(?<![\\w$.])${n}(?![\\w$])`).test(body)).sort();
 if (props.length === 0) { console.error('no component-scope identifiers found in the range — refusing'); process.exit(1); }
 
+// ── strict-mode fixup: annotate untyped function params with `: any` ────────
+// Inside the wrapped component the props are `any`, so contextual typing is
+// gone for every callback over them (TS7006 under strict). Explicit `: any`
+// accepts exactly the types they had at the call site — pure typing, no
+// runtime change.
+let fixedBody = body;
+{
+  const snippet = ts.createSourceFile('snippet.tsx', body, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const edits = [];
+  const walk = (node) => {
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
+      // does the parameter list have parens? not recorded by the AST — check
+      // the source text between the function start and the first param
+      const parenthesized = node.parameters.length === 0
+        || body.slice(node.getStart(snippet), node.parameters[0].getStart(snippet)).includes('(');
+      for (const p of node.parameters) {
+        if (!p.type && (ts.isIdentifier(p.name) || ts.isObjectBindingPattern(p.name) || ts.isArrayBindingPattern(p.name))) {
+          if (parenthesized) edits.push({ pos: p.name.getEnd(), text: ': any' });
+          else edits.push({ pos: p.getStart(snippet), text: `(${p.getText(snippet)}: any)` , replaceEnd: p.getEnd() });
+        }
+      }
+    }
+    ts.forEachChild(node, walk);
+  };
+  walk(snippet);
+  // apply in descending position order so earlier offsets stay valid
+  for (const e of edits.sort((a, b) => b.pos - a.pos)) {
+    fixedBody = e.replaceEnd !== undefined
+      ? fixedBody.slice(0, e.pos) + e.text + fixedBody.slice(e.replaceEnd)
+      : fixedBody.slice(0, e.pos) + e.text + fixedBody.slice(e.pos);
+  }
+  if (edits.length) console.log(`annotated ${edits.length} previously contextually-typed callback param(s) with ': any'`);
+}
+
 // ── build the wrapped component ─────────────────────────────────────────────
 const propLines = [];
 for (let i = 0; i < props.length; i += 6) propLines.push(`  ${props.slice(i, i + 6).join(', ')},`);
@@ -94,7 +128,7 @@ const wrapped = [
   ...propLines,
   `}: any) {`,
   `  return (`,
-  body,
+  fixedBody,
   `  );`,
   `}`,
 ].join('\n');
