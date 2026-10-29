@@ -179,7 +179,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `interview-practice` | Shared | stack | 268 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 64 |  |
 | `leave-management` | Shared | stack | 1008 | PageHeader | yes | AsyncView | yes | yes | 21 | 0 | 185 |  |
 | `library` | Shared | stack | 1461 | PageHeader | yes | AsyncView | yes | yes | 28 | 0 | 271 |  |
-| `live-class` | Shared | stack | 1172 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 218 |  |
+| `live-class` | Shared | stack | 486 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 61 |  |
 | `live-classes` | Shared | stack | 627 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 165 |  |
 | `localshare-active` | Shared | stack | 326 | PageHeader | yes | AsyncView | no | yes | 0 | 0 | 60 |  |
 | `localshare-create` | Shared | stack | 202 | PageHeader | yes | none | no | no | 2 | 0 | 40 |  |
@@ -255,11 +255,11 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `(parent)/attendance` | 1,304 | 174 theme refs, 0 hex |
 | `attendance` | 577 | 0 hex — split into `src/screens/attendance-student/` in Phase 5.3 (PERF-003) |
 | `attendance-advanced` | 577 | 0 hex — split into `src/screens/attendance-advanced/` in Phase 5.3 (PERF-003) |
-| `live-class` | 1,173 | 194 theme refs, 0 hex |
+| `live-class` | 486 | 0 hex — split into `src/screens/live-class/` in Phase 5.3 (PERF-003) |
 | `(college_admin)/academic-management` | 1,119 | 79 theme refs, 0 hex |
 
-Twelve standalone screens exceed 1,000 lines (fifteen before the three `attendance` screens
-were split in Phase 5.3). Ten render through the shared `AsyncView`;
+Eleven standalone screens exceed 1,000 lines (fifteen before the four attendance/live screens
+were split in Phase 5.3). Nine render through the shared `AsyncView`;
 the two camera/static ones (`id-card`, `face-enroll`) are documented inline-spinner exemptions.
 None of them carries a raw hex literal in its styles any more (UI-001).
 
