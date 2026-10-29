@@ -7,10 +7,19 @@
 //
 //   node scripts/wrap-section.js <screen.tsx> <startLine> <endLine> <Name>
 //
-// <startLine>/<endLine> cover the WHOLE conditional section, e.g.
-//     {activeTab === 'overview' && (      <- startLine (pattern: `{ <cond> && (`)
-//       <> ... </>                         <- JSX body (becomes the component)
-//     )}                                   <- endLine
+// The section's shape is auto-detected from the first/last line:
+//
+//   (a) cond mode — `{cond && (` … `)}`; the call site keeps the condition:
+//           {activeTab === 'overview' && (      <- startLine
+//             <> ... </>                         <- JSX body (becomes the component)
+//           )}                                   <- endLine
+//   (b) element mode — `<Tag ...>` … `</Tag>` (dotted tags like
+//       `<Animated.View>` included); the call site is the element itself
+//   (c) fn mode — a component-scope renderer closure
+//       `const renderX = () => (` … `);` (paren) or `const renderX = () => {`
+//       … `};` (block, body already contains its own `return`); the closure
+//       name is kept as a 1-line delegate at the call site so existing
+//       `renderX()` calls still work
 //
 // Identifiers the JSX takes from the component's scope become props; the
 // call site spreads them back with `{...{ a, b, c }}`. Identifiers that are
@@ -43,21 +52,31 @@ const last = lines[end - 1];
 //   (a) `{ cond && (` … `)}`  — conditional section, call site keeps the cond
 //   (b) `<Tag ...>` … `</Tag>` — bare element (e.g. a Modal), call site is the
 //       element itself
+//   (c) `const renderX = () => (` … `);` (or `= () => {` … `};`) — a renderer
+//       closure; the whole closure body becomes the component and the call
+//       site stays a 1-line delegate (`const renderX = () => <X {...} />;`)
 const condMatch = first && first.match(/^(\s*)\{(.+)&&\s*\(\s*$/); // greedy: cond may itself contain &&
 const elMatch = first && first.match(/^(\s*)<([A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*)\b/);
+const fnMatch = first && first.match(/^(\s*)const (\w+) = \(\) => ([({])\s*$/);
 const lastMatch = last && last.match(/^\s*\)\}\s*$/);
 const elCloseMatch = last && elMatch && last.match(new RegExp(`^\\s*</${elMatch[2].replace(/\./g, '\\.')}>\\s*$`));
-const mode = condMatch && lastMatch ? 'cond' : (elMatch && elCloseMatch ? 'element' : null);
+const fnCloseMatch = last && fnMatch && last === `${fnMatch[1]}${fnMatch[3] === '(' ? ');' : '};'}`;
+const mode = condMatch && lastMatch ? 'cond'
+  : (fnMatch && fnCloseMatch ? 'fn' : (elMatch && elCloseMatch ? 'element' : null));
 if (!mode) {
-  console.error('range lines do not match the `{ cond && (` … `)}` or `<Tag>` … `</Tag>` pattern:');
+  console.error('range lines do not match the `{ cond && (` … `)}`, `<Tag>` … `</Tag>`, or `const renderX = () => (…` pattern:');
   console.error(`  start: ${first}`);
   console.error(`  end:   ${last}`);
   process.exit(1);
 }
-const indent = (condMatch || elMatch)[1];
+const indent = (condMatch || elMatch || fnMatch)[1];
 const cond = mode === 'cond' ? condMatch[2].trim() : null;
-// inner JSX: for cond mode strip the wrapper lines; for element mode keep them
-const bodyLines = mode === 'cond' ? lines.slice(start, end - 1) : lines.slice(start - 1, end);
+const fnName = mode === 'fn' ? fnMatch[2] : null;
+// inner JSX: cond/fn-paren modes strip the wrapper lines; element and fn-block
+// modes keep them (fn-block bodies already contain their own `return`)
+const bodyLines = (mode === 'cond' || (mode === 'fn' && fnMatch[3] === '('))
+  ? lines.slice(start, end - 1)
+  : lines.slice(mode === 'fn' ? start : start - 1, mode === 'fn' ? end - 1 : end);
 const body = bodyLines.join('\n');
 
 // ── the component's visible scope (props candidates) ────────────────────────
@@ -131,7 +150,14 @@ let fixedBody = body;
 // ── build the wrapped component ─────────────────────────────────────────────
 const propLines = [];
 for (let i = 0; i < props.length; i += 6) propLines.push(`  ${props.slice(i, i + 6).join(', ')},`);
-const wrapped = [
+const wrapped = mode === 'fn' && fnMatch[3] === '{' ? [
+  // block closure: its body already contains `return (...)`
+  `function ${name}({`,
+  ...propLines,
+  `}: any) {`,
+  fixedBody,
+  `}`,
+].join('\n') : [
   `function ${name}({`,
   ...propLines,
   `}: any) {`,
@@ -150,6 +176,11 @@ const callSite = mode === 'cond' ? [
   ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}      `)),
   `${indent}  }} />`,
   `${indent})}`,
+].join('\n') : mode === 'fn' ? [
+  // keep the closure name: call sites elsewhere (`renderX()`) still work
+  `${indent}const ${fnName} = () => <${name} {...{`,
+  ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}    `)),
+  `${indent}}} />;`,
 ].join('\n') : [
   `${indent}<${name} {...{`,
   ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}    `)),

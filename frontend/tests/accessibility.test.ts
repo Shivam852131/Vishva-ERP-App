@@ -140,8 +140,12 @@ const where = (c: Ctl[]) => c.map((x) => `${x.file}:${x.line} <${x.tag}>`);
 describe('UI-007: every interactive control is labelled, roled and tappable', () => {
   it('parses both trees (110 screens + shared components)', () => {
     expect(collect(APP).length).toBe(110);
-    expect(appControls.length).toBeGreaterThan(600); // 727 at 4.1
-    expect(srcControls.length).toBeGreaterThan(50); // 65 at 4.1
+    // 593 + 211 = 804 at 5.3 (727 + 65 = 792 at 4.1): PERF-003 splits moved
+    // screen controls out of app/** into src/screens/<feature>/ extracts,
+    // so the app-side floor drops while the src-side floor rises.
+    expect(appControls.length + srcControls.length).toBeGreaterThan(650);
+    expect(appControls.length).toBeGreaterThan(550);
+    expect(srcControls.length).toBeGreaterThan(150);
   });
 
   it('every raw Pressable/TouchableOpacity/Switch in app/** has an accessibilityLabel', () => {
