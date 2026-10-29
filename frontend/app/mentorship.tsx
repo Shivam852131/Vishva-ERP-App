@@ -20,6 +20,15 @@ import {
   Card, AsyncView, ChipBtn, Button, ProgressBar, EmptyState, Input, PageHeader,
 } from '@/src/ui';
 import { confirmDestructive } from '@/src/utils/confirm';
+import { STATUS_COLORS } from '@/src/screens/mentorship/constants';
+import sharedStyles from '@/src/screens/mentorship/sharedStyles';
+import Avatar from '@/src/screens/mentorship/Avatar';
+import Stars from '@/src/screens/mentorship/Stars';
+import StatusBadge from '@/src/screens/mentorship/StatusBadge';
+import MentorModal from '@/src/screens/mentorship/MentorModal';
+import BookSessionModal from '@/src/screens/mentorship/BookSessionModal';
+import GoalModal from '@/src/screens/mentorship/GoalModal';
+import CancelSessionModal from '@/src/screens/mentorship/CancelSessionModal';
 
 const POLL_MS = 30_000;
 
@@ -36,19 +45,6 @@ const SORTS = [
   { key: 'experience', label: 'Most experienced' },
 ];
 
-const STATUS_COLORS: Record<string, { bg: string; fg: string }> = {
-  active:   { bg: theme.colors.green100, fg: theme.colors.green600 },
-  pending:  { bg: theme.colors.amber100, fg: theme.colors.amber600 },
-  scheduled:{ bg: theme.colors.blue100, fg: theme.colors.blue600 },
-  completed:{ bg: theme.colors.green100, fg: theme.colors.green600 },
-  cancelled:{ bg: theme.colors.red100, fg: theme.colors.red600 },
-  no_show:  { bg: theme.colors.red100, fg: theme.colors.red600 },
-};
-
-function statusStyle(s: string) {
-  return STATUS_COLORS[s] || { bg: theme.colors.surfaceTertiary, fg: theme.colors.muted };
-}
-
 // ─── Shared hooks ──────────────────────────────────────────────
 function usePollingRefresh(...refreshers: (() => void)[]) {
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -63,461 +59,6 @@ function usePollingRefresh(...refreshers: (() => void)[]) {
       if (interval.current) clearInterval(interval.current);
     };
   }, []);
-}
-
-// ─── Reusable small components ────────────────────────────────
-function Avatar({ name, size = 46 }: { name: string; size?: number }) {
-  const initials = name.split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
-  return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 4 }]}>
-      <Text style={[styles.avatarText, { fontSize: size * 0.32 }]}>{initials}</Text>
-    </View>
-  );
-}
-
-function Stars({ rating }: { rating: number }) {
-  if (!rating) return null;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-      <Star size={12} color={theme.colors.warning} fill={theme.colors.warning} />
-      <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
-    </View>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const c = statusStyle(status);
-  return (
-    <View style={[styles.statusBadge, { backgroundColor: c.bg }]}>
-      <Text style={[styles.statusText, { color: c.fg }]}>{status.toUpperCase()}</Text>
-    </View>
-  );
-}
-
-// ─── Mentor detail + request modal ────────────────────────────
-function MentorModal({ mentor, visible, onClose, onRequested }: {
-  mentor: Mentor | null;
-  visible: boolean;
-  onClose: () => void;
-  onRequested: () => void;
-}) {
-  const [goal, setGoal] = useState('');
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      setGoal('');
-      setMessage('');
-      setBusy(false);
-    }
-  }, [visible]);
-
-  if (!mentor) return null;
-
-  const request = async () => {
-    if (!goal.trim()) {
-      Alert.alert('Add a goal', 'Tell the mentor what you want help with.');
-      return;
-    }
-    setBusy(true);
-    try {
-      await api(`/mentorship/mentors/${mentor.id}/request`, {
-        method: 'POST',
-        body: JSON.stringify({
-          goal: goal.trim(),
-          message: message.trim() || null,
-          focusSkills: mentor.expertise.map(e => e.skill_key),
-        }),
-      });
-      Alert.alert('Request sent', `${mentor.name} will review your request shortly.`);
-      setGoal('');
-      setMessage('');
-      onRequested();
-      onClose();
-    } catch (e: any) {
-      Alert.alert('Could not send request', e?.message || 'Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
-        <View style={styles.modalHeader}>
-          <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
-            <X size={22} color={theme.colors.onSurface} />
-          </Pressable>
-          <Text style={styles.modalTitle}>Mentor profile</Text>
-          <View style={{ width: 22 }} />
-        </View>
-
-        <ScrollView contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), paddingBottom: 40, gap: 14 }}>
-          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-            <Avatar name={mentor.name} size={62} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.detailName}>{mentor.name}</Text>
-              <Text style={styles.detailHeadline}>{mentor.headline}</Text>
-              <View style={{ flexDirection: 'row', gap: 12, marginTop: 5 }}>
-                <Stars rating={mentor.rating} />
-                <Text style={styles.metaText}>{mentor.experience_years} yrs exp</Text>
-                <Text style={styles.metaText}>{mentor.sessions_completed} sessions</Text>
-              </View>
-            </View>
-          </View>
-
-          <Card style={{ gap: 6 }}>
-            <Text style={styles.sectionLabel}>About</Text>
-            <Text style={styles.bodyText}>{mentor.bio}</Text>
-          </Card>
-
-          <Card style={{ gap: 8 }}>
-            <Text style={styles.sectionLabel}>Expertise</Text>
-            <View style={styles.chipWrap}>
-              {mentor.expertise.map(skill => (
-                <View key={skill.skill_key} style={styles.chip}>
-                  <Text style={styles.chipText}>{skill.name}</Text>
-                </View>
-              ))}
-            </View>
-          </Card>
-
-          {mentor.career_tracks.length > 0 && (
-            <Card style={{ gap: 8 }}>
-              <Text style={styles.sectionLabel}>Coaches for</Text>
-              <View style={styles.chipWrap}>
-                {mentor.career_tracks.map(track => (
-                  <View key={track.key} style={[styles.chip, { backgroundColor: theme.colors.violet100 }]}>
-                    <Text style={[styles.chipText, { color: theme.colors.violet700 }]}>{track.title}</Text>
-                  </View>
-                ))}
-              </View>
-            </Card>
-          )}
-
-          <Card style={{ gap: 8 }}>
-            <Text style={styles.sectionLabel}>Availability</Text>
-            {mentor.availability.map(slot => (
-              <View key={slot} style={styles.slotRow}>
-                <Clock size={13} color={theme.colors.brandPrimary} />
-                <Text style={styles.bodyText}>{slot}</Text>
-              </View>
-            ))}
-            <View style={styles.slotRow}>
-              <Globe size={13} color={theme.colors.muted} />
-              <Text style={styles.metaText}>Speaks {mentor.languages.join(', ')}</Text>
-            </View>
-          </Card>
-
-          {mentor.reviews && mentor.reviews.length > 0 && (
-            <Card style={{ gap: 10 }}>
-              <Text style={styles.sectionLabel}>Student reviews</Text>
-              {mentor.reviews.map((review, index) => (
-                <View key={index} style={{ gap: 3 }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={styles.reviewName}>{review.student_name}</Text>
-                    <Stars rating={review.rating} />
-                  </View>
-                  {review.feedback ? <Text style={styles.bodyText}>{review.feedback}</Text> : null}
-                </View>
-              ))}
-            </Card>
-          )}
-
-          {mentor.connection_status === 'active' ? (
-            <Card style={{ alignItems: 'center', gap: 6 }}>
-              <CheckCircle2 size={26} color={theme.colors.success} />
-              <Text style={styles.connectedText}>You are connected with {mentor.name.split(' ')[0]}</Text>
-              <Text style={styles.bodyText}>Book a session from the Sessions tab.</Text>
-            </Card>
-          ) : mentor.connection_status === 'pending' ? (
-            <Card style={{ alignItems: 'center', gap: 6 }}>
-              <Clock size={26} color={theme.colors.warning} />
-              <Text style={styles.connectedText}>Request pending</Text>
-              <Text style={styles.bodyText}>You will be notified once it is reviewed.</Text>
-            </Card>
-          ) : (
-            <>
-              <Input
-                label="What do you want help with?"
-                value={goal}
-                onChangeText={setGoal}
-                placeholder="e.g. Crack product-based company interviews"
-              />
-              <Input
-                label="Message (optional)"
-                value={message}
-                onChangeText={setMessage}
-                placeholder="Introduce yourself briefly"
-                multiline
-                style={{ height: 90, textAlignVertical: 'top' }}
-              />
-              <Button label="Send mentorship request" loading={busy} onPress={request} />
-            </>
-          )}
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
-  );
-}
-
-// ─── Book session modal ───────────────────────────────────────
-function BookSessionModal({ visible, connections, onClose, onBooked }: {
-  visible: boolean;
-  connections: MentorshipConnection[];
-  onClose: () => void;
-  onBooked: () => void;
-}) {
-  const active = connections.filter(c => c.status === 'active');
-  const [connectionId, setConnectionId] = useState<string | null>(null);
-  const [topic, setTopic] = useState('');
-  const [agenda, setAgenda] = useState('');
-  const [daysAhead, setDaysAhead] = useState('2');
-  const [duration, setDuration] = useState('45');
-  const [busy, setBusy] = useState(false);
-
-  const selected = connectionId || active[0]?.id || null;
-
-  useEffect(() => {
-    if (!visible) {
-      setTopic('');
-      setAgenda('');
-      setDaysAhead('2');
-      setDuration('45');
-      setBusy(false);
-    }
-  }, [visible]);
-
-  const book = async () => {
-    if (!selected) {
-      Alert.alert('No active mentor', 'Connect with a mentor before booking a session.');
-      return;
-    }
-    if (!topic.trim()) {
-      Alert.alert('Add a topic', 'What should this session cover?');
-      return;
-    }
-    setBusy(true);
-    try {
-      const scheduledAt = new Date(Date.now() + (Number(daysAhead) || 1) * 86400000).toISOString();
-      await api('/mentorship/sessions', {
-        method: 'POST',
-        body: JSON.stringify({
-          connectionId: selected,
-          topic: topic.trim(),
-          agenda: agenda.trim(),
-          scheduledAt,
-          durationMinutes: Number(duration) || 45,
-        }),
-      });
-      Alert.alert('Session booked', 'Your mentor will confirm the slot.');
-      onBooked();
-      onClose();
-    } catch (e: any) {
-      Alert.alert('Could not book', e?.message || 'Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.sheetBackdrop}>
-        <View style={styles.sheet}>
-          <View style={styles.modalHeaderPlain}>
-            <Text style={styles.modalTitle}>Book a session</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
-              <X size={22} color={theme.colors.muted} />
-            </Pressable>
-          </View>
-
-          <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 20 }}>
-            {active.length === 0 ? (
-              <EmptyState
-                title="No active mentors"
-                sub="Send a mentorship request first."
-                icon={<Users size={40} color={theme.colors.muted} />}
-              />
-            ) : (
-              <>
-                <View style={{ gap: 8 }}>
-                  <Text style={styles.inputLabel}>Mentor</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                    {active.map(connection => (
-                      <ChipBtn
-                        key={connection.id}
-                        label={connection.mentor_name}
-                        active={selected === connection.id}
-                        onPress={() => setConnectionId(connection.id)}
-                      />
-                    ))}
-                  </ScrollView>
-                </View>
-
-                <Input label="Topic" value={topic} onChangeText={setTopic} placeholder="e.g. Mock system design interview" />
-                <Input
-                  label="Agenda (optional)"
-                  value={agenda}
-                  onChangeText={setAgenda}
-                  placeholder="What should you both prepare?"
-                  multiline
-                  style={{ height: 70, textAlignVertical: 'top' }}
-                />
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <Input label="In (days)" value={daysAhead} onChangeText={setDaysAhead} keyboardType="numeric" containerStyle={{ flex: 1 }} />
-                  <Input label="Duration (min)" value={duration} onChangeText={setDuration} keyboardType="numeric" containerStyle={{ flex: 1 }} />
-                </View>
-                <Button label="Book session" loading={busy} onPress={book} />
-              </>
-            )}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-// ─── Goal creation modal ──────────────────────────────────────
-function GoalModal({ visible, onClose, onCreated }: {
-  visible: boolean;
-  onClose: () => void;
-  onCreated: () => void;
-}) {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [milestones, setMilestones] = useState(['', '', '']);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!visible) {
-      setTitle('');
-      setDescription('');
-      setMilestones(['', '', '']);
-      setBusy(false);
-    }
-  }, [visible]);
-
-  const create = async () => {
-    if (!title.trim()) {
-      Alert.alert('Add a title', 'What is the goal?');
-      return;
-    }
-    setBusy(true);
-    try {
-      const filled = milestones.map(m => m.trim()).filter(Boolean);
-      await api('/mentorship/goals', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: title.trim(),
-          description: description.trim() || undefined,
-          milestones: filled.length > 0 ? filled : undefined,
-        }),
-      });
-      Alert.alert('Goal created', 'Track your progress from the Goals tab.');
-      onCreated();
-      onClose();
-    } catch (e: any) {
-      Alert.alert('Could not create goal', e?.message || 'Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.sheetBackdrop}>
-        <View style={styles.sheet}>
-          <View style={styles.modalHeaderPlain}>
-            <Text style={styles.modalTitle}>New goal</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
-              <X size={22} color={theme.colors.muted} />
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 20 }}>
-            <Input label="Goal" value={title} onChangeText={setTitle} placeholder="e.g. Land a backend internship" />
-            <Input
-              label="Description (optional)"
-              value={description}
-              onChangeText={setDescription}
-              placeholder="Why is this important to you?"
-              multiline
-              style={{ height: 70, textAlignVertical: 'top' }}
-            />
-            <Text style={styles.inputLabel}>Milestones</Text>
-            {milestones.map((milestone, index) => (
-              <Input
-                key={index}
-                value={milestone}
-                onChangeText={(value: string) => setMilestones(prev => prev.map((m, i) => (i === index ? value : m)))}
-                placeholder={`Milestone ${index + 1}`}
-              />
-            ))}
-            <Pressable onPress={() => setMilestones(prev => [...prev, ''])} style={styles.addRow} accessibilityLabel="Add milestone" accessibilityRole="button">
-              <Plus size={14} color={theme.colors.brandPrimary} />
-              <Text style={styles.addRowText}>Add milestone</Text>
-            </Pressable>
-            <Button label="Create goal" loading={busy} onPress={create} />
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-// ─── Cancel session confirmation modal ────────────────────────
-function CancelSessionModal({ visible, session, onClose, onCancelled }: {
-  visible: boolean;
-  session: MentorshipSession | null;
-  onClose: () => void;
-  onCancelled: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-
-  if (!session) return null;
-
-  const cancel = async () => {
-    setBusy(true);
-    try {
-      await api(`/mentorship/sessions/${session.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: 'cancelled' }),
-      });
-      Alert.alert('Session cancelled');
-      onCancelled();
-      onClose();
-    } catch (e: any) {
-      Alert.alert('Could not cancel', e?.message || 'Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.sheetBackdrop}>
-        <View style={[styles.sheet, { maxHeight: '40%' }]}>
-          <View style={styles.modalHeaderPlain}>
-            <Text style={styles.modalTitle}>Cancel session?</Text>
-            <Pressable onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
-              <X size={22} color={theme.colors.muted} />
-            </Pressable>
-          </View>
-          <Text style={styles.bodyText}>
-            Are you sure you want to cancel "{session.topic}"?
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
-            <View style={{ flex: 1 }}>
-              <Button label="Keep it" variant="secondary" onPress={onClose} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button label={busy ? 'Cancelling...' : 'Cancel session'} loading={busy} onPress={cancel} style={{ backgroundColor: theme.colors.error }} />
-            </View>
-          </View>
-        </View>
-      </View>
-    </Modal>
-  );
 }
 
 // ─── Main screen ──────────────────────────────────────────────
@@ -764,23 +305,23 @@ export default function Mentorship() {
                         <Text style={styles.cardSub} numberOfLines={1}>{mentor.headline}</Text>
                         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
                           <Stars rating={mentor.rating} />
-                          <Text style={styles.metaText}>{mentor.experience_years} yrs</Text>
-                          <Text style={styles.metaText}>{mentor.sessions_completed} sessions</Text>
+                          <Text style={sharedStyles.metaText}>{mentor.experience_years} yrs</Text>
+                          <Text style={sharedStyles.metaText}>{mentor.sessions_completed} sessions</Text>
                         </View>
                       </View>
                       {mentor.connection_status === 'active' && <CheckCircle2 size={18} color={theme.colors.success} />}
                       {mentor.connection_status === 'pending' && <Clock size={18} color={theme.colors.warning} />}
                     </View>
 
-                    <View style={styles.chipWrap}>
+                    <View style={sharedStyles.chipWrap}>
                       {mentor.expertise.slice(0, 4).map(skill => (
-                        <View key={skill.skill_key} style={styles.chip}>
-                          <Text style={styles.chipText}>{skill.name}</Text>
+                        <View key={skill.skill_key} style={sharedStyles.chip}>
+                          <Text style={sharedStyles.chipText}>{skill.name}</Text>
                         </View>
                       ))}
                       {mentor.expertise.length > 4 && (
-                        <View style={styles.chip}>
-                          <Text style={styles.chipText}>+{mentor.expertise.length - 4}</Text>
+                        <View style={sharedStyles.chip}>
+                          <Text style={sharedStyles.chipText}>+{mentor.expertise.length - 4}</Text>
                         </View>
                       )}
                     </View>
@@ -820,7 +361,7 @@ export default function Mentorship() {
                     <Target size={13} color={theme.colors.brandPrimary} />
                     <Text style={styles.goalBoxText}>{connection.goal}</Text>
                   </View>
-                  <Text style={styles.metaText}>
+                  <Text style={sharedStyles.metaText}>
                     {connection.sessions_count} session{connection.sessions_count === 1 ? '' : 's'} completed
                   </Text>
                 </Card>
@@ -870,15 +411,15 @@ export default function Mentorship() {
                   <View style={styles.metaRow}>
                     <View style={styles.metaItem}>
                       <Calendar size={12} color={theme.colors.muted} />
-                      <Text style={styles.metaText}>{new Date(session.scheduled_at).toLocaleString()}</Text>
+                      <Text style={sharedStyles.metaText}>{new Date(session.scheduled_at).toLocaleString()}</Text>
                     </View>
                     <View style={styles.metaItem}>
                       <Clock size={12} color={theme.colors.muted} />
-                      <Text style={styles.metaText}>{session.duration_minutes} min</Text>
+                      <Text style={sharedStyles.metaText}>{session.duration_minutes} min</Text>
                     </View>
                   </View>
 
-                  {session.agenda ? <Text style={styles.bodyText}>{session.agenda}</Text> : null}
+                  {session.agenda ? <Text style={sharedStyles.bodyText}>{session.agenda}</Text> : null}
 
                   {/* Google Meet join */}
                   {session.meeting_url && session.status === 'scheduled' && (
@@ -914,9 +455,9 @@ export default function Mentorship() {
 
                   {session.action_items?.length > 0 && (
                     <View style={{ gap: 4 }}>
-                      <Text style={styles.sectionLabel}>Action items</Text>
+                      <Text style={sharedStyles.sectionLabel}>Action items</Text>
                       {session.action_items.map((item, index) => (
-                        <Text key={index} style={styles.bodyText}>• {item}</Text>
+                        <Text key={index} style={sharedStyles.bodyText}>• {item}</Text>
                       ))}
                     </View>
                   )}
@@ -941,7 +482,7 @@ export default function Mentorship() {
                   {session.rating != null && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                       <Award size={14} color={theme.colors.warning} />
-                      <Text style={styles.metaText}>You rated this {session.rating}/5</Text>
+                      <Text style={sharedStyles.metaText}>You rated this {session.rating}/5</Text>
                     </View>
                   )}
                 </Card>
@@ -979,7 +520,7 @@ export default function Mentorship() {
                     </View>
                   </View>
 
-                  {goal.description ? <Text style={styles.bodyText}>{goal.description}</Text> : null}
+                  {goal.description ? <Text style={sharedStyles.bodyText}>{goal.description}</Text> : null}
 
                   <ProgressBar value={goal.progress} max={100} height={7} showPct label="Progress" />
 
@@ -1003,7 +544,7 @@ export default function Mentorship() {
                   {goal.status === 'completed' && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 }}>
                       <CheckCircle2 size={13} color={theme.colors.success} />
-                      <Text style={[styles.metaText, { color: theme.colors.success }]}>Goal completed</Text>
+                      <Text style={[sharedStyles.metaText, { color: theme.colors.success }]}>Goal completed</Text>
                     </View>
                   )}
                 </Card>
@@ -1041,12 +582,10 @@ const styles = StyleSheet.create({
   heroStat: { flex: 1, alignItems: 'center' },
   heroStatValue: { fontSize: 19, fontWeight: '800', color: theme.colors.white },
   heroStatLabel: { fontSize: 10, color: 'rgba(255,255,255,0.75)', marginTop: 2, fontWeight: '600' },
-
   tabBar: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.slate200 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: theme.colors.brandPrimary },
   tabLabel: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
-
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     marginHorizontal: theme.spacing.lg, marginTop: theme.spacing.md,
@@ -1055,56 +594,17 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, paddingVertical: 10, fontSize: 14, color: theme.colors.onSurface },
   filterRow: { paddingVertical: theme.spacing.md },
-
-  avatar: { backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontWeight: '800', color: theme.colors.brandPrimary },
   cardTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface },
   cardSub: { fontSize: 12, color: theme.colors.muted, marginTop: 2 },
-  ratingText: { fontSize: 11, fontWeight: '800', color: theme.colors.onSurface },
-  metaText: { fontSize: 11, color: theme.colors.muted, fontWeight: '600' },
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  bodyText: { fontSize: 13, color: theme.colors.muted, lineHeight: 19 },
-  sectionLabel: { fontSize: 13, fontWeight: '800', color: theme.colors.onSurface },
-
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { backgroundColor: theme.colors.brandTertiary, borderRadius: theme.radius.sm, paddingHorizontal: theme.screen.pad(9), paddingVertical: 4 },
-  chipText: { fontSize: 11, color: theme.colors.onBrandTertiary, fontWeight: '700' },
-
-  statusBadge: { paddingHorizontal: theme.screen.pad(8), paddingVertical: 4, borderRadius: theme.radius.sm },
-  statusText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.4 },
-
-  modalHeader: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: theme.screen.pad(theme.spacing.lg), paddingVertical: theme.spacing.md,
-    borderBottomWidth: 1, borderBottomColor: theme.colors.border,
-  },
-  modalHeaderPlain: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: theme.spacing.lg },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface },
-  detailName: { fontSize: 19, fontWeight: '800', color: theme.colors.onSurface },
-  detailHeadline: { fontSize: 13, color: theme.colors.muted, marginTop: 2 },
-  reviewName: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
-  connectedText: { fontSize: 14, fontWeight: '800', color: theme.colors.onSurface },
-  slotRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-
-  sheetBackdrop: { flex: 1, backgroundColor: theme.colors.overlay, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surfaceSecondary,
-    borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl,
-    padding: theme.screen.pad(theme.spacing.xl), maxHeight: '88%',
-  },
-  inputLabel: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  addRowText: { fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
-
   goalBox: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.colors.surface, borderRadius: theme.radius.md, padding: theme.screen.pad(10) },
   goalBoxText: { flex: 1, fontSize: 12, color: theme.colors.onSurface, fontWeight: '600' },
   sessionIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: theme.colors.brandTertiary, alignItems: 'center', justifyContent: 'center' },
-
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   milestoneRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   checkbox: { width: 19, height: 19, borderRadius: 5, borderWidth: 1.5, borderColor: theme.colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   checkboxOn: { backgroundColor: theme.colors.success, borderColor: theme.colors.success },
   checkMark: { color: theme.colors.white, fontSize: 11, fontWeight: '900' },
   milestoneText: { flex: 1, fontSize: 13, color: theme.colors.onSurface },
-  milestoneDone: { textDecorationLine: 'line-through', color: theme.colors.muted },
+  milestoneDone: { textDecorationLine: 'line-through', color: theme.colors.muted }
 });
