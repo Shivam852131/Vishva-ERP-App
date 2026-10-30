@@ -108,7 +108,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | Screen | Role | Kind | LOC | Header | Back | Load | Empty | Err | A11y | Hex | Theme | Notes |
 |---|---|---|---:|---|---|---|---|---|---:|---:|---:|---|
 | `(college_admin)/hostel-admin` | CollegeAdmin | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../hostel` |
-| `(college_admin)/academic-enrollment` | CollegeAdmin | stack | 1066 | PageHeader | yes | AsyncView | yes | yes | 20 | 0 | 93 | PageHeader renders the back chevron (scan false-positive) |
+| `(college_admin)/academic-enrollment` | CollegeAdmin | stack | 487 | PageHeader | yes | AsyncView | yes | yes | 20 | 0 | 1 | PageHeader renders the back chevron (scan false-positive) |
 | `(college_admin)/academic-management` | CollegeAdmin | stack | 525 | PageHeader | yes | AsyncView | yes | yes | 23 | 0 | 4 | PageHeader renders the back chevron (scan false-positive) |
 | `(college_admin)/assessments-admin` | CollegeAdmin | stack | 501 | PageHeader | yes | AsyncView | yes | yes | 10 | 0 | 125 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/career-hub` | CollegeAdmin | stack | 601 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 127 | shared `BackButton` added (FUNC-005) |
@@ -258,9 +258,10 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `live-class` | 486 | 0 hex — split into `src/screens/live-class/` in Phase 5.3 (PERF-003) |
 | `(college_admin)/academic-management` | 525 | 0 hex — split into `src/screens/academic-management/` in Phase 5.3 (PERF-003) |
 
-One standalone screen exceeds 1,000 lines (fifteen before the Phase 5.3 splits). It
-renders through the shared `AsyncView`; the camera/static inline-spinner exemption
-(`face-enroll`, split in Phase 5.3) keeps its inline spinner by design.
+No standalone screen exceeds 1,000 lines any more (all fifteen did before the Phase 5.3
+splits; largest now is `placement` at 993). All of them render through the shared
+`AsyncView`; the camera/static inline-spinner exemption (`face-enroll`, split in Phase 5.3)
+keeps its inline spinner by design.
 None of them carries a raw hex literal in its styles any more (UI-001).
 
 ## 6. Screens with no backend call (10 standalone)

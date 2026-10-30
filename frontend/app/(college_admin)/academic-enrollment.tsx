@@ -14,6 +14,14 @@ import { theme } from '@/src/theme';
 import {
   PageHeader, TabSelector, AsyncView, EmptyState, BadgePill, SearchBar, ChipBtn, Card,
 } from '@/src/ui';
+import { STATUS_TABS } from '@/src/screens/academic-enrollment/constants';
+import sharedStyles from '@/src/screens/academic-enrollment/sharedStyles';
+import TabContent from '@/src/screens/academic-enrollment/TabContent';
+import EnrollFab from '@/src/screens/academic-enrollment/EnrollFab';
+import AssignmentSheet from '@/src/screens/academic-enrollment/AssignmentSheet';
+import EnrollSheet from '@/src/screens/academic-enrollment/EnrollSheet';
+import RosterSheet from '@/src/screens/academic-enrollment/RosterSheet';
+import PromoteSheet from '@/src/screens/academic-enrollment/PromoteSheet';
 
 /**
  * Day-to-day academic operations:
@@ -45,17 +53,6 @@ interface EnrollmentRow {
 }
 
 const PAGE_SIZE = 25;
-const STATUS_TABS = [
-  { key: 'active', label: 'Active' },
-  { key: 'promoted', label: 'Promoted' },
-  { key: 'inactive', label: 'Withdrawn' },
-];
-
-function range(from: number, to: number): number[] {
-  const out: number[] = [];
-  for (let i = from; i <= to; i += 1) out.push(i);
-  return out;
-}
 
 export default function AcademicEnrollmentScreen() {
   const [tab, setTab] = useState<'assignments' | 'students'>('assignments');
@@ -431,636 +428,60 @@ export default function AcademicEnrollmentScreen() {
           onSelect={(k: string) => setTab(k as any)}
         />
 
-        <AsyncView loading={loading} error={error} onRetry={reloadAll} empty={false}>
-          {tab === 'assignments' ? (
-            <>
-              {/* College policy: co-teaching */}
-              <View style={styles.policyRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.policyTitle}>Allow co-teaching</Text>
-                  <Text style={styles.policySub}>Multiple faculty per subject + section</Text>
-                </View>
-                <Switch
-                  testID="co-teaching-toggle"
-                  value={!!settings.allowCoTeaching}
-                  onValueChange={toggleCoTeaching}
-                  disabled={busySettings}
-                  trackColor={{ true: theme.colors.brandPrimary, false: theme.colors.border }}
-                 accessibilityLabel="Allow co-teaching" accessibilityRole="switch"/>
-              </View>
+        <TabContent {...{
+            afFaculty, afSession, afSubject, assignments, branchCode,
+            branches, busySettings, confirmDeactivate, confirmWithdraw, deactivateAssignment,
+            error, faculty, loading, notice, onRefresh,
+            openAssignment, openEnroll, openPromote, openSubjectRoster, page,
+            programName, programs, refreshing, reloadAll, roster,
+            rosterTotal, sections, sessionName, sessions, setAfFaculty,
+            setAfSession, setAfSubject, setFilter, setNotice, setPage,
+            setSfBranch, setSfProgram, setSfSection, setSfSem, setSfSession,
+            setSfStatus, setSfYear, setSq, settings, sfBranch,
+            sfProgram, sfSection, sfSem, sfSession, sfStatus,
+            sfYear, sq, subjects, tab, toggleCoTeaching,
+            totalPages, withdraw,
+        }} />
 
-              <View style={styles.filters}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="All sessions" active={!afSession} onPress={() => setAfSession('')} />
-                  {sessions.map(s => (
-                    <ChipBtn key={s.id} label={s.name} active={afSession === s.id} onPress={() => setAfSession(s.id)} testID={`assign-filter-session-${s.name}`} />
-                  ))}
-                </ScrollView>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="All faculty" active={!afFaculty} onPress={() => setAfFaculty('')} />
-                  {faculty.map(f => (
-                    <ChipBtn key={f.id} label={f.name} active={afFaculty === f.id} onPress={() => setAfFaculty(f.id)} testID={`assign-filter-faculty-${f.id}`} />
-                  ))}
-                </ScrollView>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="All subjects" active={!afSubject} onPress={() => setAfSubject('')} />
-                  {subjects.slice(0, 60).map(s => (
-                    <ChipBtn key={s.id} label={s.code} active={afSubject === s.id} onPress={() => setAfSubject(s.id)} testID={`assign-filter-subject-${s.code}`} />
-                  ))}
-                </ScrollView>
-              </View>
-
-              <ScrollView
-                contentContainerStyle={styles.list}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
-              >
-                {notice ? (
-                  <Pressable onPress={() => setNotice('')} style={styles.notice} accessibilityLabel={`notice`} accessibilityRole="button">
-                    <Text style={styles.noticeTxt}>{notice}</Text>
-                    <X size={14} color={theme.colors.muted} />
-                  </Pressable>
-                ) : null}
-                {assignments.length === 0 && (
-                  <EmptyState
-                    title="No assignments yet"
-                    sub="Assign faculty to a subject and section"
-                    actionLabel="Assign faculty"
-                    onAction={() => openAssignment(null)}
-                  />
-                )}
-                {assignments.map(a => {
-                  const prog = programName(a.program_id);
-                  const br = branchCode(a.branch_id);
-                  const sess = sessionName(a.session_id);
-                  return (
-                    <Card key={a.id} style={styles.rowCard}>
-                      <View style={styles.rowMain}>
-                        <View style={styles.codeBadge}>
-                          <Text style={styles.codeBadgeTxt}>{a.course_code || '—'}</Text>
-                        </View>
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={styles.rowTitle} numberOfLines={2}>{a.course_name || 'Unknown subject'}</Text>
-                          <Text style={styles.meta} numberOfLines={2}>
-                            {[sess, prog, br, a.year ? `Year ${a.year}` : null, a.semester ? `Sem ${a.semester}` : null, a.section_name ? `Section ${a.section_name}` : null]
-                              .filter(Boolean).join(' · ')}
-                          </Text>
-                          <Text style={styles.facultyTxt}>{a.faculty_name || 'Unknown faculty'}</Text>
-                        </View>
-                        <BadgePill label={a.active ? 'Active' : 'Off'} variant={a.active ? 'success' : 'neutral'} size="sm" />
-                      </View>
-                      <View style={styles.rowActions}>
-                        <Pressable testID={`assignment-edit-${a.id}`} onPress={() => openAssignment(a)} style={styles.miniBtn} accessibilityLabel="Edit" accessibilityRole="button">
-                          <Pencil size={13} color={theme.colors.muted} />
-                          <Text style={[styles.miniTxt, { color: theme.colors.muted }]}>Edit</Text>
-                        </Pressable>
-                        {a.active && (
-                          <Pressable
-                            testID={`assignment-deactivate-${a.id}`}
-                            onPress={() => deactivateAssignment(a)}
-                            style={styles.miniBtn}
-                           accessibilityLabel={`(confirmDeactivate === a.id) ? 'Tap again to deactivate' : 'Deactivate'`} accessibilityRole="button">
-                            <Text style={[styles.miniTxt, confirmDeactivate === a.id && { color: theme.colors.error }]}>
-                              {confirmDeactivate === a.id ? 'Tap again to deactivate' : 'Deactivate'}
-                            </Text>
-                          </Pressable>
-                        )}
-                      </View>
-                    </Card>
-                  );
-                })}
-              </ScrollView>
-            </>
-          ) : (
-            <>
-              <View style={styles.filters}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="All sessions" active={!sfSession} onPress={() => setFilter(setSfSession, '')} />
-                  {sessions.map(s => (
-                    <ChipBtn key={s.id} label={s.name} active={sfSession === s.id} onPress={() => setFilter(setSfSession, s.id)} testID={`roster-filter-session-${s.name}`} />
-                  ))}
-                </ScrollView>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="All programmes" active={!sfProgram} onPress={() => { setFilter(setSfProgram, ''); setSfBranch(''); setSfSection(''); }} />
-                  {programs.map(p => (
-                    <ChipBtn key={p.id} label={p.name} active={sfProgram === p.id} onPress={() => { setFilter(setSfProgram, p.id); setSfBranch(''); setSfSection(''); }} testID={`roster-filter-program-${p.code}`} />
-                  ))}
-                </ScrollView>
-                {sfProgram && (
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                    <ChipBtn label="All branches" active={!sfBranch} onPress={() => { setFilter(setSfBranch, ''); setSfSection(''); }} />
-                    {branches.filter(b => b.program_id === sfProgram).map(b => (
-                      <ChipBtn key={b.id} label={b.code} active={sfBranch === b.id} onPress={() => { setFilter(setSfBranch, b.id); setSfSection(''); }} />
-                    ))}
-                  </ScrollView>
-                )}
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="Any year" active={!sfYear} onPress={() => setFilter(setSfYear, '')} />
-                  {range(1, programs.find(p => p.id === sfProgram)?.duration_years || 6).map(y => (
-                    <ChipBtn key={y} label={`Year ${y}`} active={sfYear === String(y)} onPress={() => setFilter(setSfYear, String(y))} />
-                  ))}
-                </ScrollView>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  <ChipBtn label="Any semester" active={!sfSem} onPress={() => setFilter(setSfSem, '')} />
-                  {range(1, programs.find(p => p.id === sfProgram)?.total_semesters || 8).map(sm => (
-                    <ChipBtn key={sm} label={`Sem ${sm}`} active={sfSem === String(sm)} onPress={() => setFilter(setSfSem, String(sm))} />
-                  ))}
-                </ScrollView>
-                {sfProgram && (
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                    <ChipBtn label="All sections" active={!sfSection} onPress={() => setFilter(setSfSection, '')} />
-                    {sections.filter(s => s.active !== false && s.program_id === sfProgram && (!sfBranch || !s.branch_id || s.branch_id === sfBranch) && (!sfYear || String(s.year) === sfYear)).map(s => (
-                      <ChipBtn key={s.id} label={s.name} active={sfSection === s.id} onPress={() => setFilter(setSfSection, s.id)} />
-                    ))}
-                  </ScrollView>
-                )}
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  {STATUS_TABS.map(st => (
-                    <ChipBtn key={st.key} label={st.label} active={sfStatus === st.key} onPress={() => setFilter(setSfStatus, st.key)} testID={`roster-status-${st.key}`} />
-                  ))}
-                </ScrollView>
-                <SearchBar value={sq} onChangeText={(v: string) => setFilter(setSq, v)} placeholder="Search student name or roll number..." />
-                <View style={styles.toolbar}>
-                  <Pressable testID="roster-enroll" onPress={openEnroll} style={styles.toolBtn} accessibilityLabel="Enroll" accessibilityRole="button">
-                    <Plus size={14} color={theme.colors.brandPrimary} />
-                    <Text style={styles.toolTxt}>Enroll</Text>
-                  </Pressable>
-                  <Pressable testID="roster-subjects" onPress={openSubjectRoster} style={styles.toolBtn} accessibilityLabel="Subject roster" accessibilityRole="button">
-                    <BookOpen size={14} color={theme.colors.brandPrimary} />
-                    <Text style={styles.toolTxt}>Subject roster</Text>
-                  </Pressable>
-                  <Pressable testID="roster-promote" onPress={openPromote} style={styles.toolBtn} accessibilityLabel="Promote" accessibilityRole="button">
-                    <GraduationCap size={14} color={theme.colors.brandPrimary} />
-                    <Text style={styles.toolTxt}>Promote</Text>
-                  </Pressable>
-                </View>
-              </View>
-
-              <ScrollView
-                contentContainerStyle={styles.list}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
-              >
-                {notice ? (
-                  <Pressable onPress={() => setNotice('')} style={styles.notice} accessibilityLabel={`notice`} accessibilityRole="button">
-                    <Text style={styles.noticeTxt}>{notice}</Text>
-                    <X size={14} color={theme.colors.muted} />
-                  </Pressable>
-                ) : null}
-                {roster.length === 0 && (
-                  <EmptyState
-                    title="No students match"
-                    sub="Adjust the filters, or enroll students into this class"
-                    actionLabel="Enroll students"
-                    onAction={openEnroll}
-                  />
-                )}
-                {roster.map(r => (
-                  <Card key={r.id} style={styles.rowCard}>
-                    <View style={styles.rowMain}>
-                      <View style={[styles.iconBox, { backgroundColor: theme.colors.surfaceTertiary }]}>
-                        <Users size={16} color={theme.colors.muted} />
-                      </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={styles.rowTitle} numberOfLines={1}>{r.student_name}</Text>
-                        <Text style={styles.meta} numberOfLines={1}>
-                          {[r.student_code, r.section_name ? `Section ${r.section_name}` : null, `Year ${r.year}`, `Sem ${r.semester}`]
-                            .filter(Boolean).join(' · ')}
-                        </Text>
-                      </View>
-                      <BadgePill
-                        label={r.status === 'active' ? 'Active' : r.status === 'promoted' ? 'Promoted' : 'Withdrawn'}
-                        variant={r.status === 'active' ? 'success' : r.status === 'promoted' ? 'info' : 'neutral'}
-                        size="sm"
-                      />
-                    </View>
-                    {r.status === 'active' && (
-                      <View style={styles.rowActions}>
-                        <Pressable
-                          testID={`withdraw-${r.student_id}`}
-                          onPress={() => withdraw(r)}
-                          style={styles.miniBtn}
-                         accessibilityLabel={`(confirmWithdraw === r.id) ? 'Tap again to withdraw' : 'Withdraw'`} accessibilityRole="button">
-                          <Text style={[styles.miniTxt, confirmWithdraw === r.id && { color: theme.colors.error }]}>
-                            {confirmWithdraw === r.id ? 'Tap again to withdraw' : 'Withdraw'}
-                          </Text>
-                        </Pressable>
-                      </View>
-                    )}
-                  </Card>
-                ))}
-
-                {rosterTotal > 0 && (
-                  <View style={styles.pager}>
-                    <Pressable
-                      testID="pager-prev"
-                      onPress={() => setPage(p => Math.max(1, p - 1))}
-                      disabled={page <= 1}
-                      style={[styles.pagerBtn, page <= 1 && styles.pagerBtnOff]}
-                     accessibilityLabel="‹ Prev" accessibilityRole="button">
-                      <Text style={[styles.pagerTxt, page <= 1 && styles.pagerTxtOff]}>‹ Prev</Text>
-                    </Pressable>
-                    <Text style={styles.pagerInfo}>Page {page} of {totalPages} · {rosterTotal} students</Text>
-                    <Pressable
-                      testID="pager-next"
-                      onPress={() => setPage(p => Math.min(totalPages, p + 1))}
-                      disabled={page >= totalPages}
-                      style={[styles.pagerBtn, page >= totalPages && styles.pagerBtnOff]}
-                     accessibilityLabel="Next ›" accessibilityRole="button">
-                      <Text style={[styles.pagerTxt, page >= totalPages && styles.pagerTxtOff]}>Next ›</Text>
-                    </Pressable>
-                  </View>
-                )}
-              </ScrollView>
-            </>
-          )}
-        </AsyncView>
-
-        <Pressable
-          testID="enrollment-fab"
-          accessibilityLabel={tab === 'assignments' ? 'Assign faculty' : 'Enroll students'}
-          onPress={() => (tab === 'assignments' ? openAssignment(null) : openEnroll())}
-          style={styles.fab}
-         accessibilityRole="button" hitSlop={8}>
-          <Plus color={theme.colors.onBrandPrimary} size={26} />
-        </Pressable>
+        <EnrollFab {...{
+            assignments, faculty, openAssignment, openEnroll, tab,
+        }} />
 
         {/* Assignment sheet */}
-        <Modal visible={aSheet} transparent animationType="slide" onRequestClose={() => setASheet(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>{aEdit ? 'Edit Assignment' : 'Assign Faculty'}</Text>
-                <Pressable testID="assignment-close" onPress={() => setASheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                {!aEdit && (
-                  <>
-                    <Text style={styles.label}>Academic session</Text>
-                    <View style={styles.chipRow}>
-                      {sessions.map(s => (
-                        <ChipBtn key={s.id} label={s.name} active={af2.session_id === s.id} onPress={() => setAf2(p => ({ ...p, session_id: s.id }))} testID={`assign-session-${s.name}`} />
-                      ))}
-                      {sessions.length === 0 && <Text style={styles.hint}>Create a session in Academic Structure first.</Text>}
-                    </View>
-
-                    <Text style={styles.label}>Programme</Text>
-                    <View style={styles.chipRow}>
-                      {programs.map(p => (
-                        <ChipBtn key={p.id} label={p.name} active={af2.program_id === p.id} onPress={() => setAf2(prev => ({ ...prev, program_id: p.id, branch_id: '', course_id: '', section_id: '' }))} testID={`assign-program-${p.code}`} />
-                      ))}
-                    </View>
-
-                    {sheetProgram && (
-                      <>
-                        <Text style={styles.label}>Branch (optional)</Text>
-                        <View style={styles.chipRow}>
-                          <ChipBtn label="All branches" active={!af2.branch_id} onPress={() => setAf2(p => ({ ...p, branch_id: '', course_id: '', section_id: '' }))} />
-                          {branches.filter(b => b.program_id === af2.program_id).map(b => (
-                            <ChipBtn key={b.id} label={b.code} active={af2.branch_id === b.id} onPress={() => setAf2(p => ({ ...p, branch_id: b.id, course_id: '', section_id: '' }))} testID={`assign-branch-${b.code}`} />
-                          ))}
-                        </View>
-
-                        <View style={{ flexDirection: 'row', gap: 10 }}>
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.label}>Year</Text>
-                            <TextInput
-                              testID="assign-year"
-                              value={af2.year}
-                              onChangeText={v => setAf2(p => ({ ...p, year: v, course_id: '', section_id: '' }))}
-                              keyboardType="number-pad"
-                              placeholder="2"
-                              placeholderTextColor={theme.colors.muted}
-                              style={styles.input}
-                            />
-                          </View>
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.label}>Semester</Text>
-                            <TextInput
-                              testID="assign-semester"
-                              value={af2.semester}
-                              onChangeText={v => setAf2(p => ({ ...p, semester: v, course_id: '', section_id: '' }))}
-                              keyboardType="number-pad"
-                              placeholder="3"
-                              placeholderTextColor={theme.colors.muted}
-                              style={styles.input}
-                            />
-                          </View>
-                        </View>
-                      </>
-                    )}
-
-                    <Text style={styles.label}>Subject</Text>
-                    <View style={styles.chipRow}>
-                      {sheetSubjects.slice(0, 80).map(s => (
-                        <ChipBtn key={s.id} label={`${s.code} · ${s.name}`} active={af2.course_id === s.id} onPress={() => setAf2(p => ({ ...p, course_id: s.id }))} testID={`assign-subject-${s.code}`} />
-                      ))}
-                      {sheetSubjects.length === 0 && <Text style={styles.hint}>No active subjects match — add one in Academic Structure.</Text>}
-                    </View>
-                  </>
-                )}
-
-                <Text style={styles.label}>Faculty</Text>
-                <View style={styles.chipRow}>
-                  {faculty.map(f => (
-                    <ChipBtn key={f.id} label={f.name} active={af2.faculty_id === f.id} onPress={() => setAf2(p => ({ ...p, faculty_id: f.id }))} testID={`assign-faculty-${f.id}`} />
-                  ))}
-                  {faculty.length === 0 && <Text style={styles.hint}>No faculty accounts yet.</Text>}
-                </View>
-
-                <Text style={styles.label}>Section (optional)</Text>
-                <View style={styles.chipRow}>
-                  <ChipBtn label="No section" active={!af2.section_id} onPress={() => setAf2(p => ({ ...p, section_id: '' }))} />
-                  {sheetSections.map(s => (
-                    <ChipBtn key={s.id} label={s.name} active={af2.section_id === s.id} onPress={() => setAf2(p => ({ ...p, section_id: s.id }))} testID={`assign-section-${s.name}`} />
-                  ))}
-                </View>
-
-                {aErr ? <Text style={styles.err}>{aErr}</Text> : null}
-                <Pressable testID="assignment-save" onPress={saveAssignment} disabled={busy} style={styles.cta} accessibilityLabel={`(aEdit) ? 'Save Changes' : 'Assign Faculty'`} accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>{aEdit ? 'Save Changes' : 'Assign Faculty'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <AssignmentSheet {...{
+            aEdit, aErr, aSheet, af2, branches,
+            busy, faculty, programs, saveAssignment, sessions,
+            setASheet, setAf2, sheetProgram, sheetSections, sheetSubjects,
+            subjects,
+        }} />
 
         {/* Enroll students sheet */}
-        <Modal visible={eSheet} transparent animationType="slide" onRequestClose={() => setESheet(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>Enroll Students</Text>
-                <Pressable testID="enroll-close" onPress={() => setESheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <Text style={styles.label}>Academic session</Text>
-                <View style={styles.chipRow}>
-                  {sessions.map(s => (
-                    <ChipBtn key={s.id} label={s.name} active={ef.session_id === s.id} onPress={() => setEf(p => ({ ...p, session_id: s.id }))} testID={`enroll-session-${s.name}`} />
-                  ))}
-                </View>
-
-                <Text style={styles.label}>Programme</Text>
-                <View style={styles.chipRow}>
-                  {programs.map(p => (
-                    <ChipBtn key={p.id} label={p.name} active={ef.program_id === p.id} onPress={() => setEf(prev => ({ ...prev, program_id: p.id, branch_id: '', section_id: '' }))} testID={`enroll-program-${p.code}`} />
-                  ))}
-                  {programs.length === 0 && <Text style={styles.hint}>Create a programme in Academic Structure first.</Text>}
-                </View>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Year</Text>
-                    <TextInput
-                      testID="enroll-year"
-                      value={ef.year}
-                      onChangeText={v => setEf(p => ({ ...p, year: v }))}
-                      keyboardType="number-pad"
-                      placeholder="1"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Semester</Text>
-                    <TextInput
-                      testID="enroll-semester"
-                      value={ef.semester}
-                      onChangeText={v => setEf(p => ({ ...p, semester: v }))}
-                      keyboardType="number-pad"
-                      placeholder="1"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                </View>
-
-                <Text style={styles.label}>Section (optional)</Text>
-                <View style={styles.chipRow}>
-                  <ChipBtn label="No section" active={!ef.section_id} onPress={() => setEf(p => ({ ...p, section_id: '' }))} />
-                  {enrollSheetSections.map(s => (
-                    <ChipBtn key={s.id} label={s.name} active={ef.section_id === s.id} onPress={() => setEf(p => ({ ...p, section_id: s.id }))} testID={`enroll-section-${s.name}`} />
-                  ))}
-                </View>
-
-                <Text style={styles.label}>Students ({eSel.length} selected)</Text>
-                <SearchBar value={eq} onChangeText={setEq} placeholder="Search students..." />
-                <View style={styles.chipRow}>
-                  <ChipBtn label="Select all shown" active={false} onPress={() => setESel(prev => [...new Set([...prev, ...filteredStudents.map(s => s.id)])])} testID="enroll-select-all" />
-                  <ChipBtn label="Clear" active={false} onPress={() => setESel([])} />
-                </View>
-                <View style={styles.chipRow}>
-                  {filteredStudents.slice(0, 200).map(s => {
-                    const on = eSel.includes(s.id);
-                    return (
-                      <ChipBtn
-                        key={s.id}
-                        label={s.studentCode ? `${s.name} (${s.studentCode})` : s.name}
-                        active={on}
-                        onPress={() => setESel(prev => (on ? prev.filter(x => x !== s.id) : [...prev, s.id]))}
-                        testID={`enroll-student-${s.id}`}
-                      />
-                    );
-                  })}
-                  {allStudents.length === 0 && <Text style={styles.hint}>No student accounts found in this college.</Text>}
-                </View>
-
-                {eErr ? <Text style={styles.err}>{eErr}</Text> : null}
-                <Pressable testID="enroll-save" onPress={saveEnroll} disabled={busy} style={styles.cta} accessibilityLabel="Enroll" accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>Enroll {eSel.length || ''} Student{eSel.length === 1 ? '' : 's'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <EnrollSheet {...{
+            allStudents, busy, eErr, eSel, eSheet,
+            ef, enrollSheetSections, eq, filteredStudents, programs,
+            saveEnroll, sessions, setESel, setESheet, setEf,
+            setEq,
+        }} />
 
         {/* Subject roster sheet */}
-        <Modal visible={sbSheet} transparent animationType="slide" onRequestClose={() => setSbSheet(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>Build Subject Roster</Text>
-                <Pressable testID="subject-roster-close" onPress={() => setSbSheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <Text style={styles.confirmTxt}>
-                  Enroll every active student of the filtered class into every active subject of that
-                  year and semester. Existing links are skipped — nothing is overwritten.
-                </Text>
-                <Card style={styles.summaryCard}>
-                  <Text style={styles.meta}>Programme: {programs.find(p => p.id === sfProgram)?.name || 'not selected'}</Text>
-                  <Text style={styles.meta}>Year {sfYear || '?'} · Semester {sfSem || '?'}{sfBranch ? ` · ${branchCode(sfBranch) || ''}` : ''}{sfSection ? ` · Section ${sections.find(s => s.id === sfSection)?.name || ''}` : ''}</Text>
-                  <Text style={styles.meta}>Subjects that will be linked: {matchingSubjects.length}</Text>
-                  <Text style={styles.meta}>Students currently in this class: {rosterTotal}</Text>
-                </Card>
-                {sbErr ? <Text style={styles.err}>{sbErr}</Text> : null}
-                <Pressable testID="subject-roster-save" onPress={saveSubjectRoster} disabled={busy} style={styles.cta} accessibilityLabel="Build Roster" accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>Build Roster</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <RosterSheet {...{
+            branchCode, busy, matchingSubjects, programs, roster,
+            rosterTotal, saveSubjectRoster, sbErr, sbSheet, sections,
+            setSbSheet, sfBranch, sfProgram, sfSection, sfSem,
+            sfYear,
+        }} />
 
         {/* Promote sheet */}
-        <Modal visible={pSheet} transparent animationType="slide" onRequestClose={() => setPSheet(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-            <View style={styles.sheet}>
-              <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>Promote Students</Text>
-                <Pressable testID="promote-close" onPress={() => setPSheet(false)} hitSlop={10} accessibilityLabel="Close" accessibilityRole="button">
-                  <X color={theme.colors.muted} size={22} />
-                </Pressable>
-              </View>
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <Text style={styles.confirmTxt}>
-                  Promotion keeps the previous enrollment as history — it is marked “promoted”, never
-                  edited or deleted.
-                </Text>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Target year</Text>
-                    <TextInput
-                      testID="promote-year"
-                      value={pf.to_year}
-                      onChangeText={v => setPf(p => ({ ...p, to_year: v }))}
-                      keyboardType="number-pad"
-                      placeholder="3"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Target semester</Text>
-                    <TextInput
-                      testID="promote-semester"
-                      value={pf.to_semester}
-                      onChangeText={v => setPf(p => ({ ...p, to_semester: v }))}
-                      keyboardType="number-pad"
-                      placeholder="5"
-                      placeholderTextColor={theme.colors.muted}
-                      style={styles.input}
-                    />
-                  </View>
-                </View>
-
-                <Text style={styles.label}>Target section (optional)</Text>
-                <View style={styles.chipRow}>
-                  <ChipBtn label="No section" active={!pf.to_section_id} onPress={() => setPf(p => ({ ...p, to_section_id: '' }))} />
-                  {promoteSections.map(s => (
-                    <ChipBtn key={s.id} label={s.name} active={pf.to_section_id === s.id} onPress={() => setPf(p => ({ ...p, to_section_id: s.id }))} testID={`promote-section-${s.name}`} />
-                  ))}
-                </View>
-
-                <Text style={styles.label}>Students on this page ({pSel.length} selected)</Text>
-                <View style={styles.chipRow}>
-                  <ChipBtn label="Select all" active={false} onPress={() => setPSel(roster.map(r => r.student_id))} testID="promote-select-all" />
-                  <ChipBtn label="Clear" active={false} onPress={() => setPSel([])} />
-                </View>
-                <View style={styles.chipRow}>
-                  {roster.map(r => {
-                    const on = pSel.includes(r.student_id);
-                    return (
-                      <ChipBtn
-                        key={r.id}
-                        label={r.student_code ? `${r.student_name} (${r.student_code})` : r.student_name}
-                        active={on}
-                        onPress={() => setPSel(prev => (on ? prev.filter(x => x !== r.student_id) : [...prev, r.student_id]))}
-                        testID={`promote-student-${r.student_id}`}
-                      />
-                    );
-                  })}
-                </View>
-
-                {pErr ? <Text style={styles.err}>{pErr}</Text> : null}
-                <Pressable testID="promote-save" onPress={savePromote} disabled={busy} style={styles.cta} accessibilityLabel="Promote" accessibilityRole="button">
-                  {busy ? <ActivityIndicator color={theme.colors.onBrandPrimary} /> : <Text style={styles.ctaTxt}>Promote {pSel.length || ''} Student{pSel.length === 1 ? '' : 's'}</Text>}
-                </Pressable>
-                <View style={{ height: 24 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        <PromoteSheet {...{
+            busy, pErr, pSel, pSheet, page,
+            pf, promoteSections, roster, savePromote, setPSel,
+            setPSheet, setPf,
+        }} />
       </SafeAreaView>
     </ErrorBoundary>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 120 },
-  rowCard: { padding: theme.screen.pad(theme.spacing.md) },
-  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  rowActions: { flexDirection: 'row', gap: 14, marginTop: 10, marginLeft: 48 },
-  rowTitle: { color: theme.colors.onSurface, fontWeight: '700', fontSize: 14 },
-  meta: { color: theme.colors.muted, fontSize: 11, marginTop: 2 },
-  hint: { color: theme.colors.muted, fontSize: 12, fontStyle: 'italic' },
-  facultyTxt: { color: theme.colors.brand, fontSize: 12, fontWeight: '700', marginTop: 3 },
-  iconBox: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  codeBadge: {
-    paddingHorizontal: theme.screen.pad(8), paddingVertical: 6, borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.surfaceTertiary, borderWidth: 1, borderColor: theme.colors.border,
-  },
-  codeBadgeTxt: { fontSize: 11, fontWeight: '800', color: theme.colors.onSurfaceTertiary, letterSpacing: 0.3 },
-  miniBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  miniTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.muted },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 4 },
-  filters: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 6, paddingBottom: 4 },
-  policyRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: theme.spacing.lg,
-    marginTop: 6, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border,
-  },
-  policyTitle: { color: theme.colors.onSurface, fontWeight: '700', fontSize: 13 },
-  policySub: { color: theme.colors.muted, fontSize: 11, marginTop: 1 },
-  toolbar: { flexDirection: 'row', gap: 8, marginTop: 4, marginBottom: 2, flexWrap: 'wrap' },
-  toolBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8,
-    borderRadius: theme.radius.pill, backgroundColor: theme.colors.brandTertiary,
-    borderWidth: 1, borderColor: theme.colors.brandPrimary,
-  },
-  toolTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.brand },
-  notice: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, padding: theme.screen.pad(12), borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.brandTertiary, borderWidth: 1, borderColor: theme.colors.brandPrimary,
-  },
-  noticeTxt: { flex: 1, color: theme.colors.onSurface, fontSize: 12, fontWeight: '600' },
-  pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 8 },
-  pagerBtn: { paddingHorizontal: theme.screen.pad(14), paddingVertical: 8, borderRadius: theme.radius.pill, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border },
-  pagerBtnOff: { opacity: 0.4 },
-  pagerTxt: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurface },
-  pagerTxtOff: { color: theme.colors.muted },
-  pagerInfo: { fontSize: 12, color: theme.colors.muted, fontWeight: '600' },
-  fab: {
-    position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28,
-    backgroundColor: theme.colors.brandPrimary, alignItems: 'center', justifyContent: 'center',
-    ...theme.shadow.md,
-  },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    padding: theme.screen.pad(theme.spacing.xl), maxHeight: '85%',
-  },
-  sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm },
-  sheetTitle: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
-  label: { color: theme.colors.onSurfaceTertiary, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  input: {
-    backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border,
-    borderRadius: theme.radius.md, padding: theme.screen.pad(13), fontSize: 15, color: theme.colors.onSurface,
-  },
-  confirmTxt: { color: theme.colors.muted, fontSize: 12, lineHeight: 18, marginTop: 8 },
-  summaryCard: { marginTop: 12, padding: theme.screen.pad(theme.spacing.md) },
-  err: { color: theme.colors.error, marginTop: 12, fontSize: 13 },
-  cta: {
-    backgroundColor: theme.colors.brandPrimary, paddingVertical: 15, borderRadius: theme.radius.md,
-    marginTop: theme.spacing.lg, alignItems: 'center',
-  },
-  ctaTxt: { color: theme.colors.onBrandPrimary, fontWeight: '700', fontSize: 15 },
+
 });
