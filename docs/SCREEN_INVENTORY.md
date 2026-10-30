@@ -203,7 +203,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `skill-profile` | Shared | stack | 511 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 104 |  |
 | `start-session` | Shared | stack | 292 | PageHeader | yes | AsyncView | no | yes | 4 | 0 | 55 |  |
 | `study-planner` | Shared | stack | 243 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 66 |  |
-| `transport` | Shared | stack | 1114 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 221 |  |
+| `transport` | Shared | stack | 458 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 11 |  |
 | `visitor` | Shared | stack | 547 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 72 |  |
 | `whatsapp` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 76 |  |
 | `(student)/fees` | Student | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
@@ -258,8 +258,8 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `live-class` | 486 | 0 hex — split into `src/screens/live-class/` in Phase 5.3 (PERF-003) |
 | `(college_admin)/academic-management` | 525 | 0 hex — split into `src/screens/academic-management/` in Phase 5.3 (PERF-003) |
 
-Two standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). All
-two render through the shared `AsyncView`; the camera/static inline-spinner exemption
+One standalone screen exceeds 1,000 lines (fifteen before the Phase 5.3 splits). It
+renders through the shared `AsyncView`; the camera/static inline-spinner exemption
 (`face-enroll`, split in Phase 5.3) keeps its inline spinner by design.
 None of them carries a raw hex literal in its styles any more (UI-001).
 
