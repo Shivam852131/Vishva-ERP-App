@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { api } from '../api';
+import { api, cacheFeaturesOf, registerCacheInvalidator } from '../api';
 
 interface UseFetchResult<T> {
   data: T | undefined;
@@ -11,6 +11,34 @@ interface UseFetchResult<T> {
 
 const CACHE_TTL_MS = 60000; // 1 minute in-memory cache
 const memoryCache = new Map<string, { data: any; timestamp: number }>();
+
+// PERF-004 (Phase 5.4): api() calls this for every write (at request start
+// and again after success). Drop every cached read whose path features
+// intersect the mutation's — same resource (query strings ignored) plus the
+// courses/academic cross-path alias — so a screen mounted right after a
+// mutation fetches instead of serving pre-mutation data. A mutation with no
+// path features at all ('/' etc.) clears everything: the conservative
+// fallback for paths we cannot classify.
+function invalidateCachedFeature(mutatedPath: string): void {
+  const mutated = cacheFeaturesOf(mutatedPath);
+  if (!mutated.length) {
+    memoryCache.clear();
+    return;
+  }
+  for (const key of [...memoryCache.keys()]) {
+    const keyFeatures = cacheFeaturesOf(key);
+    if (keyFeatures.some((f) => mutated.includes(f))) memoryCache.delete(key);
+  }
+}
+registerCacheInvalidatorSafe();
+function registerCacheInvalidatorSafe(): void {
+  // Some test suites jest.mock('../api') with only { api }; the cache then
+  // simply never registers (a mocked api() never serves cached reads
+  // either). In the real module this is the plain registration call.
+  if (typeof registerCacheInvalidator === 'function') {
+    registerCacheInvalidator(invalidateCachedFeature);
+  }
+}
 
 export function useFetch<T = any>(
   path: string | null,

@@ -1,6 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { serializeUser, sendError, makeCode, nowIso, roomForUser } = require('../utils');
+const { serializeUser, sendError, makeCode, nowIso, roomForUser,
+  cacheGet, cacheSet, cacheKey, cacheInvalidate } = require('../utils');
 const { collegeFilter, requireCollegeAccess } = require('../auth');
 
 function createChatRouter(io) {
@@ -10,6 +11,19 @@ function createChatRouter(io) {
     try {
       const db = getDB();
       const currentUserId = oid(req.user._id);
+
+      // PERF-004 (Phase 5.4): per-user TTL cache for this aggregation-heavy
+      // list. The key embeds the user id (the response is scoped to their
+      // college + excludes self, so it must never be shared across users)
+      // and the original URL (query strings included). POST /messages
+      // invalidates the whole `chat-users:` prefix — any new message changes
+      // the "last message" preview of both sides.
+      const cacheId = cacheKey('chat-users', currentUserId, req.originalUrl);
+      const cachedUsers = cacheGet(cacheId);
+      if (cachedUsers) {
+        res.json(cachedUsers);
+        return;
+      }
 
       // PERF-001: this used to be one `findOne` per user (an N+1: 1 + N
       // queries). Both reads now run in parallel and the per-conversation
@@ -43,12 +57,14 @@ function createChatRouter(io) {
         lastByPeer.map((m) => [m._id.toString(), { content: m.content, createdAt: m.createdAt }])
       );
 
-      res.json(users.map((user) => ({
+      const body = users.map((user) => ({
         id: user._id.toString(),
         name: user.name,
         role: user.role,
         lastMessage: lastMessageByUser.get(user._id.toString()) || null,
-      })));
+      }));
+      cacheSet(cacheId, body);
+      res.json(body);
     } catch (err) {
       sendError(res, err);
     }
@@ -60,6 +76,8 @@ function createChatRouter(io) {
       const currentUserId = req.user._id;
       const otherUserId = req.params.userId;
 
+      // PERF-004: deliberately NOT cached — this GET has a write side effect
+      // (marking the incoming messages read below); a cache hit would skip it.
       const messages = await db.collection('chat_messages')
         .find({
           ...collegeFilter(req),
@@ -98,6 +116,11 @@ function createChatRouter(io) {
       };
 
       const { insertedId } = await db.collection('chat_messages').insertOne(message);
+
+      // PERF-004: the new message changes the "last message" preview of the
+      // sender's and the receiver's chat-users list — drop every cached copy
+      // (all users) so the next GET /users is fresh.
+      cacheInvalidate('chat-users:');
 
       const savedMessage = { ...message, _id: insertedId };
 

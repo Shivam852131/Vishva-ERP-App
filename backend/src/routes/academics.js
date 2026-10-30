@@ -1,9 +1,16 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { authUser, requireRole, collegeFilter, requireCollegeAccess } = require('../auth');
-const { sendError, paginationParams, sendPaginated, nowIso } = require('../utils');
+const { sendError, paginationParams, sendPaginated, nowIso, cacheInvalidate } = require('../utils');
 
 const router = express.Router();
+
+// PERF-004 (Phase 5.4): subjects live in the `courses` collection, so every
+// /courses write here must also drop the cached GET /academic/subjects
+// lists (key prefix emitted by academic-structure.js: `academic-ref:subjects:`).
+function invalidateSubjectsRefCache() {
+  cacheInvalidate('academic-ref:subjects:');
+}
 
 function serializeCourse(course, facultyMap) {
   const faculty = facultyMap && course.facultyId ? facultyMap.get(String(course.facultyId)) : null;
@@ -185,6 +192,7 @@ router.post(['/courses', '/admin/courses'], requireRole('college_admin', 'super_
 
     const result = await db.collection('courses').insertOne(doc);
     doc._id = result.insertedId;
+    invalidateSubjectsRefCache();
     const facultyMap = new Map();
     if (doc.facultyId) {
       const facultyUser = await db.collection('users').findOne({ _id: doc.facultyId, ...collegeFilter(req) });
@@ -227,6 +235,7 @@ router.put(['/courses/:id', '/admin/courses/:id'], requireRole('college_admin', 
     if (req.body.faculty_id) update.facultyId = oid(req.body.faculty_id);
 
     await db.collection('courses').updateOne({ _id }, { $set: update });
+    invalidateSubjectsRefCache();
     const updated = await db.collection('courses').findOne({ _id, ...collegeFilter(req) });
     const facultyMap = new Map();
     if (updated.facultyId) {
@@ -261,11 +270,13 @@ router.delete(['/courses/:id', '/admin/courses/:id'], requireRole('college_admin
     ]);
     if (refs.some(n => n > 0)) {
       await db.collection('courses').updateOne({ _id }, { $set: { active: false } });
+      invalidateSubjectsRefCache();
       return res.json({ ok: true, deactivated: true });
     }
 
     const result = await db.collection('courses').deleteOne({ _id, ...collegeFilter(req) });
     if (!result.deletedCount) return sendError(res, 'Course not found.', 404);
+    invalidateSubjectsRefCache();
     res.json({ ok: true });
   } catch (e) {
     sendError(res, e.message, 500);

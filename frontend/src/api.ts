@@ -40,6 +40,43 @@ function normalizePath(path: string): string {
   return clean.startsWith('/') ? clean : `/${clean}`;
 }
 
+// PERF-004 (Phase 5.4) — read-cache invalidation on write paths.
+//
+// Read responses are cached by useFetch (60s memoryCache, keyed by request
+// path). Every write that flows through api() drops the cached reads of the
+// same feature (same first path segment, query strings ignored), so a
+// screen mounted after a mutation never serves pre-mutation data — the
+// read-after-write guarantee. Cache owners register their invalidator here;
+// api() stays free of any dependency on the hooks (no import cycle), and a
+// test that mocks this module simply has no cache registered.
+type CacheInvalidator = (mutatedPath: string) => void;
+const cacheInvalidators: CacheInvalidator[] = [];
+export function registerCacheInvalidator(fn: CacheInvalidator): void {
+  if (!cacheInvalidators.includes(fn)) cacheInvalidators.push(fn);
+}
+function invalidateReadCaches(mutatedPath: string): void {
+  for (const fn of cacheInvalidators) fn(mutatedPath);
+}
+
+// Every segment that identifies the data a path reads or writes: the first
+// two path segments plus cross-path aliases. The cache module intersects a
+// cached key's features with a mutation's features — sharing ANY feature
+// drops the entry. Aliases: subjects live in the `courses` collection, so a
+// /admin/courses write changes what /academic/subjects returns and an
+// /academic/subjects (or /academic/assignments, which mirrors facultyId
+// onto a course) write changes what /courses returns. Exported so the cache
+// module and its tests share one rule.
+export function cacheFeaturesOf(path: string): string[] {
+  const pathname = path.split('?')[0];
+  const withoutApi = pathname.startsWith('/api/') ? pathname.slice(4) : pathname;
+  const segments = withoutApi.replace(/^\/+/, '').split('/').filter(Boolean);
+  const features = new Set(segments.slice(0, 2));
+  const p = `/${segments.join('/')}`;
+  if (/^\/(admin\/)?courses(\/|$)/.test(p)) features.add('academic');
+  if (/^\/academic\/(subjects|assignments)(\/|$)/.test(p)) features.add('courses');
+  return [...features];
+}
+
 async function parseResponse(res: Response) {
   if (res.status === 204) return null;
   const text = await res.text();
@@ -54,6 +91,12 @@ async function parseResponse(res: Response) {
 export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
   const normalized = normalizePath(path);
   const { timeoutMs, ...init } = opts;
+  // PERF-004: a write drops the cached reads of its feature first (so no
+  // in-flight read repopulating stale data survives the whole request) and
+  // again after success (catching a read that landed mid-write).
+  const method = (init.method || 'GET').toUpperCase();
+  const isWrite = method !== 'GET' && method !== 'HEAD';
+  if (isWrite) invalidateReadCaches(normalized);
 
   const token = await getToken();
   const headers: any = { ...(init.headers as any) };
@@ -84,6 +127,7 @@ export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs
       httpError.status = res.status;
       throw httpError;
     }
+    if (isWrite) invalidateReadCaches(normalized);
     return payload as T;
   } catch (error) {
     clearTimeout(timeoutId);

@@ -1,7 +1,8 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { requireRole, collegeFilter } = require('../auth');
-const { sendError, nowIso, paginationParams, sendPaginated } = require('../utils');
+const { sendError, nowIso, paginationParams, sendPaginated,
+  cacheGet, cacheSet, cacheKey, cacheInvalidate } = require('../utils');
 
 /**
  * Structured academic management.
@@ -29,6 +30,46 @@ const DEFAULT_SETTINGS = {
 
 function createAcademicRouter() {
   const router = express.Router();
+
+  // ── PERF-004 (Phase 5.4): TTL cache for the five reference lists ──────────
+  //
+  // sessions/programs/branches/sections/subjects are read by nearly every
+  // academic screen and change rarely, so they take the utils.js queryCache
+  // (30s TTL). The key is PER USER — the response is college-filtered for
+  // the caller and must never be shared across users — and carries the
+  // original URL, so page/pageSize variants are cached separately.
+  // Invalidation: this router drops the resource prefix for every non-GET
+  // request under its path (route middleware below), academics.js drops
+  // `subjects` for /courses writes (subjects live in the `courses`
+  // collection), and the assignments POST mirrors facultyId onto a subject.
+  // A read with a write side effect (chat's GET /messages/:userId) must
+  // never be cached — there is nothing like that in this router.
+  function refCacheId(req, resource) {
+    return cacheKey('academic-ref', resource, String(req.user._id), req.originalUrl);
+  }
+  function invalidateRefReads(resource) {
+    cacheInvalidate(cacheKey('academic-ref', resource) + ':');
+  }
+
+  const REF_WRITE_PATHS = {
+    '/academic/sessions': 'sessions',
+    '/academic/programs': 'programs',
+    '/academic/branches': 'branches',
+    '/academic/sections': 'sections',
+    '/academic/subjects': 'subjects',
+    // the assignments POST mirrors facultyId onto the courses doc
+    // (serializeSubject exposes it as faculty_id); the PUT/DELETE of an
+    // assignment only over-invalidates here, which costs one extra read.
+    '/academic/assignments': 'subjects',
+  };
+  router.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const parentPath = req.path.replace(/\/[^/]+$/, '');
+      const resource = REF_WRITE_PATHS[req.path] || REF_WRITE_PATHS[parentPath];
+      if (resource) invalidateRefReads(resource);
+    }
+    next();
+  });
 
   // ── shared helpers ────────────────────────────────────────────────────────
 
@@ -270,6 +311,9 @@ function createAcademicRouter() {
 
   router.get('/academic/sessions', READ, async (req, res) => {
     const db = getDB();
+    const cacheId = refCacheId(req, 'sessions');
+    const cachedSessions = cacheGet(cacheId);
+    if (cachedSessions) return sendPaginated(res, cachedSessions.items, cachedSessions.total);
     const filter = { ...collegeFilter(req) };
     if (req.query.active === '1') filter.active = { $ne: false };
     const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
@@ -278,7 +322,9 @@ function createAcademicRouter() {
       .sort({ startDate: -1, createdAt: -1 }).skip(skip).limit(limit).toArray(),
       db.collection('academic_sessions').countDocuments(filter),
     ]);
-    sendPaginated(res, sessions.map(serializeSession), total);
+    const items = sessions.map(serializeSession);
+    cacheSet(cacheId, { items, total });
+    sendPaginated(res, items, total);
   });
 
   router.post('/academic/sessions', MANAGE, async (req, res) => {
@@ -369,6 +415,9 @@ function createAcademicRouter() {
 
   router.get('/academic/programs', READ, async (req, res) => {
     const db = getDB();
+    const cacheId = refCacheId(req, 'programs');
+    const cachedPrograms = cacheGet(cacheId);
+    if (cachedPrograms) return sendPaginated(res, cachedPrograms.items, cachedPrograms.total);
     const filter = { ...collegeFilter(req) };
     if (req.query.active === '1') filter.active = { $ne: false };
     const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
@@ -376,7 +425,9 @@ function createAcademicRouter() {
       db.collection('programs').find(filter).sort({ name: 1 }).skip(skip).limit(limit).toArray(),
       db.collection('programs').countDocuments(filter),
     ]);
-    sendPaginated(res, programs.map(serializeProgram), total);
+    const items = programs.map(serializeProgram);
+    cacheSet(cacheId, { items, total });
+    sendPaginated(res, items, total);
   });
 
   router.post('/academic/programs', MANAGE, async (req, res) => {
@@ -462,11 +513,16 @@ function createAcademicRouter() {
     }
     if (req.query.active === '1') filter.active = { $ne: false };
     const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const branchesCacheId = refCacheId(req, 'branches');
+    const cachedBranches = cacheGet(branchesCacheId);
+    if (cachedBranches) return sendPaginated(res, cachedBranches.items, cachedBranches.total);
     const [branches, total] = await Promise.all([
       db.collection('branches').find(filter).sort({ code: 1, name: 1 }).skip(skip).limit(limit).toArray(),
       db.collection('branches').countDocuments(filter),
     ]);
-    sendPaginated(res, branches.map(serializeBranch), total);
+    const branchItems = branches.map(serializeBranch);
+    cacheSet(branchesCacheId, { items: branchItems, total });
+    sendPaginated(res, branchItems, total);
   });
 
   router.post('/academic/branches', MANAGE, async (req, res) => {
@@ -536,11 +592,16 @@ function createAcademicRouter() {
     if (req.query.year) filter.year = toPositiveInt(req.query.year, 1);
     if (req.query.active === '1') filter.active = { $ne: false };
     const { skip, limit } = paginationParams(req.query, { defaultSize: 500, maxSize: 500 });
+    const sectionsCacheId = refCacheId(req, 'sections');
+    const cachedSections = cacheGet(sectionsCacheId);
+    if (cachedSections) return sendPaginated(res, cachedSections.items, cachedSections.total);
     const [sections, total] = await Promise.all([
       db.collection('sections').find(filter).sort({ year: 1, name: 1 }).skip(skip).limit(limit).toArray(),
       db.collection('sections').countDocuments(filter),
     ]);
-    sendPaginated(res, sections.map(serializeSection), total);
+    const sectionItems = sections.map(serializeSection);
+    cacheSet(sectionsCacheId, { items: sectionItems, total });
+    sendPaginated(res, sectionItems, total);
   });
 
   router.post('/academic/sections', MANAGE, async (req, res) => {
@@ -642,7 +703,13 @@ function createAcademicRouter() {
     }
 
     // Faculty see only subjects they own or are assigned; students only what
-    // they are enrolled in. Admins see the whole college.
+    // they are enrolled in. Admins see the whole college. The cache check sits
+    // above this because the key is per user — a faculty hit must never be
+    // served from an admin's entry (or vice versa).
+    const subjectsCacheId = refCacheId(req, 'subjects');
+    const cachedSubjects = cacheGet(subjectsCacheId);
+    if (cachedSubjects) return sendPaginated(res, cachedSubjects.items, cachedSubjects.total);
+
     if (user.role === 'faculty') {
       filter._id = { $in: bothForms(await taughtCourseIds(db, req, user._id)) };
     } else if (user.role === 'student') {
@@ -654,7 +721,9 @@ function createAcademicRouter() {
       db.collection('courses').find(filter).sort({ semester: 1, name: 1 }).skip(skip).limit(limit).toArray(),
       db.collection('courses').countDocuments(filter),
     ]);
-    sendPaginated(res, subjects.map(serializeSubject), total);
+    const subjectItems = subjects.map(serializeSubject);
+    cacheSet(subjectsCacheId, { items: subjectItems, total });
+    sendPaginated(res, subjectItems, total);
   });
 
   router.post('/academic/subjects', MANAGE, async (req, res) => {
