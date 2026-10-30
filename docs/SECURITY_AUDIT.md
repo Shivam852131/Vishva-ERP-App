@@ -45,7 +45,7 @@
 | **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production | `auth.js`, `render.yaml` |
 | **SEC-018** | **P2** | Upload accepts arbitrary base64 with no MIME allowlist or size cap beyond the 10 MB body limit | `upload.js` |
 | **SEC-019** | **P3** | Non-constant-time comparisons in webhook and OTP verification | `webhooks.js`, `twilio.js` |
-| **SEC-020** | **P3** | No security audit trail for sensitive operations | route layer |
+| **SEC-020** | **P3** | No security audit trail for sensitive operations (fixed in Phase 5.5: insert-only `security_audit_log` covering user create/update/toggle/delete/bulk-import and college create/update/delete, read via `GET /api/admin/audit-log`; gate test asserts insert-only + RBAC) | `auth.js`, `admin-users.js`, `colleges.js`, `audit.js` |
 | **SEC-021** | **P3** | Debug route `/__screenshots` ships in production builds | `frontend/App.tsx` |
 
 ---
@@ -73,7 +73,8 @@
 | **SEC-012** (P1) | ✅ Fixed | `app.set('trust proxy', TRUST_PROXY_HOPS)` with a hop count (default `1`, never `true`), applied **after** `proxy-addr` was upgraded | `app.js`; see `SEC-015` |
 | **SEC-015** (P2) | ⬆ Improved | `proxy-addr` upgraded to 2.0.8 (the **critical** advisory and its `SEC-015a` precondition are gone), then a non-breaking `npm audit fix` cleared `multer`, `engine.io`/`socket.io-parser`, `axios`, `follow-redirects`, `body-parser`, `js-yaml`, `brace-expansion`: backend **13 → 3** (0 critical). Remaining: `zod` 3→4 and `exceljs`/`uuid`, both **breaking** upgrades — deliberately not forced. Frontend is stuck at 31 because `npm audit fix` fails on a `@jitsi/react-native-sdk` peer conflict (`async-storage@1.23.1` vs `2.2.0`) | `npm audit --omit=dev`; backend 123/123 after the bumps |
 | **SEC-019** (P3) | ✅ Partly fixed | Razorpay signature comparison moved to `src/razorpay.js` using `crypto.timingSafeEqual` and is shared by `fees.js` and `canteen.js`; webhook/OTP comparisons still to be swept | backend 123/123 |
-| SEC-013, SEC-014, SEC-016, SEC-017, SEC-018, SEC-020, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ | — |
+| SEC-013, SEC-014, SEC-016, SEC-017, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-020 done in Phase 5.5, below) | — |
+| **SEC-020** (P3) | ✅ Fixed (Phase 5.5) | Security audit trail: insert-only `security_audit_log` (pattern from the attendance correction trail) written by `src/audit.js` for every privilege/identity mutation — user create / update (from→to diff of role, status, email …) / toggle-status / delete / bulk-import, and college create / update / delete. Read side `GET /api/admin/audit-log` is GET-only, college-scoped, paginated. No credentials in the log | backend 146/146 (`tests/security-audit.test.js`) |
 
 **Phase 2 verification snapshot (re-run at the end of the phase):**
 
@@ -382,16 +383,48 @@ absent and is safe to repeat.
   one-line change and removes the class of issue.
 - **Verification:** existing webhook tests still pass.
 
-### SEC-020 — No security audit trail (P3)
+### SEC-020 — No security audit trail (P3) — fixed in Phase 5.5
 
-- **Affected area:** route layer
-- **Description:** `pino` logs requests, but sensitive state changes (gate-pass approval, admission
-  status change, user suspension, bulk import, WhatsApp broadcast, payment verification) are not
-  recorded as security events. The attendance module already has an immutable audit trail
+- **Affected area:** route layer (`admin-users.js`, `colleges.js`, …).
+- **Original description:** `pino` logs requests, but sensitive state changes (gate-pass approval,
+  admission status change, user suspension, bulk import, WhatsApp broadcast, payment verification)
+  are not recorded as security events. The attendance module already has an immutable audit trail
   (`GET /api/attendance/records/audit`), proving the pattern exists in the codebase.
-- **Recommended fix:** reuse the attendance audit-trail pattern for the operations listed above
-  (actor, action, target, tenant, timestamp — no credentials or personal data beyond identifiers).
-- **Verification:** assert an audit row is written for each sensitive mutation.
+- **Fixed (Phase 5.5):** the attendance pattern generalised into `backend/src/audit.js` —
+  `securityAudit(db, req, { action, targetType, targetId, collegeId, details })` appends one row
+  to the new insert-only `security_audit_log` collection (actor id/name/role, ip, user-agent,
+  college scope, action, target, small `details` JSON — **never passwords or tokens**).
+  Failure semantics mirror the attendance route: the mutation may have committed, but an
+  un-loggable one answers 500 ("applied but could not be logged"), never silently drops
+  (`securityAuditOr500`).
+  * **Covered surface (privilege & identity):** `user.create` (with the temporary-password
+    flag), `user.update` (from→to diff of role/status/email/…, so privilege escalation is
+    always attributable), `user.toggle_status` (from→to), `user.delete` (keeps the identity of
+    the now-gone account), `user.bulk_import` (summary counts), and super_admin-only
+    `college.create` / `college.update` (diff) / `college.delete`.
+  * **Read side:** `GET /api/admin/audit-log` (`routes/admin-audit.js`) — college_admins see
+    their own college's rows (`collegeFilter`), super_admins see everything (narrowable with
+    `?college_id=`), filters `?action`/`?target_type`/`?actor_id`, paginated like every list
+    (body = plain array, `X-Total-Count` = unpaged total). **GET only, by design** — there is
+    no route that could rewrite or erase the trail.
+  * **Immutability is gated, not hoped for:** `backend/tests/security-audit.test.js` statically
+    scans `src/` for any mutating call on `security_audit_log` (only `insertOne`,
+    `find`/`countDocuments` are allowed) and asserts the router exposes GET only. Four indexes
+    in `db.js` (college+time, action+time, target, actor+time).
+  * **Out of scope, deliberately:** login attempts (a login-attempt log is a separate concern —
+    candidate for SEC-017's revocation work), profile self-edits, and operational approvals
+    (gate pass, fees, WhatsApp broadcast) whose business flows already carry their own records
+    (`attendance_audit_log`, `localshare_audit_logs`, payment documents); extending the trail to
+    them is a mechanical `securityAuditOr500` call each.
+- **Discovered & fixed while testing:** `admin-users.js` compared
+  `String(user.collegeId) !== req.userCollegeId` — but `req.userCollegeId` is the raw DB value
+  (an ObjectId), so *every* college_admin edit/suspend/delete answered 403 "You can only edit
+  users in your own college". Both sides are now normalised to strings.
+- **Verification:** `backend/tests/security-audit.test.js` (11 tests: one attributable row per
+  mutation incl. the role-escalation diff; the insert-only static scan; GET-only router; RBAC —
+  students/faculty 403, college_admin scoped to own college, super_admin sees all;
+  action filter + pagination; credentials never in the log). Backend jest 16 suites / 146 tests
+  green.
 
 ### SEC-021 — Debug route shipped in production (P3)
 

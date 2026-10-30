@@ -22,6 +22,7 @@ const { createChatRouter } = require('./routes/chat');
 const libraryRoutes = require('./routes/library');
 const { createCampusRouter } = require('./routes/campus');
 const adminUsersRoutes = require('./routes/admin-users');
+const adminAuditRoutes = require('./routes/admin-audit');
 const collegesRoutes = require('./routes/colleges');
 const { router: paymentConfigRoutes } = require('./routes/payment-config');
 const collegePaymentsRoutes = require('./routes/college-payments');
@@ -139,6 +140,7 @@ function createApp(io) {
   app.use('/api/library', libraryRoutes);
   app.use('/api', createCampusRouter(io));
   app.use('/api/admin/users', adminUsersRoutes);
+  app.use('/api/admin/audit-log', adminAuditRoutes);
   app.use('/api', collegesRoutes);
   app.use('/api', paymentConfigRoutes);
   app.use('/api', collegePaymentsRoutes);

@@ -2,6 +2,7 @@ const express = require('express');
 const { getDB, oid } = require('../db');
 const { hashPassword, requireRole, collegeFilter, requireCollegeAccess } = require('../auth');
 const { sendError, serializeUserWithCollege, parseCsv, paginationParams, sendPaginated } = require('../utils');
+const { securityAuditOr500 } = require('../audit');
 
 const router = express.Router();
 
@@ -111,6 +112,22 @@ router.post('/', requireCollegeAccess, async (req, res) => {
   }
 
   const created = await serializeUserWithCollege(db, doc);
+
+  // SEC-020: log the account creation. Passwords are never logged — only
+  // that a temporary one was generated.
+  if (!(await securityAuditOr500(db, req, {
+    action: 'user.create',
+    targetType: 'user',
+    targetId: doc._id,
+    collegeId: doc.collegeId,
+    details: {
+      email: doc.email,
+      role: doc.role,
+      temporary_password: adminPassword.temporary,
+      parent_account_created: !!parentCredentials,
+    },
+  }, res))) return;
+
   res.json({
     ...created,
     ...(adminPassword.temporary && { temporaryPassword: adminPassword.password }),
@@ -124,8 +141,11 @@ router.put('/:id', requireCollegeAccess, async (req, res) => {
   if (!user) return sendError(res, 'User not found.', 404);
 
   if (!req.isSuperAdmin) {
+    // req.userCollegeId is the raw DB value (ObjectId for newer docs), so
+    // both sides are normalised to strings before comparing — the old
+    // `String(x) !== ObjectId` comparison made every college_admin edit 403.
     const userCollegeId = user.collegeId ? String(user.collegeId) : null;
-    if (!userCollegeId || userCollegeId !== req.userCollegeId) {
+    if (!userCollegeId || userCollegeId !== String(req.userCollegeId || '')) {
       return sendError(res, 'You can only edit users in your own college.', 403);
     }
   }
@@ -147,6 +167,23 @@ router.put('/:id', requireCollegeAccess, async (req, res) => {
   }
 
   await db.collection('users').updateOne({ _id: user._id }, { $set: update });
+
+  // SEC-020: log the edit with a from→to diff of the changed fields, so a
+  // privilege change (role/status) is always attributable.
+  const changes = {};
+  for (const key of ['name', 'email', 'role', 'status', 'phone', 'department', 'studentCode', 'year', 'cgpa']) {
+    if (key in update && String(user[key] ?? '') !== String(update[key] ?? '')) {
+      changes[key] = { from: user[key] ?? null, to: update[key] };
+    }
+  }
+  if (!(await securityAuditOr500(db, req, {
+    action: 'user.update',
+    targetType: 'user',
+    targetId: user._id,
+    collegeId: user.collegeId,
+    details: { email: user.email, changes },
+  }, res))) return;
+
   const updated = await db.collection('users').findOne({ _id: user._id });
   res.json(await serializeUserWithCollege(db, updated));
 });
@@ -157,8 +194,11 @@ router.post('/:id/toggle-status', requireCollegeAccess, async (req, res) => {
   if (!user) return sendError(res, 'User not found.', 404);
 
   if (!req.isSuperAdmin) {
+    // req.userCollegeId is the raw DB value (ObjectId for newer docs), so
+    // both sides are normalised to strings before comparing — the old
+    // `String(x) !== ObjectId` comparison made every college_admin edit 403.
     const userCollegeId = user.collegeId ? String(user.collegeId) : null;
-    if (!userCollegeId || userCollegeId !== req.userCollegeId) {
+    if (!userCollegeId || userCollegeId !== String(req.userCollegeId || '')) {
       return sendError(res, 'You can only modify users in your own college.', 403);
     }
   }
@@ -168,6 +208,16 @@ router.post('/:id/toggle-status', requireCollegeAccess, async (req, res) => {
   }
   const newStatus = user.status === 'suspended' ? 'active' : 'suspended';
   await db.collection('users').updateOne({ _id: user._id }, { $set: { status: newStatus, updatedAt: new Date().toISOString() } });
+
+  // SEC-020: suspending/activating an account is a privilege event.
+  if (!(await securityAuditOr500(db, req, {
+    action: 'user.toggle_status',
+    targetType: 'user',
+    targetId: user._id,
+    collegeId: user.collegeId,
+    details: { email: user.email, role: user.role, from: user.status || 'active', to: newStatus },
+  }, res))) return;
+
   res.json({ ok: true, status: newStatus });
 });
 
@@ -177,8 +227,11 @@ router.delete('/:id', requireCollegeAccess, async (req, res) => {
   if (!user) return sendError(res, 'User not found.', 404);
 
   if (!req.isSuperAdmin) {
+    // req.userCollegeId is the raw DB value (ObjectId for newer docs), so
+    // both sides are normalised to strings before comparing — the old
+    // `String(x) !== ObjectId` comparison made every college_admin edit 403.
     const userCollegeId = user.collegeId ? String(user.collegeId) : null;
-    if (!userCollegeId || userCollegeId !== req.userCollegeId) {
+    if (!userCollegeId || userCollegeId !== String(req.userCollegeId || '')) {
       return sendError(res, 'You can only delete users in your own college.', 403);
     }
   }
@@ -187,6 +240,17 @@ router.delete('/:id', requireCollegeAccess, async (req, res) => {
     return sendError(res, 'Only a super admin can delete admin accounts.', 403);
   }
   await db.collection('users').deleteOne({ _id: user._id });
+
+  // SEC-020: account deletion is irreversible — the trail keeps the email and
+  // role (captured above) even though the user document is gone.
+  if (!(await securityAuditOr500(db, req, {
+    action: 'user.delete',
+    targetType: 'user',
+    targetId: user._id,
+    collegeId: user.collegeId,
+    details: { email: user.email, role: user.role, name: user.name },
+  }, res))) return;
+
   res.json({ ok: true });
 });
 
@@ -277,6 +341,16 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
       }
     }
   }
+
+  // SEC-020: one summary row for the whole import (counts only — the temp
+  // passwords are returned to the admin in the response, never logged).
+  if (!(await securityAuditOr500(db, req, {
+    action: 'user.bulk_import',
+    targetType: 'user',
+    collegeId: assignedCollegeId,
+    details: { created, parents_created: parentsCreated, skipped: skipped.length },
+  }, res))) return;
+
   res.json({ created, parents_created: parentsCreated, skipped, temporary_passwords: temporaryPasswords });
 });
 

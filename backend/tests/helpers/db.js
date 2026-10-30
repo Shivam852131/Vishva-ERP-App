@@ -87,6 +87,7 @@ async function resetDb() {
     'attendance_roll_entries',
     'attendance_records',
     'attendance_audit_log',
+    'security_audit_log',
     'face_profiles',
     'fees',
     'notifications',

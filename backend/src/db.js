@@ -188,6 +188,12 @@ const INDEX_DEFS = [
   // ── Attendance corrections (immutable audit trail) ──
   ['attendance_audit_log', { recordId: 1, createdAt: 1 }],
   ['attendance_audit_log', { collegeId: 1, courseId: 1, date: -1 }],
+  // SEC-020 (Phase 5.5): security audit trail (insert-only) - read newest-first
+  // per college / narrowed by action / target / actor
+  ['security_audit_log', { collegeId: 1, createdAt: -1 }],
+  ['security_audit_log', { action: 1, createdAt: -1 }],
+  ['security_audit_log', { targetType: 1, targetId: 1 }],
+  ['security_audit_log', { actorId: 1, createdAt: -1 }],
   ['leave_requests', { collegeId: 1 }],
   ['announcements', { collegeId: 1 }],
   ['books', { collegeId: 1 }],
