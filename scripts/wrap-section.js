@@ -22,7 +22,9 @@
 //       `renderX()` calls still work
 //
 // Identifiers the JSX takes from the component's scope become props; the
-// call site spreads them back with `{...{ a, b, c }}`. Identifiers that are
+// call site spreads them back with `{...{ a, b, c }}`. A section with NO
+// component-scope identifiers (only imports/module consts/styles) becomes a
+// zero-prop component and the call site drops the spread. Identifiers that are
 // imports or module-level (constants, helpers, styles) are NOT props —
 // split-screen.js wires those when the component moves out.
 //
@@ -110,8 +112,9 @@ for (const st of mainFn.body.statements) {
   }
 }
 
+// zero component-scope identifiers is fine — the section only touches imports,
+// module consts and styles, so it becomes a zero-prop component
 const props = [...scopeNames].filter((n) => new RegExp(`(?<![\\w$.])${n}(?![\\w$])`).test(body)).sort();
-if (props.length === 0) { console.error('no component-scope identifiers found in the range — refusing'); process.exit(1); }
 
 // ── strict-mode fixup: annotate untyped function params with `: any` ────────
 // Inside the wrapped component the props are `any`, so contextual typing is
@@ -150,17 +153,14 @@ let fixedBody = body;
 // ── build the wrapped component ─────────────────────────────────────────────
 const propLines = [];
 for (let i = 0; i < props.length; i += 6) propLines.push(`  ${props.slice(i, i + 6).join(', ')},`);
+const sig = props.length ? [`function ${name}({`, ...propLines, `}: any) {`] : [`function ${name}() {`];
 const wrapped = mode === 'fn' && fnMatch[3] === '{' ? [
   // block closure: its body already contains `return (...)`
-  `function ${name}({`,
-  ...propLines,
-  `}: any) {`,
+  ...sig,
   fixedBody,
   `}`,
 ].join('\n') : [
-  `function ${name}({`,
-  ...propLines,
-  `}: any) {`,
+  ...sig,
   `  return (`,
   fixedBody,
   `  );`,
@@ -172,19 +172,25 @@ const spreadLines = [];
 for (let i = 0; i < props.length; i += 5) spreadLines.push(`${indent}    ${props.slice(i, i + 5).join(', ')},`);
 const callSite = mode === 'cond' ? [
   `${indent}{${cond} && (`,
-  `${indent}  <${name} {...{`,
-  ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}      `)),
-  `${indent}  }} />`,
+  ...(props.length ? [
+    `${indent}  <${name} {...{`,
+    ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}      `)),
+    `${indent}  }} />`,
+  ] : [`${indent}  <${name} />`]),
   `${indent})}`,
 ].join('\n') : mode === 'fn' ? [
   // keep the closure name: call sites elsewhere (`renderX()`) still work
-  `${indent}const ${fnName} = () => <${name} {...{`,
-  ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}    `)),
-  `${indent}}} />;`,
+  ...(props.length ? [
+    `${indent}const ${fnName} = () => <${name} {...{`,
+    ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}    `)),
+    `${indent}}} />;`,
+  ] : [`${indent}const ${fnName} = () => <${name} />;`]),
 ].join('\n') : [
-  `${indent}<${name} {...{`,
-  ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}    `)),
-  `${indent}}} />`,
+  ...(props.length ? [
+    `${indent}<${name} {...{`,
+    ...spreadLines.map((l) => l.replace(`${indent}    `, `${indent}    `)),
+    `${indent}}} />`,
+  ] : [`${indent}<${name} />`]),
 ].join('\n');
 
 // ── splice: component above the export default, range replaced by the call ──

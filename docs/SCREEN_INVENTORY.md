@@ -174,7 +174,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `fees` | Shared | stack | 393 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 83 |  |
 | `gatepass` | Shared | stack | 305 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 37 |  |
 | `grievances` | Shared | stack | 221 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 60 |  |
-| `hostel` | Shared | stack | 1358 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 248 |  |
+| `hostel` | Shared | stack | 532 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 11 |  |
 | `id-card` | Shared | stack | 474 | PageHeader | yes | inline spinner | no | no | 13 | 16 | 3 |  |
 | `interview-practice` | Shared | stack | 268 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 64 |  |
 | `leave-management` | Shared | stack | 551 | PageHeader | yes | AsyncView | yes | yes | 21 | 0 | 80 |  |
@@ -251,16 +251,16 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `library` | 544 | 0 hex — split into `src/screens/library/` in Phase 5.3 (PERF-003) |
 | `id-card` | 474 | **no backend call** (`FUNC-010`); 16 hex remain in its print-CSS template — split into `src/screens/id-card/` in Phase 5.3 (PERF-003) |
 | `face-enroll` | 554 | camera screen — documented inline-spinner exemption; split into `src/screens/face-enroll/` in Phase 5.3 (PERF-003) |
-| `hostel` | 1,362 | 220 theme refs, 0 hex |
+| `hostel` | 532 | 0 hex — split into `src/screens/hostel/` in Phase 5.3 (PERF-003) |
 | `(parent)/attendance` | 1,304 | 174 theme refs, 0 hex |
 | `attendance` | 577 | 0 hex — split into `src/screens/attendance-student/` in Phase 5.3 (PERF-003) |
 | `attendance-advanced` | 577 | 0 hex — split into `src/screens/attendance-advanced/` in Phase 5.3 (PERF-003) |
 | `live-class` | 486 | 0 hex — split into `src/screens/live-class/` in Phase 5.3 (PERF-003) |
 | `(college_admin)/academic-management` | 525 | 0 hex — split into `src/screens/academic-management/` in Phase 5.3 (PERF-003) |
 
-Four standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). All four
-render through the shared `AsyncView`; the one remaining camera/static inline-spinner
-exemption (`face-enroll`) was split in Phase 5.3 but keeps its inline spinner by design.
+Three standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). All three
+render through the shared `AsyncView`; the camera/static inline-spinner exemption
+(`face-enroll`, split in Phase 5.3) keeps its inline spinner by design.
 None of them carries a raw hex literal in its styles any more (UI-001).
 
 ## 6. Screens with no backend call (10 standalone)

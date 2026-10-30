@@ -24,6 +24,7 @@ import * as ts from 'typescript';
 
 const FRONTEND = path.join(__dirname, '..');
 const DIRS = [path.join(FRONTEND, 'app'), path.join(FRONTEND, 'src')];
+const APP = path.join(FRONTEND, 'app');
 const INVENTORY = path.join(__dirname, '..', '..', 'docs', 'SCREEN_INVENTORY.md');
 
 const DESTRUCT_PATH =
@@ -49,6 +50,15 @@ function scan(): { destructive: Finding[]; unguarded: Finding[]; confirmFiles: S
   const unguarded: Finding[] = [];
   const confirmFiles = new Set<string>();
 
+  // ── parse every file once; a screen's handlers may stay in its app/ route
+  // file while the Pressable that calls them moved into a src/screens/<feature>/
+  // extract (PERF-003), so onPress identifiers resolve against the whole screen
+  // UNIT: the app route file + its (transitive) @/src/screens/... imports.
+  interface Parsed {
+    f: string; rel: string; src: string; sf: ts.SourceFile;
+    handlers: Map<string, ts.Node>; screenImports: string[];
+  }
+  const parsed: Parsed[] = [];
   for (const dir of DIRS) {
     for (const f of collect(dir)) {
       const src = fs.readFileSync(f, 'utf8');
@@ -56,7 +66,6 @@ function scan(): { destructive: Finding[]; unguarded: Finding[]; confirmFiles: S
       if (/\bconfirmDestructive\s*\(/.test(src)) confirmFiles.add(rel);
       const sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true,
         f.endsWith('.jsx') ? ts.ScriptKind.JSX : ts.ScriptKind.TSX);
-
       const handlers = new Map<string, ts.Node>();
       const collectFns = (n: ts.Node) => {
         if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer
@@ -66,8 +75,54 @@ function scan(): { destructive: Finding[]; unguarded: Finding[]; confirmFiles: S
         ts.forEachChild(n, collectFns);
       };
       collectFns(sf);
+      const screenImports = [...src.matchAll(/from '(@\/src\/screens\/[^']+)'/g)]
+        .map((m) => path.join(FRONTEND, m[1].replace('@/', '').replace(/\.tsx?$/, '') + '.tsx'))
+        .filter((p) => fs.existsSync(p));
+      parsed.push({ f, rel, src, sf, handlers, screenImports });
+    }
+  }
+  const byFile = new Map(parsed.map((p) => [p.f, p]));
+  // transitive @/src/screens/... closure of an app route file
+  const closureOf = (rootFile: string): Set<string> => {
+    const out = new Set<string>([rootFile]);
+    const queue = [rootFile];
+    while (queue.length) {
+      const p = byFile.get(queue.pop()!);
+      if (!p) continue;
+      for (const imp of p.screenImports) if (!out.has(imp)) { out.add(imp); queue.push(imp); }
+    }
+    return out;
+  };
+  // extract -> the app route file(s) that render it
+  const importers = new Map<string, string[]>();
+  for (const p of parsed) {
+    if (!p.f.startsWith(APP)) continue;
+    for (const imp of p.screenImports) {
+      if (!importers.has(imp)) importers.set(imp, []);
+      importers.get(imp)!.push(p.f);
+    }
+  }
+  // a file's handler scope = its own + every file of its screen unit
+  const unitHandlers = (p: Parsed): Map<string, ts.Node> => {
+    const roots = p.f.startsWith(APP) ? [p.f] : (importers.get(p.f) ?? []);
+    const files = new Set<string>([p.f]);
+    for (const r of roots) for (const x of closureOf(r)) files.add(x);
+    const map = new Map<string, ts.Node>();
+    for (const x of files) {
+      const q = byFile.get(x);
+      if (q) for (const [k, v] of q.handlers) if (!map.has(k)) map.set(k, v);
+    }
+    return map;
+  };
 
-      const text = (n: ts.Node) => n.getText(sf);
+  for (const p of parsed) {
+    const { f, rel, src, sf } = p;
+    const handlers = unitHandlers(p);
+
+      // getText() without the sourceFile arg: callee nodes may come from
+      // another file of the same screen unit (PERF-003 extracts), where
+      // getText(sf) would slice the wrong file's text
+      const text = (n: ts.Node) => n.getText();
       const destructiveIn = (fn: ts.Node, depth: number): string | null => {
         const t = text(fn);
         if (/method:\s*'DELETE'/.test(t)) return 'method DELETE';
@@ -133,7 +188,6 @@ function scan(): { destructive: Finding[]; unguarded: Finding[]; confirmFiles: S
         ts.forEachChild(node, visit);
       };
       visit(sf);
-    }
   }
   return { destructive, unguarded, confirmFiles };
 }
