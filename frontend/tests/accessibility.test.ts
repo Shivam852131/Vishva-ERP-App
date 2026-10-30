@@ -140,11 +140,13 @@ const where = (c: Ctl[]) => c.map((x) => `${x.file}:${x.line} <${x.tag}>`);
 describe('UI-007: every interactive control is labelled, roled and tappable', () => {
   it('parses both trees (110 screens + shared components)', () => {
     expect(collect(APP).length).toBe(110);
-    // 593 + 211 = 804 at 5.3 (727 + 65 = 792 at 4.1): PERF-003 splits moved
-    // screen controls out of app/** into src/screens/<feature>/ extracts,
-    // so the app-side floor drops while the src-side floor rises.
+    // 544 + 260 = 804 at 5.3 — identical to the app-side total before the
+    // PERF-003 splits moved screen controls into src/screens/<feature>/
+    // extracts (593 + 211 = 804 just after id-card; 727 + 65 = 792 at 4.1).
+    // The combined count is the stable invariant; per-tree floors are only
+    // sanity bounds, so the app floor stays loose as more controls migrate.
     expect(appControls.length + srcControls.length).toBeGreaterThan(650);
-    expect(appControls.length).toBeGreaterThan(550);
+    expect(appControls.length).toBeGreaterThan(400);
     expect(srcControls.length).toBeGreaterThan(150);
   });
 

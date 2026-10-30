@@ -2,6 +2,12 @@ import React from 'react';
 import { render, waitFor } from '@testing-library/react-native';
 import { clearFetchCache } from '@/src/hooks/useFetch';
 
+// This suite renders every screen (190 tests), and under a full 29-suite run
+// the worker pays the one-time module-graph cost while sharing CPU — the
+// global testTimeout (jest.config.js: 30s) then flaked on load spikes even
+// though the suite passes alone in ~60s. Give only this heavy suite headroom.
+jest.setTimeout(120000);
+
 // Mirrors tests/career-screens.test.tsx, widened to every screen in app/.
 // A null API payload exercises the loading -> empty path a brand-new user hits,
 // which is where unguarded `data.field` access crashes.

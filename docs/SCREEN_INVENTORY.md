@@ -133,7 +133,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(faculty)/dashboard` | Faculty | tab | 489 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 70 |  |
 | `(faculty)/profile` | Faculty | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
 | `(parent)/ai` | Parent | tab | 238 | custom | n/a | AsyncView | yes | yes | 4 | 0 | 64 |  |
-| `(parent)/attendance` | Parent | tab | 1303 | custom | n/a | AsyncView | yes | yes | 13 | 0 | 198 |  |
+| `(parent)/attendance` | Parent | tab | 265 | custom | n/a | AsyncView | yes | yes | 13 | 0 | 5 |  |
 | `(parent)/dashboard` | Parent | tab | 564 | custom | n/a | AsyncView | yes | yes | 6 | 0 | 84 |  |
 | `(parent)/fees` | Parent | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
 | `(parent)/profile` | Parent | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
@@ -252,14 +252,14 @@ several roles **share one implementation**, which is the root cause of `FUNC-003
 | `id-card` | 474 | **no backend call** (`FUNC-010`); 16 hex remain in its print-CSS template — split into `src/screens/id-card/` in Phase 5.3 (PERF-003) |
 | `face-enroll` | 554 | camera screen — documented inline-spinner exemption; split into `src/screens/face-enroll/` in Phase 5.3 (PERF-003) |
 | `hostel` | 532 | 0 hex — split into `src/screens/hostel/` in Phase 5.3 (PERF-003) |
-| `(parent)/attendance` | 1,304 | 174 theme refs, 0 hex |
+| `(parent)/attendance` | 265 | 0 hex — split into `src/screens/parent-attendance/` in Phase 5.3 (PERF-003) |
 | `attendance` | 577 | 0 hex — split into `src/screens/attendance-student/` in Phase 5.3 (PERF-003) |
 | `attendance-advanced` | 577 | 0 hex — split into `src/screens/attendance-advanced/` in Phase 5.3 (PERF-003) |
 | `live-class` | 486 | 0 hex — split into `src/screens/live-class/` in Phase 5.3 (PERF-003) |
 | `(college_admin)/academic-management` | 525 | 0 hex — split into `src/screens/academic-management/` in Phase 5.3 (PERF-003) |
 
-Three standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). All three
-render through the shared `AsyncView`; the camera/static inline-spinner exemption
+Two standalone screens exceed 1,000 lines (fifteen before the Phase 5.3 splits). All
+two render through the shared `AsyncView`; the camera/static inline-spinner exemption
 (`face-enroll`, split in Phase 5.3) keeps its inline spinner by design.
 None of them carries a raw hex literal in its styles any more (UI-001).
 
