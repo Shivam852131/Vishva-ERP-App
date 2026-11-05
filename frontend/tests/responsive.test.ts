@@ -113,10 +113,12 @@ describe('UI-009: screens use the shared responsive helper', () => {
   const aliases = rows.filter((r) => r.alias);
 
   it('parses the inventory and the file tree', () => {
+    // Phase 6.1 replaced the three (super_admin) screen aliases with real
+    // screens: 100 standalone + 10 documented wrapper aliases = 110.
     expect(files.length).toBe(110);
     expect(rows.length).toBe(110);
-    expect(standalone.length).toBe(97);
-    expect(aliases.length).toBe(13);
+    expect(standalone.length).toBe(100);
+    expect(aliases.length).toBe(10);
   });
 
   it('at least 80% of screens reference theme.screen (roadmap 3.5)', () => {

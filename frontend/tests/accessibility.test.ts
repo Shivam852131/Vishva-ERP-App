@@ -197,11 +197,11 @@ describe('UI-007: every interactive control is labelled, roled and tappable', ()
     expect(zero.sort()).toEqual([
       '(college_admin)/hostel-admin.tsx', '(college_admin)/profile.tsx',
       '(faculty)/ai.tsx', '(faculty)/profile.tsx', '(parent)/fees.tsx', '(parent)/profile.tsx',
-      '(student)/fees.tsx', '(super_admin)/dashboard.tsx', '(super_admin)/profile.tsx',
-      '(super_admin)/reports.tsx', '(super_admin)/users.tsx',
+      '(student)/fees.tsx', '(super_admin)/profile.tsx',
       'analytics.tsx', 'attendance-live.tsx', 'events.tsx', 'gatepass.tsx', 'index.tsx',
       'localshare-active.jsx', 'localshare-join.jsx',
-    ]); // 12 aliases + 6 screens with zero interactive controls
+    ]); // 9 aliases + 6 control-less screens; the three (super_admin) screens
+    // left this list in Phase 6.1 — they are real, labelled screens now
     // `(college_admin)/users.tsx` no longer lists: it renders the labelled
     // `src/screens/admin/UserManagement` extract (screenSources()).
   });
@@ -224,10 +224,11 @@ describe('UI-007: every interactive control is labelled, roled and tappable', ()
       /^\|\s*Screens with \*\*zero\*\* `accessibilityLabel`\s*\|\s*\*\*(\d+)\*\*\s*\|\s*\*\*(\d+)\*\*\s*\|\s*(\d+)\s*\|/m,
     );
     expect(zeroRow).not.toBeNull();
-    // 19 zero-label screens: 13 aliases + 6 control-less standalone screens
-    expect(Number(zeroRow![1])).toBe(19);
+    // 15 zero-label screens: 9 aliases + 6 control-less standalone screens
+    // (Phase 6.1: the three real (super_admin) screens left this list)
+    expect(Number(zeroRow![1])).toBe(15);
     expect(Number(zeroRow![2])).toBe(6);
-    expect(Number(zeroRow![3])).toBe(13);
+    expect(Number(zeroRow![3])).toBe(9);
 
     const noLabelRow = md.match(
       /^\|\s*Screens with interactive controls but no label\s*\|\s*\*\*(\d+)\*\*\s*\|/m,

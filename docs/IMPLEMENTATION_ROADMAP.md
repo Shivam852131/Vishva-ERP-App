@@ -173,10 +173,17 @@ that are about to be restructured.
 
 | # | ID(s) | Task | Depends on | Verification |
 |---|---|---|---|---|
-| 6.1 | FUNC-003, UI-013 | Super Admin persona decision **(Q2)** → build or retire platform-wide screens | decision | Super Admin sees cross-tenant data |
+| 6.1 | FUNC-003, UI-013 | Super Admin persona decision **(Q2)** → build or retire platform-wide screens | decision | **✅ done (Phase 6)** — Super Admin sees cross-tenant data (`super-admin-persona` + `platform-scope` gates) |
 | 6.2 | FUNC-011 | Triage the 107 uncalled endpoints into wire-up / delete / defer **(Q5)** | 6.1 | Every endpoint has a recorded decision |
 | 6.3 | FUNC-010 | Decide `id-card`'s data source; wire or document | — | Screen renders seeded data |
-| 6.4 | FUNC-012 | Replace intentional/unintentional aliases with wrappers or role screens | 6.1 | Role label matches on each role's screens |
+| 6.4 | FUNC-012 | Replace intentional/unintentional aliases with wrappers or role screens | 6.1 | **✅ done (Phase 6)** — role label matches on each role's screens; 10 documented wrappers remain, 100 standalone / 10 alias splits green |
+
+#### Phase 6 progress
+
+| Step | Status | Result |
+|---|---|---|
+| 6.1 `FUNC-003`/`UI-013` | ✅ | **Q2 answered: build the persona.** Frontend: the three `(super_admin)` screen aliases became real screens — `dashboard` (189 LOC) + `reports` (181 LOC) are dedicated platform screens over the already-cross-tenant `/dashboard/admin`, `/analytics/admin`, `/colleges` endpoints (backend needed no change: `collegeFilter(req)` returns `{}` for super_admin), rendered through `AsyncView`, themed, labelled; `(super_admin)/users` is a documented wrapper hosting the shared `UserManagement` with `title="Platform Users"`. `UserManagement` grew the `title` prop + a super_admin-only college scope strip (chips `testID="college-scope-<id>"` → refetch `/admin/users?college_id=<id>`). Backend: `GET /api/admin/users` accepts `?college_id=` **for super_admin only** — 400 on a malformed id, **ignored for college_admin** (`collegeFilter` still applies, so a tenant admin cannot widen scope). UI-013: the shared `(student)/profile` stays one screen but shows a `ROLE_LABEL` pill (Student/Parent/Faculty/College Admin/Super Admin) and gates `/face/profile` to students (`useFetch(isStudent ? … : null)`). Gates: `frontend/tests/super-admin-persona.test.tsx` (7 tests, 120 s file timeout per the `all-screens` convention) + `backend/tests/platform-scope.test.js` (2 tests — create the super_admin **before** inserting colleges: the factory reuses the first existing college). Inventory doc-sync: 100 standalone / 10 alias, a11y 843/810/205, zero-label 15/6/9, responsive 100/99/1, zero-theme 10 (all aliases) |
+| 6.4 `FUNC-012` | ✅ | **13 → 10 one-line aliases.** The three `(super_admin)` aliases were superseded by 6.1's real screens. The remaining 10 re-exports (`(college_admin)/{profile,users,hostel-admin}`, `(faculty)/{profile,ai}`, `(parent)/{profile,fees}`, `(student)/fees`, `(super_admin)/profile`, `attendance-live`) each carry a `FUNC-012` header comment declaring them **documented wrappers** — stable route names for deep links sharing one implementation by intent — and are listed in `SCREEN_INVENTORY.md` §4. Gate updates: the alias splits in `async-view`/`responsive`/`theme-tokens` moved 97/13 → **100/10** (with `'(super_admin)/users'` added to async-view's EXEMPT map: loading/error/empty come from the hosted `UserManagement` extract), `accessibility`'s zero-label list lost the three real screens (19/6/13 → **15/6/9**), and the §1 summary rows were recomputed live |
 
 ---
 

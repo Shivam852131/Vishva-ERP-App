@@ -14,10 +14,26 @@ import { theme } from '@/src/theme';
 import { Card, AsyncView } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 
+// UI-013 (Phase 6.1): this ONE screen serves all five roles (the profile
+// aliases are documented wrappers, see SCREEN_INVENTORY §4), so it must adapt
+// to the signed-in role instead of showing every student-only affordance.
+// The quick links already branch via getLinksForRole(); the two gaps were
+// (a) the face-biometric profile request fired for EVERY role (staff got
+// 403s and a pointless round-trip) and (b) no visible role label.
+const ROLE_LABEL: Record<string, string> = {
+  student: 'Student',
+  faculty: 'Faculty',
+  parent: 'Parent',
+  college_admin: 'College Admin',
+  super_admin: 'Super Admin',
+};
+
 export default function Profile() {
   const { user: u, logout: doLogout } = useAuth();
   const [tapCount, setTapCount] = useState(0);
-  const { data: faceProfile, loading: faceLoading, error: faceError, refresh: refreshFace } = useFetch<{ enrolled: boolean }>('/face/profile');
+  // `/face/profile` exists only for students — pass null so useFetch skips it.
+  const isStudent = u?.role === 'student';
+  const { data: faceProfile, loading: faceLoading, error: faceError, refresh: refreshFace } = useFetch<{ enrolled: boolean }>(isStudent ? '/face/profile' : null);
 
   const logout = async () => {
     await doLogout();
@@ -132,6 +148,9 @@ export default function Profile() {
             </View>
             <Text style={styles.name}>{u?.name}</Text>
             <Text style={styles.email}>{u?.email}</Text>
+            <View style={styles.rolePill}>
+              <Text style={styles.rolePillTxt}>{ROLE_LABEL[u?.role || ''] || 'Student'}</Text>
+            </View>
             {u?.student_id && (
               <View style={styles.idBadge}>
                 <Text style={styles.idTxt}>ID: {u.student_id}</Text>
@@ -143,7 +162,7 @@ export default function Profile() {
             <View style={styles.infoGrid}>
               <View style={styles.infoItem}>
                 <Text style={styles.infoLabel}>Role</Text>
-                <Text style={styles.infoVal}>{u?.role?.replace('_', ' ')}</Text>
+                <Text style={styles.infoVal}>{ROLE_LABEL[u?.role || ''] || 'Student'}</Text>
               </View>
               {u?.college && (
                 <View style={styles.infoItem}>
@@ -259,6 +278,15 @@ const styles = StyleSheet.create({
   },
   name: { color: theme.colors.white, fontSize: 22, fontWeight: '800', marginTop: 12 },
   email: { color: 'rgba(255,255,255,0.85)', marginTop: 4, fontSize: 13 },
+  rolePill: {
+    marginTop: 8,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderRadius: theme.radius.pill,
+    paddingHorizontal: theme.screen.pad(12),
+    paddingVertical: 4,
+    alignSelf: 'center',
+  },
+  rolePillTxt: { color: theme.colors.white, fontSize: 12, fontWeight: '700' },
   idBadge: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: theme.screen.pad(12),

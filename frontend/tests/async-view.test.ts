@@ -37,6 +37,7 @@ const EXEMPT: Record<string, string> = {
   'localshare-join': 'hook-driven P2P flow with its own connection states',
   'localshare-transfer': 'hook-driven P2P flow with its own connection states',
   login: 'auth form — no mount fetch',
+  '(super_admin)/users': 'thin role wrapper — loading/error/empty are rendered by the shared UserManagement extract it hosts',
   'phone-login': 'auth form — no mount fetch',
   'resume-builder': 'purely client-side editor, no fetch',
   scan: 'camera capture — permission/result states are its own UI',
@@ -95,8 +96,10 @@ describe('UI-004/005/006: screens render loading/error/empty through AsyncView',
   const aliases = rows.filter((r) => r.alias);
 
   it('parses the inventory', () => {
-    expect(standalone.length).toBe(97);
-    expect(aliases.length).toBe(13);
+    // 6.1 replaced the three (super_admin) screen aliases with real screens:
+    // 100 standalone + 10 documented wrapper aliases = 110.
+    expect(standalone.length).toBe(100);
+    expect(aliases.length).toBe(10);
   });
 
   it.each(standalone.map((r) => r.name))('%s uses AsyncView (or is exempt/pending)', (name) => {

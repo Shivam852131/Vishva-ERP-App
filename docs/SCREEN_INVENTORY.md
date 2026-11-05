@@ -1,7 +1,8 @@
 # Vishva ERP — Screen Inventory
 
 > Phase 1 deliverable. All **110** screen files under `frontend/app/`, inspected 2026-10-26;
-> `LOC`/`Hex`/`Theme` counts refreshed 2026-10-28 after UI-001 and UI-009 (`node scripts/update-inventory.js`).
+> `LOC`/`Hex`/`Theme` counts refreshed 2026-10-28 after UI-001 and UI-009, and again 2026-10-31
+> after Phase 6.1/6.4 (`node scripts/update-inventory.js`).
 > Counts are produced by static analysis of each file; they are evidence for the findings in
 > `PROJECT_AUDIT.md`, not judgements of visual quality.
 
@@ -9,40 +10,43 @@
 
 ## 1. Summary
 
-The 110 files break down as **97 standalone screens** and **13 one-line alias re-exports**
+The 110 files break down as **100 standalone screens** and **10 one-line alias re-exports**
 (`export { default } from …`). Aliases inflate the "missing" columns below, so the table in
-§3 marks them and the numbers are split wherever the distinction matters.
+§3 marks them and the numbers are split wherever the distinction matters. (Phase 6.1 replaced
+the three `(super_admin)` screen aliases with dedicated screens; `(super_admin)/profile` and
+`(super_admin)/users` remain thin, documented wrappers.)
 
-| Dimension | All 110 | Standalone 97 | Alias 13 |
+| Dimension | All 110 | Standalone 100 | Alias 10 |
 |---|---|---|---|
 | Kind: stack / tab / auth / alias | 77 / 26 / 4 / 3 | — | — |
 | **Back affordance missing on a pushed screen** | **14** (Phase 1) | **0** after Phase 2: 6 fixed with the shared `BackButton`, 5 were scan false-positives (they already had one), 3 are aliases | — |
 | Back present | 66 | — | — |
 | Back not applicable (tab root or auth) | 30 | — | — |
 | Header = `PageHeader` (shared) | **77** | 77 | 0 |
-| Header = hand-rolled `SafeAreaView` | **16** | 16 | 0 |
-| Header = none | **17** | 4 | 13 |
-| Loading via shared `AsyncView` | **81** | 81 | 0 |
-| Loading via inline `ActivityIndicator` (exempt screens only) | **8** | 8 | 0 |
-| No loading state at all | **21** | 8 | 13 |
-| Has an empty state | **71** | 71 | 0 |
-| Has an error state | **86** | 86 | 0 |
-| Screens with **zero** `theme.`/`COLORS.` refs | **13** | **0** | 13 |
+| Header = hand-rolled `SafeAreaView` | **19** | 19 | 0 |
+| Header = none | **14** | 4 | 10 |
+| Loading via shared `AsyncView` | **83** | 83 | 0 |
+| Loading via inline `ActivityIndicator` (exempt screens only) | **9** | 9 | 0 |
+| No loading state at all | **18** | 8 | 10 |
+| Has an empty state | **72** | 72 | 0 |
+| Has an error state | **88** | 88 | 0 |
+| Screens with **zero** `theme.`/`COLORS.` refs | **10** | **0** | 10 |
 | Literal hex colours | **68** | 68 | 0 |
-| Screens with **zero** `accessibilityLabel` | **19** | **6** | 13 |
+| Screens with **zero** `accessibilityLabel` | **15** | **6** | 9 |
 | Screens with interactive controls but no label | **0** | 0 | 0 |
-| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 837 / 805 / 205 | — | — |
-| Screens using responsive helpers | **96** | 96 | 0 |
+| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 843 / 810 / 205 | — | — |
+| Screens using responsive helpers | **100** | 99 | 1 |
 | Screens referencing a confirmation prompt | **26** | 26 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
-| Screens making no backend call | 23 | 10 | 13 |
+| Screens making no backend call | 20 | 10 | 10 |
 
 **Headline numbers for the Phase 3 work:** **68** literal hex colours (down from 2,951 —
 UI-001 closed 2026-10-28, the rest live in exported-HTML/CSS templates and two comments),
-**96 of 110 screens on the `theme.screen` responsive helper** (UI-009 closed 2026-10-28), all
+**100 of 110 screens on the `theme.screen` responsive helper** (UI-009 closed 2026-10-28;
+Phase 6.1's three dedicated `(super_admin)` screens adopted it too), all
 77 stack screens on the shared `PageHeader` (Phase 3.1), and — since Phase 4.1 — every
-interactive control labelled (837 `accessibilityLabel`, 805 `accessibilityRole`, 205 `hitSlop`;
-the only 19 label-less screens are 13 aliases and 6 with no interactive controls).
+interactive control labelled (843 `accessibilityLabel`, 810 `accessibilityRole`, 205 `hitSlop`;
+the only 15 label-less screens are 9 aliases and 6 with no interactive controls).
 
 **Phase 2 (Stabilise) already landed here:** the 14 `Back = MISSING` rows are resolved
 (see the table above and `PROJECT_AUDIT.md` §2.1), and 6 screens now register an
@@ -107,7 +111,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 
 | Screen | Role | Kind | LOC | Header | Back | Load | Empty | Err | A11y | Hex | Theme | Notes |
 |---|---|---|---:|---|---|---|---|---|---:|---:|---:|---|
-| `(college_admin)/hostel-admin` | CollegeAdmin | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../hostel` |
+| `(college_admin)/hostel-admin` | CollegeAdmin | alias | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../hostel` |
 | `(college_admin)/academic-enrollment` | CollegeAdmin | stack | 487 | PageHeader | yes | AsyncView | yes | yes | 20 | 0 | 1 | PageHeader renders the back chevron (scan false-positive) |
 | `(college_admin)/academic-management` | CollegeAdmin | stack | 525 | PageHeader | yes | AsyncView | yes | yes | 23 | 0 | 4 | PageHeader renders the back chevron (scan false-positive) |
 | `(college_admin)/assessments-admin` | CollegeAdmin | stack | 501 | PageHeader | yes | AsyncView | yes | yes | 10 | 0 | 125 | shared `BackButton` added (FUNC-005) |
@@ -122,22 +126,22 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(college_admin)/academics` | CollegeAdmin | tab | 710 | custom | n/a | AsyncView | yes | yes | 23 | 0 | 140 |  |
 | `(college_admin)/attendance` | CollegeAdmin | tab | 343 | custom | n/a | AsyncView | yes | yes | 26 | 0 | 22 |  |
 | `(college_admin)/dashboard` | CollegeAdmin | tab | 577 | custom | n/a | AsyncView | yes | yes | 10 | 0 | 192 |  |
-| `(college_admin)/profile` | CollegeAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
+| `(college_admin)/profile` | CollegeAdmin | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
 | `(college_admin)/reports` | CollegeAdmin | tab | 519 | custom | n/a | AsyncView | no | yes | 4 | 0 | 123 |  |
-| `(college_admin)/users` | CollegeAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `@/src/screens/admin/UserManagement` |
+| `(college_admin)/users` | CollegeAdmin | tab | 6 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `@/src/screens/admin/UserManagement` |
 | `(faculty)/exam-generator` | Faculty | stack | 491 | PageHeader | yes | AsyncView | yes | yes | 15 | 0 | 104 |  |
 | `(faculty)/question-paper` | Faculty | stack | 288 | PageHeader | yes | AsyncView | yes | yes | 9 | 6 | 63 | existing back control (`routerNav.back()`); unsaved-change guard added (FUNC-006) |
-| `(faculty)/ai` | Faculty | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/ai` |
+| `(faculty)/ai` | Faculty | tab | 6 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/ai` |
 | `(faculty)/assignments` | Faculty | tab | 419 | custom | n/a | AsyncView | yes | yes | 7 | 0 | 47 |  |
 | `(faculty)/classes` | Faculty | tab | 592 | custom | n/a | AsyncView | yes | yes | 7 | 0 | 63 |  |
 | `(faculty)/dashboard` | Faculty | tab | 489 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 70 |  |
-| `(faculty)/profile` | Faculty | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
+| `(faculty)/profile` | Faculty | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
 | `(parent)/ai` | Parent | tab | 238 | custom | n/a | AsyncView | yes | yes | 4 | 0 | 64 |  |
 | `(parent)/attendance` | Parent | tab | 265 | custom | n/a | AsyncView | yes | yes | 13 | 0 | 5 |  |
 | `(parent)/dashboard` | Parent | tab | 564 | custom | n/a | AsyncView | yes | yes | 6 | 0 | 84 |  |
-| `(parent)/fees` | Parent | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
-| `(parent)/profile` | Parent | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
-| `attendance-live` | Shared | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `./attendance-live-advanced` |
+| `(parent)/fees` | Parent | tab | 6 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
+| `(parent)/profile` | Parent | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
+| `attendance-live` | Shared | alias | 6 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `./attendance-live-advanced` |
 | `index` | Shared | auth | 107 | none | n/a | inline spinner | no | no | 0 | 0 | 3 |  |
 | `landing` | Shared | auth | 585 | none | n/a | none | no | no | 2 | 0 | 36 |  |
 | `login` | Shared | auth | 756 | none | n/a | inline spinner | no | yes | 7 | 0 | 79 |  |
@@ -206,30 +210,30 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `transport` | Shared | stack | 458 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 11 |  |
 | `visitor` | Shared | stack | 547 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 72 |  |
 | `whatsapp` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 76 |  |
-| `(student)/fees` | Student | alias | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
+| `(student)/fees` | Student | alias | 5 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
 | `(student)/ai` | Student | tab | 841 | custom | n/a | AsyncView | yes | yes | 8 | 0 | 113 |  |
 | `(student)/assignments` | Student | tab | 320 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 64 |  |
 | `(student)/dashboard` | Student | tab | 598 | custom | n/a | AsyncView | no | yes | 7 | 0 | 130 |  |
-| `(student)/profile` | Student | tab | 341 | custom | n/a | AsyncView | no | yes | 4 | 0 | 90 |  |
+| `(student)/profile` | Student | tab | 369 | custom | n/a | AsyncView | no | yes | 4 | 0 | 93 |  |
 | `(student)/timetable` | Student | tab | 170 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 37 |  |
 | `(super_admin)/colleges` | SuperAdmin | tab | 236 | custom | n/a | AsyncView | yes | yes | 9 | 0 | 48 |  |
-| `(super_admin)/dashboard` | SuperAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(college_admin)/dashboard` |
-| `(super_admin)/profile` | SuperAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
-| `(super_admin)/reports` | SuperAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(college_admin)/reports` |
-| `(super_admin)/users` | SuperAdmin | tab | 1 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(college_admin)/users` |
+| `(super_admin)/dashboard` | SuperAdmin | tab | 189 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 38 |  |
+| `(super_admin)/profile` | SuperAdmin | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` — documented wrapper, role-aware (FUNC-012/6.4) |
+| `(super_admin)/reports` | SuperAdmin | tab | 181 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 34 |  |
+| `(super_admin)/users` | SuperAdmin | tab | 21 | custom | n/a | inline spinner | yes | no | 0 | 0 | 1 | documented wrapper hosting `src/screens/admin/UserManagement` (title="Platform Users", FUNC-012/6.4) |
 
 ---
 
 ## 4. Alias map — role screens that are re-exports
 
-Thirteen files are a single `export { default } from ...` line. They are not broken, but they mean
-several roles **share one implementation**, which is the root cause of `FUNC-003` and `UI-013`.
+Thirteen files were a single `export { default } from ...` line. They are not broken, but they mean
+several roles **share one implementation**, which was the root cause of `FUNC-003` and `UI-013`.
+Phase 6.1 replaced the three `(super_admin)` screen aliases with dedicated, platform-scoped
+screens (`dashboard`/`reports`) and a documented wrapper (`users`); `(super_admin)/profile`
+stays a wrapper because the profile screen is already role-aware (UI-013).
 
 | Alias screen | Resolves to |
 |---|---|
-| `(super_admin)/dashboard` | `(college_admin)/dashboard` |
-| `(super_admin)/reports` | `(college_admin)/reports` |
-| `(super_admin)/users` | `(college_admin)/users` |
 | `(super_admin)/profile` | `(student)/profile` |
 | `(college_admin)/profile` | `(student)/profile` |
 | `(college_admin)/users` | `src/screens/admin/UserManagement` |

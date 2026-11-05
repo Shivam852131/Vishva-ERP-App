@@ -46,9 +46,23 @@ const STATUS_COLORS: Record<string, string> = {
   pending: '#F59E0B',
 };
 
-export default function UserManagement() {
+interface UserManagementProps {
+  /** Role screens pass their own title (FUNC-003/UI-013, Phase 6.1). */
+  title?: string;
+}
+
+export default function UserManagement({ title = 'User Management' }: UserManagementProps = {}) {
   const { user: me } = useAuth();
-  const { data: usersRaw, loading, refresh: load } = useFetch<any[]>('/admin/users');
+  // FUNC-003 (Phase 6.1): a super_admin manages the WHOLE platform. The
+  // backend already returns cross-tenant rows for them (collegeFilter is
+  // `{}` for super_admin); this scope strip narrows the list to one college
+  // via ?college_id= — honoured only for super_admin (routes/admin-users.js).
+  const isPlatform = me?.role === 'super_admin';
+  const { data: collegesRaw } = useFetch<any[]>(isPlatform ? '/colleges' : null);
+  const [collegeScope, setCollegeScope] = useState<string>('all');
+  const colleges = collegesRaw ?? [];
+  const usersUrl = collegeScope === 'all' ? '/admin/users' : `/admin/users?college_id=${collegeScope}`;
+  const { data: usersRaw, loading, refresh: load } = useFetch<any[]>(usersUrl);
   // A destructuring default only fires on `undefined`; useFetch stores exactly
   // what the endpoint returned, and an empty account can come back as `null`.
   // Coerce once here so every .length/.filter below is safe.
@@ -222,7 +236,7 @@ export default function UserManagement() {
         <View style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View>
-              <Text style={styles.h1}>User Management</Text>
+              <Text style={styles.h1}>{title}</Text>
               <Text style={styles.sub}>
                 {stats.total} accounts · {stats.active} active · {stats.suspended} suspended
               </Text>
@@ -256,6 +270,29 @@ export default function UserManagement() {
               <Text style={styles.statMiniLabel}>This Week</Text>
             </View>
           </View>
+
+          {/* Cross-tenant college scope — super_admin only (FUNC-003) */}
+          {isPlatform && colleges.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.collegeStrip} accessibilityLabel="Filter users by college">
+              {[{ id: 'all', name: 'All colleges' }, ...colleges].map((c: any) => {
+                const active = collegeScope === String(c.id);
+                return (
+                  <Pressable
+                    key={String(c.id)}
+                    testID={`college-scope-${c.id}`}
+                    onPress={() => setCollegeScope(String(c.id))}
+                    style={[styles.collegeChip, active && styles.collegeChipActive]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Show users of ${c.name}`}
+                  >
+                    <Text style={[styles.collegeChipTxt, active && styles.collegeChipTxtActive]} numberOfLines={1}>
+                      {c.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          )}
 
           {/* Search */}
           <View style={styles.searchBox}>
@@ -640,6 +677,20 @@ const styles = StyleSheet.create({
   statMini: { flex: 1, backgroundColor: theme.colors.surfaceSecondary, padding: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, borderLeftWidth: 3 },
   statMiniVal: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface },
   statMiniLabel: { fontSize: 10, color: theme.colors.muted, fontWeight: '600', marginTop: 2 },
+  collegeStrip: { marginTop: theme.spacing.md, marginBottom: theme.spacing.sm },
+  collegeChip: {
+    paddingHorizontal: theme.screen.pad(12),
+    paddingVertical: 6,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surfaceSecondary,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    marginRight: 6,
+    maxWidth: 180,
+  },
+  collegeChipActive: { backgroundColor: theme.colors.brandPrimary, borderColor: theme.colors.brandPrimary },
+  collegeChipTxt: { fontSize: 12, fontWeight: '600', color: theme.colors.muted },
+  collegeChipTxtActive: { color: theme.colors.white },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surfaceSecondary, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12, marginTop: theme.spacing.md, height: 44 },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.onSurface },
   actionBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: theme.spacing.md },

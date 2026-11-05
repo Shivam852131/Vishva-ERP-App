@@ -29,6 +29,15 @@ router.get('/', requireCollegeAccess, async (req, res) => {
   const { skip, limit: pgLimit } = paginationParams(req.query, { defaultSize: 100, maxSize: 500 });
   const filter = { ...collegeFilter(req) };
   if (req.query.role) filter.role = req.query.role;
+  // FUNC-003 (Phase 6.1): a super_admin may narrow the platform-wide list to
+  // one college (the cross-tenant scope strip on the users screen). Honoured
+  // only for super_admin — college admins already see exactly their own
+  // college (collegeFilter) and must never widen it.
+  if (req.isSuperAdmin && req.query.college_id) {
+    const cid = oid(req.query.college_id);
+    if (!cid) return sendError(res, 'Invalid college id.', 400);
+    filter.$or = [{ collegeId: cid }, { collegeId: String(cid) }];
+  }
   const total = await db.collection('users').countDocuments(filter);
   const users = await db.collection('users').find(filter).skip(skip).limit(pgLimit).toArray();
   sendPaginated(res, await Promise.all(users.map(user => serializeUserWithCollege(db, user))), total);

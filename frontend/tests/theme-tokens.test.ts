@@ -108,8 +108,10 @@ describe('UI-001: screen colours come from theme tokens', () => {
   const aliases = rows.filter((r) => r.alias);
 
   it('parses the inventory', () => {
-    expect(standalone.length).toBe(97);
-    expect(aliases.length).toBe(13);
+    // Phase 6.1 replaced the three (super_admin) screen aliases with real
+    // screens: 100 standalone + 10 documented wrapper aliases = 110.
+    expect(standalone.length).toBe(100);
+    expect(aliases.length).toBe(10);
   });
 
   it('no quoted hex colour literal remains in screen code', () => {

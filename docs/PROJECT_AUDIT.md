@@ -34,7 +34,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 |---|---|---|---|
 | **FUNC-001** | **P0** | `sendError` called with reversed arguments in 23 sites — all validation errors return HTTP 500 | `admission.js`, `canteen.js`, `gatepass.js` |
 | **FUNC-002** | P1 | `sendError(res, err)` passes an `Error` as the message — 400 with an empty `detail` | `ai.js`, `chat.js`, `library.js`, `skills.js` |
-| **FUNC-003** | P1 | Super Admin's dashboard/users/reports tabs are re-exports of College Admin screens | `frontend/app/(super_admin)/*` |
+| **FUNC-003** | P1 | Super Admin's dashboard/users/reports tabs are re-exports of College Admin screens (closed in Phase 6.1: dedicated platform screens + platform-scoped user list) | `frontend/app/(super_admin)/*` |
 | **FUNC-004** | P1 | `router.back()` silently does nothing when there is no navigation history | `src/navigation/router.ts` |
 | **FUNC-005** | P1 | 14 pushed screens have no back affordance at all | 14 screens (see §4.3) |
 | **FUNC-006** | P1 | 0 of 110 screens guard against losing unsaved changes | all form screens |
@@ -43,7 +43,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **FUNC-009** | P2 | `/__screenshots` debug route ships in release builds | `App.tsx` |
 | **FUNC-010** | P2 | `id-card.tsx` (474 LOC after the 5.3 split; was 1,418) makes zero backend calls | `frontend/app/id-card.tsx` |
 | **FUNC-011** | P2 | 107 of 365 backend endpoints have no frontend caller | backend route layer |
-| **FUNC-012** | P2 | 12 screens are 1-line aliases — several roles share one implementation | `frontend/app/**` |
+| **FUNC-012** | P2 | 12 screens are 1-line aliases — several roles share one implementation (closed in Phase 6.4/6.1: 10 documented wrappers, 3 `(super_admin)` aliases replaced by real screens) | `frontend/app/**` |
 | **FUNC-013** | P3 | Trailing-slash mismatch on `/api/exam-prep/quizzes/` | `exam-prep-dashboard.tsx` |
 | **UI-001** | P2 | 2,951 literal hex colours; 9 of 97 standalone screens had zero theme references (closed in Phase 3.4: 2,951 → 68) | all screens |
 | **UI-002** | P2 | 84 hand-rolled headers vs 6 uses of the shared `PageHeader` | all screens |
@@ -57,7 +57,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings | frontend |
 | **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) (closed in Phase 4.3: wrapper deleted, 27 sites on direct lucide components) | frontend |
 | **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt; closed in Phase 4.2: shared `confirmDestructive()`, 21 alert pairs migrated, 0 unguarded delete paths) | all screens |
-| **UI-013** | P1 | One `profile` screen serves all five roles | `frontend/app/**` |
+| **UI-013** | P1 | One `profile` screen serves all five roles (closed in Phase 6.1: role-aware screen — role pill + face fetch gated to students) | `frontend/app/**` |
 | **PERF-001** | P1 | `/chat/users` runs 1 + N queries (one `findOne` per user in the college) (closed in Phase 5.1: one aggregation, constant 2 route queries, + reverse index) | `chat.js` |
 | **PERF-002** | P2 | No pagination strategy on several list endpoints; `/gatepass/all` returns a hard-coded 100 with no `skip` (closed in Phase 5.2: 59 endpoints paginated, 41 documented exemptions, gate test) | `gatepass.js` |
 | **PERF-003** | P2 | 15 screens exceed 1,000 LOC with no memoisation boundaries (`attendance`, `library`, `hostel`, …) (closed in Phase 5.3: all 15 split — attendance ×3, live-class, mentorship, skill-profile, academic-management, leave-management, library, id-card, face-enroll, hostel, (parent)/attendance, transport, (college_admin)/academic-enrollment: 2,143→343, 1,223→577, 1,179→577, 1,172→486, 1,110→610, 1,066→511, 1,119→525, 1,008→551, 1,461→544, 1,418→474, 1,372→554, 1,358→532, 1,303→265, 1,114→458, 1,066→487 LOC; every screen <1,000 LOC, largest now `placement` 993) | `attendance`, `library`, `hostel`, … |
@@ -167,6 +167,14 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 - **Dependencies:** product decision; existing unused endpoints likely cover most needs.
 - **Verification:** Super Admin login shows cross-tenant aggregates; user list contains users
   from more than one college.
+- **Status:** ✅ resolved in Phase 6.1 — **decision Q2: build the persona**; see §4.4. Dedicated
+  `(super_admin)/dashboard` + `(super_admin)/reports` screens render the platform-wide
+  `/dashboard/admin` + `/analytics/admin` + `/colleges` data through `AsyncView`, and
+  `(super_admin)/users` is a documented wrapper hosting the shared `UserManagement` with
+  `title="Platform Users"` plus a super_admin-only college scope strip that narrows the list via
+  `?college_id=` (`GET /api/admin/users` accepts it for super_admin only — 400 on a malformed id,
+  ignored for college_admin so tenant admins cannot widen their scope). Gates:
+  `frontend/tests/super-admin-persona.test.tsx`, `backend/tests/platform-scope.test.js`.
 
 ---
 
@@ -307,6 +315,11 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 - **Recommended fix:** keep aliases only where sharing is intentional (e.g. `attendance-live`);
   replace the rest with thin wrappers that pass a `role` prop, or build dedicated screens.
 - **Verification:** each role's tab bar resolves to a screen whose header label matches the role.
+- **Status:** ✅ resolved in Phase 6.4 + 6.1 — see §4.4. 13 → **10** one-line aliases; the three
+  `(super_admin)` screen aliases became real screens (6.1), and every remaining alias file now
+  carries a `FUNC-012` header comment declaring it a documented wrapper plus a row in the
+  `SCREEN_INVENTORY.md` §4 alias map. The alias-split gates were updated with the change:
+  100 standalone / 10 alias (async-view, responsive, theme-tokens suites).
 
 ---
 
@@ -482,6 +495,11 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
   role-inappropriate actions or fields it contains.
 - **Recommended fix:** split by role or pass a `role` prop and branch the sections.
 - **Dependencies:** ties into `FUNC-003`.
+- **Status:** ✅ resolved in Phase 6.1 — see §4.4. The shared screen is now **role-aware** instead
+  of split: a `ROLE_LABEL` pill in the hero and info grid shows the signed-in persona
+  (Student/Parent/Faculty/College Admin/Super Admin), and the `/face/profile` fetch is gated to
+  students (`useFetch(isStudent ? '/face/profile' : null)`), so admins no longer request
+  student-only face data. Gate: `frontend/tests/super-admin-persona.test.tsx`.
 
 ---
 
@@ -598,6 +616,24 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 | Frontend `tsc --noEmit` | 0 errors | 0 errors | **0 errors** |
 | Frontend jest | 29/29 suites, 637/637 | 29/29 suites, 637/637 | **29/29 suites, 637/637** |
 | Backend jest | 13/13 suites, 126/126 | **14/14 suites, 130/130** | unchanged |
+
+---
+
+## 4.4 Phase 6 remediation status (Product completeness — P1/P2)
+
+> Phase 6 started 2026-10-31. Approved scope: the product decisions the earlier phases deferred
+> — **Q2** (Super Admin persona → FUNC-003/UI-013, step 6.1) and **Q5** (endpoint triage →
+> FUNC-011, step 6.2 — decisions recorded, nothing deleted speculatively). Step 6.4 (FUNC-012
+> alias cleanup) executes alongside 6.1; 6.3 (FUNC-010 id-card) follows.
+
+| ID | Status | What changed | Verification |
+|---|---|---|---|
+| **FUNC-003** | ✅ Fixed (6.1) | **Q2: build the persona.** The three `(super_admin)` screen aliases became real screens: `dashboard` + `reports` are dedicated platform screens over the already-cross-tenant `/dashboard/admin`, `/analytics/admin` and `/colleges` endpoints (backend needed no change — `collegeFilter(req)` returns `{}` for super_admin), and `users` is a documented wrapper hosting the shared `UserManagement` with `title="Platform Users"` and a super_admin-only college scope strip (chips → `/admin/users?college_id=<id>`). Backend: `GET /api/admin/users` accepts `?college_id=` for super_admin only — 400 on a malformed id, **ignored for college_admin** so a tenant admin can never widen their scope | `frontend/tests/super-admin-persona.test.tsx` (7 tests: platform stats, cross-tenant user list + scope narrowing, labels/roles); `backend/tests/platform-scope.test.js` (2 tests: all-college list + narrowing + malformed 400, college_admin cannot widen) |
+| **UI-013** | ✅ Fixed (6.1) | The shared `(student)/profile` stayed one screen but became **role-aware**: `ROLE_LABEL` pill in the hero and info grid (Student/Parent/Faculty/College Admin/Super Admin), and the `/face/profile` request is gated to students via `useFetch(isStudent ? '/face/profile' : null)` — non-students no longer fetch student-only face data | same persona suite; `tsc --noEmit` 0 |
+| **FUNC-012** | ✅ Fixed (6.4) | 13 → **10** one-line aliases: the three `(super_admin)` aliases were superseded by 6.1's real screens, and every remaining alias file now carries a `FUNC-012` header comment declaring it a documented wrapper (route-name stability for deep links) + a `SCREEN_INVENTORY.md` §4 row. `(super_admin)/profile`/`users` are documented wrappers too, not duplicates | `tests/async-view.test.ts` + `responsive` + `theme-tokens` (100 standalone / 10 alias splits); `SCREEN_INVENTORY.md` §1/§4 |
+
+**Phase 6 verification snapshot (after 6.1 + UI-013 + 6.4):** `tsc --noEmit` **0 errors**;
+frontend jest **31/31 suites, 656/656**; backend jest **17/17 suites, 148/148**.
 
 ---
 
@@ -837,11 +873,11 @@ Legend: **W** working · **B** broken · **M** missing · **—** not applicable
 
 | Role | Status | Notes |
 |---|---|---|
-| Student | **W** | 5 tabs; profile shared with all other roles (UI-013) |
+| Student | **W** | 5 tabs; profile shared with all other roles but role-aware (UI-013 closed in Phase 6.1) |
 | Parent | **W** | 4 tabs; `fees` + `profile` are aliases |
 | Faculty | **W** | 5 tabs; `ai` and `profile` are aliases |
 | College Admin | **W** | 6 tabs; several pushed screens lack back (FUNC-005) |
-| **Super Admin** | **B/M** | dashboard/users/reports are College Admin screens (FUNC-003) — platform-wide views **missing** |
+| **Super Admin** | **W** | dedicated `dashboard` + `reports` (platform-wide aggregates) and `users` (cross-tenant list with college scope strip) since Phase 6.1 (FUNC-003 closed) |
 | Auth / onboarding | **W** | landing + login + phone-login; 5 baseline test failures touch `landing` |
 
 ### 6.3 Features present in the backend but **missing** in the client
@@ -885,7 +921,7 @@ Scratch scripts used during the audit are listed in `IMPLEMENTATION_ROADMAP.md` 
 ## 8. Open questions for the reviewer
 
 1. **FUNC-007:** freeze the 5 failing tests as baseline, or fix them immediately? *(Recommendation: fix in Phase 2 sprint 1 so the suite is fully green.)*
-2. **FUNC-003 / UI-013:** is Super Admin a supported persona requiring platform-wide screens, or is College Admin the real ceiling of the product?
+2. **FUNC-003 / UI-013:** is Super Admin a supported persona requiring platform-wide screens, or is College Admin the real ceiling of the product? **(Q2 — answered in Phase 6.1: supported persona, built — dedicated platform screens, cross-tenant user management, role-aware shared profile; see §4.4.)**
 3. **SEC-004:** which roles may approve a gate pass (admin only, or a warden role)?
 4. **SEC-009:** should OTP sign-in continue to auto-provision students into an arbitrary college?
 5. **FUNC-011:** who owns the triage of the 107 uncalled endpoints — wire up, or delete?
