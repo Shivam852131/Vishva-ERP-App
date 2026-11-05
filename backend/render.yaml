@@ -38,6 +38,10 @@ services:
         sync: false
       - key: PLATFORM_RAZORPAY_WEBHOOK_SECRET
         sync: false
+      # SEC-014 (Phase 7.2): REQUIRED in production — the app now refuses to
+      # start when CORS_ORIGINS is empty (comma-separated exact origins, e.g.
+      # https://app.example.com). Keep this sync:false (dashboard-managed) but
+      # make sure the value is actually set before the next deploy.
       - key: CORS_ORIGINS
         sync: false
       - key: CLOUDINARY_CLOUD_NAME

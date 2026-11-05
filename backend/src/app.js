@@ -44,6 +44,30 @@ const admissionRoutes = require('./routes/admission');
 const { createGoogleRouter } = require('./routes/google');
 const { startSheetSyncWorker } = require('./services/googleSheets');
 
+// SEC-014 (Phase 7.2): CORS allow-list parsing + production fail-fast.
+// `CORS_ORIGINS` is a comma-separated list of exact browser origins
+// (e.g. "https://app.example.com,https://staging.example.com").
+function parseCorsOrigins(envValue = process.env.CORS_ORIGINS) {
+  return String(envValue || '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean);
+}
+
+// In production an empty allow-list is a misconfiguration: the fallback
+// (`origin: true`) would reflect any origin WITH credentials. Refuse to
+// start instead — checked here AND at the top of server.js's main() so a
+// cluster primary fails before it can fork crash-looping workers.
+function assertProductionCorsConfigured() {
+  if (process.env.NODE_ENV !== 'production') return;
+  if (parseCorsOrigins().length) return;
+  throw new Error(
+    'CORS_ORIGINS is empty in production — refusing to start (SEC-014). '
+      + 'Set CORS_ORIGINS to a comma-separated list of allowed browser origins '
+      + '(e.g. https://app.example.com) and restart.',
+  );
+}
+
 function createApp(io) {
   const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
   const app = express();
@@ -57,10 +81,12 @@ function createApp(io) {
   const proxyHops = Number(process.env.TRUST_PROXY_HOPS);
   app.set('trust proxy', Number.isFinite(proxyHops) && proxyHops >= 0 ? proxyHops : 1);
 
-  const corsOrigins = String(process.env.CORS_ORIGINS || '')
-    .split(',')
-    .map(origin => origin.trim())
-    .filter(Boolean);
+  const corsOrigins = parseCorsOrigins();
+  // SEC-014 (Phase 7.2): fail fast — an empty allow-list in production would
+  // otherwise fall through to `origin: true`, reflecting ANY origin WITH
+  // credentials. The mobile app is not CORS-bound, so an empty production
+  // value is always a misconfiguration, never a legitimate need.
+  assertProductionCorsConfigured();
 
   if (!corsOrigins.length) {
     logger.warn('CORS_ORIGINS is not set — allowing all origins. Set CORS_ORIGINS in production.');
@@ -177,4 +203,4 @@ function createApp(io) {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, parseCorsOrigins, assertProductionCorsConfigured };

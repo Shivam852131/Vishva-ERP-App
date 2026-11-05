@@ -39,7 +39,7 @@
 | **SEC-011** | **P1** | Default weak passwords (`password123`, `parent123`) when none supplied | `admin-users.js` |
 | **SEC-012** | **P1** | Rate limiting is mis-keyed behind a proxy: `trust proxy` is never configured | `app.js` |
 | **SEC-013** | **P2** | 10 of 31 route files declare no `requireRole` at all | route layer |
-| **SEC-014** | **P2** | `CORS_ORIGINS` unset ⇒ CORS allows every origin with credentials | `app.js` |
+| **SEC-014** | **P2** | `CORS_ORIGINS` unset ⇒ CORS allows every origin with credentials (closed in Phase 7.2: production refuses to start when empty) | `app.js` |
 | **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) (closed in Phase 7.1: backend **0**, frontend **8** — 0 critical, residuals documented in §2.1/SEC-015) | both packages |
 | **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage | `frontend/src/api.ts` |
 | **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production | `auth.js`, `render.yaml` |
@@ -73,7 +73,8 @@
 | **SEC-012** (P1) | ✅ Fixed | `app.set('trust proxy', TRUST_PROXY_HOPS)` with a hop count (default `1`, never `true`), applied **after** `proxy-addr` was upgraded | `app.js`; see `SEC-015` |
 | **SEC-015** (P2) | ✅ Fixed (7.1) | **Backend `npm audit --omit=dev` 13 → 0; frontend 31 → 8, criticals 1 → 0.** Phase 2 did `proxy-addr` + `multer`/`engine.io`/`axios`/`body-parser`/`js-yaml`/`brace-expansion`; Phase 7.1 closed the rest: `socket.io` 4.8.4 (socket.io-parser 4.2.7), **zod 3 → 4.6.7** (3 schema files, static route messages — v4 drop-in, suite green), **bcrypt 5 → 6** (re-resolution surfaced a fresh critical `tar` via node-pre-gyp; bcrypt 6 uses `node-gyp-build`, removing that chain), `uuid` npm-**overrides** 11.1.1 (exceljs calls only `uuidv4()`; npm's offered "fix" was an exceljs downgrade — refused). Frontend: the Jitsi `async-storage` peer conflict that blocked `npm audit fix` is recorded in `frontend/.npmrc` (`legacy-peer-deps=true`, RN 0.81 needs 2.2.0), so the non-breaking fix ran (shell-quote **critical** gone), and Yarn `resolutions` — which npm ignores — became npm-native **`overrides`** (uuid/plugin-kit/postcss + verified pins `@grpc/grpc-js@1.14.7` [gRPC unreachable in RN; firebase downgrade refused], `@xmldom/xmldom@0.8.15` [same-line patch], `decode-uri-component@0.5.1`, `html-parse-stringify2@2.0.2`). The 8 frontend residuals need `@jitsi/react-native-sdk` 13 (native major → device pass) or a forbidden downgrade (`react-native-svg-transformer` for a low); `image-size` is metro dev tooling over our own assets | `npm audit --omit=dev` both trees; backend 151/151 + frontend 660/660 after the bumps; exceljs/bcrypt smokes |
 | **SEC-019** (P3) | ✅ Partly fixed | Razorpay signature comparison moved to `src/razorpay.js` using `crypto.timingSafeEqual` and is shared by `fees.js` and `canteen.js`; webhook/OTP comparisons still to be swept | backend 123/123 |
-| SEC-013, SEC-014, SEC-016, SEC-017, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-020 done in Phase 5.5, below) | — |
+| **SEC-014** (P2) | ✅ Fixed (7.2) | **Fail fast in production:** `assertProductionCorsConfigured()` (exported from `src/app.js`) throws when `NODE_ENV=production` and `CORS_ORIGINS` parses to an empty list (whitespace/comma-only included); `createApp` calls it, and `server.js` calls it at the **top of `main()`** so a cluster primary refuses before it can fork crash-looping workers. Dev/test keeps the warn + permissive fallback. The Render dashboard value stays unverifiable from the repo (`render.yaml` uses `sync: false`), so the guard turns "unset in production" from a silent all-origins-allowed state into a loud startup failure — **confirm `CORS_ORIGINS` in the Render dashboard before the next deploy** | `tests/cors-failfast.test.js` (8 tests); manual spawn `NODE_ENV=production CORS_ORIGINS= node src/server.js` ⇒ exit 1 with the SEC-014 message, before DB/fork; full backend jest **19/19, 159/159** |
+| SEC-013, SEC-016, SEC-017, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2 and SEC-015 in 7.1, above; SEC-020 done in Phase 5.5) | — |
 | **SEC-020** (P3) | ✅ Fixed (Phase 5.5) | Security audit trail: insert-only `security_audit_log` (pattern from the attendance correction trail) written by `src/audit.js` for every privilege/identity mutation — user create / update (from→to diff of role, status, email …) / toggle-status / delete / bulk-import, and college create / update / delete. Read side `GET /api/admin/audit-log` is GET-only, college-scoped, paginated. No credentials in the log | backend 146/146 (`tests/security-audit.test.js`) |
 
 **Phase 2 verification snapshot (re-run at the end of the phase):**
@@ -313,6 +314,21 @@ absent and is safe to repeat.
 - **Dependencies:** none.
 - **Verification:** start with `NODE_ENV=production` and no `CORS_ORIGINS` ⇒ process refuses to start.
 
+- **Status:** ✅ resolved in Phase 7.2 — `assertProductionCorsConfigured()` in `src/app.js`
+  parses `CORS_ORIGINS` the same way the middleware does (split, trim, drop empties) and
+  **throws** when `NODE_ENV=production` and nothing remains; `createApp` runs it, and
+  `server.js` runs it at the top of `main()` — **before** the cluster primary forks workers
+  (otherwise every worker would crash and be respawned in a loop) and before `connectDB`.
+  Outside production the old behaviour is unchanged (warn + permissive fallback), so dev/test
+  never break. The dashboard value itself remains unverifiable from the repository
+  (`render.yaml` keeps `sync: false`); the guard makes an unset value fail **loudly at
+  startup** instead of silently reflecting every origin with credentials — the operator
+  remedy is one env var. Verification: `tests/cors-failfast.test.js` (8 tests — throw on
+  empty/whitespace-only, guard exported for `server.js`, configured origins start, only
+  allow-listed origins reflected with credentials, dev/test stay permissive, parser
+  edge cases) plus a real spawn of `NODE_ENV=production CORS_ORIGINS= node src/server.js`
+  ⇒ exit code 1 with the SEC-014 message before any DB/cluster work.
+
 ### SEC-015 — Dependency vulnerabilities (P2)
 
 - **Affected area:** `backend/package.json`, `frontend/package.json`
@@ -511,7 +527,9 @@ absent and is safe to repeat.
    otherwise the critical advisory becomes reachable.
 4. **`SEC-009` touches sign-in behaviour** — a product decision, not a purely technical one.
 5. **`SEC-014`** may be a non-issue if `CORS_ORIGINS` is already set in the Render dashboard;
-   verify in the environment before changing code.
+   verify in the environment before changing code. **(Done in Phase 7.2 — could not be read
+   from the repo (`render.yaml` uses `sync: false`), so the code now enforces it: production
+   refuses to start with an empty value. Check the dashboard value before the next deploy.)**
 
 ---
 

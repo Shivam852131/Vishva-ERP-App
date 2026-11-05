@@ -160,6 +160,12 @@ Multi-tenancy is by `collegeId` on most documents, enforced ad-hoc via `collegeF
 `GOOGLE_SERVICE_ACCOUNT_EMAIL/KEY`, `GOOGLE_CALENDAR_ID`, `GOOGLE_SHEET_SYNC_INTERVAL_MS`,
 `TWILIO_ACCOUNT_SID/AUTH_TOKEN/WHATSAPP_FROM`, `APP_BACKEND_URL`, `APP_RAZORPAY_KEY_ID`.
 
+> `CORS_ORIGINS` (comma-separated exact browser origins) is **required in production**: since
+> SEC-014 / Phase 7.2 the backend refuses to start with `NODE_ENV=production` and an empty
+> value (`assertProductionCorsConfigured` in `src/app.js`, also called before the cluster
+> fork in `server.js`). In `render.yaml` it stays `sync: false` — dashboard-managed — so
+> confirm it is set before the next deploy. Dev/test only warn and stay permissive.
+
 ---
 
 ## 6. Verification baseline

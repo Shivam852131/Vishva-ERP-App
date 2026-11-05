@@ -5,7 +5,7 @@ const os = require('os');
 const pino = require('pino');
 
 const { connectDB, closeDB } = require('./db');
-const { createApp } = require('./app');
+const { createApp, assertProductionCorsConfigured } = require('./app');
 const { createSocketServer } = require('./socket');
 const { loadModels, shutdown: shutdownFaceVerify } = require('./faceVerify');
 const { stopCleanupCron } = require('./routes/localshare');
@@ -23,6 +23,11 @@ function getMlStatus() {
 }
 
 async function main() {
+  // SEC-014 (Phase 7.2): refuse to start before anything else — in cluster
+  // mode this must run BEFORE the primary forks workers, or every worker
+  // would crash and be respawned in a loop.
+  assertProductionCorsConfigured();
+
   if (CLUSTER_ENABLED && cluster.isPrimary) {
     const numCPUs = Math.min(os.cpus().length, Number(process.env.MAX_WORKERS || 8));
     logger.info(`Primary cluster manager running. Forking ${numCPUs} worker processes...`);
