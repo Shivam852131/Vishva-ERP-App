@@ -201,7 +201,8 @@ Notes from this run:
 
 ## 7. Notable compatibility observations
 
-- `npm ls` reports `react-native@0.81.5 invalid: "~0.79.0" from @jitsi/react-native-sdk` — the Jitsi SDK declares an older React Native peer range than the version in use.
-- `frontend/` contains both `package-lock.json` and a `packageManager: yarn` declaration — two lockfiles for one project.
+- `npm ls` reports `react-native@0.81.5 invalid: "~0.79.0" from @jitsi/react-native-sdk` — the Jitsi SDK declares an older React Native peer range than the version in use. Its second stale peer (`@react-native-async-storage/async-storage@1.23.1`, vs the 2.2.0 that RN 0.81 requires) used to fail `npm install`/`npm audit fix` resolution outright; `frontend/.npmrc` now records `legacy-peer-deps=true` with that rationale (SEC-015/ARCH-003, Phase 7.1).
+- `frontend/package.json` **used to** carry Yarn-style `resolutions` (uuid, `@eslint/plugin-kit`, postcss) — npm silently ignores `resolutions`, so those pins never applied under the npm lockfile actually in use. Phase 7.1 converted them to npm-native **`overrides`** (and added four verified pins: `@grpc/grpc-js`, `@xmldom/xmldom`, `decode-uri-component`, `html-parse-stringify2`); `backend/package.json` gained a `uuid` override for exceljs.
+- `frontend/` contains both `package-lock.json` and a `packageManager: yarn` declaration — two lockfiles for one project (ARCH-002, scheduled in Phase 7.9).
 - `app.json` declares an `expo` block (icon/splash/plugins) although the runtime is React Native CLI; this affects splash/icon tooling only.
 - Screens live in `frontend/app/` but there is **no Expo Router**; the folder is a naming convention wired up manually in `App.tsx`.

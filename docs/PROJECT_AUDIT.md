@@ -98,8 +98,8 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | Frontend jest | 21/22 suites, 304/309 | 22/22 suites, **320/320** |
 | `tsc --noEmit` | 3 errors | **0 errors** |
 | `eslint .` | 7 errors, 3,686 warnings | 7 errors (all pre-existing), 3,689 warnings |
-| `npm audit --omit=dev` backend | 13 (1 critical, 8 high) | **3 (0 critical)** — `SEC-015` detail in `SECURITY_AUDIT.md` |
-| `npm audit --omit=dev` frontend | 31 (1 critical, 16 high) | 31 (unchanged — `npm audit fix` is blocked by a `@jitsi/react-native-sdk` peer conflict; see `SEC-015`) |
+| `npm audit --omit=dev` backend | 13 (1 critical, 8 high) | **0 vulnerabilities** — Phase 7.1: zod 3→4.6.7, bcrypt 5→6 (drops the `tar`/`node-pre-gyp` chain), `uuid` override 11.1.1, socket.io 4.8.4; detail in `SECURITY_AUDIT.md` |
+| `npm audit --omit=dev` frontend | 31 (1 critical, 16 high) | **8 (0 critical)** — Phase 7.1: peer conflict unblocked (`frontend/.npmrc`), non-breaking `npm audit fix` + Yarn `resolutions` converted to npm `overrides` (grpc, xmldom, decode-uri-component, html-parse-stringify2); residuals are all behind the Jitsi 12→13 native major or a forbidden downgrade — see `SEC-015` |
 
 ---
 
@@ -660,6 +660,19 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 
 **Phase 6 verification snapshot (after 6.1 + UI-013 + 6.4 + 6.3 + 6.2):** `tsc --noEmit` **0 errors**;
 frontend jest **32/32 suites, 660/660**; backend jest **18/18 suites, 151/151**.
+
+---
+
+## 4.5 Phase 7 remediation status (Hardening & dependencies)
+
+> Phase 7 started 2026-11-05. Scope: the hardening items Phases 2–6 deferred — dependency
+> upgrades (7.1), fail-fast CORS (7.2), keychain tokens (7.3), JWT revocation (7.4), upload
+> allowlist (7.5), timing-safe compares (7.6), log redaction (7.7), lint ratchet (7.8) and the
+> architecture leftovers (7.9).
+
+| # | ID(s) | Status | What changed | Verification |
+|---|---|---|---|---|
+| 7.1 | SEC-015 | ✅ done | **Backend `npm audit --omit=dev`: 13 → 0.** In roadmap order: `socket.io` 4.8.3 → 4.8.4 (engine.io 6.6.11 / socket.io-parser 4.2.7); `multer` already 2.5.0 (advisory range was 2.0.0–2.4.0); **zod 3.25.76 → 4.6.7** — the v4 evaluation found only 3 schema files (`auth.js`, `twilio.js`, `google.js`) using `z.object/z.string().trim().email()/.min/.max/.regex/z.enum/.optional` + `safeParse`, and every route returns its own static message on failure (zod error text is never surfaced), so v4 is a drop-in; the re-resolution then exposed a fresh **critical `tar`** advisory via bcrypt 5's `@mapbox/node-pre-gyp` (tar 6.x has no fix in range) → **bcrypt 5.1.1 → 6.0.0**, which replaces node-pre-gyp with `node-gyp-build` and removes the whole chain; `uuid` (via exceljs, only `uuidv4()` called — no buf/v3/v5/v6 path) pinned by **npm `overrides` to 11.1.1** instead of npm's offered exceljs **downgrade** to 3.4.0. **Frontend: 31 → 8 (0 critical, was 1):** `npm audit fix` was blocked by the Jitsi `async-storage@1.23.1` peer conflict → `frontend/.npmrc` now records `legacy-peer-deps=true` (RN 0.81 needs async-storage 2.2.0; ARCH-003), which unblocked the non-breaking fix (shell-quote **critical** gone, socket.io-parser, nanoid, js-yaml, brace-expansion, browserslist…); Yarn-style `resolutions` (uuid/plugin-kit/postcss — npm ignores `resolutions`) were converted to npm-native **`overrides`** plus four verified pins: `@grpc/grpc-js@1.14.7` (firebase's `~1.9.0` range; the gRPC transport is unreachable in React Native and npm's "fix" is a forbidden firebase downgrade), `@xmldom/xmldom@0.8.15` (same-line patch of Jitsi's exact 0.8.13), `decode-uri-component@0.5.1` and `html-parse-stringify2@2.0.2` (deep-link query parsing + i18n HTML parse). The 8 residuals are all fixable only by `@jitsi/react-native-sdk` 12 → 13 (native major, video calls — needs the manual device pass) or by a downgrade (`react-native-svg-transformer` 1.2.0 → 0.14.3 for a **low**, dev-only `deepmerge`); `image-size` is metro/dev build tooling parsing our own repo assets | `npm audit --omit=dev`: backend **0**, frontend **8 (0 critical)**; backend jest **18/18, 151/151** after each backend bump; frontend `tsc --noEmit` **0** + jest **32/32, 660/660**; exceljs xlsx round-trip smoke + bcrypt hash/compare smoke under the new versions; eslint still runs (3 errors — owned by 7.8) |
 
 ---
 

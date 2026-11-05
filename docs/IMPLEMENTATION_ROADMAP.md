@@ -193,7 +193,7 @@ that are about to be restructured.
 
 | # | ID(s) | Task | Depends on | Verification |
 |---|---|---|---|---|
-| 7.1 | SEC-015 | Dependency upgrades in order: `socket.io`/`engine.io` → `multer` → `zod` (v4 evaluation) → frontend trees. **Never `npm audit fix --force`** — several "fixes" are downgrades | Phase 2 | Each bump followed by the full suites |
+| 7.1 | SEC-015 | Dependency upgrades in order: `socket.io`/`engine.io` → `multer` → `zod` (v4 evaluation) → frontend trees. **Never `npm audit fix --force`** - several "fixes" are downgrades | Phase 2 | **✅ done (Phase 7)** - backend audit **0** (zod 4.6.7, bcrypt 6, uuid override), frontend **8, 0 critical** (peer unblocked, resolutions → overrides); suites green after each bump |
 | 7.2 | SEC-014 | Fail fast in production when `CORS_ORIGINS` is empty (after verifying the Render value) | env check | Process refuses to start without origins |
 | 7.3 | SEC-016 | Move tokens to `react-native-keychain` with dual-read migration | — | Login survives the upgrade |
 | 7.4 | SEC-017 | Shorten JWT lifetime + refresh, or `tokenVersion` claim | — | Stale token rejected after role change |
@@ -202,6 +202,12 @@ that are about to be restructured.
 | 7.7 | pino | Redact `req.headers.authorization` from logs | — | Tokens absent from log drain |
 | 7.8 | UI-010 | Fix the 7 lint errors, then ratchet warnings to a documented budget | 2.15 | Errors = 0; warning count never rises |
 | 7.9 | ARCH-001…004 | Migration runbook for tenant backfills; single lockfile; resolve RN peer mismatch; drop the stale `expo` block or document it | — | `npm ls` clean; one lockfile |
+
+#### Phase 7 progress
+
+| # | ID(s) | Result |
+|---|---|---|
+| 7.1 `SEC-015` | ✅ | **Backend `npm audit --omit=dev` 13 → 0; frontend 31 → 8 (critical 1 → 0), nothing force-fixed.** In roadmap order: `socket.io` 4.8.3 → **4.8.4** (engine.io 6.6.11, socket.io-parser 4.2.7 — fix range starts there; backend suite 18/18, 151/151); `multer` already 2.5.0 (advisory covered 2.0.0–2.4.0); **zod 3.25.76 → 4.6.7** — the v4 evaluation scoped to 3 schema files (`auth.js`, `twilio.js`, `google.js`) using only `z.object/z.string().trim().email()/.min/.max/.regex/z.enum/.optional` + `safeParse`, with every route returning its own static failure message (zod error text never surfaces), so the major was a drop-in (suite green); the lockfile re-resolution then exposed a **fresh critical `tar` ≤7.5.20** under bcrypt 5's `@mapbox/node-pre-gyp` (node-pre-gyp pins `tar@^6`, no fixed version in range) → **bcrypt 5.1.1 → 6.0.0**, which swaps node-pre-gyp for `node-gyp-build` and deletes the whole chain (hash/compare smoke + auth-heavy suite green; `$2b$` hashes unchanged); `uuid` (exceljs — verified to call only `uuidv4()`, no buf/v3/v5/v6 path) pinned to **11.1.1 via npm `overrides`** instead of accepting npm's offered exceljs **downgrade** to 3.4.0. Frontend: `npm audit fix` had been blocked by the Jitsi `async-storage@1.23.1` vs 2.2.0 peer conflict → `frontend/.npmrc` records `legacy-peer-deps=true` with the RN 0.81 rationale (ARCH-003), unblocking the non-breaking fix (shell-quote **critical** gone, plus socket.io-parser/nanoid/js-yaml/brace-expansion/browserslist…); the Yarn-style `resolutions` block — **which npm ignores** — was converted to npm-native `overrides` (activating the already-intended uuid 11.1.1 / plugin-kit 0.3.4 / postcss 8.5.10 pins) plus four hand-verified pins: `@grpc/grpc-js@1.14.7` (firebase declares `~1.9.0`; gRPC is unreachable in RN where Firestore uses WebChannel, and npm's suggested fix is a forbidden firebase downgrade to 20.1.0), `@xmldom/xmldom@0.8.15` (same-line patch of Jitsi's exact 0.8.13), `decode-uri-component@0.5.1` (deep-link query parsing), `html-parse-stringify2@2.0.2` (i18n HTML parse). **The 8 residuals are all fixable only by `@jitsi/react-native-sdk` 12 → 13 (native major — video calls, needs the device pass) or by a downgrade (`react-native-svg-transformer` for a low)**; `image-size` is metro dev tooling over our own repo assets. Verified after every bump: backend 18/18, 151/151; frontend `tsc` 0 + 32/32, 660/660; eslint still runs (3 errors → 7.8) |
 
 ---
 

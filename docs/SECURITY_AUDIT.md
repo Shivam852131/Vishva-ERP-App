@@ -40,7 +40,7 @@
 | **SEC-012** | **P1** | Rate limiting is mis-keyed behind a proxy: `trust proxy` is never configured | `app.js` |
 | **SEC-013** | **P2** | 10 of 31 route files declare no `requireRole` at all | route layer |
 | **SEC-014** | **P2** | `CORS_ORIGINS` unset ⇒ CORS allows every origin with credentials | `app.js` |
-| **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) | both packages |
+| **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) (closed in Phase 7.1: backend **0**, frontend **8** — 0 critical, residuals documented in §2.1/SEC-015) | both packages |
 | **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage | `frontend/src/api.ts` |
 | **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production | `auth.js`, `render.yaml` |
 | **SEC-018** | **P2** | Upload accepts arbitrary base64 with no MIME allowlist or size cap beyond the 10 MB body limit | `upload.js` |
@@ -71,7 +71,7 @@
 | **SEC-010** (P1) | ✅ Fixed | `POST /upload/delete` only accepts `public_id` inside the caller's own `vishva-erp/<collegeId>/` prefix; super admins may delete anything | backend 123/123 |
 | **SEC-011** (P1) | ✅ Fixed | No shared default passwords: `admin-users.js` generates a random one-time password when none is supplied and returns `temporaryPassword` / `parent.temporaryPassword` / `temporary_passwords[]`; `mustChangePassword` is set. Client updated (`UserFormModal` requires a password, `BulkImportModal` shows the one-time list) | backend 123/123; `tsc` 0 |
 | **SEC-012** (P1) | ✅ Fixed | `app.set('trust proxy', TRUST_PROXY_HOPS)` with a hop count (default `1`, never `true`), applied **after** `proxy-addr` was upgraded | `app.js`; see `SEC-015` |
-| **SEC-015** (P2) | ⬆ Improved | `proxy-addr` upgraded to 2.0.8 (the **critical** advisory and its `SEC-015a` precondition are gone), then a non-breaking `npm audit fix` cleared `multer`, `engine.io`/`socket.io-parser`, `axios`, `follow-redirects`, `body-parser`, `js-yaml`, `brace-expansion`: backend **13 → 3** (0 critical). Remaining: `zod` 3→4 and `exceljs`/`uuid`, both **breaking** upgrades — deliberately not forced. Frontend is stuck at 31 because `npm audit fix` fails on a `@jitsi/react-native-sdk` peer conflict (`async-storage@1.23.1` vs `2.2.0`) | `npm audit --omit=dev`; backend 123/123 after the bumps |
+| **SEC-015** (P2) | ✅ Fixed (7.1) | **Backend `npm audit --omit=dev` 13 → 0; frontend 31 → 8, criticals 1 → 0.** Phase 2 did `proxy-addr` + `multer`/`engine.io`/`axios`/`body-parser`/`js-yaml`/`brace-expansion`; Phase 7.1 closed the rest: `socket.io` 4.8.4 (socket.io-parser 4.2.7), **zod 3 → 4.6.7** (3 schema files, static route messages — v4 drop-in, suite green), **bcrypt 5 → 6** (re-resolution surfaced a fresh critical `tar` via node-pre-gyp; bcrypt 6 uses `node-gyp-build`, removing that chain), `uuid` npm-**overrides** 11.1.1 (exceljs calls only `uuidv4()`; npm's offered "fix" was an exceljs downgrade — refused). Frontend: the Jitsi `async-storage` peer conflict that blocked `npm audit fix` is recorded in `frontend/.npmrc` (`legacy-peer-deps=true`, RN 0.81 needs 2.2.0), so the non-breaking fix ran (shell-quote **critical** gone), and Yarn `resolutions` — which npm ignores — became npm-native **`overrides`** (uuid/plugin-kit/postcss + verified pins `@grpc/grpc-js@1.14.7` [gRPC unreachable in RN; firebase downgrade refused], `@xmldom/xmldom@0.8.15` [same-line patch], `decode-uri-component@0.5.1`, `html-parse-stringify2@2.0.2`). The 8 frontend residuals need `@jitsi/react-native-sdk` 13 (native major → device pass) or a forbidden downgrade (`react-native-svg-transformer` for a low); `image-size` is metro dev tooling over our own assets | `npm audit --omit=dev` both trees; backend 151/151 + frontend 660/660 after the bumps; exceljs/bcrypt smokes |
 | **SEC-019** (P3) | ✅ Partly fixed | Razorpay signature comparison moved to `src/razorpay.js` using `crypto.timingSafeEqual` and is shared by `fees.js` and `canteen.js`; webhook/OTP comparisons still to be swept | backend 123/123 |
 | SEC-013, SEC-014, SEC-016, SEC-017, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-020 done in Phase 5.5, below) | — |
 | **SEC-020** (P3) | ✅ Fixed (Phase 5.5) | Security audit trail: insert-only `security_audit_log` (pattern from the attendance correction trail) written by `src/audit.js` for every privilege/identity mutation — user create / update (from→to diff of role, status, email …) / toggle-status / delete / bulk-import, and college create / update / delete. Read side `GET /api/admin/audit-log` is GET-only, college-scoped, paginated. No credentials in the log | backend 146/146 (`tests/security-audit.test.js`) |
@@ -337,6 +337,35 @@ absent and is safe to repeat.
   **Do not run `npm audit fix --force` blindly**; several suggested "fixes" are downgrades.
 - **Dependencies:** regression run of the 12 backend + 21 frontend suites after each bump.
 - **Verification:** `npm audit --omit=dev` trend; full test suite green.
+- **Status:** ✅ resolved in Phase 7.1 — backend **13 → 0 vulnerabilities**, frontend
+  **31 → 8** (critical 1 → 0). Sub-finding outcomes:
+  - `SEC-015a` `proxy-addr` — fixed in Phase 2 (critical gone before trust proxy was enabled).
+  - `SEC-015b` `shell-quote` (frontend **critical**) — fixed by the unblocked non-breaking
+    `npm audit fix` (the blocker was the Jitsi `async-storage` peer conflict, now recorded as
+    `legacy-peer-deps=true` in `frontend/.npmrc` with the RN 0.81 rationale).
+  - `SEC-015c` `zod` — **zod 4.6.7** installed; the v4 evaluation found only 3 schema files
+    (`auth.js`, `twilio.js`, `google.js`) on stable APIs and routes that return their own
+    static failure messages, so the major bump changed no behaviour; backend suite green.
+  - `SEC-015d` `multer` — already 2.5.0 (outside the vulnerable 2.0.0–2.4.0 range).
+  - `SEC-015e` `engine.io`/`socket.io-parser` — `socket.io` 4.8.4 → parser 4.2.7 in the
+    backend and the client tree (fix range starts at 4.2.7).
+  - `SEC-015f` `axios`, `follow-redirects`, `body-parser`, `js-yaml`, `brace-expansion` —
+    cleared by Phase 2's non-breaking fix (frontend `js-yaml`/`brace-expansion`/`nanoid`/
+    `browserslist`/`decode-uri-component` etc. in 7.1).
+  - `SEC-015g` Jitsi/Firebase — **partly fixed, partly accepted**: `@xmldom/xmldom` overridden
+    to 0.8.15 (same 0.8 line as Jitsi's exact 0.8.13) and `@grpc/grpc-js` to 1.14.7 (firebase
+    declares `~1.9.0`; the gRPC transport is unreachable in React Native where Firestore uses
+    WebChannel, and npm's suggested "fix" is a firebase **downgrade** to 20.1.0 — refused).
+    The remaining Jitsi entries (`i18next-http-backend` 2.2.1 → needs 4.x, `linkify-it` via
+    `react-linkify`, and `image-size` via metro — dev-only, over our own repo assets) plus the
+    dev-only `deepmerge` (fix = `react-native-svg-transformer` **downgrade** to 0.14.3) are
+    accepted until `@jitsi/react-native-sdk` 12 → 13 can be device-tested (manual pass, Phase 8).
+  - **New in 7.1:** a re-resolution surfaced critical **`tar` ≤ 7.5.20** under bcrypt 5's
+    `@mapbox/node-pre-gyp` (no fix inside node-pre-gyp's `tar@^6` range) → **bcrypt 6.0.0**
+    replaces node-pre-gyp with `node-gyp-build`, deleting the chain; hash/compare smoke +
+    the auth-heavy suite verify it. `uuid` (exceljs, frontend Jitsi rtcstats) pinned to
+    **11.1.1** via npm `overrides` — this also activates the Yarn-style `resolutions` that npm
+    had been silently ignoring.
 
 ### SEC-016 — Plaintext token in AsyncStorage (P2)
 
