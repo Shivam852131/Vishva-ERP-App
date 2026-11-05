@@ -2,7 +2,7 @@
 
 > Phase 1 deliverable. Read-only audit of the repository as it exists on 2026-10-26.
 > Companion documents: `TECH_STACK.md`, `SCREEN_INVENTORY.md`, `SECURITY_AUDIT.md`,
-> `IMPLEMENTATION_ROADMAP.md`.
+> `IMPLEMENTATION_ROADMAP.md`, `ENDPOINT_TRIAGE.md` (generated, Phase 6.2).
 >
 > **No code was changed in this phase.** Every baseline failure recorded below is pre-existing.
 
@@ -42,7 +42,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **FUNC-008** | P1 | `tsc --noEmit` reports 3 errors — calls to non-existent haptics methods | `src/providers/ToastContext.tsx` |
 | **FUNC-009** | P2 | `/__screenshots` debug route ships in release builds | `App.tsx` |
 | **FUNC-010** | P2 | `id-card.tsx` (474 LOC after the 5.3 split; was 1,418) makes zero backend calls (resolved in Phase 6.3: renders the auth record from `GET /auth/me`, 474 → 395 LOC) | `frontend/app/id-card.tsx` |
-| **FUNC-011** | P2 | 107 of 365 backend endpoints have no frontend caller | backend route layer |
+| **FUNC-011** | P2 | 107 of 365 backend endpoints have no frontend caller (closed in Phase 6.2: live re-scan gives **370** endpoints — 307 called, **63 with recorded decisions** in `ENDPOINT_TRIAGE.md`; nothing deleted) | backend route layer |
 | **FUNC-012** | P2 | 12 screens are 1-line aliases — several roles share one implementation (closed in Phase 6.4/6.1: 10 documented wrappers, 3 `(super_admin)` aliases replaced by real screens) | `frontend/app/**` |
 | **FUNC-013** | P3 | Trailing-slash mismatch on `/api/exam-prep/quizzes/` | `exam-prep-dashboard.tsx` |
 | **UI-001** | P2 | 2,951 literal hex colours; 9 of 97 standalone screens had zero theme references (closed in Phase 3.4: 2,951 → 68) | all screens |
@@ -306,11 +306,26 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
   `GET /api/auth/google/*`. Some are reached indirectly (dynamic strings, modals), so this is a
   candidate list, not proof of dead code. It is also the **supply of missing features**: several
   are the API half of screens that currently show hard-coded data.
-- **Evidence:** `backend/_audit_fecalls.js` cross-check (see §7 for method).
+- **Evidence:** `backend/_audit_fecalls.js` cross-check (see §7 for method); superseded in 6.2
+  by `scripts/endpoint-usage.js` (live router enumeration + structural caller scan) which
+  regenerated the candidate list as **370 registered / 307 called / 63 uncalled** — the old
+  regex scan undercounted calls (wrappers, ternaries, path variables) and over-counted
+  prefixes.
 - **Recommended fix:** triage into three buckets — (a) wire up, (b) delete, (c) keep for a future
   phase. Do not delete anything in the same change as a fix.
 - **Dependencies:** the FUNC-003 product decision determines which endpoints Super Admin needs.
 - **Verification:** each endpoint ends up with either a caller or a documented decision.
+- **Status:** ✅ resolved in Phase 6.2 — see §4.4. Every one of the 370 live endpoints now has
+  a recorded decision: **307** have a frontend caller (evidence column), and the **63** that do
+  not are decided in `scripts/endpoint-decisions.json` → generated `docs/ENDPOINT_TRIAGE.md`:
+  **38 wire-up** (API halves of planned screens, incl. `hostel.tsx`'s deallocate call that 404s
+  today), **10 defer** (external config/product scoping), **9 remove-candidate** (proven
+  duplicates — `/admin/courses` array-path aliases, `/fees/my` byte-identical to `/fees/me`,
+  `/attendance/notify-absentees` vs the called `/admin/notifications/absentees`, legacy
+  `gatepass/*` vs `gate-passes/*`), **6 keep** (external/system or helper-computed callers:
+  webhooks, OAuth redirect, health probes, `historyPath()`). Nothing was deleted. Gate:
+  `backend/tests/endpoint-triage.test.js` recomputes the triage and fails on a stale doc,
+  a missing decision, or a decision left behind for an endpoint that gained a caller.
 
 ---
 
@@ -632,8 +647,8 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 > Phase 6 started 2026-10-31. Approved scope: the product decisions the earlier phases deferred
 > — **Q2** (Super Admin persona → FUNC-003/UI-013, step 6.1) and **Q5** (endpoint triage →
 > FUNC-011, step 6.2 — decisions recorded, nothing deleted speculatively). Step 6.4 (FUNC-012
-> alias cleanup) executes alongside 6.1; 6.3 (FUNC-010 id-card) followed it. Step 6.2
-> (FUNC-011 endpoint triage) remains.
+> alias cleanup) executes alongside 6.1; 6.3 (FUNC-010 id-card) followed it; 6.2 (FUNC-011
+> endpoint triage) closed it — every endpoint now has a caller or a recorded decision.
 
 | ID | Status | What changed | Verification |
 |---|---|---|---|
@@ -641,9 +656,10 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 | **UI-013** | ✅ Fixed (6.1) | The shared `(student)/profile` stayed one screen but became **role-aware**: `ROLE_LABEL` pill in the hero and info grid (Student/Parent/Faculty/College Admin/Super Admin), and the `/face/profile` request is gated to students via `useFetch(isStudent ? '/face/profile' : null)` — non-students no longer fetch student-only face data | same persona suite; `tsc --noEmit` 0 |
 | **FUNC-012** | ✅ Fixed (6.4) | 13 → **10** one-line aliases: the three `(super_admin)` aliases were superseded by 6.1's real screens, and every remaining alias file now carries a `FUNC-012` header comment declaring it a documented wrapper (route-name stability for deep links) + a `SCREEN_INVENTORY.md` §4 row. `(super_admin)/profile`/`users` are documented wrappers too, not duplicates | `tests/async-view.test.ts` + `responsive` + `theme-tokens` (100 standalone / 10 alias splits); `SCREEN_INVENTORY.md` §1/§4 |
 | **FUNC-010** | ✅ Fixed (6.3) | **Decision: wired via AuthContext, documented.** `id-card` renders `useAuth().user`, hydrated from `GET /auth/me` → `serializeUserWithCollege` (the exact card fields: `student_id`, `collegeName`, `department`, `year`, `cgpa`) — no hard-coded identity, no direct `api()` call needed. Size goal met by extracting the share/download flows verbatim to `src/screens/id-card/exporters.ts`: **474 → 395 LOC**; the print-CSS template stayed in the route file so no hex gate moved | `frontend/tests/id-card-data.test.tsx` (4 tests: seeded values render; second seed changes every value with no leakage; <400 LOC + extract import; inventory LOC sync); `tests/id-card-download.test.tsx` (6) still green |
+| **FUNC-011** | ✅ Fixed (6.2) | **Q5: triage, record, delete nothing.** `scripts/endpoint-usage.js` enumerates the live router stack (the audit's own method) and scans `frontend/**` by parsing each call's first argument structurally — literals, templates, ternaries, concatenation, path variables (`const auditPath = …` → `useFetch(auditPath)`) and file-local `useMutate` wrappers — with **segment-shape** coverage (no prefix over-count). Result: **370 endpoints, 307 called, 63 uncalled**, each with a decision in `scripts/endpoint-decisions.json` → generated `docs/ENDPOINT_TRIAGE.md`: **38 wire-up / 10 defer / 9 remove-candidate / 6 keep** (webhooks, OAuth redirect, health probes, `historyPath()` helper). The remove-candidates are proven duplicates (`/admin/courses` = array aliases of `/courses`; `/fees/my` byte-identical to `/fees/me`; `/attendance/notify-absentees` = the called `/admin/notifications/absentees`; legacy `gatepass/{all,approve}` vs `gate-passes`); **nothing was removed in 6.2** | `backend/tests/endpoint-triage.test.js` (3 tests: doc == live regeneration, every uncalled endpoint decided with evidence-bearing note, no stale decisions + 370 total); `node scripts/gen-endpoint-triage.js` exits non-zero on missing/stale decisions |
 
-**Phase 6 verification snapshot (after 6.1 + UI-013 + 6.4 + 6.3):** `tsc --noEmit` **0 errors**;
-frontend jest **32/32 suites, 660/660**; backend jest **17/17 suites, 148/148**.
+**Phase 6 verification snapshot (after 6.1 + UI-013 + 6.4 + 6.3 + 6.2):** `tsc --noEmit` **0 errors**;
+frontend jest **32/32 suites, 660/660**; backend jest **18/18 suites, 151/151**.
 
 ---
 
@@ -849,11 +865,11 @@ Legend: **W** working · **B** broken · **M** missing · **—** not applicable
 | Module | Status | Notes |
 |---|---|---|
 | Auth (login/register/JWT) | **W** | Baseline tests green; `SEC-007`/`SEC-009`/`SEC-011` on OTP + defaults |
-| Google auth | **W/B** | Endpoints work; `GET /api/auth/google/start|callback` have no frontend caller (FUNC-011) — sign-in with Google is effectively **missing** in the client |
+| Google auth | **W** | Endpoints work; the WebView flow (`login.tsx` → `GoogleSignInWebView.tsx:40` loads `GET /api/auth/google/start`, Google redirects to `/api/auth/google/callback`) is the caller — the triage keeps both as `keep` with that evidence (FUNC-011/6.2). Native `POST /api/auth/google` (idToken) is decided `defer` |
 | Dashboard | **W** | Tenant-scoped, guarded |
 | Academics / academic-structure | **W** | Strong `collegeFilter` usage (48 refs) |
 | Attendance (incl. analytics) | **W** | 26 `requireRole`, 76 `collegeFilter`, immutable audit trail |
-| Fees | **W** | Proper HMAC verification; `GET /fees` unused by client |
+| Fees | **W** | Proper HMAC verification; `GET /fees` unused by client (6.2: `remove-candidate` — weaker-auth duplicate of `/fees/all`) |
 | College payments | **W** | HMAC verified; history/stats endpoints unused |
 | Payment config | **W** | |
 | Notifications | **W** | Tenant-guarded |
@@ -915,8 +931,8 @@ test suite; only the client surface is absent.
 
 | Check | How it was produced |
 |---|---|
-| Endpoint count (365) | Enumerated from the live Express router stack of `createApp()` (`app._router` / `app.router.stack`), not source grep |
-| Frontend API calls | Regex over `frontend/app/**` + `frontend/src/**` for `api|mutate|useFetch|apiUrl(` with static and template-literal handling (129 static, 74 dynamic) |
+| Endpoint count (370) | Enumerated from the live Express router stack of `createApp()` (`app._router` / `app.router.stack`), not source grep — refreshed by `scripts/endpoint-usage.js` in 6.2 |
+| Frontend API calls | Regex over `frontend/app/**` + `frontend/src/**` for `api|mutate|useFetch|apiUrl(` with static and template-literal handling (129 static, 74 dynamic); 6.2 replaced it with structural first-argument parsing (307 covered of 370 — wrappers, ternaries, path variables count) |
 | Guard matrix | Per-file counts of `requireRole`, `requireCollegeAccess`, `collegeFilter`, `collegeIdOrThrow` across 31 route files |
 | Screen metrics | PowerShell static analysis of 110 files: header pattern, back affordance, loading/empty/error state, a11y counts, hex/`rgba`/theme counts |
 | Route kinds | Cross-reference of `App.tsx` (90 routes), 5 navigators (25 tabs), and `export { default }` alias detection |
@@ -934,7 +950,7 @@ Scratch scripts used during the audit are listed in `IMPLEMENTATION_ROADMAP.md` 
 2. **FUNC-003 / UI-013:** is Super Admin a supported persona requiring platform-wide screens, or is College Admin the real ceiling of the product? **(Q2 — answered in Phase 6.1: supported persona, built — dedicated platform screens, cross-tenant user management, role-aware shared profile; see §4.4.)**
 3. **SEC-004:** which roles may approve a gate pass (admin only, or a warden role)?
 4. **SEC-009:** should OTP sign-in continue to auto-provision students into an arbitrary college?
-5. **FUNC-011:** who owns the triage of the 107 uncalled endpoints — wire up, or delete?
+5. **FUNC-011:** who owns the triage of the 107 uncalled endpoints — wire up, or delete? **(Q5 — answered in Phase 6.2: triaged, nothing deleted — every one of the 63 uncalled endpoints has a recorded decision in `ENDPOINT_TRIAGE.md` (38 wire-up / 10 defer / 9 remove-candidate / 6 keep); deletion is a separately-reviewed later change; see §4.4.)**
 6. **Dark mode:** confirm the deferral (documented only, UI-008).
 
 ---

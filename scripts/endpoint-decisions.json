@@ -1,0 +1,254 @@
+{
+  "GET /": {
+    "decision": "keep",
+    "note": "root discovery route (app.js:77) — called by uptime probes and API discovery, never by the app"
+  },
+  "GET /health": {
+    "decision": "keep",
+    "note": "load-balancer and container health probe (app.js:81) — external/system caller by design"
+  },
+  "GET /api/admin/audit-log/": {
+    "decision": "wire-up",
+    "note": "super-admin audit-log screen; router mounted at app.js:143 but no screen consumes it yet"
+  },
+  "POST /api/admin/courses": {
+    "decision": "remove-candidate",
+    "note": "array-path alias of POST /courses in the same handler (academics.js:175); frontend uses /courses — remove the alias in a reviewed change"
+  },
+  "DELETE /api/admin/courses/:id": {
+    "decision": "remove-candidate",
+    "note": "array-path alias of DELETE /courses/:id in the same handler (academics.js:251); frontend uses /courses/:id"
+  },
+  "PUT /api/admin/courses/:id": {
+    "decision": "remove-candidate",
+    "note": "array-path alias of PUT /courses/:id in the same handler (academics.js:207); frontend uses /courses/:id"
+  },
+  "GET /api/admin/users/emails": {
+    "decision": "wire-up",
+    "note": "email typeahead for the admin create/invite-user form; route ready (admin-users.js:46), no screen consumes it"
+  },
+  "GET /api/admission/admin/list": {
+    "decision": "wire-up",
+    "note": "admission review queue for admins (admission.js:90); the applicant list screen is not built yet"
+  },
+  "POST /api/admission/admin/update-status": {
+    "decision": "wire-up",
+    "note": "approve/reject action for the admission review queue (admission.js:107); pairs with admin/list"
+  },
+  "GET /api/admission/status": {
+    "decision": "wire-up",
+    "note": "applicant-side status check after apply (admission.js:53); apply flow has no status screen yet"
+  },
+  "POST /api/ai/academic-advisor": {
+    "decision": "defer",
+    "note": "advisor chat needs its UX/prompt scope decided first; wiring deferred until the advisor screen is designed"
+  },
+  "GET /api/ai/performance-insights": {
+    "decision": "wire-up",
+    "note": "insights panel for the student AI/report screens; sibling /ai/check-assignment is already wired"
+  },
+  "GET /api/ai/providers": {
+    "decision": "defer",
+    "note": "LLM provider config listing — needs an admin AI-settings product decision before any screen consumes it"
+  },
+  "POST /api/ai/study-recommendations": {
+    "decision": "wire-up",
+    "note": "study-plan recommendations feed for the student AI screen; API exists, feature not surfaced"
+  },
+  "DELETE /api/assignments/:id": {
+    "decision": "wire-up",
+    "note": "assignment delete — the faculty assignment screen only creates/submits today"
+  },
+  "PUT /api/assignments/:id": {
+    "decision": "wire-up",
+    "note": "assignment edit — same faculty screen; create path is wired but edit is not"
+  },
+  "GET /api/assignments/:id/submissions": {
+    "decision": "wire-up",
+    "note": "per-assignment submissions drill-down for faculty; screens list assignments only"
+  },
+  "POST /api/attendance/batch-upload": {
+    "decision": "wire-up",
+    "note": "CSV bulk attendance import (attendance-analytics.js:417); no importer UI exists yet"
+  },
+  "GET /api/attendance/certificate": {
+    "decision": "wire-up",
+    "note": "student attendance certificate download (attendance-analytics.js:479); history screen exports only CSV/PDF"
+  },
+  "GET /api/attendance/course-report": {
+    "decision": "wire-up",
+    "note": "per-course report for faculty (attendance.js:716); analytics screens use /attendance/reports instead"
+  },
+  "GET /api/attendance/export": {
+    "decision": "wire-up",
+    "note": "student's own attendance export (attendance-analytics.js:543); student screens call /attendance/me only"
+  },
+  "GET /api/attendance/heatmap": {
+    "decision": "wire-up",
+    "note": "student attendance heatmap (attendance-analytics.js:150); attendance-advanced screen has no heatmap view yet"
+  },
+  "GET /api/attendance/history": {
+    "decision": "keep",
+    "note": "helper-computed path: historyPath() at attendance-history.tsx:87, called at :159 (list) and :204 (exports) — no literal at the call site for the scanner"
+  },
+  "GET /api/attendance/history/export": {
+    "decision": "wire-up",
+    "note": "attendance-history.tsx:204 exports via /attendance/history?format= which ignores format (attendance.js:1813) — repoint exportFile() at this route"
+  },
+  "POST /api/attendance/notify-absentees": {
+    "decision": "remove-candidate",
+    "note": "duplicate of POST /admin/notifications/absentees (attendance-analytics.js:737) — same absent-student push, same roles; frontend uses the latter (attendance.tsx:81)"
+  },
+  "GET /api/attendance/trends": {
+    "decision": "wire-up",
+    "note": "student attendance trends chart (attendance-analytics.js:191); no screen consumes it yet"
+  },
+  "POST /api/auth/google": {
+    "decision": "defer",
+    "note": "native idToken sign-in alternative — app standardised on the WebView flow (/auth/google/start); revisit only if the native SDK is adopted"
+  },
+  "GET /api/auth/google/callback": {
+    "decision": "keep",
+    "note": "Google OAuth redirect target (auth.js:209) — caller is Google's servers, reached via the WebView flow started in GoogleSignInWebView.tsx:40"
+  },
+  "GET /api/auth/google/start": {
+    "decision": "keep",
+    "note": "loaded as the WebView start URL in GoogleSignInWebView.tsx:40 (raw uri, not an api() call); its redirect lands on /auth/google/callback"
+  },
+  "DELETE /api/classrooms/:id": {
+    "decision": "wire-up",
+    "note": "classroom delete — the college_admin attendance screen creates classrooms only"
+  },
+  "PUT /api/classrooms/:id": {
+    "decision": "wire-up",
+    "note": "classroom edit — same screen; POST /classrooms is wired, edit/delete are not"
+  },
+  "POST /api/college-payments/create-order": {
+    "decision": "defer",
+    "note": "platform-to-college billing flow needs a product/payment-config decision; admin payments screen uses /fees/* today"
+  },
+  "GET /api/college-payments/history": {
+    "decision": "defer",
+    "note": "billing history for the same unscoped platform-payments flow (create-order); deferred pending that product decision"
+  },
+  "GET /api/college-payments/stats": {
+    "decision": "defer",
+    "note": "billing stats for the same unscoped platform-payments flow (create-order); deferred pending that product decision"
+  },
+  "POST /api/college-payments/verify": {
+    "decision": "defer",
+    "note": "payment verification for the same unscoped platform-payments flow (create-order); deferred pending that product decision"
+  },
+  "GET /api/exam-prep/recommendations": {
+    "decision": "wire-up",
+    "note": "recommendations feed beside the wired /exam-prep/quizzes (exams.tsx:44); screen lists quizzes only"
+  },
+  "DELETE /api/exams/:id": {
+    "decision": "wire-up",
+    "note": "exam delete — the faculty exam-generator screen only creates exams"
+  },
+  "PUT /api/exams/:id": {
+    "decision": "wire-up",
+    "note": "exam edit — same exam-generator screen; create is wired, edit is not"
+  },
+  "GET /api/exams/:id/hall-ticket": {
+    "decision": "wire-up",
+    "note": "one examinee's ticket for an admin/faculty view; student flow uses /exams/my-hallticket (exams.tsx:40)"
+  },
+  "GET /api/fees": {
+    "decision": "remove-candidate",
+    "note": "college-wide fee list without an admin role check — superseded by GET /fees/all (fees.js:299, admin-scoped); no caller"
+  },
+  "POST /api/fees": {
+    "decision": "remove-candidate",
+    "note": "same insert as POST /fees/create with userId/dueDate body names (fees.js:85 vs :316); frontend uses /fees/create"
+  },
+  "GET /api/fees/my": {
+    "decision": "remove-candidate",
+    "note": "byte-identical duplicate of GET /fees/me (fees.js:46-64 vs :26-44); frontend uses /fees/me"
+  },
+  "GET /api/fees/payments/all": {
+    "decision": "wire-up",
+    "note": "full transaction list for the admin payments screen (fees.js:414); screen currently shows receipts via /fees/receipts only"
+  },
+  "GET /api/fees/reminders": {
+    "decision": "wire-up",
+    "note": "reminder history listing (fees.js:387) for a fee-reminders panel; only the single /fees/:id/remind action is wired"
+  },
+  "GET /api/gatepass/all": {
+    "decision": "remove-candidate",
+    "note": "legacy admin list superseded by role-aware GET /gate-passes (campus.js:892) over the same gate_passes collection; no caller"
+  },
+  "POST /api/gatepass/approve": {
+    "decision": "remove-candidate",
+    "note": "body-based approve/reject superseded by POST /gate-passes/:id/approve|reject (campus.js:1000/1018), same fields; hostel.tsx uses the :id form"
+  },
+  "POST /api/gatepass/verify": {
+    "decision": "wire-up",
+    "note": "QR scan/verify side of the gate-pass flow (gatepass.js:111); no scanner screen exists yet"
+  },
+  "POST /api/grievances/:id/respond": {
+    "decision": "wire-up",
+    "note": "staff reply on a complaint thread (campus.js:801); hostel.tsx only changes status via /grievances/:id/status"
+  },
+  "POST /api/hostel/allocations/:id/deallocate": {
+    "decision": "wire-up",
+    "note": "hostel.tsx:275 calls /hostels/:id/deallocate which 404s — repoint handleDeallocate() at this route (campus.js:306)"
+  },
+  "GET /api/hostel/stats": {
+    "decision": "wire-up",
+    "note": "hostel occupancy stats for a dashboard card (campus.js); hostel.tsx lists hostels/allocations only"
+  },
+  "POST /api/localshare/cleanup": {
+    "decision": "defer",
+    "note": "ops maintenance for stale P2P sessions (localshare.js:735) — needs an admin tooling decision first"
+  },
+  "GET /api/localshare/metrics": {
+    "decision": "defer",
+    "note": "localshare observability counters (localshare.js:704) — no metrics screen is scoped yet"
+  },
+  "DELETE /api/notes/:id": {
+    "decision": "wire-up",
+    "note": "note delete — the notes screen only uploads via POST /notes"
+  },
+  "PUT /api/notes/:id": {
+    "decision": "wire-up",
+    "note": "note edit — same notes screen; create is wired, update is not"
+  },
+  "GET /api/placement/applications/:id": {
+    "decision": "wire-up",
+    "note": "application detail drill-down; the placement flow only lists/creates applications"
+  },
+  "DELETE /api/schedules/:id": {
+    "decision": "wire-up",
+    "note": "schedule delete — the college_admin attendance screen creates schedules only"
+  },
+  "GET /api/skills/analytics": {
+    "decision": "wire-up",
+    "note": "skills analytics panel for the skill-admin screen (skill-admin.tsx:18 fetches /skills/catalog only)"
+  },
+  "DELETE /api/skills/certifications/:id": {
+    "decision": "wire-up",
+    "note": "remove a certification — skill-admin.tsx:80 adds them (POST) with no delete affordance"
+  },
+  "GET /api/skills/learning-path/:careerKey": {
+    "decision": "wire-up",
+    "note": "learning-path detail for a chosen career (skill-admin.tsx:21 fetches /skills/career-matches only)"
+  },
+  "DELETE /api/skills/projects/:id": {
+    "decision": "wire-up",
+    "note": "remove a project — skill-admin.tsx:90 adds them (POST) with no delete affordance"
+  },
+  "PUT /api/submissions/:id/grade": {
+    "decision": "wire-up",
+    "note": "faculty grading action; assignment-checker only runs POST /ai/check-assignment"
+  },
+  "POST /api/twilio/whatsapp/broadcast": {
+    "decision": "defer",
+    "note": "bulk WhatsApp needs Twilio config plus audience selection; single send (/twilio/whatsapp/send) is wired"
+  },
+  "POST /api/webhooks/razorpay": {
+    "decision": "keep",
+    "note": "Razorpay server-to-server payment callback — external caller (the payment gateway); must never be called by the frontend"
+  }
+}
