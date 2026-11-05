@@ -179,7 +179,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `gatepass` | Shared | stack | 305 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 37 |  |
 | `grievances` | Shared | stack | 221 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 60 |  |
 | `hostel` | Shared | stack | 532 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 11 |  |
-| `id-card` | Shared | stack | 474 | PageHeader | yes | inline spinner | no | no | 13 | 16 | 3 |  |
+| `id-card` | Shared | stack | 395 | PageHeader | yes | inline spinner | no | no | 13 | 16 | 3 |  |
 | `interview-practice` | Shared | stack | 268 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 64 |  |
 | `leave-management` | Shared | stack | 551 | PageHeader | yes | AsyncView | yes | yes | 21 | 0 | 80 |  |
 | `library` | Shared | stack | 544 | PageHeader | yes | AsyncView | yes | yes | 28 | 0 | 37 |  |
@@ -253,7 +253,7 @@ stays a wrapper because the profile screen is already role-aware (UI-013).
 |---|---:|---|
 | `(college_admin)/attendance` | 343 | 0 hex; tab root (custom header) — split into `src/screens/attendance-admin/` in Phase 5.3 (PERF-003); theme refs now live across the screen + its 8 extracted components |
 | `library` | 544 | 0 hex — split into `src/screens/library/` in Phase 5.3 (PERF-003) |
-| `id-card` | 474 | **no backend call** (`FUNC-010`); 16 hex remain in its print-CSS template — split into `src/screens/id-card/` in Phase 5.3 (PERF-003) |
+| `id-card` | 395 | **no backend call** (`FUNC-010` — decided 6.3: data source is the auth record from `GET /auth/me`, gated by `tests/id-card-data.test.tsx`; export flows extracted to `src/screens/id-card/exporters.ts`); 16 hex remain in its print-CSS template — split into `src/screens/id-card/` in Phase 5.3 (PERF-003) |
 | `face-enroll` | 554 | camera screen — documented inline-spinner exemption; split into `src/screens/face-enroll/` in Phase 5.3 (PERF-003) |
 | `hostel` | 532 | 0 hex — split into `src/screens/hostel/` in Phase 5.3 (PERF-003) |
 | `(parent)/attendance` | 265 | 0 hex — split into `src/screens/parent-attendance/` in Phase 5.3 (PERF-003) |
@@ -270,9 +270,11 @@ None of them carries a raw hex literal in its styles any more (UI-001).
 
 ## 6. Screens with no backend call (10 standalone)
 
-`id-card` (474 LOC after the 5.3 split), `index`, `landing`, `login` (auth goes through `AuthContext.login`),
+`id-card` (395 LOC after the 6.3 extraction), `index`, `landing`, `login` (auth goes through `AuthContext.login`),
 `resume-builder` (fully local), `screenshot-test` (dev harness), and the four LocalShare transfer/home/create/join screens
-(WebRTC local networking by design). Only **`id-card`** is flagged for review (`FUNC-010`).
+(WebRTC local networking by design). `id-card` was the one flagged for review (`FUNC-010`) — **resolved in Phase 6.3**:
+it renders the seeded auth record (`useAuth().user`, hydrated from `GET /auth/me` → `serializeUserWithCollege`),
+not hard-coded data, so no direct `api()` call is needed; `tests/id-card-data.test.tsx` pins that down.
 
 ## 7. How this inventory was produced
 

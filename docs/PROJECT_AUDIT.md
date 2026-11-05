@@ -41,7 +41,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **FUNC-007** | P1 | 5 frontend tests fail in the baseline | `tests/all-screens.test.tsx` |
 | **FUNC-008** | P1 | `tsc --noEmit` reports 3 errors — calls to non-existent haptics methods | `src/providers/ToastContext.tsx` |
 | **FUNC-009** | P2 | `/__screenshots` debug route ships in release builds | `App.tsx` |
-| **FUNC-010** | P2 | `id-card.tsx` (474 LOC after the 5.3 split; was 1,418) makes zero backend calls | `frontend/app/id-card.tsx` |
+| **FUNC-010** | P2 | `id-card.tsx` (474 LOC after the 5.3 split; was 1,418) makes zero backend calls (resolved in Phase 6.3: renders the auth record from `GET /auth/me`, 474 → 395 LOC) | `frontend/app/id-card.tsx` |
 | **FUNC-011** | P2 | 107 of 365 backend endpoints have no frontend caller | backend route layer |
 | **FUNC-012** | P2 | 12 screens are 1-line aliases — several roles share one implementation (closed in Phase 6.4/6.1: 10 documented wrappers, 3 `(super_admin)` aliases replaced by real screens) | `frontend/app/**` |
 | **FUNC-013** | P3 | Trailing-slash mismatch on `/api/exam-prep/quizzes/` | `exam-prep-dashboard.tsx` |
@@ -284,6 +284,14 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 - **Recommended fix:** wire it to the user/college endpoints, or if it is a template generator,
   document it as such and reduce its size.
 - **Verification:** screen renders data from a seeded user; LOC drops below ~400 after extraction.
+- **Status:** ✅ resolved in Phase 6.3 — see §4.4. **Decision: the screen is already wired**,
+  through `useAuth().user` (hydrated from `GET /auth/me` → `serializeUserWithCollege`, which
+  returns `student_id`, `collegeName`, `collegeCode`, `department`, `year`, `cgpa` — every field
+  the card derives), so no direct `api()` call is required; the "hard-coded data" premise came
+  from static evidence only. Both verification clauses met: `tests/id-card-data.test.tsx`
+  (seeded render + second-seed change proof + inventory LOC sync) and the share/download flows
+  extracted to `src/screens/id-card/exporters.ts` (474 → **395** LOC; the print-CSS hex template
+  stayed, so the `theme-tokens` hex allowlist needed no change).
 
 ---
 
@@ -624,16 +632,18 @@ follow-up if accessibility QA later wants explicit field names beyond `placehold
 > Phase 6 started 2026-10-31. Approved scope: the product decisions the earlier phases deferred
 > — **Q2** (Super Admin persona → FUNC-003/UI-013, step 6.1) and **Q5** (endpoint triage →
 > FUNC-011, step 6.2 — decisions recorded, nothing deleted speculatively). Step 6.4 (FUNC-012
-> alias cleanup) executes alongside 6.1; 6.3 (FUNC-010 id-card) follows.
+> alias cleanup) executes alongside 6.1; 6.3 (FUNC-010 id-card) followed it. Step 6.2
+> (FUNC-011 endpoint triage) remains.
 
 | ID | Status | What changed | Verification |
 |---|---|---|---|
 | **FUNC-003** | ✅ Fixed (6.1) | **Q2: build the persona.** The three `(super_admin)` screen aliases became real screens: `dashboard` + `reports` are dedicated platform screens over the already-cross-tenant `/dashboard/admin`, `/analytics/admin` and `/colleges` endpoints (backend needed no change — `collegeFilter(req)` returns `{}` for super_admin), and `users` is a documented wrapper hosting the shared `UserManagement` with `title="Platform Users"` and a super_admin-only college scope strip (chips → `/admin/users?college_id=<id>`). Backend: `GET /api/admin/users` accepts `?college_id=` for super_admin only — 400 on a malformed id, **ignored for college_admin** so a tenant admin can never widen their scope | `frontend/tests/super-admin-persona.test.tsx` (7 tests: platform stats, cross-tenant user list + scope narrowing, labels/roles); `backend/tests/platform-scope.test.js` (2 tests: all-college list + narrowing + malformed 400, college_admin cannot widen) |
 | **UI-013** | ✅ Fixed (6.1) | The shared `(student)/profile` stayed one screen but became **role-aware**: `ROLE_LABEL` pill in the hero and info grid (Student/Parent/Faculty/College Admin/Super Admin), and the `/face/profile` request is gated to students via `useFetch(isStudent ? '/face/profile' : null)` — non-students no longer fetch student-only face data | same persona suite; `tsc --noEmit` 0 |
 | **FUNC-012** | ✅ Fixed (6.4) | 13 → **10** one-line aliases: the three `(super_admin)` aliases were superseded by 6.1's real screens, and every remaining alias file now carries a `FUNC-012` header comment declaring it a documented wrapper (route-name stability for deep links) + a `SCREEN_INVENTORY.md` §4 row. `(super_admin)/profile`/`users` are documented wrappers too, not duplicates | `tests/async-view.test.ts` + `responsive` + `theme-tokens` (100 standalone / 10 alias splits); `SCREEN_INVENTORY.md` §1/§4 |
+| **FUNC-010** | ✅ Fixed (6.3) | **Decision: wired via AuthContext, documented.** `id-card` renders `useAuth().user`, hydrated from `GET /auth/me` → `serializeUserWithCollege` (the exact card fields: `student_id`, `collegeName`, `department`, `year`, `cgpa`) — no hard-coded identity, no direct `api()` call needed. Size goal met by extracting the share/download flows verbatim to `src/screens/id-card/exporters.ts`: **474 → 395 LOC**; the print-CSS template stayed in the route file so no hex gate moved | `frontend/tests/id-card-data.test.tsx` (4 tests: seeded values render; second seed changes every value with no leakage; <400 LOC + extract import; inventory LOC sync); `tests/id-card-download.test.tsx` (6) still green |
 
-**Phase 6 verification snapshot (after 6.1 + UI-013 + 6.4):** `tsc --noEmit` **0 errors**;
-frontend jest **31/31 suites, 656/656**; backend jest **17/17 suites, 148/148**.
+**Phase 6 verification snapshot (after 6.1 + UI-013 + 6.4 + 6.3):** `tsc --noEmit` **0 errors**;
+frontend jest **32/32 suites, 660/660**; backend jest **17/17 suites, 148/148**.
 
 ---
 

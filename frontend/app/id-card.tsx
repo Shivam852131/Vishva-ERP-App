@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, Pressable, Animated,
   ScrollView, RefreshControl, StatusBar,
-  Alert, Platform, Linking, ActivityIndicator,
+  Alert, Platform, Linking,
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import { LinearGradient } from '@/src/components/LinearGradient';
@@ -15,13 +15,13 @@ import {
 } from 'lucide-react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { captureRef } from 'react-native-view-shot';
-import * as Sharing from '@/src/native/sharing';
 import { useAuth } from '@/src/providers/AuthContext';
 import { theme } from '@/src/theme';
 import { Card, SectionTitle, PageHeader } from '@/src/ui';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { SCREEN_WIDTH, CARD_WIDTH, CARD_HEIGHT, holoStyles, ROLE_THEMES } from '@/src/screens/id-card/constants';
 import { themeForRole, displayIdFor, collegeNameFor } from '@/src/screens/id-card/helpers';
+import { getDownloadDir, shareCardSide, downloadCardImageToDisk } from '@/src/screens/id-card/exporters';
 import sharedStyles from '@/src/screens/id-card/sharedStyles';
 import FrontCard from '@/src/screens/id-card/FrontCard';
 import BackCard from '@/src/screens/id-card/BackCard';
@@ -108,99 +108,20 @@ export default function IdCardScreen() {
   const displayId = displayIdFor(user);
   const collegeName = collegeNameFor(user);
 
-  const getDownloadDir = () => {
-    if (Platform.OS === 'android') {
-      return RNFS.DownloadDirectoryPath || RNFS.ExternalDirectoryPath || RNFS.DocumentDirectoryPath;
-    }
-    return RNFS.DocumentDirectoryPath;
-  };
-
-  // Share visible card side cleanly
-  const shareCard = async () => {
-    try {
-      setSharing(true);
-      const targetRef = flipped
-        ? (staticBackRef.current ? staticBackRef : cardBackRef)
-        : (staticFrontRef.current ? staticFrontRef : cardFrontRef);
-
-      if (!targetRef.current) {
-        throw new Error('Card is not ready yet. Please wait a moment and try again.');
-      }
-
-      const side = flipped ? 'Back' : 'Front';
-      const uri = await captureRef(targetRef, { format: 'png', quality: 1 });
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, {
-          mimeType: 'image/png',
-          dialogTitle: `Share Digital ID Card (${side})`,
-        });
-      }
-    } catch (err: any) {
-      console.warn('Share failed:', err);
-      Alert.alert('Share Error', err?.message || 'Could not share digital ID card.');
-    } finally {
-      setSharing(false);
-    }
-  };
-
-  // Download high-resolution PNG of front or back
-  const downloadCardImage = async (side: 'front' | 'back') => {
-    try {
-      setDownloading(true);
-      setDownloadProgressText(`Exporting ${side === 'front' ? 'Front' : 'Back'} Card...`);
-
-      const targetRef = side === 'front'
-        ? (staticFrontRef.current ? staticFrontRef : cardFrontRef)
-        : (staticBackRef.current ? staticBackRef : cardBackRef);
-
-      if (!targetRef.current) {
-        throw new Error('Card view is not ready yet. Please try again.');
-      }
-
-      const base64 = await captureRef(targetRef, {
-        format: 'png',
-        quality: 1,
-        result: 'base64',
-      });
-
-      const dir = getDownloadDir();
-      const safeId = displayId.replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = `ID_Card_${safeId}_${side.toUpperCase()}_${Date.now()}.png`;
-      const filePath = `${dir}/${fileName}`;
-
-      await RNFS.writeFile(filePath, base64, 'base64');
-      if (Platform.OS === 'android' && RNFS.scanFile) {
-        await RNFS.scanFile(filePath);
-      }
-
-      setShowDownloadModal(false);
-      Alert.alert(
-        'Card Downloaded Successfully',
-        `Saved ${side.toUpperCase()} card to Downloads folder:\n\n${fileName}`,
-        [
-          { text: 'OK' },
-          {
-            text: 'Open File',
-            onPress: () => {
-              const fileUrl = Platform.OS === 'android' ? `file://${filePath}` : filePath;
-              Linking.openURL(fileUrl).catch(() => {
-                Alert.alert('Notice', `File is saved at:\n${filePath}`);
-              });
-            },
-          },
-        ],
-      );
-    } catch (err: any) {
-      console.error('ID Card download image failed:', err);
-      Alert.alert(
-        'Download Failed',
-        err?.message || 'Could not save ID Card image. Please check storage permissions.',
-      );
-    } finally {
-      setDownloading(false);
-      setDownloadProgressText('');
-    }
-  };
+  // Export flows live in `src/screens/id-card/exporters.ts` (FUNC-010, Phase 6.3):
+  // the screen keeps the state and passes capture refs + auth-derived values in.
+  const captureRefs = { cardFrontRef, cardBackRef, staticFrontRef, staticBackRef };
+  const shareCard = () =>
+    shareCardSide({ flipped, refs: captureRefs, setSharing });
+  const downloadCardImage = (side: 'front' | 'back') =>
+    downloadCardImageToDisk({
+      side,
+      displayId,
+      refs: captureRefs,
+      setDownloading,
+      setDownloadProgressText,
+      closeDownloadModal: () => setShowDownloadModal(false),
+    });
 
   // Download combined Printable document (HTML / PDF)
   const downloadPrintablePDF = async () => {
