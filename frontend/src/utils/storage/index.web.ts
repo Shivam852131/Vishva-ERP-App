@@ -3,6 +3,8 @@
 // Values supported: string | number | boolean | null (JSON-serialized on disk).
 // Usage: import { storage } from "@/src/utils/storage"; await storage.getItem(key, fallback);
 // No Keychain on web — secure* helpers reuse AsyncStorage (no expo-secure-store).
+// SEC-016 (7.3) is native-only by design: browsers sandbox storage per-origin
+// (IndexedDB/cookies), so the Keychain guarantee has no web equivalent here.
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 

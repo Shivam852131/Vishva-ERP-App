@@ -41,7 +41,7 @@
 | **SEC-013** | **P2** | 10 of 31 route files declare no `requireRole` at all | route layer |
 | **SEC-014** | **P2** | `CORS_ORIGINS` unset ⇒ CORS allows every origin with credentials (closed in Phase 7.2: production refuses to start when empty) | `app.js` |
 | **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) (closed in Phase 7.1: backend **0**, frontend **8** — 0 critical, residuals documented in §2.1/SEC-015) | both packages |
-| **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage | `frontend/src/api.ts` |
+| **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage (closed in Phase 7.3: Keychain/Keystore via `react-native-keychain`, dual-read migration) | `frontend/src/api.ts` |
 | **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production | `auth.js`, `render.yaml` |
 | **SEC-018** | **P2** | Upload accepts arbitrary base64 with no MIME allowlist or size cap beyond the 10 MB body limit | `upload.js` |
 | **SEC-019** | **P3** | Non-constant-time comparisons in webhook and OTP verification | `webhooks.js`, `twilio.js` |
@@ -74,7 +74,8 @@
 | **SEC-015** (P2) | ✅ Fixed (7.1) | **Backend `npm audit --omit=dev` 13 → 0; frontend 31 → 8, criticals 1 → 0.** Phase 2 did `proxy-addr` + `multer`/`engine.io`/`axios`/`body-parser`/`js-yaml`/`brace-expansion`; Phase 7.1 closed the rest: `socket.io` 4.8.4 (socket.io-parser 4.2.7), **zod 3 → 4.6.7** (3 schema files, static route messages — v4 drop-in, suite green), **bcrypt 5 → 6** (re-resolution surfaced a fresh critical `tar` via node-pre-gyp; bcrypt 6 uses `node-gyp-build`, removing that chain), `uuid` npm-**overrides** 11.1.1 (exceljs calls only `uuidv4()`; npm's offered "fix" was an exceljs downgrade — refused). Frontend: the Jitsi `async-storage` peer conflict that blocked `npm audit fix` is recorded in `frontend/.npmrc` (`legacy-peer-deps=true`, RN 0.81 needs 2.2.0), so the non-breaking fix ran (shell-quote **critical** gone), and Yarn `resolutions` — which npm ignores — became npm-native **`overrides`** (uuid/plugin-kit/postcss + verified pins `@grpc/grpc-js@1.14.7` [gRPC unreachable in RN; firebase downgrade refused], `@xmldom/xmldom@0.8.15` [same-line patch], `decode-uri-component@0.5.1`, `html-parse-stringify2@2.0.2`). The 8 frontend residuals need `@jitsi/react-native-sdk` 13 (native major → device pass) or a forbidden downgrade (`react-native-svg-transformer` for a low); `image-size` is metro dev tooling over our own assets | `npm audit --omit=dev` both trees; backend 151/151 + frontend 660/660 after the bumps; exceljs/bcrypt smokes |
 | **SEC-019** (P3) | ✅ Partly fixed | Razorpay signature comparison moved to `src/razorpay.js` using `crypto.timingSafeEqual` and is shared by `fees.js` and `canteen.js`; webhook/OTP comparisons still to be swept | backend 123/123 |
 | **SEC-014** (P2) | ✅ Fixed (7.2) | **Fail fast in production:** `assertProductionCorsConfigured()` (exported from `src/app.js`) throws when `NODE_ENV=production` and `CORS_ORIGINS` parses to an empty list (whitespace/comma-only included); `createApp` calls it, and `server.js` calls it at the **top of `main()`** so a cluster primary refuses before it can fork crash-looping workers. Dev/test keeps the warn + permissive fallback. The Render dashboard value stays unverifiable from the repo (`render.yaml` uses `sync: false`), so the guard turns "unset in production" from a silent all-origins-allowed state into a loud startup failure — **confirm `CORS_ORIGINS` in the Render dashboard before the next deploy** | `tests/cors-failfast.test.js` (8 tests); manual spawn `NODE_ENV=production CORS_ORIGINS= node src/server.js` ⇒ exit 1 with the SEC-014 message, before DB/fork; full backend jest **19/19, 159/159** |
-| SEC-013, SEC-016, SEC-017, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2 and SEC-015 in 7.1, above; SEC-020 done in Phase 5.5) | — |
+| **SEC-016** (P2) | ✅ Fixed (7.3) | **Token moved to the platform Keychain/Keystore** (`react-native-keychain@10.0.0`) through the existing-but-unused `secure*` seam in `src/utils/storage/index.ts` (`vishva-erp-secure:auth_token`, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`); web falls back to AsyncStorage in `index.web.ts` by design. `api.ts` dual-reads: Keychain first, then the legacy plaintext `campus_erp_token` → migrated into the Keychain and the plaintext deleted (existing logins survive; no plaintext left); `setAuth` degrades to the legacy write if the Keychain refuses (login never breaks) and migration retries on the next read; `clearAuth` wipes both. User record stays in AsyncStorage (non-sensitive) | `tests/secure-token.test.tsx` (5 tests: Keychain-only + plaintext absent; pre-7.3 session served/migrated/scrubbed; null on fresh device + after clearAuth; Keychain-failure fallback + recovery; hostile Keychain never throws); frontend jest **33/33, 665/665**, `tsc` 0; manual Android login/logout = Phase 8 device pass |
+| SEC-013, SEC-017, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2, SEC-015 in 7.1 and SEC-016 in 7.3, above; SEC-020 done in Phase 5.5) | — |
 | **SEC-020** (P3) | ✅ Fixed (Phase 5.5) | Security audit trail: insert-only `security_audit_log` (pattern from the attendance correction trail) written by `src/audit.js` for every privilege/identity mutation — user create / update (from→to diff of role, status, email …) / toggle-status / delete / bulk-import, and college create / update / delete. Read side `GET /api/admin/audit-log` is GET-only, college-scoped, paginated. No credentials in the log | backend 146/146 (`tests/security-audit.test.js`) |
 
 **Phase 2 verification snapshot (re-run at the end of the phase):**
@@ -395,6 +396,25 @@ absent and is safe to repeat.
   (including the future theme preference).
 - **Dependencies:** new native dependency; must not break existing sessions (dual-read migration).
 - **Verification:** existing auth tests + a manual login/logout cycle on Android.
+- **Status:** ✅ resolved in Phase 7.3 — `react-native-keychain@10.0.0` added; the previously
+  unused `secure*` seam in `src/utils/storage/index.ts` now backs onto the platform
+  **Keychain (iOS) / Keystore (Android)** — one GenericPassword entry per key under
+  `vishva-erp-secure:auth_token`, `accessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY` so the token
+  never leaves the device in an unencrypted backup (the exact leak described above). Web keeps
+  the AsyncStorage fallback in `index.web.ts` (browsers have no Keychain; documented there).
+  `src/api.ts` changed: `getToken()` **dual-reads** — Keychain first, then the pre-7.3
+  plaintext `campus_erp_token`, which it migrates into the Keychain and **deletes** (so every
+  existing session survives the upgrade and no plaintext token remains); `setAuth()` writes the
+  Keychain and drops the plaintext copy, but if the Keychain write fails it falls back to the
+  legacy location so **login never breaks**, with migration retried on the next read;
+  `clearAuth()` wipes Keychain + AsyncStorage. The user record stays in AsyncStorage (non-sensitive
+  UI data). Values keep the JSON contract of the storage wrapper (`secureSet` normalises
+  keychain 10's `false | Result` return to a boolean). Verification: `tests/secure-token.test.tsx`
+  (5 tests — Keychain-only storage with plaintext absent from disk, pre-7.3 session served →
+  migrated → scrubbed, fresh-device/clearAuth null, Keychain-failure degradation + recovery
+  migration, hostile-Keychain never throws); frontend jest **33/33, 665/665**, `tsc` 0. The
+  **manual Android login/logout cycle remains the Phase 8 device-pass item** (native code —
+  `pod install` for iOS before that pass).
 
 ### SEC-017 — JWT lifetime and no revocation (P2)
 

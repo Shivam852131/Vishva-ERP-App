@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BASE_URL } from '@/src/config/env';
+import { storage } from '@/src/utils/storage';
 
 export { BASE_URL };
 const PAYMENT_PATHS = ['/fees/pay', '/college-payments/create-order', '/college-payments/verify', '/payments/verify', '/subscription/create-order'];
@@ -13,12 +14,36 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 
 const TOKEN_KEY = 'campus_erp_token';
 const USER_KEY = 'campus_erp_user';
+// SEC-016 (Phase 7.3): the token lives in the platform Keychain / Android
+// Keystore under this key (`vishva-erp-secure:auth_token`). TOKEN_KEY stays
+// only as the pre-7.3 legacy location that getToken() migrates away from —
+// and as the fallback write target if the Keychain is unavailable, so a
+// login never fails because of storage.
+const SECURE_TOKEN_KEY = 'auth_token';
 
 export async function getToken(): Promise<string | null> {
-  return AsyncStorage.getItem(TOKEN_KEY);
+  const secure = await storage.secureGet<string | null>(SECURE_TOKEN_KEY, null);
+  if (typeof secure === 'string' && secure.length) return secure;
+
+  // Dual-read migration: sessions created before 7.3 sit plaintext in
+  // AsyncStorage under TOKEN_KEY. Read the raw value once (it is NOT
+  // JSON-encoded there), move it into the Keychain, and delete the
+  // plaintext copy — every existing login survives the upgrade and then
+  // no plaintext token remains on disk.
+  const legacy = await AsyncStorage.getItem(TOKEN_KEY);
+  if (legacy === null) return null;
+  const moved = await storage.secureSet(SECURE_TOKEN_KEY, legacy);
+  if (moved) await AsyncStorage.removeItem(TOKEN_KEY); // keep it if the move failed
+  return legacy;
 }
+
 export async function setAuth(token: string, user: any) {
-  await AsyncStorage.setItem(TOKEN_KEY, token);
+  const secured = await storage.secureSet(SECURE_TOKEN_KEY, token);
+  // Keychain write failed (device policy / keystore unavailable): keep the
+  // old behaviour so login still works; getToken() will retry the migration
+  // on the next read. On success drop any plaintext copy from before.
+  if (secured) await AsyncStorage.removeItem(TOKEN_KEY);
+  else await AsyncStorage.setItem(TOKEN_KEY, token);
   await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 export async function getUser(): Promise<any | null> {
@@ -32,6 +57,7 @@ export async function getUser(): Promise<any | null> {
   }
 }
 export async function clearAuth() {
+  await storage.secureRemove(SECURE_TOKEN_KEY);
   await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
 }
 

@@ -42,7 +42,7 @@ vishva erp app/
 | Icons | `lucide-react-native` 1.23.0 + custom `src/components/Ionicons.tsx` wrapper | Two icon systems in use |
 | Animation | `react-native-reanimated` 4.1.1, `@gorhom/bottom-sheet` 5.2.14 | |
 | Realtime | `socket.io-client` 4.8.x | `src/realtime/socket.ts` |
-| Auth token storage | `@react-native-async-storage/async-storage` | keys `campus_erp_token`, `campus_erp_user` |
+| Auth token storage | `react-native-keychain` — Keychain/Keystore entry `vishva-erp-secure:auth_token` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`); `@react-native-async-storage/async-storage` keeps `campus_erp_user` plus the pre-7.3 legacy `campus_erp_token` that `getToken()` still dual-reads and migrates (SEC-016, Phase 7.3) |
 | Video / live classes | `@jitsi/react-native-sdk` 12.1.5, `react-native-webrtc` 124.0.7 | SDK stubbed in Jest; metro fallback when SDK absent |
 | Push notifications | `@react-native-firebase/messaging` 21.14.0 | |
 | Payments | Razorpay (`src/razorpay.ts`) | key id from `frontend/.env` (`APP_RAZORPAY_KEY_ID`, public by design) |
