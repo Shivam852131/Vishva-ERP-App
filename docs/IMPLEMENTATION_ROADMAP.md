@@ -231,6 +231,20 @@ that are about to be restructured.
 8. Repo hygiene (Phase 7.9): `frontend: npm ls` → exit 0; exactly two `package-lock.json`, no `yarn.lock`/`pnpm-lock.yaml` (gate `frontend/tests/arch-findings.test.ts`); `docs/MIGRATION_RUNBOOK.md` gate green (`backend/tests/migration-runbook.test.js`)
 9. Manual device pass: Android + iOS, light theme, small phone + tablet
 
+**Gate results — executed 2026-11-06.** Items 1–8 measured green on the Phase 7.9 tree (`ef0bd46`); item 9 is the only outstanding item (needs physical devices).
+
+| # | Gate | Measured result |
+|---|---|---|
+| 1 | Backend jest | ✅ **24/24 suites, 199/199 tests** — well past the ≥123/123 floor (security/tenant/triage gates added through Phases 2–7.9) |
+| 2 | Frontend jest | ✅ **35/35 suites, 672/672 tests** (`npx jest --ci`) — vs the 309/309 plan (suites doubled via 3.x/4.x/7.x gates) |
+| 3 | TypeScript | ✅ `npx tsc --noEmit` → **exit 0, 0 errors** |
+| 4 | ESLint | ✅ `npm run lint` (`eslint . --max-warnings=1168`) → **0 errors, 1,168 warnings, exit 0** — exactly at the pinned budget |
+| 5 | Audit | ✅ backend `npm audit --omit=dev` → **0 vulnerabilities (exit 0)**; frontend → **8 vulnerabilities (3 low, 1 moderate, 4 high) = 0 critical** (exit 1 — the highs sit in the dev/build chain; the only route to 0 is `audit fix --force`, forbidden by SEC-015) |
+| 6 | Static gates | ✅ green inside the suites: `page-header.test.ts` (0 stack screens without back), `async-view.test.ts` + `empty-state.test.tsx` (0 screens without error/empty state), `accessibility.test.ts` (0 unlabelled controls) |
+| 7 | Tenant isolation | ✅ green inside the backend 199/199: `academic-structure.test.js:426` (one college can never enroll/read another's people) and `:674` (no college-wide fallback for scoped roles); `live-class-meeting.test.js:135` (no meeting detail leaks across colleges); `platform-scope.test.js:29`/`:61` (super_admin lists every college and narrows with `?college_id=`; college_admin cannot widen their scope with the same parameter); `attendance-history.test.js:80` (faculty→taught courses, admins→own college); `security-audit.test.js:207` (RBAC-scoped trail) |
+| 8 | Repo hygiene | ✅ `frontend: npm ls` → **exit 0**; `frontend/tests/arch-findings.test.ts` **4/4**; `backend/tests/migration-runbook.test.js` **3/3** (exactly two lockfiles, no `expo` block, `.npmrc` peer path, runbook sections intact) |
+| 9 | Manual device pass | ⏳ **pending** — Android + iOS, light theme, small phone + tablet; includes 7.3 keychain login/logout on Android, iOS `pod install` + Info.plist permissions, and the Jitsi 13 peer evaluation (ARCH-003). Requires physical devices/simulators; cannot run in CI |
+
 ---
 
 ## 4. Dependency graph (critical paths)

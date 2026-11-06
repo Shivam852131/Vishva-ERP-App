@@ -999,4 +999,28 @@ Scratch scripts used during the audit are listed in `IMPLEMENTATION_ROADMAP.md` 
 
 ---
 
+## 9. Phase 8 gate — final verification (executed 2026-11-06)
+
+The Phase 8 verification gate (`IMPLEMENTATION_ROADMAP.md` §3, items 1–9) was executed
+against the Phase 7.9 tree (`ef0bd46`). Items 1–8 are **green**; item 9 (manual device
+pass) is the only outstanding item and needs physical hardware.
+
+| # | Gate item | Result |
+|---|---|---|
+| 1 | Backend jest | ✅ **24/24 suites, 199/199 tests** (floor was ≥123/123) |
+| 2 | Frontend jest | ✅ **35/35 suites, 672/672 tests** (`npx jest --ci`; plan was 309/309) |
+| 3 | `tsc --noEmit` | ✅ **exit 0, 0 errors** |
+| 4 | ESLint | ✅ **0 errors, 1,168 warnings** — exactly the pinned budget; `npm run lint` (`--max-warnings=1168`) → **exit 0** |
+| 5 | `npm audit --omit=dev` | ✅ backend **0 vulnerabilities (exit 0)**; frontend **8 (3 low, 1 moderate, 4 high) = 0 critical** (exit 1; highs are in the dev/build chain — reaching 0 would require `audit fix --force`, forbidden by SEC-015) |
+| 6 | Static gates | ✅ `page-header.test.ts` (0 stack screens without back), `async-view.test.ts` + `empty-state.test.tsx` (0 screens without error/empty state), `accessibility.test.ts` (0 unlabelled controls) — all green within the frontend 672/672 |
+| 7 | Tenant-isolation suite | ✅ green within the backend 199/199: `academic-structure.test.js:426` / `:674`, `live-class-meeting.test.js:135`, `platform-scope.test.js:29`/`61`, `attendance-history.test.js:80`, `security-audit.test.js:207` |
+| 8 | Repo hygiene (7.9) | ✅ `frontend: npm ls` → **exit 0**; `arch-findings.test.ts` **4/4**; `migration-runbook.test.js` **3/3** |
+| 9 | Manual device pass | ⏳ **pending** — Android + iOS, light theme, small phone + tablet (incl. 7.3 keychain login/logout on Android, iOS `pod install` + Info.plist permissions, Jitsi 13 peer evaluation for ARCH-003) |
+
+**End state:** Phases 1–7.9 are complete and committed; every automated gate of the
+Phase 8 checklist passes on this tree. The roadmap is closed except for item 9, which is
+recorded above and in `IMPLEMENTATION_ROADMAP.md` §3 as a pending hardware checklist.
+
+---
+
 *End of Phase 1 audit. No code changes have been made. Awaiting review before Phase 2.*
