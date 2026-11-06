@@ -54,7 +54,7 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 | **UI-007** | P2 | 49 standalone screens have zero `accessibilityLabel` (closed in Phase 4.1: all 792 raw controls labelled; only 13 aliases + 6 control-less screens have none) | all screens |
 | **UI-008** | P3 | `theme.colors.dark` token exists but is referenced by 1 line (dark mode deferred; full design recorded in `docs/DARK_MODE_DESIGN.md`, Phase 3.6) | `src/theme.ts` |
 | **UI-009** | P2 | 89 of 110 screens did not use any responsive helper (closed in Phase 3.5: 96/110 on `theme.screen`) | all screens |
-| **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings | frontend |
+| **UI-010** | P2 | ESLint: 7 errors, 3,686 warnings (closed in Phase 7.8: **0 errors**, warnings ratcheted to a documented budget of **1,168** pinned via `--max-warnings`, gate test added) | frontend |
 | **UI-011** | P3 | Two icon systems in use (`lucide-react-native` + custom `Ionicons`) (closed in Phase 4.3: wrapper deleted, 27 sites on direct lucide components) | frontend |
 | **UI-012** | P3 | Destructive actions inconsistently confirmed (25 of 110 screens reference a prompt; closed in Phase 4.2: shared `confirmDestructive()`, 21 alert pairs migrated, 0 unguarded delete paths) | all screens |
 | **UI-013** | P1 | One `profile` screen serves all five roles (closed in Phase 6.1: role-aware screen — role pill + face fetch gated to students) | `frontend/app/**` |
@@ -477,10 +477,29 @@ Statuses used in §5: **Working** (verified to function) · **Broken** (exists b
 
 ### UI-010 — Lint baseline: 7 errors, 3,686 warnings (P2)
 
-- **Description:** `npx eslint .` reports 7 errors and 3,686 warnings (2026-10-26). The errors
-  include the `ToastContext` haptics issue (`FUNC-008`).
+- **Description:** `npx eslint .` reported **7 errors and 3,686 warnings** at the Phase-1
+  baseline (2026-10-26). The errors included the `ToastContext` haptics issue (`FUNC-008`).
+  (Trajectory per the phase snapshots below: errors 7 → 3 in Phase 3.2/3.3; warnings
+  3,689 → 772 when the Phase 3.4 hex codemod removed ~2,776 raw-hex
+  `no-restricted-syntax` warnings, then grew to **1,168** with Phases 5–6 screen work — the
+  live count when 7.8 started was **3 errors / 1,168 warnings**.)
 - **Recommended fix:** fix the 7 errors first, then ratchet warnings down with a documented
   budget rather than attempting 3,686 fixes at once.
+- **Status:** ✅ resolved in Phase 7.8 — the last **3 errors → 0**: (1)
+  `app/exam-prep-question-manager.tsx` used a ternary as a statement
+  (`ns.has(i) ? ns.delete(i) : ns.add(i)`) for `@typescript-eslint/no-unused-expressions` →
+  rewritten as `if/else` with identical set-toggling behaviour; (2)+(3)
+  `tests/attendance-roles.test.tsx` and `tests/management-roles.test.tsx` returned an
+  **anonymous** arrow component from the `jest.mock('react-native-qrcode-svg')` factory
+  (`react/display-name`) → both now declare a named `function MockQrCode`. The ratchet half:
+  `frontend/package.json`'s `lint` script is now **`eslint . --max-warnings=1168`** — the
+  budget is the commit-time warning count — so **`npm run lint` fails on any error (eslint's
+  own exit code) or on any warning above the budget**, which is exactly the roadmap gate
+  ("Errors = 0; warning count never rises"). Raising the budget requires editing the
+  documented ceiling, and `frontend/tests/lint-budget.test.ts` (3 assertions: a numeric
+  `--max-warnings` is pinned; it never exceeds the documented ceiling; the docs quote that
+  ceiling) keeps the cap from being silently removed. Verification: `npx eslint .` →
+  **0 errors, 1,168 warnings**; `npx tsc --noEmit` → 0; `npm run lint` → exit 0 at budget.
 
 ### UI-011 — Two icon systems (P3)
 
@@ -679,10 +698,11 @@ frontend jest **32/32 suites, 660/660**; backend jest **18/18 suites, 151/151**.
 | 7.5 | SEC-018 | ✅ done | **Upload MIME allowlist + decoded-size cap before Cloudinary.** New `backend/src/uploadGuard.js` gates `POST /upload/image` in four ordered steps: (1) an optional `data:<mime>;base64,` prefix must declare an allow-listed type (`image/jpeg|png|webp` — SVG/`text/*` refused); (2) the **encoded** length is compared against `MAX_IMAGE_BYTES = 5 MB` *decoded* (~6.7 M encoded chars) so an oversize body is rejected without ever being decoded; (3) explicit structural base64 validation (regex + `length % 4` remainder — `Buffer.from` silently drops invalid characters, so the check cannot be delegated to it); (4) the decoded bytes are **sniffed** by magic number (`FFD8FF`, 8-byte PNG magic, `RIFF`…`WEBP`) — the declared prefix is only a claim, the sniff decides, so a payload claiming `image/jpeg` with PNG bytes becomes `image/png` and raw JS/text/truncated data ⇒ `400` with a static user-safe message. Cloudinary is never called on a rejection; `uploadImage(base64, folder, mime)` now receives the sniffed mime instead of the hard-coded `data:image/jpeg` prefix. Exam-prep's separate `multer` import path is out of scope for this finding (already 10 MB / 1 file, memory storage) | `backend/tests/upload-guard.test.js` (14 tests: three formats accepted by sniff; declared `text/javascript` **and** raw JS ⇒ 400 (the finding's verification target); SVG data-URL ⇒ 400; oversize rejected on encoded length before decode; invalid base64 ⇒ 400; lying `image/jpeg` claim over PNG bytes sniffed to `image/png`; newline-wrapped base64 accepted; HTTP — 400s never reach Cloudinary, real PNG forwarded with sniffed `image/png`, unauthenticated ⇒ 401); full backend jest **21/21, 177/177** |
 | 7.6 | SEC-019 | ✅ done | **Every webhook/OTP/signature comparison is now constant-time.** New shared `safeCompare(a, b)` in `backend/src/utils.js`: both inputs → UTF-8 buffers, **byte** length compared first (mismatch ⇒ `false` without calling `timingSafeEqual`, which *throws* on unequal lengths — otherwise a wrong-length signature would turn a 403 into a 500; byte measurement also protects against equal-code-unit multi-byte strings), then `crypto.timingSafeEqual`. Applied to: `webhooks.js verifyWebhookSignature` (`expected === signature` → `safeCompare`), `twilio.js` OTP (`record.otp !== otp` → `!safeCompare`; attempts counter + zod `.length(6)` still bound guessing), and `college-payments.js` — which had a *third* inline copy of the Razorpay HMAC with `!==` — now reuses the already-constant-time `verifyRazorpaySignature` from `razorpay.js` (shared with `fees.js`/`canteen.js`), deleting the duplicate | `backend/tests/timing-safe.test.js` (14 tests: `safeCompare` unit — flipped byte false, differing lengths false **without throwing**, multi-byte byte-vs-code-unit case, non-string coercion; webhook — valid ⇒ 200, wrong same-length ⇒ 403, tampered body ⇒ 403, wrong-length signature ⇒ **403 not 500**, missing header ⇒ 400; OTP — correct ⇒ token, wrong same-length ⇒ 401 with attempts message, wrong length ⇒ 400 at schema; college-payments — correct signature ⇒ 200 + row inserted, wrong ⇒ 400 + no row); full backend jest **22/22, 191/191** |
 | 7.7 | pino | ✅ done | **No token material reaches the log drain.** Discovery: pino-http logs the full request headers on every completion line and pino's `res` serializer logs response headers too — one full-suite run contained **397 lines with `authorization: "Bearer <jwt>"`**, the `x-razorpay-signature` webhook HMAC on every delivery, and the Google OAuth redirect (`routes/auth.js` sends `<APP_REDIRECT_URI>?token=<jwt>`) puts a fresh token in the logged `res.headers.location`. New shared `backend/src/logRedaction.js`: `req.headers.authorization`, `req.headers.cookie`, `req.headers["x-razorpay-signature"]`, `res.headers["set-cookie"]` → `[Redacted]`, while `res.headers.location` is handled by a censor **function** that strips query/fragment so the redirect target stays visible without `?token=`. Wired into BOTH logger sites (`app.js createApp` and the `server.js` process logger); pino-http's logger is a *child* of the app logger and children inherit the parent's redaction stringifiers, which apply to the `req`/`res` bindings pino-http attaches — so `pinoHttp()` itself is untouched. `createApp(io, opts)` gained an optional `{ logStream }` test seam only; every single-argument caller is behaviourally unchanged. Residual (deliberate): `req.url` query strings are not redacted — inbound Google `?code=` is single-use and useless without `client_secret` | `backend/tests/log-redaction.test.js` (5 tests: authenticated `/api/auth/me` line contains censored `authorization`/`cookie` and **no** JWT / `Bearer ` / cookie value while `method`/`host` survive; a 401 with a junk token is censored too; unit — all five configured paths censored, `location` keeps its query-free target, diagnostics intact; `censorValue` edge cases incl. non-array path; static — both logger sites wire `redact: REDACT_OPTIONS` and `REDACT_PATHS` contains `req.headers.authorization`); full backend jest **23/23, 196/196** |
+| 7.8 | UI-010 | ✅ done | **Last 3 lint errors → 0, warnings ratcheted to a documented budget.** The errors: (1) `app/exam-prep-question-manager.tsx:413` used a ternary as a statement — `ns.has(i) ? ns.delete(i) : ns.add(i)` (`@typescript-eslint/no-unused-expressions`) → rewritten as `if/else`, identical set-toggling behaviour; (2)+(3) `tests/attendance-roles.test.tsx:310` and `tests/management-roles.test.tsx:438` returned an **anonymous** arrow component from the `jest.mock('react-native-qrcode-svg')` factory (`react/display-name`) → both now declare a named `function MockQrCode(props)` with the same rendered `<View testID="mock-qr-code">`. The ratchet: `frontend/package.json`'s `lint` script became `eslint . --max-warnings=1168` — the budget IS the commit-time warning count — so **`npm run lint` fails on any error (eslint's own exit code) and on any warning above budget**, which mechanically enforces the roadmap gate ("Errors = 0; warning count never rises"); raising the budget requires editing the documented ceiling (and docs, cross-checked by the gate) | `frontend/tests/lint-budget.test.ts` (3 tests: a numeric `--max-warnings` is pinned in `scripts.lint`; the pinned cap never exceeds the documented `WARNING_BUDGET = 1168` ceiling; `docs/PROJECT_AUDIT.md` quotes that ceiling with separators); `npx eslint .` → **0 errors, 1,168 warnings** (was 3/1,168); `tsc --noEmit` → **0**; frontend jest **34/34, 668/668** |
 
-**Phase 7 verification snapshot (after 7.1 → 7.7):** backend jest **23/23 suites, 196/196**;
-frontend jest **33/33 suites, 665/665**; `tsc --noEmit` **0 errors**; `npm audit --omit=dev`
-backend **0** / frontend **8 (0 critical)**; `eslint .` 3 errors, 1,168 warnings (7.8).
+**Phase 7 verification snapshot (after 7.1 → 7.8):** backend jest **23/23 suites, 196/196**;
+frontend jest **34/34 suites, 668/668**; `tsc --noEmit` **0 errors**; `npm audit --omit=dev`
+backend **0** / frontend **8 (0 critical)**; `eslint .` **0 errors, 1,168 warnings = the pinned budget** (`npm run lint` → exit 0).
 
 ---
 

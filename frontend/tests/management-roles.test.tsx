@@ -435,7 +435,12 @@ jest.mock('@/src/realtime/socket', () => ({
 
 jest.mock('react-native-qrcode-svg', () => {
   const { View } = require('react-native');
-  return (props: any) => <View {...props} testID="mock-qr-code" />;
+  // UI-010 (Phase 7.8): named function — an anonymous arrow returned from the
+  // factory trips react/display-name (it is detected as a component).
+  function MockQrCode(props: any) {
+    return <View {...props} testID="mock-qr-code" />;
+  }
+  return MockQrCode;
 });
 
 // Components under test

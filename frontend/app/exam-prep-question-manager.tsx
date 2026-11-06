@@ -410,7 +410,9 @@ function AIGenerateTab({ onSaved }: { onSaved: () => void }) {
           {generatedQs.map((q, i) => (
             <Animated.View key={i} entering={FadeInDown.delay(i * 40)} style={[styles.genCard, selected.has(i) && styles.genCardSelected]}>
               <Pressable style={styles.genCardHeader} onPress={() => setSelected(s => {
-                const ns = new Set(s); ns.has(i) ? ns.delete(i) : ns.add(i); return ns;
+                const ns = new Set(s);
+                if (ns.has(i)) ns.delete(i); else ns.add(i);
+                return ns;
               })} accessibilityLabel={`q.question`} accessibilityRole="button">
                 <View style={[styles.checkbox, selected.has(i) && styles.checkboxChecked]}>
                   {selected.has(i) && <Check size={12} color={theme.colors.white} />}
