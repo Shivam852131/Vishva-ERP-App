@@ -43,7 +43,7 @@
 | **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) (closed in Phase 7.1: backend **0**, frontend **8** — 0 critical, residuals documented in §2.1/SEC-015) | both packages |
 | **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage (closed in Phase 7.3: Keychain/Keystore via `react-native-keychain`, dual-read migration) | `frontend/src/api.ts` |
 | **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production (closed in Phase 7.4: `tokenVersion` claim — role changes revoke instantly) | `auth.js`, `render.yaml` |
-| **SEC-018** | **P2** | Upload accepts arbitrary base64 with no MIME allowlist or size cap beyond the 10 MB body limit | `upload.js` |
+| **SEC-018** | **P2** | Upload accepts arbitrary base64 with no MIME allowlist or size cap beyond the 10 MB body limit (closed in Phase 7.5: `uploadGuard.js` allowlist + 5 MB decoded cap + magic-byte sniff) | `upload.js` |
 | **SEC-019** | **P3** | Non-constant-time comparisons in webhook and OTP verification | `webhooks.js`, `twilio.js` |
 | **SEC-020** | **P3** | No security audit trail for sensitive operations (fixed in Phase 5.5: insert-only `security_audit_log` covering user create/update/toggle/delete/bulk-import and college create/update/delete, read via `GET /api/admin/audit-log`; gate test asserts insert-only + RBAC) | `auth.js`, `admin-users.js`, `colleges.js`, `audit.js` |
 | **SEC-021** | **P3** | Debug route `/__screenshots` ships in production builds | `frontend/App.tsx` |
@@ -76,7 +76,8 @@
 | **SEC-014** (P2) | ✅ Fixed (7.2) | **Fail fast in production:** `assertProductionCorsConfigured()` (exported from `src/app.js`) throws when `NODE_ENV=production` and `CORS_ORIGINS` parses to an empty list (whitespace/comma-only included); `createApp` calls it, and `server.js` calls it at the **top of `main()`** so a cluster primary refuses before it can fork crash-looping workers. Dev/test keeps the warn + permissive fallback. The Render dashboard value stays unverifiable from the repo (`render.yaml` uses `sync: false`), so the guard turns "unset in production" from a silent all-origins-allowed state into a loud startup failure — **confirm `CORS_ORIGINS` in the Render dashboard before the next deploy** | `tests/cors-failfast.test.js` (8 tests); manual spawn `NODE_ENV=production CORS_ORIGINS= node src/server.js` ⇒ exit 1 with the SEC-014 message, before DB/fork; full backend jest **19/19, 159/159** |
 | **SEC-016** (P2) | ✅ Fixed (7.3) | **Token moved to the platform Keychain/Keystore** (`react-native-keychain@10.0.0`) through the existing-but-unused `secure*` seam in `src/utils/storage/index.ts` (`vishva-erp-secure:auth_token`, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`); web falls back to AsyncStorage in `index.web.ts` by design. `api.ts` dual-reads: Keychain first, then the legacy plaintext `campus_erp_token` → migrated into the Keychain and the plaintext deleted (existing logins survive; no plaintext left); `setAuth` degrades to the legacy write if the Keychain refuses (login never breaks) and migration retries on the next read; `clearAuth` wipes both. User record stays in AsyncStorage (non-sensitive) | `tests/secure-token.test.tsx` (5 tests: Keychain-only + plaintext absent; pre-7.3 session served/migrated/scrubbed; null on fresh device + after clearAuth; Keychain-failure fallback + recovery; hostile Keychain never throws); frontend jest **33/33, 665/665**, `tsc` 0; manual Android login/logout = Phase 8 device pass |
 | **SEC-017** (P2) | ✅ Fixed (7.4) | **`tokenVersion` claim = revocation.** `issueToken` embeds the user's `tokenVersion` (absent ⇒ 0); `userFromToken` (HTTP + socket) rejects a mismatch with an immediate 401 instead of honouring the token until `JWT_EXPIRES_IN=7d`. `PUT /api/admin/users/:id` `$inc`s the version **only on an actual role change** (renames keep sessions). Exact backward compatibility: no claim + no field ⇒ 0 ⇒ pre-upgrade sessions live until expiry; first role change revokes all stale tokens. Refresh-token/short-lifetime option not taken (would log everyone out every 2h with no refresh flow); status stays per-request (403 while suspended) | `tests/token-revocation.test.js` (4 tests: role change ⇒ 401 + re-login works; non-role edit survives; legacy no-claim token accepted; unit bump/mismatch/forged-claim); backend jest **20/20, 163/163** |
-| SEC-013, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2, SEC-015 in 7.1, SEC-016 in 7.3 and SEC-017 in 7.4, above; SEC-020 done in Phase 5.5) | — |
+| **SEC-018** (P2) | ✅ Fixed (7.5) | **New `backend/src/uploadGuard.js` runs before Cloudinary:** an optional `data:<mime>;base64,` prefix must declare an allow-listed type (`image/jpeg|png|webp` — no SVG, no `text/*`); the **encoded** length is capped first (`MAX_IMAGE_BYTES = 5 MB` decoded ⇒ ~6.7 MB encoded) so an oversized body is rejected without decoding it; the payload must be structurally valid base64 (explicit regex + length/padding checks, since `Buffer.from` silently drops bad characters); then the **decoded bytes are sniffed** — `FFD8FF`/PNG-magic/`RIFF….WEBP` — and the declared prefix is only a claim while the magic bytes decide. Rejections carry static user-safe messages and `status 400`; `POST /upload/image` never reaches Cloudinary. The route now passes the **sniffed** mime to `uploadImage(base64, folder, mime)` (no more hard-coded `data:image/jpeg`) so a raw PNG is stored as `image/png`. The exam-prep `multer` endpoint stays as-is (already 10 MB / `files: 1` memory-limited) | `tests/upload-guard.test.js` (14 tests: three formats accepted; `text/javascript` declared **and** raw ⇒ 400; SVG data-URL ⇒ 400; oversize rejected on encoded length before decode; invalid base64 ⇒ 400; lying `image/jpeg` claim over PNG bytes ⇒ sniffed `image/png`; wrapped base64 accepted; HTTP: 400s never call Cloudinary, PNG forwarded with sniffed mime, 401 unauthenticated); full backend jest **21/21, 177/177** |
+| SEC-013, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2, SEC-015 in 7.1, SEC-016 in 7.3, SEC-017 in 7.4 and SEC-018 in 7.5, above; SEC-020 done in Phase 5.5) | — |
 | **SEC-020** (P3) | ✅ Fixed (Phase 5.5) | Security audit trail: insert-only `security_audit_log` (pattern from the attendance correction trail) written by `src/audit.js` for every privilege/identity mutation — user create / update (from→to diff of role, status, email …) / toggle-status / delete / bulk-import, and college create / update / delete. Read side `GET /api/admin/audit-log` is GET-only, college-scoped, paginated. No credentials in the log | backend 146/146 (`tests/security-audit.test.js`) |
 
 **Phase 2 verification snapshot (re-run at the end of the phase):**
@@ -457,6 +458,25 @@ absent and is safe to repeat.
 - **Recommended fix:** validate a base64 prefix against an allow-list (`image/jpeg|png|webp`),
   cap decoded bytes, and reject anything else before calling Cloudinary.
 - **Verification:** test that a `text/javascript` payload ⇒ `400`.
+- **Status:** ✅ resolved in Phase 7.5 — new `backend/src/uploadGuard.js`, called by
+  `POST /upload/image` before any Cloudinary work, in four ordered gates: (1) an optional
+  `data:<mime>;base64,` prefix must declare an allow-listed type — `image/svg+xml` and
+  `text/javascript` data-URLs are refused outright; (2) the **encoded** length is compared to
+  `MAX_IMAGE_BYTES = 5 MB` *decoded* (~6.7 M encoded chars) so an oversize body is rejected
+  before `Buffer.from` ever runs; (3) structural base64 validity (regex + `length % 4`
+  remainder — `Buffer.from` is lenient and would silently drop invalid characters, so the check
+  is explicit); (4) the decoded bytes are **sniffed** (`FFD8FF` → jpeg, 8-byte PNG magic, `RIFF`
+  … `WEBP`) — the declared prefix is only a claim and the magic bytes are the truth, so a payload
+  that *claims* `image/jpeg` but carries PNG bytes is stored as `image/png`, and anything that is
+  not one of the three images (raw JS, text, truncations shorter than a magic number) ⇒ `400`
+  with a static, user-safe message. Cloudinary is never reached for a rejected payload, and
+  `uploadImage` now takes the sniffed mime instead of a hard-coded `data:image/jpeg` prefix. The
+  exam-prep question-import upload is out of this finding's scope (separate `multer` path,
+  already bounded to 10 MB / 1 file in memory). Verification: `tests/upload-guard.test.js`
+  (14 tests — the `text/javascript` payload ⇒ **400** both declared and raw; oversize ⇒ 400 on
+  encoded length; SVG ⇒ 400; lying claim sniffed to its real type; HTTP tests prove Cloudinary
+  is not called on any rejection and the sniffed mime is forwarded on success) + full backend
+  jest **21/21, 177/177**.
 
 ### SEC-019 — Non-constant-time comparisons (P3)
 

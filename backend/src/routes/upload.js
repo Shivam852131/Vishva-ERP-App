@@ -2,6 +2,7 @@ const express = require('express');
 const { requireRole, collegeIdOrThrow } = require('../auth');
 const { sendError } = require('../utils');
 const { uploadImage, deleteFile } = require('../cloudinary');
+const { validateImageBase64 } = require('../uploadGuard');
 
 const router = express.Router();
 
@@ -10,10 +11,17 @@ router.post('/upload/image', requireRole('student', 'faculty', 'college_admin', 
     const { image, folder } = req.body;
     if (!image) return sendError(res, 'image (base64) is required.', 400);
 
+    // SEC-018 (Phase 7.5): allow-list the media type, cap the decoded size
+    // and sniff the magic bytes BEFORE anything reaches Cloudinary.
+    const guard = validateImageBase64(image);
+    if (!guard.ok) return sendError(res, guard.reason, guard.status);
+
     const cid = collegeIdOrThrow(req);
     const folderName = folder || (cid ? `vishva-erp/${cid}` : 'vishva-erp');
 
-    const result = await uploadImage(image, folderName);
+    // The SNIFFED type (not a hard-coded jpeg) names the resource for
+    // Cloudinary — a PNG uploaded raw is stored as image/png.
+    const result = await uploadImage(guard.base64, folderName, guard.mime);
 
     res.json({ ok: true, url: result.url, public_id: result.public_id });
   } catch (e) {

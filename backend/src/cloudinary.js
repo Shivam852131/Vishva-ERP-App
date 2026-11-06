@@ -6,9 +6,11 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-async function uploadImage(base64, folder = 'vishva-erp') {
+// `mime` is the SNIFFED type supplied by the SEC-018 guard (upload.js);
+// default keeps the historical jpeg behaviour for any other caller.
+async function uploadImage(base64, folder = 'vishva-erp', mime = 'image/jpeg') {
   const result = await cloudinary.uploader.upload(
-    `data:image/jpeg;base64,${base64}`,
+    `data:${mime};base64,${base64}`,
     { folder, resource_type: 'image', quality: 'auto' }
   );
   return { url: result.secure_url, public_id: result.public_id };
