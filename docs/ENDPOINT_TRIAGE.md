@@ -220,7 +220,7 @@
 | 172 | PATCH | `/api/exam-prep/questions/:id` | yes | `keep` | called from frontend/app/exam-prep-question-bank.tsx:196 |
 | 173 | POST | `/api/exam-prep/questions/bulk` | yes | `keep` | called from frontend/app/exam-prep-question-manager.tsx:306 (+1 more) |
 | 174 | GET | `/api/exam-prep/questions/stats` | yes | `keep` | called from frontend/app/exam-prep-question-bank.tsx:156 |
-| 175 | POST | `/api/exam-prep/questions/upload` | yes | `keep` | called from frontend/app/exam-prep-question-manager.tsx:520 |
+| 175 | POST | `/api/exam-prep/questions/upload` | yes | `keep` | called from frontend/app/exam-prep-question-manager.tsx:522 |
 | 176 | GET | `/api/exam-prep/quizzes` | yes | `keep` | called from frontend/app/exam-prep-quiz-builder.tsx:261 (+1 more) |
 | 177 | POST | `/api/exam-prep/quizzes` | yes | `keep` | called from frontend/app/exam-prep-quiz-builder.tsx:261 (+1 more) |
 | 178 | DELETE | `/api/exam-prep/quizzes/:id` | yes | `keep` | called from frontend/app/exam-prep-quiz-builder.tsx:132 (+1 more) |
