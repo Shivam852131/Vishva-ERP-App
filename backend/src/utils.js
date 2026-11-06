@@ -175,6 +175,21 @@ function emitToCollege(io, collegeId, event, data) {
   }
 }
 
+// SEC-019 (Phase 7.6): constant-time comparison for secret values — webhook
+// HMAC signatures and OTPs. `crypto.timingSafeEqual` throws on a byte-length
+// mismatch, so the buffers are compared for length FIRST — that leaks only
+// the length, which is public for our fixed formats (64-char hex digest,
+// 6-digit OTP) — and only equal-length buffers reach the constant-time path.
+// Length is measured in BYTES, not code units: a multi-byte "OTP" of the
+// right code-unit length would otherwise throw inside timingSafeEqual and
+// turn a 401 into a 500.
+function safeCompare(a, b) {
+  const bufA = Buffer.from(typeof a === 'string' ? a : String(a ?? ''), 'utf8');
+  const bufB = Buffer.from(typeof b === 'string' ? b : String(b ?? ''), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 module.exports = {
   nowIso,
   daysFromNow,
@@ -188,6 +203,7 @@ module.exports = {
   sendError,
   parseCsv,
   emitToCollege,
+  safeCompare,
   cacheGet,
   cacheSet,
   cacheKey,

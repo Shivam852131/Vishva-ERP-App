@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { decrypt } = require('../encryption');
-const { nowIso, roomForUser } = require('../utils');
+const { nowIso, roomForUser, safeCompare } = require('../utils');
 const { creditWallet } = require('../wallet');
 const { queueSheetSync } = require('../services/googleSheets');
 
@@ -10,7 +10,9 @@ const router = express.Router();
 
 function verifyWebhookSignature(body, signature, secret) {
   const expected = crypto.createHmac('sha256', secret).update(body).digest('hex');
-  return expected === signature;
+  // SEC-019: constant-time — a byte-by-byte `===` on an HMAC leaks its
+  // prefix through timing.
+  return safeCompare(expected, signature);
 }
 
 function createWebhookRouter(io) {

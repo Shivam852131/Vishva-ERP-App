@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const express = require('express');
 const { z } = require('zod');
-const { sendError, serializeUserWithCollege } = require('../utils');
+const { sendError, serializeUserWithCollege, safeCompare } = require('../utils');
 const { getDB } = require('../db');
 const { issueToken, collegeFilter, requireRole, isAdmin } = require('../auth');
 
@@ -109,7 +109,9 @@ router.post('/auth/verify-otp', async (req, res) => {
 
   record.attempts += 1;
 
-  if (record.otp !== otp) {
+  // SEC-019: constant-time OTP comparison (and the attempt counter above
+  // still bounds guessing regardless of timing).
+  if (!safeCompare(record.otp, otp)) {
     return sendError(res, `Invalid OTP. ${5 - record.attempts} attempts remaining.`, 401);
   }
 

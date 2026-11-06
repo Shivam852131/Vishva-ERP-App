@@ -1,9 +1,9 @@
 const express = require('express');
-const crypto = require('crypto');
 const { getDB, oid } = require('../db');
 const { requireRole } = require('../auth');
 const { decrypt } = require('../encryption');
 const { sendError, nowIso, makeCode, paginationParams, sendPaginated } = require('../utils');
+const { verifyRazorpaySignature } = require('../razorpay');
 
 const router = express.Router();
 
@@ -118,12 +118,16 @@ router.post('/college-payments/verify', requireRole('student', 'college_admin'),
     const config = await getCollegeConfig(collegeId);
     if (!config) return sendError(res, 'Payment gateway not configured.', 400);
 
-    const expectedSignature = crypto
-      .createHmac('sha256', config.keySecret)
-      .update(`${razorpayOrderId}|${razorpayPaymentId}`)
-      .digest('hex');
+    // SEC-019: the shared constant-time verifier (razorpay.js) — this used
+    // to duplicate the HMAC inline and compare with `!==`.
+    const validSignature = verifyRazorpaySignature(
+      razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature,
+      config.keySecret,
+    );
 
-    if (expectedSignature !== razorpaySignature) {
+    if (!validSignature) {
       return sendError(res, 'Payment verification failed. Invalid signature.', 400);
     }
 
