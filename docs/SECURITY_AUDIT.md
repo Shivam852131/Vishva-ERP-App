@@ -42,7 +42,7 @@
 | **SEC-014** | **P2** | `CORS_ORIGINS` unset ⇒ CORS allows every origin with credentials (closed in Phase 7.2: production refuses to start when empty) | `app.js` |
 | **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) (closed in Phase 7.1: backend **0**, frontend **8** — 0 critical, residuals documented in §2.1/SEC-015) | both packages |
 | **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage (closed in Phase 7.3: Keychain/Keystore via `react-native-keychain`, dual-read migration) | `frontend/src/api.ts` |
-| **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production | `auth.js`, `render.yaml` |
+| **SEC-017** | **P2** | No refresh/revocation path for JWTs; `JWT_EXPIRES_IN=7d` in production (closed in Phase 7.4: `tokenVersion` claim — role changes revoke instantly) | `auth.js`, `render.yaml` |
 | **SEC-018** | **P2** | Upload accepts arbitrary base64 with no MIME allowlist or size cap beyond the 10 MB body limit | `upload.js` |
 | **SEC-019** | **P3** | Non-constant-time comparisons in webhook and OTP verification | `webhooks.js`, `twilio.js` |
 | **SEC-020** | **P3** | No security audit trail for sensitive operations (fixed in Phase 5.5: insert-only `security_audit_log` covering user create/update/toggle/delete/bulk-import and college create/update/delete, read via `GET /api/admin/audit-log`; gate test asserts insert-only + RBAC) | `auth.js`, `admin-users.js`, `colleges.js`, `audit.js` |
@@ -75,7 +75,8 @@
 | **SEC-019** (P3) | ✅ Partly fixed | Razorpay signature comparison moved to `src/razorpay.js` using `crypto.timingSafeEqual` and is shared by `fees.js` and `canteen.js`; webhook/OTP comparisons still to be swept | backend 123/123 |
 | **SEC-014** (P2) | ✅ Fixed (7.2) | **Fail fast in production:** `assertProductionCorsConfigured()` (exported from `src/app.js`) throws when `NODE_ENV=production` and `CORS_ORIGINS` parses to an empty list (whitespace/comma-only included); `createApp` calls it, and `server.js` calls it at the **top of `main()`** so a cluster primary refuses before it can fork crash-looping workers. Dev/test keeps the warn + permissive fallback. The Render dashboard value stays unverifiable from the repo (`render.yaml` uses `sync: false`), so the guard turns "unset in production" from a silent all-origins-allowed state into a loud startup failure — **confirm `CORS_ORIGINS` in the Render dashboard before the next deploy** | `tests/cors-failfast.test.js` (8 tests); manual spawn `NODE_ENV=production CORS_ORIGINS= node src/server.js` ⇒ exit 1 with the SEC-014 message, before DB/fork; full backend jest **19/19, 159/159** |
 | **SEC-016** (P2) | ✅ Fixed (7.3) | **Token moved to the platform Keychain/Keystore** (`react-native-keychain@10.0.0`) through the existing-but-unused `secure*` seam in `src/utils/storage/index.ts` (`vishva-erp-secure:auth_token`, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`); web falls back to AsyncStorage in `index.web.ts` by design. `api.ts` dual-reads: Keychain first, then the legacy plaintext `campus_erp_token` → migrated into the Keychain and the plaintext deleted (existing logins survive; no plaintext left); `setAuth` degrades to the legacy write if the Keychain refuses (login never breaks) and migration retries on the next read; `clearAuth` wipes both. User record stays in AsyncStorage (non-sensitive) | `tests/secure-token.test.tsx` (5 tests: Keychain-only + plaintext absent; pre-7.3 session served/migrated/scrubbed; null on fresh device + after clearAuth; Keychain-failure fallback + recovery; hostile Keychain never throws); frontend jest **33/33, 665/665**, `tsc` 0; manual Android login/logout = Phase 8 device pass |
-| SEC-013, SEC-017, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2, SEC-015 in 7.1 and SEC-016 in 7.3, above; SEC-020 done in Phase 5.5) | — |
+| **SEC-017** (P2) | ✅ Fixed (7.4) | **`tokenVersion` claim = revocation.** `issueToken` embeds the user's `tokenVersion` (absent ⇒ 0); `userFromToken` (HTTP + socket) rejects a mismatch with an immediate 401 instead of honouring the token until `JWT_EXPIRES_IN=7d`. `PUT /api/admin/users/:id` `$inc`s the version **only on an actual role change** (renames keep sessions). Exact backward compatibility: no claim + no field ⇒ 0 ⇒ pre-upgrade sessions live until expiry; first role change revokes all stale tokens. Refresh-token/short-lifetime option not taken (would log everyone out every 2h with no refresh flow); status stays per-request (403 while suspended) | `tests/token-revocation.test.js` (4 tests: role change ⇒ 401 + re-login works; non-role edit survives; legacy no-claim token accepted; unit bump/mismatch/forged-claim); backend jest **20/20, 163/163** |
+| SEC-013, SEC-018, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2, SEC-015 in 7.1, SEC-016 in 7.3 and SEC-017 in 7.4, above; SEC-020 done in Phase 5.5) | — |
 | **SEC-020** (P3) | ✅ Fixed (Phase 5.5) | Security audit trail: insert-only `security_audit_log` (pattern from the attendance correction trail) written by `src/audit.js` for every privilege/identity mutation — user create / update (from→to diff of role, status, email …) / toggle-status / delete / bulk-import, and college create / update / delete. Read side `GET /api/admin/audit-log` is GET-only, college-scoped, paginated. No credentials in the log | backend 146/146 (`tests/security-audit.test.js`) |
 
 **Phase 2 verification snapshot (re-run at the end of the phase):**
@@ -428,6 +429,23 @@ absent and is safe to repeat.
   claim checked against the user record.
 - **Verification:** test that a token issued before a role change no longer grants the old role
   (already true for `requireRole`; confirm for any cached path).
+- **Status:** ✅ resolved in Phase 7.4 — the **`tokenVersion` claim** option was taken (the
+  refresh-token alternative would require a new frontend auth flow — deliberately not built
+  alongside a security fix). `issueToken` now embeds `Number(user.tokenVersion) || 0`;
+  `userFromToken` (shared by the HTTP middleware **and** the socket layer) rejects any token
+  whose claim no longer equals the user record's current version → immediate **401**, not "valid
+  until `JWT_EXPIRES_IN`". The only route that changes a role (`PUT /api/admin/users/:id`)
+  `$inc`s `tokenVersion` **only when the role actually changed** — a cosmetic rename keeps
+  sessions alive. Backward compatibility is exact: users created before 7.4 have no field and
+  old tokens have no claim → both sides read `0` → every existing session survives the deploy
+  until its own expiry; the first role change afterwards revokes everything stale. Status
+  changes stay per-request enforced (suspended ⇒ 403 on the next call) and do not force a
+  re-login on reinstatement. `JWT_EXPIRES_IN` remains `7d` because there is still no refresh
+  path — shortening it would log every user out every 2 hours (a regression, not a fix); the
+  claim closes the actual revocation hole. Verification: `tests/token-revocation.test.js`
+  (4 tests — role change ⇒ old token 401 + fresh login works with the new role; non-role edit
+  keeps the session; a pre-7.4 token with no claim is accepted; unit: bump ⇒ old null, new
+  accepted, wrong-version claim rejected) + full backend jest **20/20, 163/163**.
 
 ### SEC-018 — Upload lacks a MIME allowlist and size cap (P2)
 

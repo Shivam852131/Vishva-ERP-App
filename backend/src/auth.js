@@ -31,7 +31,15 @@ function comparePassword(password, hash) {
 
 function issueToken(user) {
   return jwt.sign(
-    { sub: String(user._id || user.id), role: user.role, collegeId: user.collegeId ? String(user.collegeId) : null },
+    {
+      sub: String(user._id || user.id),
+      role: user.role,
+      collegeId: user.collegeId ? String(user.collegeId) : null,
+      // SEC-017 (Phase 7.4): the tokenVersion current at issue time. Users
+      // created before 7.4 have no such field — both sides then read as 0,
+      // so every existing token stays valid until its own expiry.
+      tokenVersion: Number(user.tokenVersion) || 0,
+    },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN },
   );
@@ -46,7 +54,15 @@ async function userFromToken(token) {
     return null;
   }
   const db = getDB();
-  return db.collection('users').findOne({ _id: oid(payload.sub) });
+  const user = await db.collection('users').findOne({ _id: oid(payload.sub) });
+  if (!user) return null;
+  // SEC-017 (Phase 7.4): revocation. A mismatch means the user's
+  // tokenVersion was bumped after this token was issued (role change) —
+  // reject it immediately instead of honouring it until JWT_EXPIRES_IN
+  // (7d in production). Same treatment for the socket layer, which shares
+  // this function.
+  if ((Number(payload.tokenVersion) || 0) !== (Number(user.tokenVersion) || 0)) return null;
+  return user;
 }
 
 async function authMiddleware(req, res, next) {

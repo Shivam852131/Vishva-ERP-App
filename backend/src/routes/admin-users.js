@@ -175,7 +175,17 @@ router.put('/:id', requireCollegeAccess, async (req, res) => {
     return sendError(res, 'Only a super admin can modify admin accounts.', 403);
   }
 
-  await db.collection('users').updateOne({ _id: user._id }, { $set: update });
+  // SEC-017 (Phase 7.4): a role change invalidates every token the target
+  // already holds — `$inc tokenVersion` makes userFromToken reject the old
+  // tokens immediately (401) instead of honouring them until they expire.
+  // Non-role edits must NOT bump: a cosmetic rename keeps sessions alive.
+  const roleChanged = Boolean(update.role) && String(update.role) !== String(user.role);
+  await db
+    .collection('users')
+    .updateOne(
+      { _id: user._id },
+      roleChanged ? { $set: update, $inc: { tokenVersion: 1 } } : { $set: update },
+    );
 
   // SEC-020: log the edit with a from→to diff of the changed fields, so a
   // privilege change (role/status) is always attributable.
