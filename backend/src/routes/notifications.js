@@ -1,5 +1,5 @@
 const { getDB, oid } = require('../db');
-const { collegeFilter, requireCollegeAccess } = require('../auth');
+const { collegeFilter, requireCollegeAccess, requireRole } = require('../auth');
 const { serializeUser, sendError, makeCode, nowIso, isoDate, paginationParams, sendPaginated, roomForUser, emitToCollege } = require('../utils');
 
 function notificationVisibleToUser(notification, user) {
@@ -82,7 +82,11 @@ function createNotificationsRouter(io) {
     }
   });
 
-  router.post('/announcements', requireCollegeAccess, async (req, res) => {
+  // SEC-013 (Phase 7.10): a college-wide broadcast that fans a notification out to
+  // every matching user is an admin write. The only caller is the college_admin
+  // dashboard (ENDPOINT_TRIAGE row 68), so declare the roles explicitly instead of
+  // leaving it on tenant scope alone — requireCollegeAccess is not an authorization.
+  router.post('/announcements', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
       const { title, body, audience } = req.body;

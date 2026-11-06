@@ -38,7 +38,7 @@
 | **SEC-010** | **P1** | Cloudinary delete has no ownership or tenant check (IDOR) | `upload.js` |
 | **SEC-011** | **P1** | Default weak passwords (`password123`, `parent123`) when none supplied | `admin-users.js` |
 | **SEC-012** | **P1** | Rate limiting is mis-keyed behind a proxy: `trust proxy` is never configured | `app.js` |
-| **SEC-013** | **P2** | 10 of 31 route files declare no `requireRole` at all | route layer |
+| **SEC-013** | **P2** | 10 of 31 route files declare no `requireRole` at all (closed in Phase 7.10: all 92 routes of the ten files carry an explicit policy in the `backend/tests/role-matrix.test.js` gate — the only new guard is admin-only `POST /announcements`; inline checks in exam-prep/mentorship/twilio/admission/gatepass documented as `inline:` policies) | route layer |
 | **SEC-014** | **P2** | `CORS_ORIGINS` unset ⇒ CORS allows every origin with credentials (closed in Phase 7.2: production refuses to start when empty) | `app.js` |
 | **SEC-015** | **P2** | 13 dependency vulnerabilities in production trees (1 critical, 8 high) (closed in Phase 7.1: backend **0**, frontend **8** — 0 critical, residuals documented in §2.1/SEC-015) | both packages |
 | **SEC-016** | **P2** | Auth token stored unencrypted in AsyncStorage (closed in Phase 7.3: Keychain/Keystore via `react-native-keychain`, dual-read migration) | `frontend/src/api.ts` |
@@ -77,7 +77,7 @@
 | **SEC-016** (P2) | ✅ Fixed (7.3) | **Token moved to the platform Keychain/Keystore** (`react-native-keychain@10.0.0`) through the existing-but-unused `secure*` seam in `src/utils/storage/index.ts` (`vishva-erp-secure:auth_token`, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`); web falls back to AsyncStorage in `index.web.ts` by design. `api.ts` dual-reads: Keychain first, then the legacy plaintext `campus_erp_token` → migrated into the Keychain and the plaintext deleted (existing logins survive; no plaintext left); `setAuth` degrades to the legacy write if the Keychain refuses (login never breaks) and migration retries on the next read; `clearAuth` wipes both. User record stays in AsyncStorage (non-sensitive) | `tests/secure-token.test.tsx` (5 tests: Keychain-only + plaintext absent; pre-7.3 session served/migrated/scrubbed; null on fresh device + after clearAuth; Keychain-failure fallback + recovery; hostile Keychain never throws); frontend jest **33/33, 665/665**, `tsc` 0; manual Android login/logout = Phase 8 device pass |
 | **SEC-017** (P2) | ✅ Fixed (7.4) | **`tokenVersion` claim = revocation.** `issueToken` embeds the user's `tokenVersion` (absent ⇒ 0); `userFromToken` (HTTP + socket) rejects a mismatch with an immediate 401 instead of honouring the token until `JWT_EXPIRES_IN=7d`. `PUT /api/admin/users/:id` `$inc`s the version **only on an actual role change** (renames keep sessions). Exact backward compatibility: no claim + no field ⇒ 0 ⇒ pre-upgrade sessions live until expiry; first role change revokes all stale tokens. Refresh-token/short-lifetime option not taken (would log everyone out every 2h with no refresh flow); status stays per-request (403 while suspended) | `tests/token-revocation.test.js` (4 tests: role change ⇒ 401 + re-login works; non-role edit survives; legacy no-claim token accepted; unit bump/mismatch/forged-claim); backend jest **20/20, 163/163** |
 | **SEC-018** (P2) | ✅ Fixed (7.5) | **New `backend/src/uploadGuard.js` runs before Cloudinary:** an optional `data:<mime>;base64,` prefix must declare an allow-listed type (`image/jpeg|png|webp` — no SVG, no `text/*`); the **encoded** length is capped first (`MAX_IMAGE_BYTES = 5 MB` decoded ⇒ ~6.7 MB encoded) so an oversized body is rejected without decoding it; the payload must be structurally valid base64 (explicit regex + length/padding checks, since `Buffer.from` silently drops bad characters); then the **decoded bytes are sniffed** — `FFD8FF`/PNG-magic/`RIFF….WEBP` — and the declared prefix is only a claim while the magic bytes decide. Rejections carry static user-safe messages and `status 400`; `POST /upload/image` never reaches Cloudinary. The route now passes the **sniffed** mime to `uploadImage(base64, folder, mime)` (no more hard-coded `data:image/jpeg`) so a raw PNG is stored as `image/png`. The exam-prep `multer` endpoint stays as-is (already 10 MB / `files: 1` memory-limited) | `tests/upload-guard.test.js` (14 tests: three formats accepted; `text/javascript` declared **and** raw ⇒ 400; SVG data-URL ⇒ 400; oversize rejected on encoded length before decode; invalid base64 ⇒ 400; lying `image/jpeg` claim over PNG bytes ⇒ sniffed `image/png`; wrapped base64 accepted; HTTP: 400s never call Cloudinary, PNG forwarded with sniffed mime, 401 unauthenticated); full backend jest **21/21, 177/177** |
-| SEC-013, SEC-021 | ⏸ Not in scope | All P2/P3 — scheduled in `IMPLEMENTATION_ROADMAP.md` Phase 3+ (SEC-014 done in Phase 7.2, SEC-015 in 7.1, SEC-016 in 7.3, SEC-017 in 7.4 and SEC-018 in 7.5, above; SEC-020 done in Phase 5.5) | — |
+| SEC-013, SEC-021 | ✅ Closed outside Phase 2 | Phase 2 covered P0/P1 only. **SEC-021** closed in Phase 3.7 (`__DEV__`-gated registration, same change as FUNC-009); **SEC-013** closed in Phase 7.10 (per-route role matrix gate `backend/tests/role-matrix.test.js` — one new guard, `POST /announcements` admin-only). Also completed since: SEC-014 (7.2), SEC-015 (7.1), SEC-016 (7.3), SEC-017 (7.4), SEC-018 (7.5), SEC-019 (7.6), SEC-020 (5.5) | both gates green |
 | **SEC-020** (P3) | ✅ Fixed (Phase 5.5) | Security audit trail: insert-only `security_audit_log` (pattern from the attendance correction trail) written by `src/audit.js` for every privilege/identity mutation — user create / update (from→to diff of role, status, email …) / toggle-status / delete / bulk-import, and college create / update / delete. Read side `GET /api/admin/audit-log` is GET-only, college-scoped, paginated. No credentials in the log | backend 146/146 (`tests/security-audit.test.js`) |
 
 **Phase 2 verification snapshot (re-run at the end of the phase):**
@@ -92,7 +92,9 @@
 
 **Open action for the reviewer:** run `node scripts/backfill-admissions.js` (dry run) from
 `backend/`, review the counts, then re-run with `--apply`. The script only fills fields that are
-absent and is safe to repeat.
+absent and is safe to repeat. *(Still pending at the end of Phase 8 — this is a live-DB
+operation reserved for the reviewer. The full measure → verify → rollback procedure now lives
+in `docs/MIGRATION_RUNBOOK.md`, Phase 7.9.)*
 
 ---
 
@@ -302,6 +304,31 @@ absent and is safe to repeat.
   `requireCollegeAccess` as a *tenant* control only, never as a substitute for roles.
 - **Dependencies:** business decisions on which roles may access each endpoint.
 - **Verification:** extend `backend/tests/rbac.test.js` to cover every route in these ten files.
+- **Status:** ✅ resolved in Phase 7.10 — all **92 routes** of the ten files now carry an
+  explicit, enforced role decision in **`backend/tests/role-matrix.test.js`**: the gate fails
+  when a route exists without a recorded policy, when a policy loses its route, or when a
+  policy leaves the declared vocabulary (`public` / `all-roles` / role array / `inline:…`).
+  Re-auditing the ten files showed the decisions were mostly present *inside handlers* but
+  absent from the middleware the finding inspected — plus one genuine hole:
+
+  | File (routes) | Recorded policy |
+  |---|---|
+  | `admission` (4) | the two admin routes behind `requireRole(ADMIN_ROLES)`; `/apply` + `/status` `all-roles` (status is ownership-checked, SEC-005) |
+  | `gatepass` (5) | `/all`, `/approve`, `/verify` behind `requireRole(APPROVER_ROLES)`; `/request`, `/my-passes` `all-roles` (caller-scoped) |
+  | `twilio` (4) | OTP ×2 `public` (login flow, `PUBLIC_PATHS`); send = inline admin-**or-own-number**; broadcast `requireRole('college_admin','super_admin')` |
+  | `exam-prep` (31) | 12 management routes inline `isFacultyOrAbove`; 3 attempt routes inline students-only; 16 reads + self-scoped practice/bookmark/attempt routes `all-roles` |
+  | `mentorship` (15) | `/connections/:id/accept` inline staff check; the other 14 ownership- or college-scoped `all-roles` |
+  | `notifications` (3) + `announcements` (2) | reads `all-roles` (self/college-scoped); **`POST /announcements` is the phase's only new code guard** — `requireRole('college_admin','super_admin')`, because a college-wide broadcast that fans a notification out to every matching user is an admin write (sole caller: the college_admin dashboard) |
+  | `canteen` (6), `chat` (3), `reports` (1), `ai` (18) | `all-roles` by design — college reads plus caller-scoped rows (`studentId`/`userId` = the caller, `collegeFilter` on every query); `reports/transcript` builds the *caller's own* transcript |
+
+  `requireCollegeAccess` is documented exactly as recommended: a **tenant** control only.
+  Delivery deviation: the completeness check lives in `role-matrix.test.js` rather than
+  `rbac.test.js` — a keyed matrix doesn't fit that file's request/response style, and rbac
+  keeps its behavioural cases. Behavioural spot-checks in the new gate: student **and** faculty
+  → `403` on `POST /announcements` / college_admin → `200` with one college-scoped
+  notification; student → `403`, faculty → `400` (past the role gate) on question writes;
+  staff → `403` on quiz attempts; an `all-roles` route answers `401` anonymously and `200`
+  authenticated.
 
 ### SEC-014 — `CORS_ORIGINS` unset ⇒ all origins allowed with credentials (P2)
 
@@ -557,6 +584,9 @@ absent and is safe to repeat.
   screenshot harness ships in release builds.
 - **Recommended fix:** register it only when `__DEV__` is true.
 - **Verification:** grep the release bundle for the route name.
+- **Status:** ✅ resolved in Phase 3.7 — `/__screenshots` route registration **and** the
+  profile easter-egg are both `__DEV__`-gated (same change as FUNC-009), so release bundles
+  ship neither; dev builds keep the harness.
 
 ---
 
