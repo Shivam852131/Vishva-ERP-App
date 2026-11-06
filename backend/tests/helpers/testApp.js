@@ -13,8 +13,10 @@ function createMockIo() {
   };
 }
 
-function buildTestApp(io = createMockIo()) {
-  return createApp(io);
+function buildTestApp(io = createMockIo(), opts = {}) {
+  // `opts` forwards to createApp — e.g. { logStream } lets a test capture
+  // log output (Phase 7.7 log-redaction.test.js).
+  return createApp(io, opts);
 }
 
 module.exports = { buildTestApp, createMockIo };

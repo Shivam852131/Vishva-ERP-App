@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const pino = require('pino');
 const pinoHttp = require('pino-http');
+const { REDACT_OPTIONS } = require('./logRedaction');
 
 const compression = require('compression');
 const { authMiddleware } = require('./auth');
@@ -68,8 +69,11 @@ function assertProductionCorsConfigured() {
   );
 }
 
-function createApp(io) {
-  const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
+// Phase 7.7: `opts.logStream` is a test seam — it lets log-redaction.test.js
+// capture the app's real log output and assert no token reaches it. Omitting
+// it keeps pino's default stdout destination.
+function createApp(io, opts = {}) {
+  const logger = pino({ level: process.env.LOG_LEVEL || 'info', redact: REDACT_OPTIONS }, opts.logStream);
   const app = express();
 
   // Trust exactly one proxy hop so `req.ip` — and therefore every rate limiter —

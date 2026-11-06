@@ -572,14 +572,20 @@ absent and is safe to repeat.
 | Suspension honoured on every request | `authMiddleware` re-reads the user row and rejects `status === 'suspended'` |
 | Helmet security headers | Enabled; responses observed with CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, frame rules |
 | No secrets in source control | `.gitignore` covers `.env`; `git ls-files` shows only `.env.example` / `.env.test.example` / `ios/.xcode.env` tracked; `frontend/.env` holds only a backend URL and a **public** Razorpay key id |
-| Secrets never logged | `pino` request logs record headers, and the `authorization` header **is** logged (see note below) |
+| Secrets never logged | `pino-http` logs full request headers, but since Phase 7.7 every logger passes the shared `redact` config (`backend/src/logRedaction.js`): `req.headers.authorization`, `req.headers.cookie`, `req.headers["x-razorpay-signature"]`, `res.headers["set-cookie"]` are censored and `res.headers.location` keeps only its token-free path; `tests/log-redaction.test.js` asserts a live token never reaches captured log output |
 | Password hashing | `bcrypt` with `SALT_ROUNDS = 10` |
 | Input validation on several public endpoints | Zod schemas in `twilio.js` (phone/OTP/message shape) |
 | CORS/Razorpay env names documented | `backend/.env.example` |
 
-> **Observation (not yet an issue):** `pino-http` logs full request headers, including
-> `authorization: Bearer <jwt>`. In a hosted log drain this persists live tokens.
-> Recommended to add a `redact` path for `req.headers.authorization` when Phase 7 is scheduled.
+> **Resolved (Phase 7.7):** `pino-http` used to log full request headers, including
+> `authorization: Bearer <jwt>` — **397 leaking lines in a single full test run** — and the
+> Google OAuth redirect (`routes/auth.js` sends `?token=<jwt>`) put a fresh token into the
+> logged `res.headers.location`. Both logger creation sites (`src/app.js`,
+> `src/server.js`) now pass the shared redaction config from `src/logRedaction.js`; pino
+> children inherit the parent's redaction stringifiers, so pino-http's `req`/`res` bindings
+> are covered without touching the `pinoHttp()` call. `tests/log-redaction.test.js`
+> (5 tests) captures the app's real log output and asserts the token/cookie never appear,
+> the webhook signature header is censored, and the redirect keeps its query-free target.
 
 ---
 

@@ -6,11 +6,14 @@ const pino = require('pino');
 
 const { connectDB, closeDB } = require('./db');
 const { createApp, assertProductionCorsConfigured } = require('./app');
+const { REDACT_OPTIONS } = require('./logRedaction');
 const { createSocketServer } = require('./socket');
 const { loadModels, shutdown: shutdownFaceVerify } = require('./faceVerify');
 const { stopCleanupCron } = require('./routes/localshare');
 
-const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
+// Phase 7.7: same redaction config as the app logger (src/logRedaction.js)
+// so every logger in the process redacts auth material identically.
+const logger = pino({ level: process.env.LOG_LEVEL || 'info', redact: REDACT_OPTIONS });
 const PORT = Number(process.env.PORT || 8000);
 const CLUSTER_ENABLED = process.env.CLUSTER_MODE === 'true';
 
