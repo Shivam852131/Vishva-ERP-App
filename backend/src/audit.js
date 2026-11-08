@@ -9,8 +9,11 @@
 //
 // What is logged — the privilege & identity surface:
 //   user.create / user.update (role & status before→after) / user.toggle_status
-//   / user.delete / user.bulk_import, and college.create / college.update /
-//   college.delete.
+//   / user.delete / user.bulk_import, college.create / college.update /
+//   college.delete, and (Phase 9.1) payment_config.save / payment_config.verify
+//   / payment_config.delete — Razorpay credential changes are identity-class
+//   mutations by definition (whoever controls them controls the college's
+//   money), so unlike gate passes and fee payments they belong here.
 // Deliberately out of scope: login attempts (a login-attempt log is a
 // different concern), profile self-edits and operational approvals (gate
 // pass, fees, attendance corrections) — the business flows already carry
@@ -32,7 +35,7 @@ const { nowIso, sendError } = require('./utils');
  * @param {object} req  the express request (actor + ip + user-agent)
  * @param {object} entry
  * @param {string} entry.action       dotted action name, e.g. 'user.update'
- * @param {string} [entry.targetType] 'user' | 'college' | 'user_bulk'
+ * @param {string} [entry.targetType] 'user' | 'college' | 'user_bulk' | 'payment_config'
  * @param {*}      [entry.targetId]   the mutated document's id (string or ObjectId)
  * @param {*}      [entry.collegeId]  the college the mutated object belongs to
  *                                    (falls back to the caller's college) — the

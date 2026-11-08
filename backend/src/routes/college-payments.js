@@ -4,6 +4,7 @@ const { requireRole } = require('../auth');
 const { decrypt } = require('../encryption');
 const { sendError, nowIso, makeCode, paginationParams, sendPaginated } = require('../utils');
 const { verifyRazorpaySignature } = require('../razorpay');
+const { claimPayment } = require('../paymentIdempotency');
 
 const router = express.Router();
 
@@ -131,6 +132,60 @@ router.post('/college-payments/verify', requireRole('student', 'college_admin'),
       return sendError(res, 'Payment verification failed. Invalid signature.', 400);
     }
 
+    // Phase 9.1 — validate the fee BEFORE any write. The old order
+    // (insert fee_payments, then check the fee) left an orphan ledger row
+    // behind even on the 404 path.
+    let fee = null;
+    if (feeId) {
+      const feeFilter = { _id: oid(feeId), collegeId };
+      if (req.user.role === 'student') feeFilter.userId = oid(req.user._id);
+      fee = await db.collection('fees').findOne(feeFilter);
+      if (!fee) return sendError(res, 'Fee record not found.', 404);
+    }
+
+    // Phase 9.1 — the recorded amount is server-authoritative, never
+    // client-asserted: the fee record when one is tied to this payment,
+    // otherwise the Razorpay order itself (provisioned under this college's
+    // keys). Only the test environment — where order creation is stubbed —
+    // accepts the client's amount, and it is flagged as such.
+    let resolvedAmount;
+    let amountSource;
+    if (fee) {
+      resolvedAmount = fee.amount;
+      amountSource = 'fee_record';
+    } else if (process.env.NODE_ENV === 'test') {
+      resolvedAmount = req.body.amount || 0;
+      amountSource = 'client_test_env';
+    } else {
+      const orderRes = await fetch(`https://api.razorpay.com/v1/orders/${razorpayOrderId}`, {
+        headers: { Authorization: `Basic ${Buffer.from(`${config.keyId}:${config.keySecret}`).toString('base64')}` },
+      });
+      if (!orderRes.ok) {
+        return sendError(res, 'Could not confirm the payment amount with the gateway.', 500);
+      }
+      const gatewayOrder = await orderRes.json();
+      resolvedAmount = gatewayOrder.amount;
+      amountSource = 'razorpay_order';
+    }
+
+    // Phase 9.1 — exactly-once recording: a retried verify (or one racing
+    // the webhook) returns the original record instead of a duplicate.
+    const claimed = await claimPayment(db, { paymentId: razorpayPaymentId, collegeId, source: 'college-payments/verify' });
+    if (!claimed) {
+      const existing = await db.collection('fee_payments').findOne({ razorpayPaymentId });
+      if (existing) {
+        return res.json({
+          verified: true,
+          alreadyProcessed: true,
+          feePaymentId: existing.feePaymentId,
+          razorpayPaymentId,
+          amount: existing.amount,
+          status: existing.status,
+        });
+      }
+      return res.json({ verified: true, alreadyProcessed: true });
+    }
+
     const now = nowIso();
     const paymentId = `fp_${Date.now()}_${makeCode()}`;
 
@@ -138,14 +193,16 @@ router.post('/college-payments/verify', requireRole('student', 'college_admin'),
       feePaymentId: paymentId,
       collegeId,
       studentId: String(req.user._id),
-      amount: req.body.amount || 0,
-      currency: req.body.currency || 'INR',
-      feeType: req.body.feeType || 'general',
+      amount: resolvedAmount,
+      amountSource,
+      currency: fee ? 'INR' : (req.body.currency || 'INR'),
+      feeType: fee ? (fee.type || 'general') : (req.body.feeType || 'general'),
       academicYear: req.body.academicYear || '',
       semester: req.body.semester || '',
       orderId: razorpayOrderId,
       razorpayPaymentId,
-      razorpaySignature,
+      // Phase 9.1 — raw signatures are replayable material and are no
+      // longer persisted.
       status: 'completed',
       receipt: `rcpt_${String(collegeId)}_${Date.now()}`,
       paidAt: now,
@@ -154,7 +211,7 @@ router.post('/college-payments/verify', requireRole('student', 'college_admin'),
 
     await db.collection('fee_payments').insertOne(feePayment);
 
-    if (feeId) {
+    if (fee) {
       const feeFilter = { _id: oid(feeId), collegeId };
       if (req.user.role === 'student') feeFilter.userId = oid(req.user._id);
       const feeUpdate = await db.collection('fees').updateOne(

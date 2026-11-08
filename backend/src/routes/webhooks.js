@@ -4,6 +4,7 @@ const { getDB, oid } = require('../db');
 const { decrypt } = require('../encryption');
 const { nowIso, roomForUser, safeCompare } = require('../utils');
 const { creditWallet } = require('../wallet');
+const { claimPayment } = require('../paymentIdempotency');
 const { queueSheetSync } = require('../services/googleSheets');
 
 const router = express.Router();
@@ -24,32 +25,54 @@ function createWebhookRouter(io) {
         return res.status(400).json({ error: 'Missing signature' });
       }
 
+      // Phase 9.1 — production bug fix. `express.raw` delivers the body as a
+      // Buffer; the old code only JSON-parsed when `typeof rawBody === 'string'`
+      // and otherwise assigned the Buffer itself to `payload`, so
+      // `payload.event` was always undefined and every production webhook
+      // silently no-op'd (collegeId resolution and event dispatch never ran).
+      // Always parse from the string form.
       const rawBody = req.body;
-      const bodyStr = Buffer.isBuffer(rawBody) ? rawBody.toString('utf8') : JSON.stringify(rawBody);
+      const bodyStr = Buffer.isBuffer(rawBody)
+        ? rawBody.toString('utf8')
+        : typeof rawBody === 'string'
+          ? rawBody
+          : JSON.stringify(rawBody);
 
       let payload;
       try {
-        payload = typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody;
-      } catch {
         payload = JSON.parse(bodyStr);
+      } catch {
+        return res.status(400).json({ error: 'Invalid JSON' });
       }
 
       const db = getDB();
       const collegeIdNote = payload.payload?.payment?.entity?.notes?.collegeId;
 
-      let webhookSecret = process.env.PLATFORM_RAZORPAY_WEBHOOK_SECRET;
+      // Phase 9.1 — fail closed for college webhooks. The college is taken
+      // from the (unsigned) notes field, so an event WITH a collegeId must be
+      // validated against THAT college's webhook secret. Falling back to the
+      // platform secret when the college config is missing or undecryptable
+      // was a confused-deputy: whoever holds the platform secret could forge
+      // any college's events. The platform secret remains the verifier only
+      // for events with no collegeId note (platform subscriptions).
+      let webhookSecret;
 
       if (collegeIdNote) {
         const collegeIdOid = oid(collegeIdNote);
         const query = collegeIdOid ? { $or: [{ collegeId: collegeIdOid }, { collegeId: collegeIdNote }] } : { collegeId: collegeIdNote };
         const config = await db.collection('payment_configs').findOne(query);
-        if (config && config.webhookSecret) {
-          try {
-            webhookSecret = decrypt(config.webhookSecret);
-          } catch {
-            console.warn('[Webhook] Failed to decrypt webhook secret for college:', collegeIdNote);
-          }
+        if (!config || !config.webhookSecret) {
+          console.warn(`[Webhook] No webhook secret configured for college ${collegeIdNote}`);
+          return res.status(400).json({ error: 'No webhook secret' });
         }
+        try {
+          webhookSecret = decrypt(config.webhookSecret);
+        } catch {
+          console.warn('[Webhook] Failed to decrypt webhook secret for college:', collegeIdNote);
+          return res.status(400).json({ error: 'No webhook secret' });
+        }
+      } else {
+        webhookSecret = process.env.PLATFORM_RAZORPAY_WEBHOOK_SECRET;
       }
 
       if (!webhookSecret) {
@@ -72,6 +95,17 @@ function createWebhookRouter(io) {
         ? (oid(collegeIdNote) || collegeIdNote)
         : null;
 
+      // Replay/dispute audit trail (collection indexed since Phase 1 but
+      // never written). Fire-and-forget: a log failure must not fail the
+      // webhook — Razorpay would retry and duplicate the event.
+      db.collection('webhook_logs').insertOne({
+        collegeId: resolvedCollegeId,
+        event,
+        paymentId: payment?.id || null,
+        orderId: payment?.order_id || null,
+        createdAt: nowIso(),
+      }).catch(() => {});
+
       if (event === 'payment.captured') {
         await handlePaymentCaptured(db, payment, io, resolvedCollegeId);
       } else if (event === 'payment.failed') {
@@ -93,8 +127,12 @@ function createWebhookRouter(io) {
 async function handlePaymentCaptured(db, payment, io, collegeId) {
   if (!payment || !payment.id) return;
 
-  const existing = await db.collection('fee_payments').findOne({ razorpayPaymentId: payment.id });
-  if (existing) {
+  // Phase 9.1 — exactly-once processing. The old check-then-insert
+  // (`findOne({razorpayPaymentId})`) has a race window and no unique index
+  // behind it, so a retried webhook racing a client verify could record one
+  // payment as two ledger rows. The claim (paymentId as _id) closes it.
+  const claimed = await claimPayment(db, { paymentId: payment.id, collegeId, source: 'webhook' });
+  if (!claimed) {
     console.log(`[Webhook] Payment ${payment.id} already processed`);
     return;
   }

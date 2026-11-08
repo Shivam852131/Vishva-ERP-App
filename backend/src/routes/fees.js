@@ -1,9 +1,10 @@
 const { getDB, oid } = require('../db');
-const { requireRole, collegeFilter, collegeIdOrThrow, requireCollegeAccess } = require('../auth');
+const { requireRole, collegeFilter, collegeIdOrThrow, requireCollegeAccess, isAdmin } = require('../auth');
 const { encrypt, decrypt } = require('../encryption');
 const { serializeUser, sendError, makeCode, nowIso, isoDate, paginationParams, sendPaginated, roomForUser } = require('../utils');
 const { verifyRazorpaySignature } = require('../razorpay');
 const { getCollegePaymentConfig, getCollegeId } = require('./payment-config');
+const { claimPayment } = require('../paymentIdempotency');
 const { queueSheetSync } = require('../services/googleSheets');
 
 const PLATFORM_KEY_ID = process.env.PLATFORM_RAZORPAY_KEY_ID;
@@ -67,7 +68,15 @@ function createFeesRouter(io) {
     try {
       const db = getDB();
       const { skip, limit: pgLimit } = paginationParams(req.query, { defaultSize: 100, maxSize: 500 });
+      // Phase 9.1 — this list used to hand EVERY college member (students
+      // included) every fee in the college. Admins keep the college-wide
+      // list; everyone else sees only their own fees. No frontend screen
+      // calls bare `GET /fees` (students use `/fees/me`), so narrowing is
+      // behaviour-preserving for the UI.
       const filter = { ...collegeFilter(req) };
+      if (!isAdmin(req)) {
+        filter.$and = [{ $or: [{ userId: oid(req.user._id) }, { userId: String(req.user._id) }] }];
+      }
       if (req.query.status) filter.status = req.query.status;
       const total = await db.collection('fees').countDocuments(filter);
       const fees = await db.collection('fees')
@@ -200,6 +209,18 @@ function createFeesRouter(io) {
       const fee = await db.collection('fees').findOne({ _id: oid(feeId), ...collegeFilter(req) });
       if (!fee) return sendError(res, 'Fee not found', 404);
 
+      // Phase 9.1 — mirror /fees/pay: a student verifying must own the fee.
+      if (req.user.role === 'student' && fee.userId && String(fee.userId) !== String(req.user._id)) {
+        return sendError(res, 'You are not authorized to verify another student fee.', 403);
+      }
+
+      // Phase 9.1 — bind the verification to the order THIS server created
+      // for the fee. A valid signature over an unrelated order must not mark
+      // a fee paid. Only enforced when /fees/pay stored its order id.
+      if (fee.razorpayOrderId && String(fee.razorpayOrderId) !== String(razorpayOrderId)) {
+        return sendError(res, 'Payment order does not match this fee.', 400);
+      }
+
       const studentCollegeId = fee.collegeId || await resolveCollegeId(req.user);
       if (!studentCollegeId) return sendError(res, 'College not found.', 404);
 
@@ -213,6 +234,16 @@ function createFeesRouter(io) {
         return sendError(res, 'Payment signature verification failed. Payment may be tampered with.', 403);
       }
 
+      // Phase 9.1 — exactly-once ledger recording (claim BEFORE any write).
+      // A retried verify — or a verify racing the webhook — returns the
+      // original receipt instead of a duplicate fee_payments row.
+      const claimed = await claimPayment(db, { paymentId: razorpayPaymentId, collegeId: studentCollegeId, source: 'fees/verify' });
+      if (!claimed) {
+        const existingReceipt = await db.collection('payment_receipts').findOne({ razorpayPaymentId });
+        if (existingReceipt) return res.json(existingReceipt);
+        return res.json({ ok: true, alreadyProcessed: true });
+      }
+
       const paymentRecord = {
         collegeId: studentCollegeId,
         studentId: fee.userId,
@@ -223,7 +254,8 @@ function createFeesRouter(io) {
         academicYear: fee.semester || null,
         razorpayOrderId,
         razorpayPaymentId,
-        razorpaySignature,
+        // Phase 9.1 — the raw Razorpay signature is replayable material and
+        // is no longer persisted. The signature's job ends at verification.
         status: 'captured',
         receipt: `fee_${String(fee._id).slice(-8)}_${Date.now()}`,
         paidAt: nowIso(),
@@ -251,8 +283,10 @@ function createFeesRouter(io) {
         });
       })().catch(() => {});
 
+      // Phase 9.1 — updates are re-scoped by college (they were bare `_id`
+      // writes downstream of a scoped read: a TOCTOU window).
       await db.collection('fees').updateOne(
-        { _id: oid(feeId) },
+        { _id: oid(feeId), ...collegeFilter(req) },
         { $set: { status: 'paid' } }
       );
 
@@ -269,7 +303,7 @@ function createFeesRouter(io) {
       receipt._id = receiptResult.insertedId;
 
       await db.collection('fees').updateOne(
-        { _id: oid(feeId) },
+        { _id: oid(feeId), ...collegeFilter(req) },
         { $set: { receiptId: receipt._id } }
       );
 
