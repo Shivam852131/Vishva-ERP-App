@@ -16,27 +16,27 @@ The 110 files break down as **100 standalone screens** and **10 one-line alias r
 the three `(super_admin)` screen aliases with dedicated screens; `(super_admin)/profile` and
 `(super_admin)/users` remain thin, documented wrappers.)
 
-| Dimension | All 110 | Standalone 100 | Alias 10 |
+| Dimension | All 111 | Standalone 101 | Alias 10 |
 |---|---|---|---|
-| Kind: stack / tab / auth / alias | 77 / 26 / 4 / 3 | — | — |
+| Kind: stack / tab / auth / alias | 78 / 26 / 4 / 3 | — | — |
 | **Back affordance missing on a pushed screen** | **14** (Phase 1) | **0** after Phase 2: 6 fixed with the shared `BackButton`, 5 were scan false-positives (they already had one), 3 are aliases | — |
-| Back present | 66 | — | — |
+| Back present | 67 | — | — |
 | Back not applicable (tab root or auth) | 30 | — | — |
-| Header = `PageHeader` (shared) | **77** | 77 | 0 |
+| Header = `PageHeader` (shared) | **78** | 78 | 0 |
 | Header = hand-rolled `SafeAreaView` | **19** | 19 | 0 |
 | Header = none | **14** | 4 | 10 |
-| Loading via shared `AsyncView` | **83** | 83 | 0 |
+| Loading via shared `AsyncView` | **84** | 84 | 0 |
 | Loading via inline `ActivityIndicator` (exempt screens only) | **9** | 9 | 0 |
 | No loading state at all | **18** | 8 | 10 |
-| Has an empty state | **72** | 72 | 0 |
-| Has an error state | **88** | 88 | 0 |
+| Has an empty state | **73** | 73 | 0 |
+| Has an error state | **89** | 89 | 0 |
 | Screens with **zero** `theme.`/`COLORS.` refs | **10** | **0** | 10 |
 | Literal hex colours | **68** | 68 | 0 |
 | Screens with **zero** `accessibilityLabel` | **15** | **6** | 9 |
 | Screens with interactive controls but no label | **0** | 0 | 0 |
-| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 843 / 810 / 205 | — | — |
-| Screens using responsive helpers | **100** | 99 | 1 |
-| Screens referencing a confirmation prompt | **26** | 26 | 0 |
+| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 857 / 821 / 212 | — | — |
+| Screens using responsive helpers | **101** | 100 | 1 |
+| Screens referencing a confirmation prompt | **27** | 27 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
 | Screens making no backend call | 20 | 10 | 10 |
 
@@ -118,8 +118,8 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(college_admin)/career-hub` | CollegeAdmin | stack | 601 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 127 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/google-settings` | CollegeAdmin | stack | 342 | PageHeader | yes | AsyncView | no | yes | 5 | 0 | 57 |  |
 | `(college_admin)/mentorship-admin` | CollegeAdmin | stack | 528 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 128 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/payments` | CollegeAdmin | stack | 514 | PageHeader | yes | AsyncView | yes | yes | 14 | 0 | 123 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/payment-settings` | CollegeAdmin | stack | 308 | PageHeader | yes | AsyncView | no | yes | 6 | 1 | 61 | unsaved-change guard added (FUNC-006) |
+| `(college_admin)/payments` | CollegeAdmin | stack | 665 | PageHeader | yes | AsyncView | yes | yes | 14 | 0 | 136 | shared `BackButton` added (FUNC-005) |
+| `(college_admin)/payment-settings` | CollegeAdmin | stack | 344 | PageHeader | yes | AsyncView | no | yes | 6 | 1 | 67 | unsaved-change guard added (FUNC-006) |
 | `(college_admin)/placements` | CollegeAdmin | stack | 555 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 129 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/skill-admin` | CollegeAdmin | stack | 578 | PageHeader | yes | AsyncView | yes | yes | 19 | 0 | 131 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/subscription` | CollegeAdmin | stack | 198 | PageHeader | yes | AsyncView | no | yes | 2 | 1 | 34 |  |
@@ -169,7 +169,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `exam-prep-dashboard` | Shared | stack | 510 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 103 |  |
 | `exam-prep-practice` | Shared | stack | 662 | PageHeader | yes | AsyncView | no | no | 12 | 0 | 116 |  |
 | `exam-prep-question-bank` | Shared | stack | 401 | PageHeader | yes | AsyncView | yes | yes | 10 | 0 | 77 |  |
-| `exam-prep-question-manager` | Shared | stack | 752 | PageHeader | yes | inline spinner | no | yes | 22 | 0 | 117 | unsaved-change guard added (FUNC-006) |
+| `exam-prep-question-manager` | Shared | stack | 754 | PageHeader | yes | inline spinner | no | yes | 22 | 0 | 117 | unsaved-change guard added (FUNC-006) |
 | `exam-prep-quiz-builder` | Shared | stack | 685 | PageHeader | yes | AsyncView | yes | yes | 12 | 0 | 129 | unsaved-change guard added (FUNC-006) |
 | `exams` | Shared | stack | 875 | PageHeader | yes | AsyncView | yes | yes | 15 | 9 | 148 |  |
 | `face-enroll` | Shared | stack | 554 | PageHeader | yes | inline spinner | no | yes | 20 | 0 | 12 |  |
@@ -217,7 +217,8 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(student)/profile` | Student | tab | 369 | custom | n/a | AsyncView | no | yes | 4 | 0 | 93 |  |
 | `(student)/timetable` | Student | tab | 170 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 37 |  |
 | `(super_admin)/colleges` | SuperAdmin | tab | 236 | custom | n/a | AsyncView | yes | yes | 9 | 0 | 48 |  |
-| `(super_admin)/dashboard` | SuperAdmin | tab | 189 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 38 |  |
+| `(super_admin)/dashboard` | SuperAdmin | tab | 200 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 40 |  |
+| `(super_admin)/payment-gateway` | SuperAdmin | stack | 438 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 54 | Phase 9.4: Razorpay gateway management (list, toggle, test, remove) |
 | `(super_admin)/profile` | SuperAdmin | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` — documented wrapper, role-aware (FUNC-012/6.4) |
 | `(super_admin)/reports` | SuperAdmin | tab | 181 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 34 |  |
 | `(super_admin)/users` | SuperAdmin | tab | 21 | custom | n/a | inline spinner | yes | no | 0 | 0 | 1 | documented wrapper hosting `src/screens/admin/UserManagement` (title="Platform Users", FUNC-012/6.4) |

@@ -167,10 +167,6 @@
     "decision": "remove-candidate",
     "note": "byte-identical duplicate of GET /fees/me (fees.js:46-64 vs :26-44); frontend uses /fees/me"
   },
-  "GET /api/fees/payments/all": {
-    "decision": "wire-up",
-    "note": "full transaction list for the admin payments screen (fees.js:414); screen currently shows receipts via /fees/receipts only"
-  },
   "GET /api/fees/reminders": {
     "decision": "wire-up",
     "note": "reminder history listing (fees.js:387) for a fee-reminders panel; only the single /fees/:id/remind action is wired"
@@ -250,33 +246,5 @@
   "POST /api/webhooks/razorpay": {
     "decision": "keep",
     "note": "Razorpay server-to-server payment callback — external caller (the payment gateway); must never be called by the frontend"
-  },
-  "GET /api/admin/payments/colleges": {
-    "decision": "wire-up",
-    "note": "super-admin payment gateway management screen, Phase 9.4 (college list with config status)"
-  },
-  "GET /api/admin/payments/colleges/:id": {
-    "decision": "wire-up",
-    "note": "super-admin payment gateway management screen, Phase 9.4 (per-college detail, metrics, webhook log, config audit)"
-  },
-  "POST /api/admin/payments/colleges/:id/toggle": {
-    "decision": "wire-up",
-    "note": "super-admin payment gateway management screen, Phase 9.4 (enable/disable a college gateway)"
-  },
-  "POST /api/admin/payments/colleges/:id/verify": {
-    "decision": "wire-up",
-    "note": "super-admin payment gateway management screen, Phase 9.4 (live test connection for a college)"
-  },
-  "DELETE /api/admin/payments/colleges/:id/config": {
-    "decision": "wire-up",
-    "note": "super-admin payment gateway management screen, Phase 9.4 (remove a college payment config)"
-  },
-  "POST /api/payment-config/toggle": {
-    "decision": "wire-up",
-    "note": "college_admin payment-settings toggle button, Phase 9.4 (pause/resume collection without deleting keys)"
-  },
-  "POST /api/fees/:id/refund": {
-    "decision": "wire-up",
-    "note": "college_admin payments screen refund action, Phase 9.4 (admin-initiated full/partial refunds)"
   }
 }

@@ -228,6 +228,7 @@ const SCREENS: [string, () => any][] = [
   ['college_admin/reports', () => require('@/app/(college_admin)/reports').default],
   ['college_admin/profile', () => require('@/app/(college_admin)/profile').default],
   ['college_admin/payments', () => require('@/app/(college_admin)/payments').default],
+  ['super_admin/payment-gateway', () => require('@/app/(super_admin)/payment-gateway').default],
   ['college_admin/subscription', () => require('@/app/(college_admin)/subscription').default],
   ['college_admin/academic-management', () => require('@/app/(college_admin)/academic-management').default],
   ['college_admin/academic-enrollment', () => require('@/app/(college_admin)/academic-enrollment').default],

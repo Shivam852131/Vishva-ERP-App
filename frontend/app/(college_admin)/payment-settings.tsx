@@ -1,9 +1,10 @@
 import { theme } from '@/src/theme';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Switch, ActivityIndicator } from 'react-native';
-import { CheckCircle2, CircleAlert, Eye, EyeOff, Info, Save, ShieldCheck, Trash2, TriangleAlert, Zap } from 'lucide-react-native';
+import { CheckCircle2, CircleAlert, Eye, EyeOff, Info, Save, ShieldCheck, Trash2, TriangleAlert, Zap, Power } from 'lucide-react-native';
 import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
+import { BASE_URL } from '../../src/api';
 import { useUnsavedChangesGuard } from '../../src/hooks/useUnsavedChangesGuard';
 import { AsyncView, PageHeader } from '@/src/ui';
 import { confirmDestructive } from '@/src/utils/confirm';
@@ -34,9 +35,15 @@ export default function PaymentSettingsScreen() {
     Boolean(keyId.trim() || keySecret.trim()) || mode !== (config?.mode || 'test'),
   );
 
+  // Phase 9.4 — the secret is required only on first connect. When a config
+  // already exists, a blank secret keeps the stored one (backend enforces
+  // the same rule); the old guard required it always, which made the
+  // "leave blank to keep" promise in the placeholder unfillable.
   const handleSave = async () => {
-    if (!keyId.trim() || !keySecret.trim()) {
-      return Alert.alert('Error', 'Please enter both Razorpay Key ID and Key Secret.');
+    if (!keyId.trim() || (!keySecret.trim() && !config?.configured)) {
+      return Alert.alert('Error', config?.configured
+        ? 'Please enter the Razorpay Key ID. Leave the secret blank to keep the current one.'
+        : 'Please enter both Razorpay Key ID and Key Secret.');
     }
     if (!keyId.startsWith('rzp_')) {
       return Alert.alert('Error', 'Invalid Razorpay Key ID format. Must start with "rzp_".');
@@ -83,6 +90,24 @@ export default function PaymentSettingsScreen() {
         }
       },
     });
+  };
+
+  // Phase 9.4 — non-destructive pause/resume: collection stops WITHOUT
+  // deleting the keys (the old choice was delete-or-nothing).
+  const handleToggle = async () => {
+    const enabling = config?.status !== 'active';
+    try {
+      await mutate('/payment-config/toggle', {
+        method: 'POST',
+        body: JSON.stringify({ enabled: enabling }),
+      });
+      Alert.alert(enabling ? 'Enabled' : 'Paused', enabling
+        ? 'Students can pay fees again.'
+        : 'Razorpay collection is paused. Your keys are unchanged.');
+      refresh();
+    } catch (e: any) {
+      Alert.alert('Error', e.message);
+    }
   };
 
   return (
@@ -146,6 +171,12 @@ export default function PaymentSettingsScreen() {
                         <Text style={styles.testBtnText}>Test Connection</Text>
                       </>
                     )}
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.toggleBtn} onPress={handleToggle} accessibilityLabel={config.status === 'active' ? 'Pause Collection' : 'Resume Collection'} accessibilityRole="button">
+                    <Power size={16} color={config.status === 'active' ? theme.colors.warning : theme.colors.success} />
+                    <Text style={[styles.toggleBtnText, { color: config.status === 'active' ? theme.colors.warning : theme.colors.success }]}>
+                      {config.status === 'active' ? 'Pause' : 'Resume'}
+                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} accessibilityLabel="Remove" accessibilityRole="button">
                     <Trash2 size={16} color={theme.colors.error} />
@@ -253,6 +284,8 @@ export default function PaymentSettingsScreen() {
               <Text style={styles.helpStep}>2. Go to Settings {'>'} API Keys</Text>
               <Text style={styles.helpStep}>3. Generate or copy your Key ID and Key Secret</Text>
               <Text style={styles.helpStep}>4. Paste them above and save</Text>
+              <Text style={styles.helpStep}>5. Point your dashboard webhook URL to:</Text>
+              <Text style={styles.webhookUrl}>{BASE_URL ? `${BASE_URL}/api/webhooks/razorpay` : '/api/webhooks/razorpay'}</Text>
               <Text style={styles.helpNote}>
                 Note: The Key Secret is shown only once when generated. If lost, you'll need to regenerate it.
               </Text>
@@ -279,6 +312,8 @@ const styles = StyleSheet.create({
   statusActions: { flexDirection: 'row', gap: 10, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
   testBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'rgba(99,102,241,0.15)', paddingVertical: 10, borderRadius: 10 },
   testBtnText: { color: theme.colors.brandPrimary, fontSize: 13, fontWeight: '700' },
+  toggleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.06)', paddingVertical: 10, paddingHorizontal: theme.screen.pad(12), borderRadius: 10 },
+  toggleBtnText: { fontSize: 13, fontWeight: '700' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'rgba(239,68,68,0.15)', paddingVertical: 10, paddingHorizontal: theme.screen.pad(16), borderRadius: 10 },
   deleteBtnText: { color: theme.colors.error, fontSize: 13, fontWeight: '700' },
   infoCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(99,102,241,0.1)', padding: theme.screen.pad(14), borderRadius: 12, borderWidth: 1, borderColor: 'rgba(99,102,241,0.2)', marginBottom: 20 },
@@ -304,5 +339,6 @@ const styles = StyleSheet.create({
   helpCard: { backgroundColor: theme.colors.slate800, borderRadius: 12, padding: theme.screen.pad(16), marginTop: 20 },
   helpTitle: { color: theme.colors.white, fontSize: 14, fontWeight: '700', marginBottom: 10 },
   helpStep: { color: theme.colors.slate400, fontSize: 12, marginBottom: 4, lineHeight: 18 },
+  webhookUrl: { color: theme.colors.brandPrimary, fontSize: 12, fontWeight: '700', marginTop: 4, marginBottom: 6 },
   helpNote: { color: theme.colors.muted, fontSize: 11, marginTop: 8, fontStyle: 'italic' },
 });

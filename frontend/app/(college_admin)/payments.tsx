@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Wallet, ArrowUpRight, ArrowDownRight, Clock, CheckCircle, AlertTriangle,
   Send, Plus, X, Search, Filter, Download, Bell, Settings, TrendingUp,
-  CreditCard, Users, Calendar, ChevronRight,
+  CreditCard, Users, Calendar, ChevronRight, RotateCcw,
 } from 'lucide-react-native';
 import { useAuth } from '../../src/providers/AuthContext';
 import { useFetch, useMutate } from '../../src/hooks/useFetch';
@@ -30,9 +30,15 @@ export default function PaymentsScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const isAdmin = user?.role === 'college_admin' || user?.role === 'super_admin';
-  const [tab, setTab] = useState<'overview' | 'receipts' | 'fees' | 'settings'>('overview');
+  const [tab, setTab] = useState<'overview' | 'receipts' | 'fees' | 'refunds' | 'settings'>('overview');
   const { data: receipts, loading: receiptsLoading, error: receiptsError, refresh: refreshReceipts } = useFetch<Receipt[]>('/fees/receipts');
   const { data: fees, loading: feesLoading, error: feesError, refresh: refreshF } = useFetch<Fee[]>(isAdmin ? '/fees/all' : null);
+  const { data: gateway } = useFetch<any>('/payment-config');
+  const { data: payments, loading: paymentsLoading, error: paymentsError, refresh: refreshPayments } = useFetch<any[]>(isAdmin ? '/fees/payments/all' : null);
+  const [refundTarget, setRefundTarget] = useState<any | null>(null);
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [refunding, setRefunding] = useState(false);
   const { data: dash } = useFetch<any>('/dashboard/admin');
   const { data: users = [] } = useFetch<any[]>('/admin/users');
   const { mutate } = useMutate();
@@ -78,6 +84,7 @@ export default function PaymentsScreen() {
     setRefreshing(true);
     refreshReceipts();
     refreshF();
+    refreshPayments();
     setTimeout(() => setRefreshing(false), 1500);
   };
 
@@ -133,10 +140,45 @@ export default function PaymentsScreen() {
     Alert.alert('Export', `Would export ${filteredFees.length} fee records as CSV`);
   };
 
+  // Phase 9.4 — refunds (backend P9.3). A refund targets a captured
+  // fee_payment; the gateway is called with that payment's own college keys.
+  const isRefundable = (p: any) => !p.refundStatus && (p.status === 'captured' || p.status === 'completed');
+
+  const openRefund = (p: any) => {
+    setRefundTarget(p);
+    setRefundAmount(String(p.amount));
+    setRefundReason('');
+  };
+
+  const handleRefund = async () => {
+    if (!refundTarget) return;
+    const paise = Number(refundAmount);
+    if (!paise || paise <= 0 || paise > refundTarget.amount) {
+      return Alert.alert('Error', 'Enter an amount between 1 paise and the payment amount.');
+    }
+    setRefunding(true);
+    try {
+      const result = await mutate(`/fees/${refundTarget._id}/refund`, {
+        method: 'POST',
+        body: JSON.stringify({ amount: paise, reason: refundReason.trim() }),
+      }) as any;
+      Alert.alert('Refund initiated', result?.alreadyRefunded
+        ? 'This payment was already refunded.'
+        : `₹${(paise / 100).toLocaleString()} refund sent to the gateway (${result?.refundStatus || 'created'}).`);
+      setRefundTarget(null);
+      refreshPayments();
+    } catch (e: any) {
+      Alert.alert('Error', e.message || 'Could not initiate the refund.');
+    } finally {
+      setRefunding(false);
+    }
+  };
+
   const tabs = [
     { key: 'overview', label: 'Overview', Icon: Wallet },
     { key: 'receipts', label: 'Receipts', Icon: CheckCircle },
     { key: 'fees', label: 'Fee Records', Icon: CreditCard },
+    { key: 'refunds', label: 'Refunds', Icon: RotateCcw },
   ];
 
   return (
@@ -163,10 +205,20 @@ export default function PaymentsScreen() {
           }
         />
 
-        {/* Gateway Banner */}
+        {/* Gateway Banner — real config state, not a static claim */}
         <View style={styles.gatewayBanner}>
-          <CheckCircle size={14} color={theme.colors.success} />
-          <Text style={styles.gatewayText} numberOfLines={1}>Payments via Razorpay (College Account)</Text>
+          {gateway?.configured
+            ? (gateway.status === 'active'
+              ? <CheckCircle size={14} color={theme.colors.success} />
+              : <AlertTriangle size={14} color={theme.colors.warning} />)
+            : <AlertTriangle size={14} color={theme.colors.warning} />}
+          <Text style={styles.gatewayText} numberOfLines={1}>
+            {gateway?.configured
+              ? (gateway.status === 'active'
+                ? `Razorpay ${gateway.mode?.toUpperCase() || ''} · Connected`
+                : 'Razorpay collection paused')
+              : 'Razorpay not configured'}
+          </Text>
           <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} accessibilityLabel="Settings" accessibilityRole="button">
             <Text style={styles.gatewayLink}>Settings</Text>
           </TouchableOpacity>
@@ -393,6 +445,52 @@ export default function PaymentsScreen() {
             </AsyncView>
           </View>
         )}
+        {/* Refunds Tab */}
+        {tab === 'refunds' && isAdmin && (
+          <View style={{ padding: theme.screen.pad(theme.spacing.lg) }}>
+            <AsyncView
+              empty={!paymentsLoading && !paymentsError && (!payments || payments.length === 0)}
+              emptyTitle="No payments"
+              emptySub="Captured fee payments will appear here"
+            >
+            {(payments || []).map((p: any) => {
+              const refunded = p.refundStatus === 'processed';
+              return (
+                <Card key={p._id} variant="elevated" style={{ marginBottom: 10 }}>
+                  <View style={styles.feeHeader}>
+                    <BadgePill label={p.feeType || 'fee'} variant="brand" size="sm" />
+                    <Text style={styles.feeAmount}>₹{(p.amount / 100).toLocaleString()}</Text>
+                  </View>
+                  <View style={styles.feeMeta}>
+                    <Text style={styles.feeMetaText} numberOfLines={1}>Pay: {(p.razorpayPaymentId || '').slice(0, 20)}...</Text>
+                    <Text style={styles.feeMetaText}>{p.createdAt ? new Date(p.createdAt).toLocaleDateString() : ''}</Text>
+                  </View>
+                  <View style={styles.feeFooter}>
+                    <BadgePill
+                      label={(p.refundStatus || p.status || '').toUpperCase()}
+                      variant={refunded ? 'warning' : 'success'}
+                      size="sm"
+                      dot
+                    />
+                    {isRefundable(p) && (
+                      <TouchableOpacity
+                        style={styles.refundBtn}
+                        onPress={() => openRefund(p)}
+                        accessibilityLabel={`Refund payment ${p.razorpayPaymentId || ''}`}
+                        accessibilityRole="button"
+                        hitSlop={8}
+                      >
+                        <RotateCcw size={12} color={theme.colors.warning} />
+                        <Text style={styles.refundBtnText}>Refund</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </Card>
+              );
+            })}
+            </AsyncView>
+          </View>
+        )}
         </>
         </AsyncView>
       </ScrollView>
@@ -426,6 +524,56 @@ export default function PaymentsScreen() {
               <TextInput style={styles.input} value={newFee.semester} onChangeText={(t) => setNewFee({ ...newFee, semester: t })} placeholder="e.g. 2026-S1" placeholderTextColor={theme.colors.muted} />
               <TouchableOpacity style={styles.saveBtn} onPress={handleCreateFee} accessibilityLabel="Create Fee Record" accessibilityRole="button">
                 <Text style={styles.saveBtnText}>Create Fee Record</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Refund Modal */}
+      <Modal visible={!!refundTarget} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Refund Payment</Text>
+              <TouchableOpacity onPress={() => setRefundTarget(null)} accessibilityLabel="Close" accessibilityRole="button" hitSlop={8}>
+                <X size={22} color={theme.colors.muted} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.label}>Payment</Text>
+              <Text style={styles.modalSub}>
+                {refundTarget ? `${refundTarget.razorpayPaymentId || ''} · ₹${(refundTarget.amount / 100).toLocaleString()}` : ''}
+              </Text>
+              <Text style={styles.label}>Amount (paise) *</Text>
+              <TextInput
+                style={styles.input}
+                value={refundAmount}
+                onChangeText={setRefundAmount}
+                keyboardType="numeric"
+                placeholder="50000"
+                placeholderTextColor={theme.colors.muted}
+                accessibilityLabel="Refund amount in paise"
+              />
+              <Text style={styles.label}>Reason</Text>
+              <TextInput
+                style={styles.input}
+                value={refundReason}
+                onChangeText={setRefundReason}
+                placeholder="e.g. duplicate payment"
+                placeholderTextColor={theme.colors.muted}
+                accessibilityLabel="Refund reason"
+              />
+              <TouchableOpacity
+                style={[styles.saveBtn, refunding && { opacity: 0.6 }]}
+                onPress={handleRefund}
+                disabled={refunding}
+                accessibilityLabel="Confirm Refund"
+                accessibilityRole="button"
+              >
+                {refunding
+                  ? <ActivityIndicator size="small" color={theme.colors.white} />
+                  : <Text style={styles.saveBtnText}>Confirm Refund</Text>}
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -498,10 +646,13 @@ const styles = StyleSheet.create({
   feeStatus: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   remindBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.amber100, paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: 8 },
   remindBtnText: { color: theme.colors.amber800, fontSize: 11, fontWeight: '600' },
+  refundBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: theme.colors.amber100, paddingHorizontal: theme.screen.pad(10), paddingVertical: 6, borderRadius: 8 },
+  refundBtnText: { color: theme.colors.amber800, fontSize: 11, fontWeight: '700' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', padding: theme.screen.pad(theme.spacing.xl) },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   modalTitle: { color: theme.colors.onSurface, fontSize: 18, fontWeight: '700' },
+  modalSub: { color: theme.colors.muted, fontSize: 12, marginBottom: 8 },
   label: { color: theme.colors.muted, fontSize: 12, fontWeight: '600', marginBottom: 6, marginTop: 12 },
   input: { backgroundColor: theme.colors.surface, borderRadius: 10, padding: theme.screen.pad(12), color: theme.colors.onSurface, fontSize: 14, borderWidth: 1, borderColor: theme.colors.border },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

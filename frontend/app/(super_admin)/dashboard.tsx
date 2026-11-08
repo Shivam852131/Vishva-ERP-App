@@ -160,6 +160,17 @@ export default function SuperAdminDashboard() {
                 <Text style={[styles.linkTxt, { flex: 1 }]}>Reports & Analytics</Text>
                 <ChevronRight size={16} color={theme.colors.muted} />
               </Pressable>
+              <Pressable
+                testID="goto-payment-gateways"
+                onPress={() => router.push('/(super_admin)/payment-gateway' as any)}
+                style={styles.linkRow}
+                accessibilityRole="button"
+                accessibilityLabel="Open payment gateway management"
+              >
+                <Wallet size={16} color={theme.colors.brand} />
+                <Text style={[styles.linkTxt, { flex: 1 }]}>Payment Gateways</Text>
+                <ChevronRight size={16} color={theme.colors.muted} />
+              </Pressable>
               <View style={styles.trendRow}>
                 <TrendingUp size={14} color={theme.colors.success} />
                 <Text style={styles.trendTxt}>

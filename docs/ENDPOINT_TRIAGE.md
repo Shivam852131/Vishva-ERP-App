@@ -31,7 +31,7 @@
 
 | Endpoints | Called | Uncalled | wire-up | defer | remove-candidate | keep (external) |
 |---|---|---|---|---|---|---|
-| 377 | 307 | 70 | 45 | 10 | 9 | 6 |
+| 377 | 315 | 62 | 37 | 10 | 9 | 6 |
 
 ## Decision legend
 
@@ -80,11 +80,11 @@
 | 32 | DELETE | `/api/admin/courses/:id` | **no** | `remove-candidate` | array-path alias of DELETE /courses/:id in the same handler (academics.js:251); frontend uses /courses/:id |
 | 33 | PUT | `/api/admin/courses/:id` | **no** | `remove-candidate` | array-path alias of PUT /courses/:id in the same handler (academics.js:207); frontend uses /courses/:id |
 | 34 | POST | `/api/admin/notifications/absentees` | yes | `keep` | called from frontend/app/attendance-live-advanced.tsx:262 |
-| 35 | GET | `/api/admin/payments/colleges` | **no** | `wire-up` | super-admin payment gateway management screen, Phase 9.4 (college list with config status) |
-| 36 | GET | `/api/admin/payments/colleges/:id` | **no** | `wire-up` | super-admin payment gateway management screen, Phase 9.4 (per-college detail, metrics, webhook log, config audit) |
-| 37 | DELETE | `/api/admin/payments/colleges/:id/config` | **no** | `wire-up` | super-admin payment gateway management screen, Phase 9.4 (remove a college payment config) |
-| 38 | POST | `/api/admin/payments/colleges/:id/toggle` | **no** | `wire-up` | super-admin payment gateway management screen, Phase 9.4 (enable/disable a college gateway) |
-| 39 | POST | `/api/admin/payments/colleges/:id/verify` | **no** | `wire-up` | super-admin payment gateway management screen, Phase 9.4 (live test connection for a college) |
+| 35 | GET | `/api/admin/payments/colleges` | yes | `keep` | called from frontend/app/(super_admin)/payment-gateway.tsx:78 |
+| 36 | GET | `/api/admin/payments/colleges/:id` | yes | `keep` | called from frontend/app/(super_admin)/payment-gateway.tsx:81 |
+| 37 | DELETE | `/api/admin/payments/colleges/:id/config` | yes | `keep` | called from frontend/app/(super_admin)/payment-gateway.tsx:81 (+1 more) |
+| 38 | POST | `/api/admin/payments/colleges/:id/toggle` | yes | `keep` | called from frontend/app/(super_admin)/payment-gateway.tsx:81 (+1 more) |
+| 39 | POST | `/api/admin/payments/colleges/:id/verify` | yes | `keep` | called from frontend/app/(super_admin)/payment-gateway.tsx:81 (+1 more) |
 | 40 | GET | `/api/admin/users/` | yes | `keep` | called from frontend/app/(college_admin)/academic-enrollment.tsx:70 (+9 more) |
 | 41 | POST | `/api/admin/users/` | yes | `keep` | called from frontend/app/(college_admin)/academic-enrollment.tsx:70 (+9 more) |
 | 42 | DELETE | `/api/admin/users/:id` | yes | `keep` | called from frontend/src/screens/admin/UserFormModal.tsx:69 (+2 more) |
@@ -247,14 +247,14 @@
 | 199 | POST | `/api/face/verify` | yes | `keep` | called from frontend/app/face-enroll.tsx:440 |
 | 200 | GET | `/api/fees` | **no** | `remove-candidate` | college-wide fee list without an admin role check — superseded by GET /fees/all (fees.js:299, admin-scoped); no caller |
 | 201 | POST | `/api/fees` | **no** | `remove-candidate` | same insert as POST /fees/create with userId/dueDate body names (fees.js:85 vs :316); frontend uses /fees/create |
-| 202 | POST | `/api/fees/:id/refund` | **no** | `wire-up` | college_admin payments screen refund action, Phase 9.4 (admin-initiated full/partial refunds) |
-| 203 | POST | `/api/fees/:id/remind` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:87 (+1 more) |
+| 202 | POST | `/api/fees/:id/refund` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:161 |
+| 203 | POST | `/api/fees/:id/remind` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:94 (+1 more) |
 | 204 | GET | `/api/fees/all` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:35 (+1 more) |
-| 205 | POST | `/api/fees/create` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:117 |
+| 205 | POST | `/api/fees/create` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:124 |
 | 206 | GET | `/api/fees/me` | yes | `keep` | called from frontend/app/fees.tsx:35 |
 | 207 | GET | `/api/fees/my` | **no** | `remove-candidate` | byte-identical duplicate of GET /fees/me (fees.js:46-64 vs :26-44); frontend uses /fees/me |
 | 208 | POST | `/api/fees/pay` | yes | `keep` | called from frontend/app/fees.tsx:54 |
-| 209 | GET | `/api/fees/payments/all` | **no** | `wire-up` | full transaction list for the admin payments screen (fees.js:414); screen currently shows receipts via /fees/receipts only |
+| 209 | GET | `/api/fees/payments/all` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:37 |
 | 210 | GET | `/api/fees/receipts` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:34 (+1 more) |
 | 211 | GET | `/api/fees/reminders` | **no** | `wire-up` | reminder history listing (fees.js:387) for a fee-reminders panel; only the single /fees/:id/remind action is wired |
 | 212 | POST | `/api/fees/verify` | yes | `keep` | called from frontend/app/fees.tsx:77 |
@@ -356,11 +356,11 @@
 | 308 | GET | `/api/notifications` | yes | `keep` | called from frontend/app/(college_admin)/dashboard.tsx:28 (+6 more) |
 | 309 | POST | `/api/notifications/read-all` | yes | `keep` | called from frontend/app/notifications.tsx:179 |
 | 310 | POST | `/api/notifications/read/:id` | yes | `keep` | called from frontend/app/notifications.tsx:172 |
-| 311 | DELETE | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
-| 312 | GET | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
-| 313 | POST | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
-| 314 | POST | `/api/payment-config/toggle` | **no** | `wire-up` | college_admin payment-settings toggle button, Phase 9.4 (pause/resume collection without deleting keys) |
-| 315 | POST | `/api/payment-config/verify` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:60 |
+| 311 | DELETE | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:24 (+3 more) |
+| 312 | GET | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:24 (+3 more) |
+| 313 | POST | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:24 (+3 more) |
+| 314 | POST | `/api/payment-config/toggle` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:100 |
+| 315 | POST | `/api/payment-config/verify` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:67 |
 | 316 | GET | `/api/placement/applications` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:23 (+1 more) |
 | 317 | GET | `/api/placement/applications/:id` | **no** | `wire-up` | application detail drill-down; the placement flow only lists/creates applications |
 | 318 | PATCH | `/api/placement/applications/:id/status` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:146 (+1 more) |

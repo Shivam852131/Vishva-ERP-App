@@ -97,8 +97,9 @@ describe('UI-004/005/006: screens render loading/error/empty through AsyncView',
 
   it('parses the inventory', () => {
     // 6.1 replaced the three (super_admin) screen aliases with real screens:
-    // 100 standalone + 10 documented wrapper aliases = 110.
-    expect(standalone.length).toBe(100);
+    // 101 standalone + 10 documented wrapper aliases = 111 (Phase 6.1 replaced
+    // the three (super_admin) aliases; Phase 9.4 added payment-gateway).
+    expect(standalone.length).toBe(101);
     expect(aliases.length).toBe(10);
   });
 

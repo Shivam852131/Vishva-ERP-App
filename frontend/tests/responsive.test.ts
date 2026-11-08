@@ -114,16 +114,17 @@ describe('UI-009: screens use the shared responsive helper', () => {
 
   it('parses the inventory and the file tree', () => {
     // Phase 6.1 replaced the three (super_admin) screen aliases with real
-    // screens: 100 standalone + 10 documented wrapper aliases = 110.
-    expect(files.length).toBe(110);
-    expect(rows.length).toBe(110);
-    expect(standalone.length).toBe(100);
+    // screens; Phase 9.4 added (super_admin)/payment-gateway: 101 standalone
+    // + 10 documented wrapper aliases = 111.
+    expect(files.length).toBe(111);
+    expect(rows.length).toBe(111);
+    expect(standalone.length).toBe(101);
     expect(aliases.length).toBe(10);
   });
 
   it('at least 80% of screens reference theme.screen (roadmap 3.5)', () => {
     const adopters = files.filter((f) => usesHelper(fs.readFileSync(f, 'utf8')));
-    expect(adopters.length).toBeGreaterThanOrEqual(Math.ceil(files.length * MIN_RATIO)); // 88 of 110
+    expect(adopters.length).toBeGreaterThanOrEqual(Math.ceil(files.length * MIN_RATIO)); // 89 of 111
 
     // count the screen AND its PERF-003 extracts: the references still exist,
     // they just moved from the route file into src/screens/<feature>/

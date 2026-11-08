@@ -42,6 +42,7 @@ const ParentAiScreen = LS(() => import('./app/(parent)/ai'));
 const FacultyExamGeneratorScreen = LS(() => import('./app/(faculty)/exam-generator'));
 const FacultyQuestionPaperScreen = LS(() => import('./app/(faculty)/question-paper'));
 const CollegeAdminPaymentsScreen = LS(() => import('./app/(college_admin)/payments'));
+const SuperAdminPaymentGatewayScreen = LS(() => import('./app/(super_admin)/payment-gateway'));
 const CollegeAdminSubscriptionScreen = LS(() => import('./app/(college_admin)/subscription'));
 const CollegeAdminHostelAdminScreen = LS(() => import('./app/(college_admin)/hostel-admin'));
 const CollegeAdminPaymentSettingsScreen = LS(() => import('./app/(college_admin)/payment-settings'));
@@ -156,6 +157,7 @@ export default function App() {
                   <RootStack.Screen name="/(faculty)/exam-generator" component={FacultyExamGeneratorScreen} />
                   <RootStack.Screen name="/(college_admin)/payments" component={CollegeAdminPaymentsScreen} />
                   <RootStack.Screen name="/(college_admin)/payment-settings" component={CollegeAdminPaymentSettingsScreen} />
+                  <RootStack.Screen name="/(super_admin)/payment-gateway" component={SuperAdminPaymentGatewayScreen} />
                   <RootStack.Screen name="/(college_admin)/google-settings" component={CollegeAdminGoogleSettingsScreen} />
                   <RootStack.Screen name="/(college_admin)/subscription" component={CollegeAdminSubscriptionScreen} />
                   <RootStack.Screen name="/(college_admin)/hostel-admin" component={CollegeAdminHostelAdminScreen} />
