@@ -46,7 +46,10 @@ function createWebhookRouter(io) {
       }
 
       const db = getDB();
-      const collegeIdNote = payload.payload?.payment?.entity?.notes?.collegeId;
+      // Phase 9.3 — refund events carry no payment entity; the college note
+      // lives on the refund entity (stamped at refund initiation).
+      const collegeIdNote = payload.payload?.payment?.entity?.notes?.collegeId
+        || payload.payload?.refund?.entity?.notes?.collegeId;
 
       // Phase 9.1 — fail closed for college webhooks. The college is taken
       // from the (unsigned) notes field, so an event WITH a collegeId must be
@@ -112,6 +115,10 @@ function createWebhookRouter(io) {
         await handlePaymentFailed(db, payment, io, resolvedCollegeId);
       } else if (event === 'payment.authorized') {
         console.log(`[Webhook] Payment authorized: ${payment?.id}`);
+      } else if (event === 'refund.processed' || event === 'refund.created' || event === 'refund.failed') {
+        // Phase 9.3 — refund completion (and out-of-band refunds). The state
+        // transition is idempotent by construction (same values re-applied).
+        await handleRefund(db, payload.payload?.refund?.entity, event, io);
       }
 
       res.json({ ok: true });
@@ -241,6 +248,49 @@ async function handlePaymentCaptured(db, payment, io, collegeId) {
 
       console.log(`[Webhook] Fee ${feeId} marked as paid via webhook`);
     }
+  }
+}
+
+async function handleRefund(db, refund, event, io) {
+  if (!refund || !refund.payment_id) return;
+
+  console.log(`[Webhook] ${event}: ${refund.id} for payment ${refund.payment_id}`);
+
+  const payment = await db.collection('fee_payments').findOne({ razorpayPaymentId: refund.payment_id });
+  if (!payment) {
+    console.warn(`[Webhook] Refund for an unknown payment ${refund.payment_id} — ignored`);
+    return;
+  }
+
+  const now = nowIso();
+  let refundStatus;
+  if (event === 'refund.processed') {
+    refundStatus = 'processed';
+    await db.collection('fee_payments').updateOne(
+      { _id: payment._id },
+      { $set: { refundId: refund.id || payment.refundId || null, refundStatus, refundedAt: now, updatedAt: now } }
+    );
+  } else if (event === 'refund.failed') {
+    refundStatus = 'failed';
+    await db.collection('fee_payments').updateOne(
+      { _id: payment._id },
+      { $set: { refundId: refund.id || payment.refundId || null, refundStatus, updatedAt: now } }
+    );
+  } else {
+    // refund.created — never clobber a terminal state with a late replay.
+    if (payment.refundStatus === 'processed' || payment.refundStatus === 'failed') return;
+    refundStatus = 'created';
+    await db.collection('fee_payments').updateOne(
+      { _id: payment._id },
+      { $set: { refundId: refund.id || payment.refundId || null, refundStatus, updatedAt: now } }
+    );
+  }
+
+  if (payment.studentId) {
+    io && io.to(roomForUser(payment.studentId)).emit('payments:update', {
+      feePaymentId: String(payment._id),
+      refundStatus,
+    });
   }
 }
 

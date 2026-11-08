@@ -274,5 +274,9 @@
   "POST /api/payment-config/toggle": {
     "decision": "wire-up",
     "note": "college_admin payment-settings toggle button, Phase 9.4 (pause/resume collection without deleting keys)"
+  },
+  "POST /api/fees/:id/refund": {
+    "decision": "wire-up",
+    "note": "college_admin payments screen refund action, Phase 9.4 (admin-initiated full/partial refunds)"
   }
 }

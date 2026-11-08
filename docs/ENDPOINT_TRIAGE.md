@@ -31,7 +31,7 @@
 
 | Endpoints | Called | Uncalled | wire-up | defer | remove-candidate | keep (external) |
 |---|---|---|---|---|---|---|
-| 376 | 307 | 69 | 44 | 10 | 9 | 6 |
+| 377 | 307 | 70 | 45 | 10 | 9 | 6 |
 
 ## Decision legend
 
@@ -247,178 +247,179 @@
 | 199 | POST | `/api/face/verify` | yes | `keep` | called from frontend/app/face-enroll.tsx:440 |
 | 200 | GET | `/api/fees` | **no** | `remove-candidate` | college-wide fee list without an admin role check — superseded by GET /fees/all (fees.js:299, admin-scoped); no caller |
 | 201 | POST | `/api/fees` | **no** | `remove-candidate` | same insert as POST /fees/create with userId/dueDate body names (fees.js:85 vs :316); frontend uses /fees/create |
-| 202 | POST | `/api/fees/:id/remind` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:87 (+1 more) |
-| 203 | GET | `/api/fees/all` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:35 (+1 more) |
-| 204 | POST | `/api/fees/create` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:117 |
-| 205 | GET | `/api/fees/me` | yes | `keep` | called from frontend/app/fees.tsx:35 |
-| 206 | GET | `/api/fees/my` | **no** | `remove-candidate` | byte-identical duplicate of GET /fees/me (fees.js:46-64 vs :26-44); frontend uses /fees/me |
-| 207 | POST | `/api/fees/pay` | yes | `keep` | called from frontend/app/fees.tsx:54 |
-| 208 | GET | `/api/fees/payments/all` | **no** | `wire-up` | full transaction list for the admin payments screen (fees.js:414); screen currently shows receipts via /fees/receipts only |
-| 209 | GET | `/api/fees/receipts` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:34 (+1 more) |
-| 210 | GET | `/api/fees/reminders` | **no** | `wire-up` | reminder history listing (fees.js:387) for a fee-reminders panel; only the single /fees/:id/remind action is wired |
-| 211 | POST | `/api/fees/verify` | yes | `keep` | called from frontend/app/fees.tsx:77 |
-| 212 | GET | `/api/gate-passes` | yes | `keep` | called from frontend/app/hostel.tsx:115 (+1 more) |
-| 213 | POST | `/api/gate-passes` | yes | `keep` | called from frontend/app/hostel.tsx:115 (+1 more) |
-| 214 | POST | `/api/gate-passes/:id/approve` | yes | `keep` | called from frontend/app/hostel.tsx:319 |
-| 215 | POST | `/api/gate-passes/:id/reject` | yes | `keep` | called from frontend/app/hostel.tsx:319 |
-| 216 | GET | `/api/gatepass/all` | **no** | `remove-candidate` | legacy admin list superseded by role-aware GET /gate-passes (campus.js:892) over the same gate_passes collection; no caller |
-| 217 | POST | `/api/gatepass/approve` | **no** | `remove-candidate` | body-based approve/reject superseded by POST /gate-passes/:id/approve/reject (campus.js:1000/1018), same fields; hostel.tsx uses the :id form |
-| 218 | GET | `/api/gatepass/my-passes` | yes | `keep` | called from frontend/app/gatepass.tsx:19 |
-| 219 | POST | `/api/gatepass/request` | yes | `keep` | called from frontend/app/gatepass.tsx:33 |
-| 220 | POST | `/api/gatepass/verify` | **no** | `wire-up` | QR scan/verify side of the gate-pass flow (gatepass.js:111); no scanner screen exists yet |
-| 221 | GET | `/api/generated-exams` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:46 |
-| 222 | POST | `/api/google/meet/link` | yes | `keep` | called from frontend/app/live-class.tsx:188 (+1 more) |
-| 223 | POST | `/api/google/sheets/connect` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:80 |
-| 224 | POST | `/api/google/sheets/disable` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:120 |
-| 225 | POST | `/api/google/sheets/enable` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:120 |
-| 226 | POST | `/api/google/sheets/sync-now` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:110 |
-| 227 | GET | `/api/google/status` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:53 |
-| 228 | GET | `/api/grievances` | yes | `keep` | called from frontend/app/complaints.tsx:30 (+4 more) |
-| 229 | POST | `/api/grievances` | yes | `keep` | called from frontend/app/complaints.tsx:30 (+4 more) |
-| 230 | POST | `/api/grievances/:id/respond` | **no** | `wire-up` | staff reply on a complaint thread (campus.js:801); hostel.tsx only changes status via /grievances/:id/status |
-| 231 | PUT | `/api/grievances/:id/status` | yes | `keep` | called from frontend/app/hostel.tsx:354 |
-| 232 | GET | `/api/hostel/allocations` | yes | `keep` | called from frontend/app/hostel.tsx:114 |
-| 233 | POST | `/api/hostel/allocations/:id/deallocate` | **no** | `wire-up` | hostel.tsx:275 calls /hostels/:id/deallocate which 404s — repoint handleDeallocate() at this route (campus.js:306) |
-| 234 | POST | `/api/hostel/allocations/admin-assign` | yes | `keep` | called from frontend/app/hostel.tsx:249 |
-| 235 | GET | `/api/hostel/stats` | **no** | `wire-up` | hostel occupancy stats for a dashboard card (campus.js); hostel.tsx lists hostels/allocations only |
-| 236 | GET | `/api/hostels` | yes | `keep` | called from frontend/app/hostel.tsx:113 (+1 more) |
-| 237 | POST | `/api/hostels` | yes | `keep` | called from frontend/app/hostel.tsx:113 (+1 more) |
-| 238 | DELETE | `/api/hostels/:id` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
-| 239 | GET | `/api/hostels/:id` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
-| 240 | PUT | `/api/hostels/:id` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
-| 241 | POST | `/api/hostels/:id/allocate` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
-| 242 | POST | `/api/library/admin-issue` | yes | `keep` | called from frontend/app/library.tsx:239 |
-| 243 | GET | `/api/library/all-issues` | yes | `keep` | called from frontend/app/library.tsx:99 |
-| 244 | GET | `/api/library/books` | yes | `keep` | called from frontend/app/library.tsx:97 (+1 more) |
-| 245 | POST | `/api/library/books` | yes | `keep` | called from frontend/app/library.tsx:97 (+1 more) |
-| 246 | DELETE | `/api/library/books/:id` | yes | `keep` | called from frontend/app/library.tsx:180 (+1 more) |
-| 247 | PUT | `/api/library/books/:id` | yes | `keep` | called from frontend/app/library.tsx:180 (+1 more) |
-| 248 | POST | `/api/library/issue` | yes | `keep` | called from frontend/app/library.tsx:287 |
-| 249 | GET | `/api/library/my-issues` | yes | `keep` | called from frontend/app/library.tsx:98 |
-| 250 | POST | `/api/library/return/:issueId` | yes | `keep` | called from frontend/app/library.tsx:270 |
-| 251 | GET | `/api/library/stats` | yes | `keep` | called from frontend/app/library.tsx:96 |
-| 252 | GET | `/api/live-classes/` | yes | `keep` | called from frontend/app/live-classes.tsx:214 (+1 more) |
-| 253 | POST | `/api/live-classes/` | yes | `keep` | called from frontend/app/live-classes.tsx:214 (+1 more) |
-| 254 | DELETE | `/api/live-classes/:id` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
-| 255 | GET | `/api/live-classes/:id` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
-| 256 | PATCH | `/api/live-classes/:id` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
-| 257 | GET | `/api/live-classes/:id/attendance` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
-| 258 | POST | `/api/live-classes/:id/attendance/sync` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
-| 259 | POST | `/api/live-classes/:id/end` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 260 | POST | `/api/live-classes/:id/hand` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 261 | POST | `/api/live-classes/:id/join` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 262 | POST | `/api/live-classes/:id/leave` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+3 more) |
-| 263 | GET | `/api/live-classes/:id/meeting` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 264 | GET | `/api/live-classes/:id/messages` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+3 more) |
-| 265 | POST | `/api/live-classes/:id/messages` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+3 more) |
-| 266 | POST | `/api/live-classes/:id/polls` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 267 | POST | `/api/live-classes/:id/polls/:pollId/close` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 268 | POST | `/api/live-classes/:id/polls/:pollId/vote` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 269 | POST | `/api/live-classes/:id/questions` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 270 | POST | `/api/live-classes/:id/questions/:questionId/answer` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 271 | POST | `/api/live-classes/:id/questions/:questionId/upvote` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 272 | POST | `/api/live-classes/:id/start` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
-| 273 | POST | `/api/localshare/cleanup` | **no** | `defer` | ops maintenance for stale P2P sessions (localshare.js:735) — needs an admin tooling decision first |
-| 274 | GET | `/api/localshare/history` | yes | `keep` | called from frontend/app/localshare-history.jsx:19 |
-| 275 | GET | `/api/localshare/join/:code` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:62 |
-| 276 | GET | `/api/localshare/metrics` | **no** | `defer` | localshare observability counters (localshare.js:704) — no metrics screen is scoped yet |
-| 277 | GET | `/api/localshare/sessions` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:17 (+1 more) |
-| 278 | POST | `/api/localshare/sessions` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:17 (+1 more) |
-| 279 | DELETE | `/api/localshare/sessions/:id` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+2 more) |
-| 280 | GET | `/api/localshare/sessions/:id` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+2 more) |
-| 281 | POST | `/api/localshare/sessions/:id/downloads` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
-| 282 | POST | `/api/localshare/sessions/:id/end` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
-| 283 | POST | `/api/localshare/sessions/:id/feedback` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
-| 284 | GET | `/api/localshare/sessions/:id/monitor` | yes | `keep` | called from frontend/app/localshare-active.jsx:41 (+3 more) |
-| 285 | GET | `/api/localshare/sessions/:id/status` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
-| 286 | GET | `/api/localshare/sessions/by-code/:code/status` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 |
-| 287 | GET | `/api/maintenance` | yes | `keep` | called from frontend/app/assets.tsx:29 |
-| 288 | GET | `/api/mentorship/connections` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:20 |
-| 289 | PATCH | `/api/mentorship/connections/:id` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:77 |
-| 290 | POST | `/api/mentorship/connections/:id/accept` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:70 (+1 more) |
-| 291 | GET | `/api/mentorship/goals` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:22 (+2 more) |
-| 292 | POST | `/api/mentorship/goals` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:22 (+2 more) |
-| 293 | DELETE | `/api/mentorship/goals/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:185 (+1 more) |
-| 294 | PATCH | `/api/mentorship/goals/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:185 (+1 more) |
-| 295 | GET | `/api/mentorship/mentors` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:19 (+1 more) |
-| 296 | GET | `/api/mentorship/mentors/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:131 |
-| 297 | POST | `/api/mentorship/mentors/:id/request` | yes | `keep` | called from frontend/app/mentorship.tsx:131 (+1 more) |
-| 298 | GET | `/api/mentorship/overview` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:23 (+1 more) |
-| 299 | GET | `/api/mentorship/sessions` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:21 (+3 more) |
-| 300 | POST | `/api/mentorship/sessions` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:21 (+3 more) |
-| 301 | PATCH | `/api/mentorship/sessions/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:148 (+1 more) |
-| 302 | POST | `/api/mentorship/sessions/:id/feedback` | yes | `keep` | called from frontend/app/mentorship.tsx:148 (+2 more) |
-| 303 | GET | `/api/notes` | yes | `keep` | called from frontend/app/notes.tsx:88 (+1 more) |
-| 304 | POST | `/api/notes` | yes | `keep` | called from frontend/app/notes.tsx:88 (+1 more) |
-| 305 | DELETE | `/api/notes/:id` | **no** | `wire-up` | note delete — the notes screen only uploads via POST /notes |
-| 306 | PUT | `/api/notes/:id` | **no** | `wire-up` | note edit — same notes screen; create is wired, update is not |
-| 307 | GET | `/api/notifications` | yes | `keep` | called from frontend/app/(college_admin)/dashboard.tsx:28 (+6 more) |
-| 308 | POST | `/api/notifications/read-all` | yes | `keep` | called from frontend/app/notifications.tsx:179 |
-| 309 | POST | `/api/notifications/read/:id` | yes | `keep` | called from frontend/app/notifications.tsx:172 |
-| 310 | DELETE | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
-| 311 | GET | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
-| 312 | POST | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
-| 313 | POST | `/api/payment-config/toggle` | **no** | `wire-up` | college_admin payment-settings toggle button, Phase 9.4 (pause/resume collection without deleting keys) |
-| 314 | POST | `/api/payment-config/verify` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:60 |
-| 315 | GET | `/api/placement/applications` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:23 (+1 more) |
-| 316 | GET | `/api/placement/applications/:id` | **no** | `wire-up` | application detail drill-down; the placement flow only lists/creates applications |
-| 317 | PATCH | `/api/placement/applications/:id/status` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:146 (+1 more) |
-| 318 | POST | `/api/placement/applications/:id/withdraw` | yes | `keep` | called from frontend/app/placement.tsx:446 |
-| 319 | GET | `/api/placement/drives` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:47 (+3 more) |
-| 320 | POST | `/api/placement/drives` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:47 (+3 more) |
-| 321 | DELETE | `/api/placement/drives/:id` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+2 more) |
-| 322 | GET | `/api/placement/drives/:id` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+2 more) |
-| 323 | PATCH | `/api/placement/drives/:id` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+2 more) |
-| 324 | POST | `/api/placement/drives/:id/apply` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+3 more) |
-| 325 | GET | `/api/placement/stats` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:49 (+2 more) |
-| 326 | GET | `/api/question-bank` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:45 (+1 more) |
-| 327 | POST | `/api/question-bank` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:45 (+1 more) |
-| 328 | DELETE | `/api/question-bank/:id` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:106 |
-| 329 | POST | `/api/question-bank/generate` | yes | `keep` | called from frontend/app/(faculty)/question-paper.tsx:89 |
-| 330 | GET | `/api/question-bank/stats` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:47 |
-| 331 | GET | `/api/question-bank/subjects` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:44 (+1 more) |
-| 332 | GET | `/api/reminders` | yes | `keep` | called from frontend/app/(student)/dashboard.tsx:26 (+1 more) |
-| 333 | GET | `/api/reports/transcript` | yes | `keep` | called from frontend/app/report-card.tsx:97 |
-| 334 | GET | `/api/results/me` | yes | `keep` | called from frontend/app/report-card.tsx:17 (+2 more) |
-| 335 | GET | `/api/schedules` | yes | `keep` | called from frontend/app/(college_admin)/attendance.tsx:73 (+3 more) |
-| 336 | POST | `/api/schedules` | yes | `keep` | called from frontend/app/(college_admin)/attendance.tsx:73 (+3 more) |
-| 337 | DELETE | `/api/schedules/:id` | **no** | `wire-up` | schedule delete — the college_admin attendance screen creates schedules only |
-| 338 | GET | `/api/skills/analytics` | **no** | `wire-up` | skills analytics panel for the skill-admin screen (skill-admin.tsx:18 fetches /skills/catalog only) |
-| 339 | GET | `/api/skills/career-matches` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:21 (+1 more) |
-| 340 | GET | `/api/skills/career-recommendations` | yes | `keep` | called from frontend/app/career-advisor.tsx:46 |
-| 341 | GET | `/api/skills/catalog` | yes | `keep` | called from frontend/app/(college_admin)/assessments-admin.tsx:19 (+2 more) |
-| 342 | POST | `/api/skills/certifications` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:80 (+1 more) |
-| 343 | DELETE | `/api/skills/certifications/:id` | **no** | `wire-up` | remove a certification — skill-admin.tsx:80 adds them (POST) with no delete affordance |
-| 344 | POST | `/api/skills/endorse` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:69 |
-| 345 | GET | `/api/skills/learning-path/:careerKey` | **no** | `wire-up` | learning-path detail for a chosen career (skill-admin.tsx:21 fetches /skills/career-matches only) |
-| 346 | GET | `/api/skills/profile` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:48 (+3 more) |
-| 347 | DELETE | `/api/skills/profile/:skillKey` | yes | `keep` | called from frontend/app/skill-profile.tsx:69 (+1 more) |
-| 348 | PUT | `/api/skills/profile/:skillKey` | yes | `keep` | called from frontend/app/skill-profile.tsx:69 (+1 more) |
-| 349 | POST | `/api/skills/projects` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:90 (+1 more) |
-| 350 | DELETE | `/api/skills/projects/:id` | **no** | `wire-up` | remove a project — skill-admin.tsx:90 adds them (POST) with no delete affordance |
-| 351 | PUT | `/api/submissions/:id/grade` | **no** | `wire-up` | faculty grading action; assignment-checker only runs POST /ai/check-assignment |
-| 352 | POST | `/api/subscription/create-order` | yes | `keep` | called from frontend/app/(college_admin)/subscription.tsx:38 |
-| 353 | GET | `/api/subscription/current` | yes | `keep` | called from frontend/app/(college_admin)/dashboard.tsx:27 (+1 more) |
-| 354 | POST | `/api/subscription/verify` | yes | `keep` | called from frontend/app/(college_admin)/subscription.tsx:59 |
-| 355 | GET | `/api/timetable` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:37 (+3 more) |
-| 356 | POST | `/api/timetable` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:37 (+3 more) |
-| 357 | DELETE | `/api/timetable/:id` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:178 (+1 more) |
-| 358 | PUT | `/api/timetable/:id` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:178 (+1 more) |
-| 359 | POST | `/api/transport/deenroll/:routeId` | yes | `keep` | called from frontend/app/transport.tsx:289 |
-| 360 | POST | `/api/transport/enroll` | yes | `keep` | called from frontend/app/transport.tsx:268 |
-| 361 | GET | `/api/transport/my-route` | yes | `keep` | called from frontend/app/transport.tsx:109 |
-| 362 | GET | `/api/transport/routes` | yes | `keep` | called from frontend/app/bus-tracking.tsx:42 (+2 more) |
-| 363 | POST | `/api/transport/routes` | yes | `keep` | called from frontend/app/bus-tracking.tsx:42 (+2 more) |
-| 364 | DELETE | `/api/transport/routes/:id` | yes | `keep` | called from frontend/app/transport.tsx:236 (+1 more) |
-| 365 | PUT | `/api/transport/routes/:id` | yes | `keep` | called from frontend/app/transport.tsx:236 (+1 more) |
-| 366 | POST | `/api/transport/routes/:id/broadcast` | yes | `keep` | called from frontend/app/transport.tsx:236 (+2 more) |
-| 367 | GET | `/api/transport/routes/:id/students` | yes | `keep` | called from frontend/app/transport.tsx:111 (+2 more) |
-| 368 | GET | `/api/transport/stats` | yes | `keep` | called from frontend/app/transport.tsx:107 |
-| 369 | POST | `/api/twilio/whatsapp/broadcast` | **no** | `defer` | bulk WhatsApp needs Twilio config plus audience selection; single send (/twilio/whatsapp/send) is wired |
-| 370 | POST | `/api/twilio/whatsapp/send` | yes | `keep` | called from frontend/app/whatsapp.tsx:67 |
-| 371 | POST | `/api/upload/delete` | yes | `keep` | called from frontend/src/upload.ts:11 |
-| 372 | POST | `/api/upload/image` | yes | `keep` | called from frontend/src/upload.ts:4 |
-| 373 | GET | `/api/visitors` | yes | `keep` | called from frontend/app/visitor.tsx:26 (+1 more) |
-| 374 | POST | `/api/visitors` | yes | `keep` | called from frontend/app/visitor.tsx:26 (+1 more) |
-| 375 | POST | `/api/webhooks/razorpay` | **no** | `keep` | Razorpay server-to-server payment callback — external caller (the payment gateway); must never be called by the frontend |
-| 376 | GET | `/health` | **no** | `keep` | load-balancer and container health probe (app.js:81) — external/system caller by design |
+| 202 | POST | `/api/fees/:id/refund` | **no** | `wire-up` | college_admin payments screen refund action, Phase 9.4 (admin-initiated full/partial refunds) |
+| 203 | POST | `/api/fees/:id/remind` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:87 (+1 more) |
+| 204 | GET | `/api/fees/all` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:35 (+1 more) |
+| 205 | POST | `/api/fees/create` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:117 |
+| 206 | GET | `/api/fees/me` | yes | `keep` | called from frontend/app/fees.tsx:35 |
+| 207 | GET | `/api/fees/my` | **no** | `remove-candidate` | byte-identical duplicate of GET /fees/me (fees.js:46-64 vs :26-44); frontend uses /fees/me |
+| 208 | POST | `/api/fees/pay` | yes | `keep` | called from frontend/app/fees.tsx:54 |
+| 209 | GET | `/api/fees/payments/all` | **no** | `wire-up` | full transaction list for the admin payments screen (fees.js:414); screen currently shows receipts via /fees/receipts only |
+| 210 | GET | `/api/fees/receipts` | yes | `keep` | called from frontend/app/(college_admin)/payments.tsx:34 (+1 more) |
+| 211 | GET | `/api/fees/reminders` | **no** | `wire-up` | reminder history listing (fees.js:387) for a fee-reminders panel; only the single /fees/:id/remind action is wired |
+| 212 | POST | `/api/fees/verify` | yes | `keep` | called from frontend/app/fees.tsx:77 |
+| 213 | GET | `/api/gate-passes` | yes | `keep` | called from frontend/app/hostel.tsx:115 (+1 more) |
+| 214 | POST | `/api/gate-passes` | yes | `keep` | called from frontend/app/hostel.tsx:115 (+1 more) |
+| 215 | POST | `/api/gate-passes/:id/approve` | yes | `keep` | called from frontend/app/hostel.tsx:319 |
+| 216 | POST | `/api/gate-passes/:id/reject` | yes | `keep` | called from frontend/app/hostel.tsx:319 |
+| 217 | GET | `/api/gatepass/all` | **no** | `remove-candidate` | legacy admin list superseded by role-aware GET /gate-passes (campus.js:892) over the same gate_passes collection; no caller |
+| 218 | POST | `/api/gatepass/approve` | **no** | `remove-candidate` | body-based approve/reject superseded by POST /gate-passes/:id/approve/reject (campus.js:1000/1018), same fields; hostel.tsx uses the :id form |
+| 219 | GET | `/api/gatepass/my-passes` | yes | `keep` | called from frontend/app/gatepass.tsx:19 |
+| 220 | POST | `/api/gatepass/request` | yes | `keep` | called from frontend/app/gatepass.tsx:33 |
+| 221 | POST | `/api/gatepass/verify` | **no** | `wire-up` | QR scan/verify side of the gate-pass flow (gatepass.js:111); no scanner screen exists yet |
+| 222 | GET | `/api/generated-exams` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:46 |
+| 223 | POST | `/api/google/meet/link` | yes | `keep` | called from frontend/app/live-class.tsx:188 (+1 more) |
+| 224 | POST | `/api/google/sheets/connect` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:80 |
+| 225 | POST | `/api/google/sheets/disable` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:120 |
+| 226 | POST | `/api/google/sheets/enable` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:120 |
+| 227 | POST | `/api/google/sheets/sync-now` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:110 |
+| 228 | GET | `/api/google/status` | yes | `keep` | called from frontend/app/(college_admin)/google-settings.tsx:53 |
+| 229 | GET | `/api/grievances` | yes | `keep` | called from frontend/app/complaints.tsx:30 (+4 more) |
+| 230 | POST | `/api/grievances` | yes | `keep` | called from frontend/app/complaints.tsx:30 (+4 more) |
+| 231 | POST | `/api/grievances/:id/respond` | **no** | `wire-up` | staff reply on a complaint thread (campus.js:801); hostel.tsx only changes status via /grievances/:id/status |
+| 232 | PUT | `/api/grievances/:id/status` | yes | `keep` | called from frontend/app/hostel.tsx:354 |
+| 233 | GET | `/api/hostel/allocations` | yes | `keep` | called from frontend/app/hostel.tsx:114 |
+| 234 | POST | `/api/hostel/allocations/:id/deallocate` | **no** | `wire-up` | hostel.tsx:275 calls /hostels/:id/deallocate which 404s — repoint handleDeallocate() at this route (campus.js:306) |
+| 235 | POST | `/api/hostel/allocations/admin-assign` | yes | `keep` | called from frontend/app/hostel.tsx:249 |
+| 236 | GET | `/api/hostel/stats` | **no** | `wire-up` | hostel occupancy stats for a dashboard card (campus.js); hostel.tsx lists hostels/allocations only |
+| 237 | GET | `/api/hostels` | yes | `keep` | called from frontend/app/hostel.tsx:113 (+1 more) |
+| 238 | POST | `/api/hostels` | yes | `keep` | called from frontend/app/hostel.tsx:113 (+1 more) |
+| 239 | DELETE | `/api/hostels/:id` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
+| 240 | GET | `/api/hostels/:id` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
+| 241 | PUT | `/api/hostels/:id` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
+| 242 | POST | `/api/hostels/:id/allocate` | yes | `keep` | called from frontend/app/hostel.tsx:214 (+1 more) |
+| 243 | POST | `/api/library/admin-issue` | yes | `keep` | called from frontend/app/library.tsx:239 |
+| 244 | GET | `/api/library/all-issues` | yes | `keep` | called from frontend/app/library.tsx:99 |
+| 245 | GET | `/api/library/books` | yes | `keep` | called from frontend/app/library.tsx:97 (+1 more) |
+| 246 | POST | `/api/library/books` | yes | `keep` | called from frontend/app/library.tsx:97 (+1 more) |
+| 247 | DELETE | `/api/library/books/:id` | yes | `keep` | called from frontend/app/library.tsx:180 (+1 more) |
+| 248 | PUT | `/api/library/books/:id` | yes | `keep` | called from frontend/app/library.tsx:180 (+1 more) |
+| 249 | POST | `/api/library/issue` | yes | `keep` | called from frontend/app/library.tsx:287 |
+| 250 | GET | `/api/library/my-issues` | yes | `keep` | called from frontend/app/library.tsx:98 |
+| 251 | POST | `/api/library/return/:issueId` | yes | `keep` | called from frontend/app/library.tsx:270 |
+| 252 | GET | `/api/library/stats` | yes | `keep` | called from frontend/app/library.tsx:96 |
+| 253 | GET | `/api/live-classes/` | yes | `keep` | called from frontend/app/live-classes.tsx:214 (+1 more) |
+| 254 | POST | `/api/live-classes/` | yes | `keep` | called from frontend/app/live-classes.tsx:214 (+1 more) |
+| 255 | DELETE | `/api/live-classes/:id` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
+| 256 | GET | `/api/live-classes/:id` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
+| 257 | PATCH | `/api/live-classes/:id` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
+| 258 | GET | `/api/live-classes/:id/attendance` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
+| 259 | POST | `/api/live-classes/:id/attendance/sync` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+1 more) |
+| 260 | POST | `/api/live-classes/:id/end` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 261 | POST | `/api/live-classes/:id/hand` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 262 | POST | `/api/live-classes/:id/join` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 263 | POST | `/api/live-classes/:id/leave` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+3 more) |
+| 264 | GET | `/api/live-classes/:id/meeting` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 265 | GET | `/api/live-classes/:id/messages` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+3 more) |
+| 266 | POST | `/api/live-classes/:id/messages` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+3 more) |
+| 267 | POST | `/api/live-classes/:id/polls` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 268 | POST | `/api/live-classes/:id/polls/:pollId/close` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 269 | POST | `/api/live-classes/:id/polls/:pollId/vote` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 270 | POST | `/api/live-classes/:id/questions` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 271 | POST | `/api/live-classes/:id/questions/:questionId/answer` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 272 | POST | `/api/live-classes/:id/questions/:questionId/upvote` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 273 | POST | `/api/live-classes/:id/start` | yes | `keep` | called from frontend/app/live-class.tsx:80 (+2 more) |
+| 274 | POST | `/api/localshare/cleanup` | **no** | `defer` | ops maintenance for stale P2P sessions (localshare.js:735) — needs an admin tooling decision first |
+| 275 | GET | `/api/localshare/history` | yes | `keep` | called from frontend/app/localshare-history.jsx:19 |
+| 276 | GET | `/api/localshare/join/:code` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:62 |
+| 277 | GET | `/api/localshare/metrics` | **no** | `defer` | localshare observability counters (localshare.js:704) — no metrics screen is scoped yet |
+| 278 | GET | `/api/localshare/sessions` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:17 (+1 more) |
+| 279 | POST | `/api/localshare/sessions` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:17 (+1 more) |
+| 280 | DELETE | `/api/localshare/sessions/:id` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+2 more) |
+| 281 | GET | `/api/localshare/sessions/:id` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+2 more) |
+| 282 | POST | `/api/localshare/sessions/:id/downloads` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
+| 283 | POST | `/api/localshare/sessions/:id/end` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
+| 284 | POST | `/api/localshare/sessions/:id/feedback` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
+| 285 | GET | `/api/localshare/sessions/:id/monitor` | yes | `keep` | called from frontend/app/localshare-active.jsx:41 (+3 more) |
+| 286 | GET | `/api/localshare/sessions/:id/status` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 (+3 more) |
+| 287 | GET | `/api/localshare/sessions/by-code/:code/status` | yes | `keep` | called from frontend/src/localshare/hooks/useLocalShare.js:36 |
+| 288 | GET | `/api/maintenance` | yes | `keep` | called from frontend/app/assets.tsx:29 |
+| 289 | GET | `/api/mentorship/connections` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:20 |
+| 290 | PATCH | `/api/mentorship/connections/:id` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:77 |
+| 291 | POST | `/api/mentorship/connections/:id/accept` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:70 (+1 more) |
+| 292 | GET | `/api/mentorship/goals` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:22 (+2 more) |
+| 293 | POST | `/api/mentorship/goals` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:22 (+2 more) |
+| 294 | DELETE | `/api/mentorship/goals/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:185 (+1 more) |
+| 295 | PATCH | `/api/mentorship/goals/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:185 (+1 more) |
+| 296 | GET | `/api/mentorship/mentors` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:19 (+1 more) |
+| 297 | GET | `/api/mentorship/mentors/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:131 |
+| 298 | POST | `/api/mentorship/mentors/:id/request` | yes | `keep` | called from frontend/app/mentorship.tsx:131 (+1 more) |
+| 299 | GET | `/api/mentorship/overview` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:23 (+1 more) |
+| 300 | GET | `/api/mentorship/sessions` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:21 (+3 more) |
+| 301 | POST | `/api/mentorship/sessions` | yes | `keep` | called from frontend/app/(college_admin)/mentorship-admin.tsx:21 (+3 more) |
+| 302 | PATCH | `/api/mentorship/sessions/:id` | yes | `keep` | called from frontend/app/mentorship.tsx:148 (+1 more) |
+| 303 | POST | `/api/mentorship/sessions/:id/feedback` | yes | `keep` | called from frontend/app/mentorship.tsx:148 (+2 more) |
+| 304 | GET | `/api/notes` | yes | `keep` | called from frontend/app/notes.tsx:88 (+1 more) |
+| 305 | POST | `/api/notes` | yes | `keep` | called from frontend/app/notes.tsx:88 (+1 more) |
+| 306 | DELETE | `/api/notes/:id` | **no** | `wire-up` | note delete — the notes screen only uploads via POST /notes |
+| 307 | PUT | `/api/notes/:id` | **no** | `wire-up` | note edit — same notes screen; create is wired, update is not |
+| 308 | GET | `/api/notifications` | yes | `keep` | called from frontend/app/(college_admin)/dashboard.tsx:28 (+6 more) |
+| 309 | POST | `/api/notifications/read-all` | yes | `keep` | called from frontend/app/notifications.tsx:179 |
+| 310 | POST | `/api/notifications/read/:id` | yes | `keep` | called from frontend/app/notifications.tsx:172 |
+| 311 | DELETE | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
+| 312 | GET | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
+| 313 | POST | `/api/payment-config` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:23 (+2 more) |
+| 314 | POST | `/api/payment-config/toggle` | **no** | `wire-up` | college_admin payment-settings toggle button, Phase 9.4 (pause/resume collection without deleting keys) |
+| 315 | POST | `/api/payment-config/verify` | yes | `keep` | called from frontend/app/(college_admin)/payment-settings.tsx:60 |
+| 316 | GET | `/api/placement/applications` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:23 (+1 more) |
+| 317 | GET | `/api/placement/applications/:id` | **no** | `wire-up` | application detail drill-down; the placement flow only lists/creates applications |
+| 318 | PATCH | `/api/placement/applications/:id/status` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:146 (+1 more) |
+| 319 | POST | `/api/placement/applications/:id/withdraw` | yes | `keep` | called from frontend/app/placement.tsx:446 |
+| 320 | GET | `/api/placement/drives` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:47 (+3 more) |
+| 321 | POST | `/api/placement/drives` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:47 (+3 more) |
+| 322 | DELETE | `/api/placement/drives/:id` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+2 more) |
+| 323 | GET | `/api/placement/drives/:id` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+2 more) |
+| 324 | PATCH | `/api/placement/drives/:id` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+2 more) |
+| 325 | POST | `/api/placement/drives/:id/apply` | yes | `keep` | called from frontend/app/(college_admin)/placements.tsx:121 (+3 more) |
+| 326 | GET | `/api/placement/stats` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:49 (+2 more) |
+| 327 | GET | `/api/question-bank` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:45 (+1 more) |
+| 328 | POST | `/api/question-bank` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:45 (+1 more) |
+| 329 | DELETE | `/api/question-bank/:id` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:106 |
+| 330 | POST | `/api/question-bank/generate` | yes | `keep` | called from frontend/app/(faculty)/question-paper.tsx:89 |
+| 331 | GET | `/api/question-bank/stats` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:47 |
+| 332 | GET | `/api/question-bank/subjects` | yes | `keep` | called from frontend/app/(faculty)/exam-generator.tsx:44 (+1 more) |
+| 333 | GET | `/api/reminders` | yes | `keep` | called from frontend/app/(student)/dashboard.tsx:26 (+1 more) |
+| 334 | GET | `/api/reports/transcript` | yes | `keep` | called from frontend/app/report-card.tsx:97 |
+| 335 | GET | `/api/results/me` | yes | `keep` | called from frontend/app/report-card.tsx:17 (+2 more) |
+| 336 | GET | `/api/schedules` | yes | `keep` | called from frontend/app/(college_admin)/attendance.tsx:73 (+3 more) |
+| 337 | POST | `/api/schedules` | yes | `keep` | called from frontend/app/(college_admin)/attendance.tsx:73 (+3 more) |
+| 338 | DELETE | `/api/schedules/:id` | **no** | `wire-up` | schedule delete — the college_admin attendance screen creates schedules only |
+| 339 | GET | `/api/skills/analytics` | **no** | `wire-up` | skills analytics panel for the skill-admin screen (skill-admin.tsx:18 fetches /skills/catalog only) |
+| 340 | GET | `/api/skills/career-matches` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:21 (+1 more) |
+| 341 | GET | `/api/skills/career-recommendations` | yes | `keep` | called from frontend/app/career-advisor.tsx:46 |
+| 342 | GET | `/api/skills/catalog` | yes | `keep` | called from frontend/app/(college_admin)/assessments-admin.tsx:19 (+2 more) |
+| 343 | POST | `/api/skills/certifications` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:80 (+1 more) |
+| 344 | DELETE | `/api/skills/certifications/:id` | **no** | `wire-up` | remove a certification — skill-admin.tsx:80 adds them (POST) with no delete affordance |
+| 345 | POST | `/api/skills/endorse` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:69 |
+| 346 | GET | `/api/skills/learning-path/:careerKey` | **no** | `wire-up` | learning-path detail for a chosen career (skill-admin.tsx:21 fetches /skills/career-matches only) |
+| 347 | GET | `/api/skills/profile` | yes | `keep` | called from frontend/app/(college_admin)/career-hub.tsx:48 (+3 more) |
+| 348 | DELETE | `/api/skills/profile/:skillKey` | yes | `keep` | called from frontend/app/skill-profile.tsx:69 (+1 more) |
+| 349 | PUT | `/api/skills/profile/:skillKey` | yes | `keep` | called from frontend/app/skill-profile.tsx:69 (+1 more) |
+| 350 | POST | `/api/skills/projects` | yes | `keep` | called from frontend/app/(college_admin)/skill-admin.tsx:90 (+1 more) |
+| 351 | DELETE | `/api/skills/projects/:id` | **no** | `wire-up` | remove a project — skill-admin.tsx:90 adds them (POST) with no delete affordance |
+| 352 | PUT | `/api/submissions/:id/grade` | **no** | `wire-up` | faculty grading action; assignment-checker only runs POST /ai/check-assignment |
+| 353 | POST | `/api/subscription/create-order` | yes | `keep` | called from frontend/app/(college_admin)/subscription.tsx:38 |
+| 354 | GET | `/api/subscription/current` | yes | `keep` | called from frontend/app/(college_admin)/dashboard.tsx:27 (+1 more) |
+| 355 | POST | `/api/subscription/verify` | yes | `keep` | called from frontend/app/(college_admin)/subscription.tsx:59 |
+| 356 | GET | `/api/timetable` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:37 (+3 more) |
+| 357 | POST | `/api/timetable` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:37 (+3 more) |
+| 358 | DELETE | `/api/timetable/:id` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:178 (+1 more) |
+| 359 | PUT | `/api/timetable/:id` | yes | `keep` | called from frontend/app/(college_admin)/academics.tsx:178 (+1 more) |
+| 360 | POST | `/api/transport/deenroll/:routeId` | yes | `keep` | called from frontend/app/transport.tsx:289 |
+| 361 | POST | `/api/transport/enroll` | yes | `keep` | called from frontend/app/transport.tsx:268 |
+| 362 | GET | `/api/transport/my-route` | yes | `keep` | called from frontend/app/transport.tsx:109 |
+| 363 | GET | `/api/transport/routes` | yes | `keep` | called from frontend/app/bus-tracking.tsx:42 (+2 more) |
+| 364 | POST | `/api/transport/routes` | yes | `keep` | called from frontend/app/bus-tracking.tsx:42 (+2 more) |
+| 365 | DELETE | `/api/transport/routes/:id` | yes | `keep` | called from frontend/app/transport.tsx:236 (+1 more) |
+| 366 | PUT | `/api/transport/routes/:id` | yes | `keep` | called from frontend/app/transport.tsx:236 (+1 more) |
+| 367 | POST | `/api/transport/routes/:id/broadcast` | yes | `keep` | called from frontend/app/transport.tsx:236 (+2 more) |
+| 368 | GET | `/api/transport/routes/:id/students` | yes | `keep` | called from frontend/app/transport.tsx:111 (+2 more) |
+| 369 | GET | `/api/transport/stats` | yes | `keep` | called from frontend/app/transport.tsx:107 |
+| 370 | POST | `/api/twilio/whatsapp/broadcast` | **no** | `defer` | bulk WhatsApp needs Twilio config plus audience selection; single send (/twilio/whatsapp/send) is wired |
+| 371 | POST | `/api/twilio/whatsapp/send` | yes | `keep` | called from frontend/app/whatsapp.tsx:67 |
+| 372 | POST | `/api/upload/delete` | yes | `keep` | called from frontend/src/upload.ts:11 |
+| 373 | POST | `/api/upload/image` | yes | `keep` | called from frontend/src/upload.ts:4 |
+| 374 | GET | `/api/visitors` | yes | `keep` | called from frontend/app/visitor.tsx:26 (+1 more) |
+| 375 | POST | `/api/visitors` | yes | `keep` | called from frontend/app/visitor.tsx:26 (+1 more) |
+| 376 | POST | `/api/webhooks/razorpay` | **no** | `keep` | Razorpay server-to-server payment callback — external caller (the payment gateway); must never be called by the frontend |
+| 377 | GET | `/health` | **no** | `keep` | load-balancer and container health probe (app.js:81) — external/system caller by design |

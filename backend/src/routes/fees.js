@@ -5,6 +5,7 @@ const { serializeUser, sendError, makeCode, nowIso, isoDate, paginationParams, s
 const { verifyRazorpaySignature } = require('../razorpay');
 const { getCollegePaymentConfig, getCollegeId } = require('./payment-config');
 const { claimPayment } = require('../paymentIdempotency');
+const { securityAuditOr500 } = require('../audit');
 const { queueSheetSync } = require('../services/googleSheets');
 
 const PLATFORM_KEY_ID = process.env.PLATFORM_RAZORPAY_KEY_ID;
@@ -457,6 +458,114 @@ function createFeesRouter(io) {
         db.collection('fee_payments').countDocuments(filter),
       ]);
       sendPaginated(res, payments, total);
+    } catch (e) {
+      sendError(res, e);
+    }
+  });
+
+  router.post('/fees/:id/refund', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
+    try {
+      const db = getDB();
+      const payment = await db.collection('fee_payments')
+        .findOne({ _id: oid(req.params.id), ...collegeFilter(req) });
+      if (!payment) return sendError(res, 'Payment not found.', 404);
+
+      // Idempotent initiator: a refund that already completed (or is in
+      // flight at the gateway) is reported, never re-issued.
+      if (payment.refundStatus === 'processed' || payment.refundStatus === 'created') {
+        return res.json({
+          ok: true,
+          alreadyRefunded: true,
+          refundId: payment.refundId || null,
+          refundStatus: payment.refundStatus,
+        });
+      }
+      if (payment.status !== 'captured' && payment.status !== 'completed') {
+        return sendError(res, `Payments with status "${payment.status}" cannot be refunded.`, 400);
+      }
+
+      const refundAmount = req.body.amount != null ? Number(req.body.amount) : payment.amount;
+      if (!Number.isInteger(refundAmount) || refundAmount <= 0) {
+        return sendError(res, 'Refund amount must be a positive integer (paise).', 400);
+      }
+      if (refundAmount > payment.amount) {
+        return sendError(res, 'Refund amount exceeds the payment amount.', 400);
+      }
+      const reason = typeof req.body.reason === 'string' ? req.body.reason.slice(0, 200) : '';
+
+      const collegeId = payment.collegeId;
+      let refundId;
+      let refundStatus;
+
+      if (process.env.NODE_ENV === 'test') {
+        // Same test-env stub pattern as /fees/pay — no gateway traffic.
+        refundId = `rfnd_test_${Date.now()}`;
+        refundStatus = 'processed';
+      } else {
+        // The refund is issued with the payment's OWN college keys — never
+        // another college's, and never the platform account.
+        const config = await getCollegePaymentConfig(collegeId);
+        if (!config) {
+          return sendError(res, 'College payment not configured. Cannot refund.', 400);
+        }
+        const auth = Buffer.from(`${config.keyId}:${config.keySecret}`).toString('base64');
+        const resp = await fetch(`https://api.razorpay.com/v1/payments/${payment.razorpayPaymentId}/refund`, {
+          method: 'POST',
+          headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: refundAmount,
+            notes: { reason, collegeId: String(collegeId), feePaymentId: String(payment._id) },
+          }),
+        });
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => null);
+          console.error('[Razorpay] Refund failed:', err);
+          return sendError(res, `Payment gateway error: ${err?.error?.description || 'Failed to create refund'}`, 502);
+        }
+        const refund = await resp.json();
+        refundId = refund.id;
+        refundStatus = refund.status === 'processed' ? 'processed' : 'created';
+      }
+
+      await db.collection('fee_payments').updateOne(
+        { _id: payment._id },
+        {
+          $set: {
+            refundId,
+            refundAmount,
+            refundStatus,
+            refundReason: reason || null,
+            refundedAt: refundStatus === 'processed' ? nowIso() : null,
+            updatedAt: nowIso(),
+          },
+        }
+      );
+
+      const logged = await securityAuditOr500(db, req, {
+        action: 'payment_refund.initiate',
+        targetType: 'payment',
+        targetId: String(payment._id),
+        collegeId,
+        details: { refundId, refundAmount, fullRefund: refundAmount === payment.amount, reason: reason || null },
+      }, res);
+      if (!logged) return;
+
+      const notification = {
+        audience: 'individual',
+        title: 'Refund Initiated',
+        body: `A refund of ₹${(refundAmount / 100).toFixed(2)} has been initiated for your payment${reason ? ` (${reason})` : ''}.`,
+        recipientIds: [payment.studentId],
+        readBy: [],
+        collegeId,
+        createdAt: nowIso(),
+      };
+      await db.collection('notifications').insertOne(notification);
+      if (io && payment.studentId) {
+        io.to(roomForUser(payment.studentId)).emit('notifications:update', notification);
+        io.to(roomForUser(payment.studentId)).emit('payments:update', { feePaymentId: String(payment._id), refundStatus });
+      }
+
+      res.json({ ok: true, refundId, refundAmount, refundStatus, fullRefund: refundAmount === payment.amount });
     } catch (e) {
       sendError(res, e);
     }

@@ -71,8 +71,8 @@ describe('endpoint triage gate (FUNC-011, Phase 6.2)', () => {
     const stale = Object.keys(decisions).filter((k) => calledKeys.has(k));
     expect(stale).toEqual([]);
 
-    // counts quoted in the roadmap/audit: 376 live endpoints (370 + 6 Phase 9.2 admin payments), all accounted for
-    expect(triage.endpoints.length).toBe(376);
-    expect(triage.called.length + triage.uncalled.length).toBe(376);
+    // counts quoted in the roadmap/audit: 377 live endpoints (376 + 1 Phase 9.3 refunds), all accounted for
+    expect(triage.endpoints.length).toBe(377);
+    expect(triage.called.length + triage.uncalled.length).toBe(377);
   });
 });
