@@ -151,17 +151,9 @@ router.post('/payment-config/verify', requireRole('college_admin', 'super_admin'
     const config = await db.collection('payment_configs').findOne({ collegeId });
     if (!config) return sendError(res, 'No payment configuration found. Please save your Razorpay keys first.');
 
-    const keyId = config.keyId;
-    const keySecret = decrypt(config.keySecret);
+    const result = await testCollegePaymentConfig(config);
 
-    const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
-    const baseUrl = config.mode === 'live' ? 'https://api.razorpay.com' : 'https://api.razorpay.com';
-
-    const response = await fetch(`${baseUrl}/v1/payments`, {
-      headers: { Authorization: `Basic ${auth}` },
-    });
-
-    if (response.ok) {
+    if (result.ok) {
       await db.collection('payment_configs').updateOne(
         { _id: config._id },
         { $set: { status: 'active', lastVerifiedAt: nowIso(), updatedAt: nowIso() } }
@@ -175,7 +167,6 @@ router.post('/payment-config/verify', requireRole('college_admin', 'super_admin'
       }, res);
       res.json({ ok: true, message: 'Razorpay connection successful.', mode: config.mode });
     } else {
-      const err = await response.json();
       await db.collection('payment_configs').updateOne(
         { _id: config._id },
         { $set: { status: 'error', lastVerifiedAt: nowIso(), updatedAt: nowIso() } }
@@ -185,9 +176,9 @@ router.post('/payment-config/verify', requireRole('college_admin', 'super_admin'
         targetType: 'payment_config',
         targetId: String(config._id),
         collegeId,
-        details: { result: 'failure', mode: config.mode || 'test', gatewayStatus: response.status },
+        details: { result: 'failure', mode: config.mode || 'test', gatewayStatus: result.gatewayStatus },
       }, res);
-      sendError(res, `Razorpay API error: ${err.error?.description || response.statusText}`);
+      sendError(res, `Razorpay API error: ${result.body?.error?.description || result.gatewayStatus}`);
     }
   } catch (e) {
     sendError(res, e);
@@ -216,6 +207,45 @@ router.delete('/payment-config', requireRole('college_admin', 'super_admin'), as
   }
 });
 
+// Phase 9.2 — non-destructive enable/disable. Deleting the config (above)
+// is destructive and disables collection as a side effect; an admin who
+// only wants to pause collection during a bank/Razorpay incident can now
+// flip `status` without re-entering keys. Own college only.
+router.post('/payment-config/toggle', requireRole('college_admin', 'super_admin'), async (req, res) => {
+  try {
+    const db = getDB();
+    const collegeId = await getCollegeId(req.user, req);
+    if (!collegeId) return sendError(res, 'College not found.', 404);
+
+    const config = await db.collection('payment_configs').findOne({ collegeId });
+    if (!config) return sendError(res, 'No payment configuration found.', 404);
+
+    const { enabled } = req.body || {};
+    if (typeof enabled !== 'boolean') {
+      return sendError(res, 'Boolean "enabled" is required.', 400);
+    }
+
+    const nextStatus = enabled ? 'active' : 'inactive';
+    await db.collection('payment_configs').updateOne(
+      { _id: config._id },
+      { $set: { status: nextStatus, updatedAt: nowIso() } }
+    );
+
+    const logged = await securityAuditOr500(db, req, {
+      action: 'payment_config.toggle',
+      targetType: 'payment_config',
+      targetId: String(config._id),
+      collegeId,
+      details: { from: config.status || 'inactive', to: nextStatus },
+    }, res);
+    if (!logged) return;
+
+    res.json({ ok: true, status: nextStatus });
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
 async function getCollegePaymentConfig(collegeId) {
   const db = getDB();
   const config = await db.collection('payment_configs').findOne({ collegeId });
@@ -228,4 +258,19 @@ async function getCollegePaymentConfig(collegeId) {
   };
 }
 
-module.exports = { router, getCollegePaymentConfig, getCollegeId };
+// Phase 9.2 — the live test connection (GET /v1/payments with the college's
+// keys) shared by the college-admin verify route and the super-admin
+// verify endpoint, so both report identical results.
+async function testCollegePaymentConfig(config) {
+  const auth = Buffer.from(`${config.keyId}:${decrypt(config.keySecret)}`).toString('base64');
+  const response = await fetch('https://api.razorpay.com/v1/payments', {
+    headers: { Authorization: `Basic ${auth}` },
+  });
+  let body = null;
+  if (!response.ok) {
+    body = await response.json().catch(() => null);
+  }
+  return { ok: response.ok, gatewayStatus: response.status, body };
+}
+
+module.exports = { router, getCollegePaymentConfig, getCollegeId, maskKey, testCollegePaymentConfig };

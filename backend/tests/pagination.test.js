@@ -73,6 +73,7 @@ const EXEMPT = {
   "localshare.js '/localshare/sessions/:id'": 'detail view (single localshare session)',
   "localshare.js '/localshare/sessions/:id/monitor'": 'detail view (single session monitors)',
   "mentorship.js '/mentors/:id'": 'detail view (single mentor profile)',
+  "admin-payments.js '/colleges/:id'": 'detail view (single college + bounded limit-10 webhook/audit reads)',
   "skills.js '/profile'": 'profile view (one student skills/certs/projects)',
   "skills.js '/dashboard'": 'aggregate (skills dashboard roll-up)',
 

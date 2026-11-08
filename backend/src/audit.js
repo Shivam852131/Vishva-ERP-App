@@ -14,6 +14,8 @@
 //   / payment_config.delete — Razorpay credential changes are identity-class
 //   mutations by definition (whoever controls them controls the college's
 //   money), so unlike gate passes and fee payments they belong here.
+//   payment_config.toggle (Phase 9.2) is the enable/disable half of that
+//   surface.
 // Deliberately out of scope: login attempts (a login-attempt log is a
 // different concern), profile self-edits and operational approvals (gate
 // pass, fees, attendance corrections) — the business flows already carry

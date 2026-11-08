@@ -28,8 +28,18 @@ async function getCollegeConfig(collegeId) {
   }
 }
 
-async function resolveAndValidateCollegeId(user) {
+// Phase 9.2 — the super admin can inspect any college's payment history
+// and stats. `req.isSuperAdmin` targets the college via ?college_id= /
+// ?collegeId= (falling back to their own attached college); everyone else
+// keeps the resolve-from-account behaviour. create-order/verify stay
+// student/college_admin (the platform owner never transacts on behalf).
+async function resolveAndValidateCollegeId(user, req) {
   const db = getDB();
+  if (req && req.isSuperAdmin) {
+    const requested = req.query.college_id || req.query.collegeId;
+    if (requested) return oid(requested);
+    return user.collegeId ? oid(user.collegeId) : null;
+  }
   if (user.collegeId) return oid(user.collegeId);
   if (user.college) {
     const college = await db.collection('colleges').findOne({ name: user.college });
@@ -41,7 +51,7 @@ async function resolveAndValidateCollegeId(user) {
 router.post('/college-payments/create-order', requireRole('student', 'college_admin'), async (req, res) => {
   try {
     const db = getDB();
-    const collegeId = await resolveAndValidateCollegeId(req.user);
+    const collegeId = await resolveAndValidateCollegeId(req.user, req);
     if (!collegeId) return sendError(res, 'No college associated with your account.', 400);
 
     const config = await getCollegeConfig(collegeId);
@@ -108,7 +118,7 @@ router.post('/college-payments/create-order', requireRole('student', 'college_ad
 router.post('/college-payments/verify', requireRole('student', 'college_admin'), async (req, res) => {
   try {
     const db = getDB();
-    const collegeId = await resolveAndValidateCollegeId(req.user);
+    const collegeId = await resolveAndValidateCollegeId(req.user, req);
     if (!collegeId) return sendError(res, 'No college associated with your account.', 400);
 
     const { razorpayOrderId, razorpayPaymentId, razorpaySignature, feeId } = req.body;
@@ -265,7 +275,7 @@ router.post('/college-payments/verify', requireRole('student', 'college_admin'),
 router.get('/college-payments/history', requireRole('student', 'college_admin', 'super_admin'), async (req, res) => {
   try {
     const db = getDB();
-    const collegeId = await resolveAndValidateCollegeId(req.user);
+    const collegeId = await resolveAndValidateCollegeId(req.user, req);
     if (!collegeId) return sendError(res, 'No college associated with your account.', 400);
 
     const filter = { collegeId };
@@ -301,10 +311,10 @@ router.get('/college-payments/history', requireRole('student', 'college_admin', 
   }
 });
 
-router.get('/college-payments/stats', requireRole('college_admin'), async (req, res) => {
+router.get('/college-payments/stats', requireRole('college_admin', 'super_admin'), async (req, res) => {
   try {
     const db = getDB();
-    const collegeId = await resolveAndValidateCollegeId(req.user);
+    const collegeId = await resolveAndValidateCollegeId(req.user, req);
     if (!collegeId) return sendError(res, 'No college associated with your account.', 400);
 
     const totalPayments = await db.collection('fee_payments').countDocuments({ collegeId });

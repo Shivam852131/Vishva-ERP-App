@@ -250,5 +250,29 @@
   "POST /api/webhooks/razorpay": {
     "decision": "keep",
     "note": "Razorpay server-to-server payment callback — external caller (the payment gateway); must never be called by the frontend"
+  },
+  "GET /api/admin/payments/colleges": {
+    "decision": "wire-up",
+    "note": "super-admin payment gateway management screen, Phase 9.4 (college list with config status)"
+  },
+  "GET /api/admin/payments/colleges/:id": {
+    "decision": "wire-up",
+    "note": "super-admin payment gateway management screen, Phase 9.4 (per-college detail, metrics, webhook log, config audit)"
+  },
+  "POST /api/admin/payments/colleges/:id/toggle": {
+    "decision": "wire-up",
+    "note": "super-admin payment gateway management screen, Phase 9.4 (enable/disable a college gateway)"
+  },
+  "POST /api/admin/payments/colleges/:id/verify": {
+    "decision": "wire-up",
+    "note": "super-admin payment gateway management screen, Phase 9.4 (live test connection for a college)"
+  },
+  "DELETE /api/admin/payments/colleges/:id/config": {
+    "decision": "wire-up",
+    "note": "super-admin payment gateway management screen, Phase 9.4 (remove a college payment config)"
+  },
+  "POST /api/payment-config/toggle": {
+    "decision": "wire-up",
+    "note": "college_admin payment-settings toggle button, Phase 9.4 (pause/resume collection without deleting keys)"
   }
 }
