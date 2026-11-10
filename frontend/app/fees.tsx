@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import {
   CheckCircle2, X, CreditCard,
-  ShieldCheck, Receipt, Wallet, Clock,
+  ShieldCheck, Receipt, Wallet, Clock, Download,
 } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
@@ -17,6 +17,8 @@ import { theme } from '@/src/theme';
 import { GradientButton, EmptyState, Card, SectionTitle, Skeleton, PageHeader, AsyncView } from '@/src/ui';
 import { getRazorpayOrderId, openRazorpayCheckout, type RazorpayOrderResponse } from '@/src/razorpay';
 import { subscribeRealtime } from '@/src/realtime/socket';
+import { apiUrl, getToken } from '@/src/api';
+import { downloadFile, openFile } from '@/src/download';
 
 type Receipt = {
   _id: string;
@@ -37,6 +39,28 @@ export default function Fees() {
   const { mutate: doPay, loading: processing } = useMutate<any>();
   const [pay, setPay] = useState<Fee | null>(null);
   const [paymentError, setPaymentError] = useState('');
+  const [downloadingReceipt, setDownloadingReceipt] = useState<string | null>(null);
+
+  // Phase 9.5 — receipt PDF (owner or same-college admin; the backend 404s
+  // everyone else). Uses the shared download helper, so the Bearer token
+  // rides along and the file lands in the platform download folder.
+  const downloadReceipt = async (receiptId: string) => {
+    setDownloadingReceipt(receiptId);
+    try {
+      const token = await getToken();
+      const result = await downloadFile(
+        apiUrl(`/fees/receipts/${receiptId}/pdf`),
+        `receipt-${receiptId}.pdf`,
+        undefined,
+        token ? { Authorization: `Bearer ${token}` } : undefined,
+      );
+      await openFile(result.path);
+    } catch (e: any) {
+      Alert.alert('Download failed', e?.message || 'Could not download the receipt.');
+    } finally {
+      setDownloadingReceipt(null);
+    }
+  };
 
   React.useEffect(() => subscribeRealtime('fees:update', () => refresh()), [refresh]);
   React.useEffect(() => subscribeRealtime('payments:update', () => refreshReceipts()), [refreshReceipts]);
@@ -252,6 +276,16 @@ export default function Fees() {
                       <Text style={styles.receiptId} numberOfLines={1}>
                         ID: {r.razorpayPaymentId.slice(0, 20)}...
                       </Text>
+                      <Pressable
+                        onPress={() => downloadReceipt(r._id)}
+                        disabled={downloadingReceipt === r._id}
+                        style={styles.receiptDownload}
+                        accessibilityLabel={`Download receipt for payment ${r.razorpayPaymentId.slice(0, 20)}`}
+                        accessibilityRole="button"
+                        hitSlop={8}
+                      >
+                        <Download color={theme.colors.brand} size={16} />
+                      </Pressable>
                       <Text style={styles.receiptStatus}>Paid</Text>
                     </View>
                   ) : null}
@@ -365,6 +399,7 @@ const styles = StyleSheet.create({
     paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.colors.divider,
   },
   receiptId: { color: theme.colors.muted, fontSize: 10, flex: 1 },
+  receiptDownload: { paddingHorizontal: theme.screen.pad(6) },
   receiptStatus: { color: theme.colors.success, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
 
   backdrop: { flex: 1, backgroundColor: theme.colors.overlay, justifyContent: 'flex-end' },

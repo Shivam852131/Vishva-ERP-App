@@ -25,6 +25,11 @@ export default function Reports() {
   const { data: analyticsRaw, loading: anaLoading, refresh: refreshAna } = useFetch<any>('/analytics/admin');
   const { data: attendanceReportRaw, loading: attLoading, refresh: refreshAtt } = useFetch<any>('/attendance/reports?days=30');
   const { data: fees } = useFetch<any[]>('/fees/all');
+  // Phase 9.5 — ledger settlement summary (gross / refunded / net). The
+  // platform's own money view per college; Razorpay's settlement API needs
+  // Partner access, so this is computed from fee_payments.
+  const { data: settlementRaw } = useFetch<any>('/fees/reports/settlement');
+  const settlement = settlementRaw ?? null;
   const { data: usersRaw } = useFetch<any[]>('/admin/users');
   const { data: courses = [] } = useFetch<any[]>('/courses');
   const { data: schedulesRaw } = useFetch<any[]>('/schedules');
@@ -409,6 +414,23 @@ export default function Reports() {
                   </View>
                 </View>
               </Card>
+
+              {settlement && (
+                <>
+                  <SectionTitle title="Settlement (ledger)" />
+                  <View style={styles.statRow}>
+                    <StatCard label="Gross Collected" value={`₹${((settlement.gross || 0) / 100).toLocaleString()}`} color={theme.colors.success} icon={<ArrowUpRight size={18} color={theme.colors.success} />} />
+                    <StatCard label="Refunded" value={`₹${((settlement.refunded || 0) / 100).toLocaleString()}`} color={theme.colors.warning} icon={<ArrowDownRight size={18} color={theme.colors.warning} />} />
+                  </View>
+                  <View style={styles.statRow}>
+                    <StatCard label="Net Settled" value={`₹${((settlement.net || 0) / 100).toLocaleString()}`} color={theme.colors.info} icon={<Wallet size={18} color={theme.colors.info} />} />
+                    <StatCard label="Payments" value={`${settlement.payments || 0}`} color={theme.colors.violet500} icon={<Activity size={18} color={theme.colors.violet500} />} />
+                  </View>
+                  <Text style={styles.settlementNote}>
+                    {settlement.note}
+                  </Text>
+                </>
+              )}
             </>
           )}
 
@@ -512,6 +534,7 @@ const styles = StyleSheet.create({
   feeBreakDot: { width: 8, height: 8, borderRadius: 4 },
   feeBreakLabel: { fontSize: 12, color: theme.colors.muted },
   feeBreakVal: { fontSize: 12, fontWeight: '700', color: theme.colors.onSurface },
+  settlementNote: { fontSize: 11, color: theme.colors.muted, lineHeight: 16, marginTop: 4 },
   userBreakRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.slate200 },
   userBreakIcon: { fontSize: 16, width: 24 },
   userBreakLabel: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurface, minWidth: 60, flex: 1 },

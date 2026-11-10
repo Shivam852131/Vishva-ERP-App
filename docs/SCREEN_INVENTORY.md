@@ -34,7 +34,7 @@ the three `(super_admin)` screen aliases with dedicated screens; `(super_admin)/
 | Literal hex colours | **68** | 68 | 0 |
 | Screens with **zero** `accessibilityLabel` | **15** | **6** | 9 |
 | Screens with interactive controls but no label | **0** | 0 | 0 |
-| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 857 / 821 / 212 | — | — |
+| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 858 / 822 / 213 | — | — |
 | Screens using responsive helpers | **101** | 100 | 1 |
 | Screens referencing a confirmation prompt | **27** | 27 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
@@ -127,7 +127,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(college_admin)/attendance` | CollegeAdmin | tab | 343 | custom | n/a | AsyncView | yes | yes | 26 | 0 | 22 |  |
 | `(college_admin)/dashboard` | CollegeAdmin | tab | 577 | custom | n/a | AsyncView | yes | yes | 10 | 0 | 192 |  |
 | `(college_admin)/profile` | CollegeAdmin | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
-| `(college_admin)/reports` | CollegeAdmin | tab | 519 | custom | n/a | AsyncView | no | yes | 4 | 0 | 123 |  |
+| `(college_admin)/reports` | CollegeAdmin | tab | 542 | custom | n/a | AsyncView | no | yes | 4 | 0 | 132 |  |
 | `(college_admin)/users` | CollegeAdmin | tab | 6 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `@/src/screens/admin/UserManagement` |
 | `(faculty)/exam-generator` | Faculty | stack | 491 | PageHeader | yes | AsyncView | yes | yes | 15 | 0 | 104 |  |
 | `(faculty)/question-paper` | Faculty | stack | 288 | PageHeader | yes | AsyncView | yes | yes | 9 | 6 | 63 | existing back control (`routerNav.back()`); unsaved-change guard added (FUNC-006) |
@@ -175,7 +175,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `face-enroll` | Shared | stack | 554 | PageHeader | yes | inline spinner | no | yes | 20 | 0 | 12 |  |
 | `faculty-attendance` | Shared | stack | 556 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 90 | PageHeader renders the back chevron (scan false-positive) |
 | `faculty-attendance-course` | Shared | stack | 559 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 73 | PageHeader renders the back chevron (scan false-positive) |
-| `fees` | Shared | stack | 393 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 83 |  |
+| `fees` | Shared | stack | 428 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 85 |  |
 | `gatepass` | Shared | stack | 305 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 37 |  |
 | `grievances` | Shared | stack | 221 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 60 |  |
 | `hostel` | Shared | stack | 532 | PageHeader | yes | AsyncView | yes | yes | 37 | 0 | 11 |  |

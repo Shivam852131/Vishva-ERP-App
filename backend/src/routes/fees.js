@@ -571,6 +571,119 @@ function createFeesRouter(io) {
     }
   });
 
+  // Phase 9.5 — settlement summary. Ledger-computed (fee_payments):
+  // gross captured/completed, processed refunds, net. Razorpay's own
+  // settlement/payout API requires Partner/settlement access, so this is
+  // the platform's money view until that lands (documented limitation).
+  router.get('/fees/reports/settlement', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
+    try {
+      const db = getDB();
+      const collegeId = req.isSuperAdmin
+        ? (oid(req.query.college_id || req.query.collegeId) || oid(req.userCollegeId))
+        : oid(req.userCollegeId);
+      if (!collegeId) return sendError(res, 'College not found.', 404);
+
+      const from = req.query.from ? new Date(req.query.from) : null;
+      const to = req.query.to ? new Date(req.query.to) : null;
+      if ((from && Number.isNaN(from.getTime())) || (to && Number.isNaN(to.getTime()))) {
+        return sendError(res, 'Invalid from/to date.', 400);
+      }
+
+      const match = { collegeId: { $in: [collegeId, String(collegeId)] } };
+      if (from || to) {
+        match.createdAt = {};
+        if (from) match.createdAt.$gte = from.toISOString();
+        if (to) match.createdAt.$lte = to.toISOString();
+      }
+
+      const [agg] = await db.collection('fee_payments').aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: null,
+            gross: { $sum: { $cond: [{ $in: ['$status', ['captured', 'completed']] }, '$amount', 0] } },
+            count: { $sum: 1 },
+            refunded: { $sum: { $cond: [{ $eq: ['$refundStatus', 'processed'] }, { $ifNull: ['$refundAmount', 0] }, 0] } },
+            refunds: { $sum: { $cond: [{ $eq: ['$refundStatus', 'processed'] }, 1, 0] } },
+          },
+        },
+      ]).toArray();
+
+      const summary = agg || { gross: 0, count: 0, refunded: 0, refunds: 0 };
+      res.json({
+        collegeId: String(collegeId),
+        from: from ? from.toISOString() : null,
+        to: to ? to.toISOString() : null,
+        gross: summary.gross,
+        refunded: summary.refunded,
+        net: summary.gross - summary.refunded,
+        payments: summary.count,
+        refundCount: summary.refunds,
+        currency: 'INR',
+        note: 'Ledger-computed from fee_payments. Razorpay gateway settlements transfer in the college own bank account and are visible in the Razorpay dashboard under the college key; platform-level settlement/payout reporting needs Partner access.',
+      });
+    } catch (e) {
+      sendError(res, e);
+    }
+  });
+
+  // Phase 9.5 — receipt PDF (pdfkit, already a dependency). Owner or
+  // same-college admin only; a cross-college call gets a 404 (nothing to
+  // enumerate: ids are opaque and unlisted).
+  router.get('/fees/receipts/:id/pdf', requireCollegeAccess, async (req, res) => {
+    try {
+      const db = getDB();
+      const receipt = await db.collection('payment_receipts').findOne({ _id: oid(req.params.id) });
+      if (!receipt) return sendError(res, 'Receipt not found.', 404);
+
+      const isOwner = receipt.userId != null && String(receipt.userId) === String(req.user._id);
+      const sameCollege = req.isSuperAdmin
+        || (receipt.collegeId != null && req.userCollegeId != null
+          && String(receipt.collegeId) === String(req.userCollegeId));
+      const isAdmin = req.user.role === 'college_admin' || req.user.role === 'super_admin';
+      if (!isOwner && !(isAdmin && sameCollege)) return sendError(res, 'Receipt not found.', 404);
+
+      const [student, fee, college] = await Promise.all([
+        receipt.userId ? db.collection('users').findOne({ _id: oid(receipt.userId) }, { projection: { name: 1 } }) : null,
+        receipt.feeId ? db.collection('fees').findOne({ _id: oid(receipt.feeId) }) : null,
+        receipt.collegeId ? db.collection('colleges').findOne({ _id: oid(receipt.collegeId) }, { projection: { name: 1 } }) : null,
+      ]);
+
+      const PDFDocument = require('pdfkit');
+      const pdf = new PDFDocument({ size: 'A4', margin: 50 });
+      const refNo = receipt.receipt || String(receipt._id);
+      res.type('application/pdf');
+      res.set('Content-Disposition', `attachment; filename="receipt-${String(refNo).replace(/[^\w.-]+/g, '_')}.pdf"`);
+      pdf.pipe(res);
+
+      pdf.fontSize(20).fillColor('#111827').text('Vishva ERP - Payment Receipt', { align: 'center' });
+      pdf.moveDown(1);
+      pdf.fontSize(12).fillColor('#374151');
+      const lines = [
+        ['Receipt No.', refNo],
+        ['Date', receipt.date || receipt.createdAt || ''],
+        ['College', (college && college.name) || '-'],
+        ['Student', (student && student.name) || (receipt.userId ? String(receipt.userId) : '-')],
+        ['Fee type', (fee && fee.type) || receipt.type || 'fee'],
+        ['Amount', `Rs ${(Number(receipt.amount || 0) / 100).toFixed(2)} INR`],
+        ['Razorpay payment', receipt.razorpayPaymentId || '-'],
+        ['Razorpay order', receipt.razorpayOrderId || '-'],
+      ];
+      for (const [k, v] of lines) {
+        pdf.text(`${k}: ${v}`, { align: 'left' });
+        pdf.moveDown(0.3);
+      }
+      pdf.moveDown(1);
+      pdf
+        .fontSize(10)
+        .fillColor('#6B7280')
+        .text('Generated from Vishva ERP payment records. This receipt is system-generated and does not constitute a tax invoice.', { align: 'center' });
+      pdf.end();
+    } catch (e) {
+      sendError(res, e);
+    }
+  });
+
   router.get('/subscription/current', requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();

@@ -169,6 +169,50 @@ async function handlePaymentCaptured(db, payment, io, collegeId) {
     return;
   }
 
+  // Phase 9.5 — platform subscriptions confirmed here as well, so a payment
+  // completed in Razorpay activates the plan even when the client never
+  // reaches /subscription/verify (mobile flow, browser closed mid-checkout).
+  // The claim above already deduped replays; expire-then-insert mirrors the
+  // verify route so both paths leave the same record.
+  if (notes.purpose === 'erp_subscription' && notes.userId) {
+    const userId = oid(notes.userId);
+    const user = await db.collection('users').findOne({ _id: userId });
+    if (user) {
+      await db.collection('subscriptions').updateMany(
+        { userId, status: 'active' },
+        { $set: { status: 'expired' } }
+      );
+      const now = new Date();
+      const end = new Date(now);
+      end.setMonth(end.getMonth() + 1);
+      await db.collection('subscriptions').insertOne({
+        userId,
+        collegeId: user.collegeId ? oid(user.collegeId) : null,
+        plan: notes.plan || 'basic',
+        status: 'active',
+        startDate: now.toISOString(),
+        endDate: end.toISOString(),
+        amount: payment.amount,
+        razorpayOrderId: payment.order_id,
+        razorpayPaymentId: payment.id,
+        createdAt: nowIso(),
+      });
+
+      const notification = {
+        audience: 'individual',
+        title: 'Subscription Activated',
+        body: `Your ${notes.plan || 'basic'} plan is now active.`,
+        recipientIds: [userId],
+        readBy: [],
+        createdAt: nowIso(),
+      };
+      await db.collection('notifications').insertOne(notification);
+      if (io) io.to(roomForUser(userId)).emit('notifications:update', notification);
+      console.log(`[Webhook] Subscription activated for ${notes.userId}`);
+    }
+    return;
+  }
+
   const feeId = notes.feeId;
 
   if (feeId) {
