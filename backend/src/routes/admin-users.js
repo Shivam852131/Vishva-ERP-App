@@ -1,12 +1,22 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { hashPassword, requireRole, collegeFilter, requireCollegeAccess } = require('../auth');
+const { hashPassword, requireRole, collegeFilter, requireCollegeAccess, canonicalRole } = require('../auth');
 const { sendError, serializeUserWithCollege, parseCsv, paginationParams, sendPaginated } = require('../utils');
 const { securityAuditOr500 } = require('../audit');
 
 const router = express.Router();
 
+// Phase 10.1 (security hardening): the privilege checks compared the RAW
+// role string against this set while auth.js honoured the legacy alias
+// `superadmin` as a super admin — so a college_admin could POST/PUT a user
+// with role "superadmin" and mint a platform super admin. Everything below
+// compares CANONICAL roles, and only canonical names are ever stored.
 const PRIVILEGED_ROLES = new Set(['college_admin', 'super_admin']);
+const ALLOWED_ROLES = new Set(['student', 'parent', 'faculty', 'college_admin', 'super_admin']);
+
+function isSuperAdminActor(req) {
+  return canonicalRole(req.user.role) === 'super_admin';
+}
 
 // SEC-011: accounts created without an explicit password used to fall back to a
 // publicly known string ('password123' / 'parent123'), so anyone could sign in to
@@ -20,6 +30,38 @@ function resolvePassword(supplied) {
   const value = String(supplied || '').trim();
   if (value) return { password: value, temporary: false };
   return { password: generatePassword(), temporary: true };
+}
+
+// Phase 10.1 (security hardening): resolves the college a NEW account
+// belongs to.
+//
+//   - a college_admin always creates accounts in their OWN college;
+//   - a super_admin may target any college, by id (collegeId) or by name
+//     (college) — the admin UI sends the name, so it has to work;
+//   - an unresolvable college is an error, never a silently orphaned
+//     account (an account with no college is a cross-tenant hazard).
+async function resolveTargetCollegeId(db, req) {
+  if (isSuperAdminActor(req)) {
+    const requestedId = oid(req.body && req.body.collegeId);
+    if (requestedId) return requestedId;
+    // The admin UI sends the college NAME, but a code is unique (the
+    // colleges collection has a unique index on `code`, not on `name`), so
+    // the code is tried FIRST — two colleges may share a display name, and
+    // `findOne({name})` would then pick an arbitrary one of them.
+    const requestedName = String((req.body && req.body.college) || '').trim();
+    if (requestedName) {
+      const byCode = await db.collection('colleges').findOne({ code: requestedName });
+      if (byCode) return byCode._id;
+      const byName = await db.collection('colleges').findOne({ name: requestedName });
+      if (byName) return byName._id;
+    }
+    // No explicit target: fall back to the actor's OWN college (a super
+    // admin who does not name a college creates the account in their own,
+    // as before). It is still only null when the super admin has no college
+    // either — which is the orphan case the 400 below rejects.
+    return oid(req.userCollegeId);
+  }
+  return oid(req.userCollegeId);
 }
 
 router.use(requireRole('college_admin', 'super_admin'));
@@ -58,17 +100,24 @@ router.get('/emails', requireCollegeAccess, async (req, res) => {
 router.post('/', requireCollegeAccess, async (req, res) => {
   if (!req.body.name || !req.body.email) return sendError(res, 'Name and email are required.');
   const db = getDB();
-  const role = req.body.role || 'student';
-  if (PRIVILEGED_ROLES.has(role) && req.user.role !== 'super_admin') {
+  const role = canonicalRole(req.body.role || 'student');
+  if (!ALLOWED_ROLES.has(role)) return sendError(res, 'Invalid role.', 400);
+  if (PRIVILEGED_ROLES.has(role) && !isSuperAdminActor(req)) {
     return sendError(res, 'Only a super admin can create admin accounts.', 403);
   }
   const existing = await db.collection('users').findOne({ email: String(req.body.email).toLowerCase() });
   if (existing) return sendError(res, 'Email already exists.');
   const now = new Date().toISOString();
 
-  const assignedCollegeId = req.isSuperAdmin && req.body.collegeId
-    ? oid(req.body.collegeId)
-    : oid(req.userCollegeId);
+  // Phase 10.1: the college of a NEW account must be resolvable. It used to
+  // fall back to the actor's own college (null for a college-less super
+  // admin), which created accounts with collegeId: null — and a
+  // college-less account used to see EVERY tenant's rows (collegeFilter
+  // failed open). The admin UI sends the college NAME, so resolve that too.
+  const assignedCollegeId = await resolveTargetCollegeId(db, req);
+  if (!assignedCollegeId) {
+    return sendError(res, 'A college must be selected for the new account.', 400);
+  }
 
   const adminPassword = resolvePassword(req.body.password);
 
@@ -162,7 +211,11 @@ router.put('/:id', requireCollegeAccess, async (req, res) => {
   const update = {};
   if (req.body.name) update.name = req.body.name;
   if (req.body.email) update.email = String(req.body.email).toLowerCase();
-  if (req.body.role) update.role = req.body.role;
+  if (req.body.role) {
+    const role = canonicalRole(req.body.role);
+    if (!ALLOWED_ROLES.has(role)) return sendError(res, 'Invalid role.', 400);
+    update.role = role;
+  }
   if (req.body.phone !== undefined) update.phone = req.body.phone || null;
   if (req.body.status) update.status = req.body.status;
   if (req.body.department !== undefined) update.department = req.body.department || null;
@@ -171,8 +224,23 @@ router.put('/:id', requireCollegeAccess, async (req, res) => {
   if (req.body.cgpa !== undefined) update.cgpa = req.body.cgpa;
   update.updatedAt = new Date().toISOString();
 
-  if (update.role && PRIVILEGED_ROLES.has(update.role) && req.user.role !== 'super_admin') {
+  if (update.role && PRIVILEGED_ROLES.has(update.role) && !isSuperAdminActor(req)) {
     return sendError(res, 'Only a super admin can modify admin accounts.', 403);
+  }
+
+  // Phase 10.1 (security hardening): the email is an IDENTITY key — it is
+  // what the login lookup and the Google sign-in both match on. Changing it
+  // without a uniqueness check let a college_admin point a victim account
+  // at an address they controlled, and then claim that address (or bind
+  // their Google identity to it) to take the account over. So: the address
+  // must be free, the account must change its password, and every session
+  // it holds is invalidated.
+  let emailChanged = false;
+  if (update.email && update.email !== String(user.email || '').toLowerCase()) {
+    const clash = await db.collection('users').findOne({ email: update.email, _id: { $ne: user._id } });
+    if (clash) return sendError(res, 'Email already exists.', 409);
+    emailChanged = true;
+    update.mustChangePassword = true;
   }
 
   // SEC-017 (Phase 7.4): a role change invalidates every token the target
@@ -184,7 +252,9 @@ router.put('/:id', requireCollegeAccess, async (req, res) => {
     .collection('users')
     .updateOne(
       { _id: user._id },
-      roleChanged ? { $set: update, $inc: { tokenVersion: 1 } } : { $set: update },
+      (roleChanged || emailChanged)
+        ? { $set: update, $inc: { tokenVersion: 1 } }
+        : { $set: update },
     );
 
   // SEC-020: log the edit with a from→to diff of the changed fields, so a
@@ -222,7 +292,7 @@ router.post('/:id/toggle-status', requireCollegeAccess, async (req, res) => {
     }
   }
 
-  if (PRIVILEGED_ROLES.has(user.role) && req.user.role !== 'super_admin') {
+  if (PRIVILEGED_ROLES.has(canonicalRole(user.role)) && !isSuperAdminActor(req)) {
     return sendError(res, 'Only a super admin can modify admin accounts.', 403);
   }
   const newStatus = user.status === 'suspended' ? 'active' : 'suspended';
@@ -255,7 +325,7 @@ router.delete('/:id', requireCollegeAccess, async (req, res) => {
     }
   }
 
-  if (PRIVILEGED_ROLES.has(user.role) && req.user.role !== 'super_admin') {
+  if (PRIVILEGED_ROLES.has(canonicalRole(user.role)) && !isSuperAdminActor(req)) {
     return sendError(res, 'Only a super admin can delete admin accounts.', 403);
   }
   await db.collection('users').deleteOne({ _id: user._id });
@@ -275,8 +345,22 @@ router.delete('/:id', requireCollegeAccess, async (req, res) => {
 
 router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
   const db = getDB();
-  const rows = parseCsv(req.body.csv_text);
+  const csvText = String(req.body.csv_text || '');
+  // Phase 10.1 (security hardening): the import was unbounded — a 10 MB body
+  // is ~100k rows, each costing a bcrypt hash (cost 10) plus inserts, so ONE
+  // request from a college-level admin could saturate the libuv thread pool
+  // and the Mongo connection pool for minutes. Cap both the payload and the
+  // row count.
+  const MAX_CSV_BYTES = 2 * 1024 * 1024;
+  const MAX_ROWS = 2000;
+  if (Buffer.byteLength(csvText, 'utf8') > MAX_CSV_BYTES) {
+    return sendError(res, 'CSV is too large. Upload at most 2 MB.', 413);
+  }
+  const rows = parseCsv(csvText);
   if (rows.length < 2) return sendError(res, 'CSV must contain a header and at least one row.');
+  if (rows.length - 1 > MAX_ROWS) {
+    return sendError(res, `Too many rows. Import at most ${MAX_ROWS} accounts at a time.`, 413);
+  }
   const headers = rows[0].split(',').map(item => item.trim());
   let created = 0;
   let parentsCreated = 0;
@@ -287,9 +371,10 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
     (await db.collection('users').find(existingEmailFilter, { projection: { email: 1 } }).toArray()).map(u => u.email.toLowerCase())
   );
 
-  const assignedCollegeId = req.isSuperAdmin && req.body.collegeId
-    ? oid(req.body.collegeId)
-    : oid(req.userCollegeId);
+  const assignedCollegeId = await resolveTargetCollegeId(db, req);
+  if (!assignedCollegeId) {
+    return sendError(res, 'A college must be selected for the imported accounts.', 400);
+  }
 
   for (let index = 0; index < rows.length - 1; index += 1) {
     const line = rows[index + 1];
@@ -303,7 +388,11 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
       skipped.push({ line: index + 2, email: row.email, reason: 'Email already exists' });
       continue;
     }
-    if (PRIVILEGED_ROLES.has(row.role) && req.user.role !== 'super_admin') {
+    if (!ALLOWED_ROLES.has(canonicalRole(row.role))) {
+      skipped.push({ line: index + 2, email: row.email || 'unknown', reason: 'Invalid role' });
+      continue;
+    }
+    if (PRIVILEGED_ROLES.has(canonicalRole(row.role)) && !isSuperAdminActor(req)) {
       skipped.push({ line: index + 2, email: row.email, reason: 'Only a super admin can bulk-create admin accounts' });
       continue;
     }
@@ -314,7 +403,7 @@ router.post('/bulk-import', requireCollegeAccess, async (req, res) => {
       email: row.email.toLowerCase(),
       passwordHash: await hashPassword(rowPassword.password),
       mustChangePassword: rowPassword.temporary,
-      role: row.role,
+      role: canonicalRole(row.role),
       phone: row.phone || null,
       department: row.department || null,
       studentCode: row.student_id || null,

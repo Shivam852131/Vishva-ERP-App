@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { MongoClient, ObjectId } = require('mongodb');
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 
 const MONGODB_URI = process.env.MONGODB_LOCAL_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
 const DB_NAME = process.env.MONGODB_DB || 'vishva_erp';
@@ -19,7 +20,14 @@ async function seed() {
   }
   console.log('[Seed] Cleared existing data.');
 
-  const hash = await bcrypt.hash('password123', SALT_ROUNDS);
+  // Phase 10.1: one hardcoded password was shared by every seeded account
+// (including the super_admin). It now comes from the environment, or is
+// generated per run and printed once.
+const seedPassword = process.env.SEED_PASSWORD || crypto.randomBytes(12).toString('base64url');
+if (!process.env.SEED_PASSWORD) {
+  console.warn(`[Seed] SEED_PASSWORD not set — generated one for this run: ${seedPassword}`);
+}
+const hash = await bcrypt.hash(seedPassword, SALT_ROUNDS);
   const now = new Date();
   const daysAgo = (d) => { const dt = new Date(); dt.setDate(dt.getDate() - d); return dt; };
   const daysFromNow = (d) => { const dt = new Date(); dt.setDate(dt.getDate() + d); return dt; };

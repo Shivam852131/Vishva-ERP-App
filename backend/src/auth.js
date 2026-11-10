@@ -76,7 +76,10 @@ async function authMiddleware(req, res, next) {
   req.token = token;
   req.user = user;
   req.userCollegeId = user.collegeId || null;
-  req.isSuperAdmin = user.role === 'super_admin' || user.role === 'superadmin';
+  // Phase 10.1: the legacy `superadmin` alias is still ACCEPTED for existing
+  // accounts (Atlas data), but every comparison now goes through
+  // canonicalRole() so the alias can never be *granted* by a write path.
+  req.isSuperAdmin = canonicalRole(user.role) === 'super_admin';
   next();
 }
 
@@ -88,7 +91,7 @@ function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) return sendError(res, 'You do not have permission to perform this action.', 403);
     const userRole = req.user.role;
-    const normalized = userRole === 'collegeAdmin' ? 'college_admin' : userRole === 'superadmin' ? 'super_admin' : userRole;
+    const normalized = canonicalRole(userRole);
     if (!roles.includes(normalized) && !roles.includes(userRole)) {
       return sendError(res, 'You do not have permission to perform this action.', 403);
     }
@@ -96,10 +99,30 @@ function requireRole(...roles) {
   };
 }
 
+// Phase 10.1 (security hardening) — the legacy Atlas role aliases are
+// normalised in ONE place.
+//
+// Before this, the privilege guards compared the RAW role string against a
+// canonical set (`PRIVILEGED_ROLES = {college_admin, super_admin}`) while
+// auth.js accepted the legacy alias `superadmin` as a super admin. The
+// alias therefore slipped past every guard and still carried super-admin
+// powers at request time — a college_admin could mint (or promote a user
+// to) a platform super admin with a single request.
+//
+// Every role check must compare the CANONICAL name.
+const ROLE_ALIASES = {
+  collegeAdmin: 'college_admin',
+  superadmin: 'super_admin',
+};
+
+function canonicalRole(role) {
+  const value = String(role == null ? '' : role).trim();
+  return ROLE_ALIASES[value] || value;
+}
+
 // Boolean form of the role check for use inside a handler.
 function isAdmin(req) {
-  const role = req?.user?.role;
-  const normalized = role === 'collegeAdmin' ? 'college_admin' : role === 'superadmin' ? 'super_admin' : role;
+  const normalized = canonicalRole(req?.user?.role);
   return normalized === 'college_admin' || normalized === 'super_admin';
 }
 
@@ -112,7 +135,14 @@ function requireCollegeAccess(req, res, next) {
 function collegeFilter(req) {
   if (req.isSuperAdmin) return {};
   const cid = oid(req.userCollegeId);
-  if (!cid) return {};
+  // Phase 10.1 (security hardening): FAIL CLOSED. An account with no
+  // college used to produce an EMPTY filter, which means "no tenant
+  // restriction at all" — every list route that relies on collegeFilter()
+  // alone then returned every college's rows to a college-less account
+  // (accounts created by a super admin without a college id are exactly
+  // such accounts). `_id: null` matches nothing, which is the only safe
+  // answer for "I do not know which tenant this is".
+  if (!cid) return { _id: null };
   return { $or: [{ collegeId: cid }, { collegeId: String(cid) }, { collegeId: req.userCollegeId }] };
 }
 
@@ -133,6 +163,7 @@ module.exports = {
   authUser,
   requireRole,
   isAdmin,
+  canonicalRole,
   requireCollegeAccess,
   collegeFilter,
   collegeIdOrThrow,

@@ -1,12 +1,33 @@
 require('dotenv').config();
 const { MongoClient, ObjectId } = require('mongodb');
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 
-const ATLAS_HOSTS = 'ac-xzethlm-shard-00-00.uevx1zw.mongodb.net:27017,ac-xzethlm-shard-00-01.uevx1zw.mongodb.net:27017,ac-xzethlm-shard-00-02.uevx1zw.mongodb.net:27017';
-const ATLAS_USER = 'shivam32880_db_user';
-const ATLAS_PASS = 'pT1L0nBwvGLaNRcV';
+// Phase 10.1 (security hardening): these Atlas credentials used to be hardcoded
+// here, and this file was tracked in git — every clone of the repository
+// carried a read/write path to the production cluster. They are read from the
+// environment now and the script refuses to run without them.
+//
+// ACTION FOR THE OWNER: the old credential is compromised (it is in the git
+// history) — rotate it in the Atlas console, then purge the history with
+//   git filter-repo --path backend/prisma/seed-atlas.js --invert-paths
+// and rotate again after the purge.
+const ATLAS_HOSTS = process.env.ATLAS_HOSTS;
+const ATLAS_USER = process.env.ATLAS_USER;
+const ATLAS_PASS = process.env.ATLAS_PASS;
+const ATLAS_REPLICA_SET = process.env.ATLAS_REPLICA_SET || '';
 const DB_NAME = process.env.MONGODB_DB || 'test';
-const ATLAS_URI = `mongodb://${ATLAS_USER}:${ATLAS_PASS}@${ATLAS_HOSTS}/${DB_NAME}?authSource=admin&replicaSet=atlas-gbwt42-shard-0&ssl=true&compressors=zlib`;
+if (!ATLAS_HOSTS || !ATLAS_USER || !ATLAS_PASS) {
+  console.error('[Atlas Seed] ATLAS_HOSTS / ATLAS_USER / ATLAS_PASS are not set — refusing to connect.');
+  process.exit(1);
+}
+const ATLAS_QUERY = [
+  'authSource=admin',
+  ATLAS_REPLICA_SET ? `replicaSet=${ATLAS_REPLICA_SET}` : null,
+  'ssl=true',
+  'compressors=zlib',
+].filter(Boolean).join('&');
+const ATLAS_URI = `mongodb://${encodeURIComponent(ATLAS_USER)}:${encodeURIComponent(ATLAS_PASS)}@${ATLAS_HOSTS}/${DB_NAME}?${ATLAS_QUERY}`;
 
 const SALT_ROUNDS = 10;
 
@@ -18,7 +39,15 @@ async function seed() {
   const db = client.db(DB_NAME);
   console.log('[Atlas Seed] Connected. Seeding test data (upsert mode)...');
 
-  const hash = await bcrypt.hash('password123', SALT_ROUNDS);
+  // Phase 10.1: every seeded account used to share ONE hardcoded password —
+// including the super_admin, which made the seed script a backdoor factory.
+// The password now comes from the environment, or is generated per run and
+// printed once so the operator can use it.
+const seedPassword = process.env.SEED_PASSWORD || crypto.randomBytes(12).toString('base64url');
+if (!process.env.SEED_PASSWORD) {
+  console.warn(`[Atlas Seed] SEED_PASSWORD not set — generated one for this run: ${seedPassword}`);
+}
+const hash = await bcrypt.hash(seedPassword, SALT_ROUNDS);
   const now = new Date();
   const daysAgo = (d) => { const dt = new Date(); dt.setDate(dt.getDate() - d); return dt; };
   const daysFromNow = (d) => { const dt = new Date(); dt.setDate(dt.getDate() + d); return dt; };

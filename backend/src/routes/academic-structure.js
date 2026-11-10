@@ -134,9 +134,22 @@ function createAcademicRouter() {
     return { doc };
   }
 
-  /** Resolves the college a new document belongs to (super admin may target one). */
+  /** Resolves the college a new document belongs to.
+   *
+   * Phase 10.1 (security hardening): only a SUPER ADMIN may target another
+   * college. The old version accepted `req.body.college_id` from ANY caller
+   * (the comment even claimed "super admin may target one", but the code
+   * never checked), so a college_admin could POST a session/program/subject
+   * with another tenant's id - which also cleared that tenant's
+   * `isCurrent` flag on every academic session.
+   */
   function targetCollegeId(req) {
-    return oid(req.body && req.body.college_id) || oid(req.userCollegeId) || null;
+    const own = oid(req.userCollegeId);
+    if (req.isSuperAdmin) {
+      const requested = oid(req.body && req.body.college_id);
+      if (requested) return requested;
+    }
+    return own;
   }
 
   async function getSettings(db, req) {
