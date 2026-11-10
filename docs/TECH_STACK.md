@@ -45,7 +45,7 @@ vishva erp app/
 | Auth token storage | `react-native-keychain` — Keychain/Keystore entry `vishva-erp-secure:auth_token` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`); `@react-native-async-storage/async-storage` keeps `campus_erp_user` plus the pre-7.3 legacy `campus_erp_token` that `getToken()` still dual-reads and migrates (SEC-016, Phase 7.3) |
 | Video / live classes | `@jitsi/react-native-sdk` 12.1.5, `react-native-webrtc` 124.0.7 | SDK stubbed in Jest; metro fallback when SDK absent |
 | Push notifications | `@react-native-firebase/messaging` 21.14.0 | |
-| Payments | Razorpay (`src/razorpay.ts`) | key id from `frontend/.env` (`APP_RAZORPAY_KEY_ID`, public by design) |
+| Payments | Razorpay (`src/razorpay.ts`) | key id from `frontend/.env` (`APP_RAZORPAY_KEY_ID`, public by design) — the **real** per-college key id arrives with every order from the backend, never from the bundle |
 | Analytics | `@amplitude/analytics-react-native` 1.4.13 | |
 | File handling | `react-native-document-picker`, `react-native-image-picker`, `react-native-fs` | |
 | Build | Metro (`metro.config.js`), Gradle, EAS config present (`eas.json`) | Release artifacts built via `frontend/scripts/build-*.bat` |
@@ -101,7 +101,7 @@ A nested `theme.colors.dark` token block exists but is referenced by only **1** 
 | Logging | `pino` 9 + `pino-http` 10 | structured JSON; `/health` excluded from request logs |
 | Security middleware | `helmet` 8, `cors`, `express-rate-limit` 7 | `trust proxy` is **not** configured (see `SEC-012`) |
 | File storage | Cloudinary (`src/cloudinary.js`) | base64 upload API in `src/routes/upload.js` |
-| Payments | Razorpay | `src/routes/webhooks.js` (HMAC-SHA256 signature verified), `college-payments.js`, `fees.js`, `payment-config.js` |
+| Payments | Razorpay (per-college accounts + one platform account) | `src/routes/payment-config.js` (college keys, AES-256-GCM at rest), `src/routes/admin-payments.js` (Super Admin gateway management), `src/routes/webhooks.js` (HMAC-SHA256, constant-time, per-college secret, exactly-once), `src/routes/fees.js` (orders, verify, refunds, settlement, receipt PDF), `src/routes/college-payments.js`, `src/paymentIdempotency.js`, `src/encryption.js` — full reference: `docs/PAYMENT_MANAGEMENT.md` |
 | SMS / WhatsApp | Twilio | `src/routes/twilio.js` |
 | Email / calendar / sheets | Google OAuth + service account | `src/services/googleAuth.js`, `googleMeet.js`, `googleSheets.js` |
 | AI / ML | `src/ml/llmService.js` (Gemini / Groq / OpenAI / Ollama), face recognition (`@vladmandic/face-api` + TensorFlow, optional deps) | |
@@ -153,12 +153,19 @@ Multi-tenancy is by `collegeId` on most documents, enforced ad-hoc via `collegeF
 ### 5.1 Environment variables (names only)
 
 `MONGODB_URI`, `MONGODB_DB`, `PORT`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS`,
-`MASTER_ENCRYPTION_KEY`, `PLATFORM_RAZORPAY_KEY_ID/SECRET`, `RAZORPAY_KEY_ID/SECRET`,
-`RAZORPAY_WEBHOOK_SECRET`, `LOG_LEVEL`, `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET`,
+`MASTER_ENCRYPTION_KEY`, `PLATFORM_RAZORPAY_KEY_ID/SECRET`,
+`PLATFORM_RAZORPAY_WEBHOOK_SECRET`, `LOG_LEVEL`, `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET`,
 `OLLAMA_BASE_URL/MODEL/TIMEOUT`, `GROQ_API_KEY/MODEL`, `GEMINI_API_KEY/MODEL`,
 `OPENAI_API_KEY/MODEL`, `GOOGLE_CLIENT_ID/SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_APP_REDIRECT_URI`,
 `GOOGLE_SERVICE_ACCOUNT_EMAIL/KEY`, `GOOGLE_CALENDAR_ID`, `GOOGLE_SHEET_SYNC_INTERVAL_MS`,
 `TWILIO_ACCOUNT_SID/AUTH_TOKEN/WHATSAPP_FROM`, `APP_BACKEND_URL`, `APP_RAZORPAY_KEY_ID`.
+
+> **Dead env names:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`
+> are still declared in `backend/.env.example` and `backend/render.yaml`, but **no code reads
+> them** (verified by grep — the only readers are the `PLATFORM_`-prefixed names). They are
+> leftovers from the pre-Phase-9 single-account model; they can be removed from the Render
+> dashboard. College Razorpay credentials live in the encrypted `payment_configs` collection,
+> not in env vars — see `docs/PAYMENT_MANAGEMENT.md` §2 and §8.
 
 > `CORS_ORIGINS` (comma-separated exact browser origins) is **required in production**: since
 > SEC-014 / Phase 7.2 the backend refuses to start with `NODE_ENV=production` and an empty

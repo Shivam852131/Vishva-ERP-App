@@ -3,9 +3,11 @@
 > Phase 1 deliverable. Sequencing of the work described in `PROJECT_AUDIT.md` and
 > `SECURITY_AUDIT.md`.
 > **Phase 2 (Stabilise) was approved and executed on 2026-10-26** — see §2.1 and §8.1 for what
-> landed, what was deferred, and the verification numbers. **Phases 3–8 have all been executed
-> and committed (through 2026-11-06)** — every phase table below carries its ✅ result row, and
-> the Phase 8 gate measurements are recorded at the end of §3. The only outstanding work is
+> landed, what was deferred, and the verification numbers. **Phases 3–9 have all been executed
+> and committed (through 2026-11-10)** — every phase table below carries its ✅ result row, the
+> Phase 8 gate measurements are recorded at the end of §3, and the Phase 9 payment-management
+> work (per-college Razorpay gateways, refunds, settlement + receipt PDF, webhook integrity)
+> is documented in §3 and in `docs/PAYMENT_MANAGEMENT.md`. The only outstanding work is
 > human: the Phase 8 manual device pass and the live-DB admissions backfill `--apply` (§8.1).
 
 ---
@@ -32,6 +34,7 @@
 | **6** | Product completeness | FUNC-003, FUNC-010, FUNC-011 decisions executed | ✅ Done — 63 uncalled endpoints triaged (38/10/9/6); Super Admin persona built |
 | **7** | Hardening & dependencies | `SEC-012`, `SEC-015`, token storage, audit trail | ✅ Done — backend audit 0; Keychain storage; `tokenVersion`; log redaction; lint budget pinned |
 | **8** | Verification | Full regression + release gate | ✅ Done 2026-11-06 — all suites green, lints within budget, gate results recorded at the end of §3 (manual device pass pending) |
+| **9** | Payment management | Multi-college Razorpay: role matrix, gateway management, refunds, reports | ✅ Done 2026-11-10 — per-college gateways managed by Super Admin, refunds, settlement + receipt PDF, webhook integrity; see §3 Phase 9 and `docs/PAYMENT_MANAGEMENT.md` |
 
 Phases 3–5 may overlap per screen, but **Phase 2 must complete first**.
 
@@ -252,6 +255,43 @@ that are about to be restructured.
 
 ---
 
+### Phase 9 — Multi-college Razorpay payment management
+
+Executed 2026-11-06 → 2026-11-10 in six green commits (`f01a771`, `b1de760`,
+`5c6a91a`, `15ec4db`, `f7f3574`, + the close-out). Reference document:
+**`docs/PAYMENT_MANAGEMENT.md`** (architecture, credential storage, money
+flows, roles, API surface, operator runbook, honest limitations).
+
+The premise of the phase was that the existing system **already had** a
+per-college Razorpay configuration (encrypted `payment_configs`, one row per
+college, `getCollegePaymentConfig` used by every fee/wallet path) — so the
+phase was an **upgrade**, not a rebuild. The audit that preceded it
+confirmed the two-tier key model (college accounts vs the platform account
+for subscriptions), per-college order creation with **no** global-key fee
+path, constant-time signature verification, and a correctly mounted webhook.
+
+| # | Task | Depends on | Result |
+|---|---|---|---|
+| 9.1 | Payment security & correctness: webhook body-parse fix, fail-closed college secret, `webhook_logs`, exactly-once payment claim, verify order binding + ownership, server amount authority, `GET /fees` scoping, key-mask fix, config-change audit logging | Phase 2/7 | **✅ done** - `backend/src/paymentIdempotency.js` claim; webhook now always parses the raw buffer and validates college events against **that college's** secret only; `fee_payments` rows carry no raw signature; `payment-security.test.js` 16 tests |
+| 9.2 | Super Admin payment gateway management (backend) | 9.1 | **✅ done** - `backend/src/routes/admin-payments.js` (`/api/admin/payments/*`, `super_admin` only): list + search + status filter, per-college detail (metrics, webhook log, config audit), enable/disable, live verify, delete; college-admin `POST /payment-config/toggle`; `payment-admin.test.js` 13 tests |
+| 9.3 | Refunds | 9.1 | **✅ done** - `POST /api/fees/:id/refund` (full/partial, payment's own college keys, idempotent initiator, audit + student notification); `refund.*` webhook branches; `payment-refund.test.js` 8 tests |
+| 9.4 | Payment frontend: Super Admin gateway screen, college-admin settings fixes, Refunds tab | 9.2, 9.3 | **✅ done** - `app/(super_admin)/payment-gateway.tsx`; keep-existing-secret save + Pause/Resume + webhook URL in `payment-settings.tsx`; live gateway banner + Refunds tab in `payments.tsx`; triage 315 → **317** real callers |
+| 9.5 | Settlement report, receipt PDF, subscription webhooks | 9.1 | **✅ done** - `GET /fees/reports/settlement` (gross/refunded/net, tenant-isolated), `GET /fees/receipts/:id/pdf` (pdfkit — already a dependency), `erp_subscription` webhook activation; `payment-reports.test.js` 7 tests |
+| 9.6 | Documentation & close-out | 9.1–9.5 | **✅ done** - `docs/PAYMENT_MANAGEMENT.md` (architecture, runbook, limitations incl. the **Razorpay Partner (X) / OAuth** unavailability), SECURITY_AUDIT §2.2, TECH_STACK payment row, roadmap + audit records |
+
+#### Phase 9 progress
+
+| # | ID(s) | Result |
+|---|---|---|
+| 9.1 | payments | ✅ **Three P0 payment defects closed, and the payment ledger made exactly-once.** (1) **Webhook body-parse bug (P0):** `express.raw` delivers a Buffer, but the handler only JSON-parsed when `typeof rawBody === 'string'` and otherwise assigned the Buffer itself to `payload` — so `payload.event` was *always* undefined and **every production webhook silently no-op'd** (no college resolution, no event dispatch). It now always parses from the string form (malformed JSON ⇒ 400). (2) **Fail-closed college secret (P0):** an event carrying a `notes.collegeId` is now validated **only** against that college's webhook secret — the old fallback to the platform secret was a confused deputy (the platform secret could forge any college's events). (3) **Server amount authority (P0):** `college-payments/verify` recorded the **client-supplied** amount; it now takes the fee record's amount, or reads the amount back from the Razorpay order with the college's keys (the test env keeps the client value but flags it `amountSource: 'client_test_env'`). Plus: **exactly-once recording** via `claimPayment()` (the Razorpay payment id as the document `_id` — uniqueness from the primary-key index, so no unique index and no migration risk on prod rows that may already hold duplicates) shared by the webhook, `/fees/verify` and `/college-payments/verify`, so a retried verify, a replayed webhook, or a verify racing a webhook can never write a second `fee_payments` row; **verify order binding** (the submitted order must be the one the server created for that fee) and **student ownership** on `/fees/verify`; `GET /fees` no longer hands every college member the whole college's fee list (admins keep it, everyone else sees only their own); the **key mask no longer leaks the secret's last 4 characters** (kind prefix only); raw `razorpaySignature` is no longer persisted (replayable material at rest); and **payment-config changes are audit-logged** (`payment_config.save/.verify/.delete`, details carry the kind prefix only). Verification: `backend/tests/payment-security.test.js` 16 tests, green first run; full backend suite **26/26, 222/222** |
+| 9.2 | super admin | ✅ **The platform owner can now see and control every college's gateway.** Before this, the payment-config surface resolved only the **caller's** college (and for `college_admin` it ignored `collegeId` entirely, resolving by college *name* — a renamed college 404'd every settings route), and `college-payments`' history/stats 403'd a college-less super admin, so there was no support path at all. New `backend/src/routes/admin-payments.js` mounted at `/api/admin/payments`, every route `requireRole('super_admin')` (no implicit bypass): **list** every college with its gateway status (`configured`/`active`/`inactive`/`error`), masked key id, webhook-configured flag, last-verified stamp, captured totals — with `?search=` (name/code) and `?status=` filters; **detail** per college (config summary, metrics, pending fees, last 10 webhook events, last 10 config-audit rows); **enable/disable** (soft `status` flip — keys are kept, so a collection can be paused without re-entering them); **live test connection** with that college's decrypted keys; and **delete**. The college-admin half is `POST /payment-config/toggle` (pause/resume their own college). `college-payments` history/stats accept `?college_id=` for the super admin only — the platform owner still cannot create orders or verify payments on a college's behalf. `getCollegeId` now resolves `collegeId` **first** for every role (name lookup is the legacy fallback). Verification: `backend/tests/payment-admin.test.js` 13 tests, green first run; full backend suite **27/27, 235/235** |
+| 9.3 | refunds | ✅ **Refunds exist now** — the capability was entirely absent (0 hits for `refund` across the repo: no route, no gateway call, no webhook branch, no status transition). `POST /api/fees/:feePaymentId/refund` (college_admin + super_admin, college-scoped): full or partial refunds in paise, issued with the **payment's own college keys** (never another college's, never the platform account), amount-validated (positive integer, never above the payment), **idempotent initiator** (a processed/in-flight refund is reported, never re-issued), recorded on `fee_payments` (`refundId`, `refundAmount`, `refundStatus`, `refundReason`, `refundedAt`), student notified, and `payment_refund.initiate` written to the audit trail. The webhook grew `refund.processed` / `refund.created` / `refund.failed` branches: the college note is read from the **refund entity** (refund events carry no payment entity) and a late `refund.created` can never clobber a terminal state. Deliberately **not** implemented: reversing a canteen wallet credit (no `fee_payments` row exists for it) and re-opening the fee (`fees.status` stays `'paid'` — a refund settles money, not the debt). Verification: `backend/tests/payment-refund.test.js` 8 tests, green first run; full backend suite **28/28, 243/243** |
+| 9.4 | frontend | ✅ **The two admin surfaces a payment system needs, on the existing design system.** New `app/(super_admin)/payment-gateway.tsx`: college list with search + status chips, expandable per-college detail (config summary, collected metrics, webhook log, config audit) and Enable/Disable, Test connection and Remove actions — registered in `App.tsx` and linked from the Super Admin dashboard. `payment-settings.tsx`: the "leave the secret blank to keep it" promise is now actually reachable (the old guard required both fields, so the placeholder lied), plus a non-destructive **Pause/Resume** next to Test/Remove, and the real webhook URL shown in the help card. `payments.tsx`: the gateway banner now reports the **real** `/payment-config` state instead of a hardcoded "Payments via Razorpay" claim, and a new **Refunds** tab lists captured payments with their refund status and opens the refund modal (paise + reason). The student/parent fees screen gained a receipt **download** action. Everything uses the shared `PageHeader`/`AsyncView`/`useFetch`/`confirmDestructive`/`theme.screen` primitives, so the existing gates (a11y labels, hex count, responsive padding, inventory counts) still hold — the one responsive violation the new code introduced was caught by UI-009 and fixed. Verification: frontend jest **35/35, 677/677**, `tsc` exit 0, eslint **0 errors / 1,166 warnings** (under the pinned 1,168 budget); backend **28/28, 243/243** |
+| 9.5 | reports | ✅ **The money view and the paper trail.** `GET /api/fees/reports/settlement` (college_admin + super_admin, tenant-isolated, `?from=`/`?to=` window): gross collected / refunded / net / payment count per college, computed from `fee_payments` — and the response states plainly that this is the platform's **ledger** view, because Razorpay's authoritative settlement/payout API needs Partner access this deployment does not have. `GET /api/fees/receipts/:id/pdf` renders a real receipt PDF with **pdfkit** (already a backend dependency — no new package) for the owner or a same-college admin, and 404s everyone else so receipt ids cannot be enumerated across colleges. The webhook now activates **platform subscriptions** itself (`notes.purpose === 'erp_subscription'`): expire-then-insert, same record shape as `/subscription/verify`, so a plan still activates when the client never reaches verify (mobile external checkout, browser closed mid-payment) — the claim keeps replays exactly-once. Frontend: a **Settlement (ledger)** card in the college-admin finance tab and the receipt download in the student/parent fees history (shared `src/download.ts` with the Bearer token). Verification: `backend/tests/payment-reports.test.js` 7 tests, green first run; backend **29/29, 250/250**; frontend **35/35, 677/677**, `tsc` 0 |
+| 9.6 | docs | ✅ **The reference document the phase needed, plus the honest limitations.** `docs/PAYMENT_MANAGEMENT.md`: the one rule (college money never touches the platform account), the credential-storage model, the four money flows (fee, wallet, refund, subscription) with their verification points, the role matrix, the full API surface, an **operator runbook** (per-college webhook setup, key rotation, pausing collection, reconciliation), the environment variables, the test map and the file map — plus §7 "Known limitations", which states that **Razorpay Partner (X) integration (onboarding, merchant KYC status, connected merchants, OAuth instead of pasted keys) is not available in this deployment** and therefore **not implemented and not faked**: it needs an approved Partner account and OAuth, this project has no Partner credentials/SDK/endpoints, and the extension point (`payment_configs.provider`) is reserved for it. Also recorded: settlement is ledger-computed, wallet credits are not yet refundable, and a refund does not re-open the fee. `SECURITY_AUDIT.md` gained §2.2 (payment hardening), `TECH_STACK.md`'s payment row now points at the management surface, and the roadmap/audit records were updated |
+
+---
+
 ## 4. Dependency graph (critical paths)
 
 ```
@@ -351,7 +391,8 @@ The table below was the approval list; every file listed was touched, plus the a
 
 ---
 
-*Phase 1 reviewed and Phase 2 executed 2026-10-26; Phases 3–8 executed and committed through
-2026-11-06 (Phase 8 gate results at the end of §3 — items 1–8 green). Two human actions remain:
+*Phase 1 reviewed and Phase 2 executed 2026-10-26; Phases 3-9 executed and committed through
+2026-11-10 (Phase 8 gate results at the end of §3 - items 1-8 green; Phase 9 payment
+management in §3 + `docs/PAYMENT_MANAGEMENT.md`). Two human actions remain:
 the Phase 8 manual device pass (§3 item 9) and running the admissions backfill script against
 the live DB (dry run → review → `--apply`, §8.1 / `SECURITY_AUDIT.md` §2.1).*

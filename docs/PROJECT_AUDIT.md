@@ -708,6 +708,34 @@ backend **0** / frontend **8 (0 critical)**; `eslint .` **0 errors, 1,168 warnin
 
 ---
 
+## 4.6 Phase 9 remediation status (Multi-college Razorpay payment management)
+
+> Phase 9 executed 2026-11-06 → 2026-11-10 in six green commits. The premise was that the
+> project **already had** a per-college Razorpay configuration (encrypted `payment_configs`,
+> one row per college, used by every fee/wallet path) — so this phase was an **upgrade of an
+> existing system**, not a rebuild. The audit that preceded it is in
+> `docs/PAYMENT_MANAGEMENT.md` (§1 the two-tier key rule, §7 the honest limitations, incl.
+> **Razorpay Partner (X) / OAuth being unavailable in this deployment** — not implemented,
+> not faked).
+
+| # | Area | Status | What changed | Verification |
+|---|---|---|---|---|
+| 9.1 | Payment security | ✅ done | **Three P0 payment defects closed + exactly-once ledger.** (1) **Webhook body-parse bug:** `express.raw` delivers a Buffer and the handler only parsed when `typeof rawBody === 'string'`, so `payload.event` was always undefined and **every production webhook silently no-op'd** — it now always parses the raw buffer. (2) **Fail-closed college secret:** an event with a `notes.collegeId` is validated **only** against that college's webhook secret (the old platform-secret fallback was a confused deputy). (3) **Server amount authority:** `college-payments/verify` recorded the client-supplied amount; it now takes the fee record's amount, or reads it back from the Razorpay order with the college's keys. Plus `claimPayment()` (payment id as `_id` ⇒ uniqueness from the primary-key index, **no migration**) shared by webhook + both verify routes, verify→order binding + student ownership, `GET /fees` scoped to the caller (admins keep the college list), the key mask no longer leaking the secret's last 4 chars, raw signatures no longer persisted, and `payment_config.*` audit logging | `backend/tests/payment-security.test.js` (16 tests); backend jest **26/26, 222/222** |
+| 9.2 | Super Admin gateway management | ✅ done | **`/api/admin/payments/*` (`super_admin` only):** list every college with gateway status + search/status filters, per-college detail (metrics, webhook log, config audit), enable/disable, live test connection, delete. College admins get a non-destructive `POST /payment-config/toggle` (pause/resume). `getCollegeId` resolves `collegeId` first for every role (it used the college *name* for `college_admin`, so a renamed college 404'd every settings route) | `backend/tests/payment-admin.test.js` (13 tests); backend jest **27/27, 235/235** |
+| 9.3 | Refunds | ✅ done | **The capability did not exist at all** (0 hits for `refund` repo-wide). `POST /api/fees/:id/refund` (full/partial, the **payment's own college keys**, idempotent initiator, audit + student notification) + `refund.processed/.created/.failed` webhook branches. Deliberately not done: reversing a canteen wallet credit, and re-opening the fee | `backend/tests/payment-refund.test.js` (8 tests); backend jest **28/28, 243/243** |
+| 9.4 | Payment frontend | ✅ done | New `app/(super_admin)/payment-gateway.tsx`; college-admin settings (keep-existing-secret save, Pause/Resume, webhook URL); live gateway banner + **Refunds** tab on the admin payments screen; receipt download for students/parents — all on the existing design-system primitives (a11y/hex/responsive gates still hold) | frontend jest **35/35, 677/677**; `tsc` **0**; eslint **0 errors / 1,166 warnings** (under the pinned 1,168) |
+| 9.5 | Reports & receipts | ✅ done | `GET /fees/reports/settlement` (gross/refunded/net, tenant-isolated, date window — ledger-computed, because Razorpay's settlement API needs Partner access), `GET /fees/receipts/:id/pdf` (pdfkit — already a dependency; owner or same-college admin, 404 otherwise), and the webhook now activates **platform subscriptions** itself (so a plan activates even when the client never verifies) | `backend/tests/payment-reports.test.js` (7 tests); backend jest **29/29, 250/250**; frontend **35/35, 677/677** |
+| 9.6 | Documentation | ✅ done | **`docs/PAYMENT_MANAGEMENT.md`** — architecture, credential storage, the four money flows, role matrix, API surface, operator runbook, env vars, test map, file map, and §7 "Known limitations" (Partner/X + OAuth unavailable ⇒ not implemented; settlement is ledger-computed; wallet credits not yet refundable; a refund does not re-open a fee). `SECURITY_AUDIT.md` §2.2 + `TECH_STACK.md` payment row updated | `docs/PAYMENT_MANAGEMENT.md`; `SECURITY_AUDIT.md` §2.2 |
+
+**Phase 9 verification snapshot (after 9.1 → 9.6):** backend jest **29/29 suites, 250/250**;
+frontend jest **35/35 suites, 677/677**; `tsc --noEmit` **0 errors**; `eslint .` **0 errors,
+1,166 warnings** (pinned budget 1,168 — the live count is 2 under the ceiling, and the
+`lint-budget` gate still pins the documented ceiling at **1,168**); `npm audit --omit=dev`
+backend **0** / frontend **8 (0 critical)**; live endpoints **379**, of which **317** now have
+a real frontend caller (`docs/ENDPOINT_TRIAGE.md`).
+
+---
+
 ## 5. Performance findings
 
 ### PERF-001 — `/chat/users` N+1 query (P1)
@@ -1020,9 +1048,12 @@ outstanding item and needs physical hardware.
 | 8 | Repo hygiene (7.9) | ✅ `frontend: npm ls` → **exit 0**; `arch-findings.test.ts` **4/4**; `migration-runbook.test.js` **3/3** |
 | 9 | Manual device pass | ⏳ **pending** — Android + iOS, light theme, small phone + tablet (incl. 7.3 keychain login/logout on Android, iOS `pod install` + Info.plist permissions, Jitsi 13 peer evaluation for ARCH-003) |
 
-**End state:** Phases 1–7.10 are complete and committed; every automated gate of the
-Phase 8 checklist passes on this tree (backend 25/25, 206/206 — including the SEC-013
-role-matrix gate added by 7.10). The roadmap is closed except for item 9, which is
+**End state:** Phases 1–9 are complete and committed; every automated gate of the
+Phase 8 checklist passes on this tree (backend 29/29, 250/250 — including the SEC-013
+role-matrix gate from 7.10 and the four Phase 9 payment gates) and the Phase 9
+payment work (per-college gateway management, refunds, settlement + receipt PDF,
+webhook integrity) is documented in `IMPLEMENTATION_ROADMAP.md` §3 and
+`docs/PAYMENT_MANAGEMENT.md`. The roadmap is closed except for item 9, which is
 recorded above and in `IMPLEMENTATION_ROADMAP.md` §3 as a pending hardware checklist.
 
 ---

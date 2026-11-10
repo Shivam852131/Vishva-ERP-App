@@ -98,6 +98,58 @@ in `docs/MIGRATION_RUNBOOK.md`, Phase 7.9.)*
 
 ---
 
+## 2.2 Phase 9 payment hardening (Multi-college Razorpay)
+
+> Phase 9 (2026-11-06 → 2026-11-10) audited the **existing** payment system end-to-end
+> (92-route re-audit, four independent passes over backend, frontend, credential storage and
+> tenant isolation) before changing anything. The two-tier key model was already sound —
+> college accounts in the encrypted `payment_configs` collection, the platform account
+> (`PLATFORM_RAZORPAY_*`) reserved for ERP subscriptions — so the phase hardened and completed
+> that system instead of rebuilding it. Full reference: `docs/PAYMENT_MANAGEMENT.md`.
+
+### Defects found and closed
+
+| # | Defect | Severity | Fix | Gate |
+|---|---|---|---|---|
+| P-1 | **Webhook body-parse bug** — `express.raw` delivers a Buffer; the handler only JSON-parsed when `typeof rawBody === 'string'`, so `payload.event` was always `undefined` and **every production webhook silently no-op'd** (no college resolution, no dispatch) | **P0** | always parse from the raw string form; malformed JSON ⇒ 400 | `payment-security.test.js` (marks the fee paid from a raw-Buffer body) |
+| P-2 | **Confused deputy on the webhook secret** — an event with a `notes.collegeId` fell back to the **platform** secret when the college config was missing/undecryptable, so the platform secret could validate (forge) any college's events | **P0** | fail closed: a college event is validated **only** against that college's `webhookSecret`; the platform secret remains the verifier solely for events with **no** college note (platform subscriptions) | `payment-security.test.js` (college event + platform signature ⇒ 400) |
+| P-3 | **Client-asserted amounts** — `college-payments/verify` recorded `req.body.amount` as the ledger amount, so a valid signature over a cheap order could forge the recorded value | **P0** | server authority: the fee record's amount, else the amount read back from the Razorpay order with that college's keys (the test env keeps the client value but records `amountSource: 'client_test_env'`) | `payment-security.test.js` (forged 999999 ⇒ recorded 50000) |
+| P-4 | **Duplicate ledger rows** — dedupe was check-then-insert with **no unique index** behind it, so a retried verify, a replayed webhook, or a verify racing a webhook could write the payment twice | P1 | `claimPayment()` (`backend/src/paymentIdempotency.js`): the Razorpay payment id **is** the document `_id` ⇒ uniqueness from the primary-key index — no unique index, therefore **no migration** on prod rows that may already hold duplicates | `payment-security.test.js` (webhook replay ⇒ 1 ledger row) |
+| P-5 | **Verify not bound to the order** — `/fees/verify` accepted any valid signature over any order id and marked the fee paid; no student-ownership check either | P1 | the submitted order must equal `fee.razorpayOrderId`; students must own the fee; the two downstream `fees.updateOne` calls are re-scoped by `collegeFilter` | `payment-security.test.js` (order mismatch ⇒ 400, cross-owner ⇒ 403) |
+| P-6 | **Orphan rows on a rejected fee id** — `college-payments/verify` inserted the `fee_payments` row *before* validating the fee, so a 404 still left a ledger row | P1 | validate the fee first; only then write | `payment-security.test.js` (unknown fee ⇒ 0 rows) |
+| P-7 | **Intra-college fee enumeration** — `GET /fees` had no role filter: any authenticated college member (students included) listed every fee in the college | P1 | admins keep the college-wide list; everyone else sees only their own fees | `payment-security.test.js` (student 1 of 2, admin 2 of 2) |
+| P-8 | **Secret mask fingerprint** — the masked key exposed the secret's last 4 characters | P2 | kind prefix only (`rzp_test…****`) | `payment-security.test.js` |
+| P-9 | **Replayable material at rest** — the raw `razorpaySignature` was persisted on every payment row | P2 | never stored; its job ends at verification | `payment-security.test.js` |
+| P-10 | **Config changes were not audited** — `payment_configs` writes produced no trail, although the credentials decide who controls the college's money | P1 | `payment_config.save/.verify/.delete/.toggle` + `payment_refund.initiate` written to `security_audit_log` (details carry the kind prefix only) | `payment-security.test.js`, `payment-admin.test.js`, `payment-refund.test.js` |
+| P-11 | **College resolution by name** — `payment-config` resolved a `college_admin`'s college by **name**, so a renamed college 404'd every settings route; the super admin could not target a college at all | P1 | `collegeId` first for every role (name is the legacy fallback); `super_admin` may target any college | `payment-security.test.js`, `payment-admin.test.js` |
+
+### Defence in depth that already existed (verified, not changed)
+
+| Control | Evidence |
+|---|---|
+| Per-college credentials encrypted at rest | `payment_configs.keySecret`/`webhookSecret` — AES-256-GCM (`src/encryption.js`, PBKDF2 from `MASTER_ENCRYPTION_KEY`) |
+| No global key on the college-fee path | `PLATFORM_RAZORPAY_*` is read in exactly two files (`fees.js` subscriptions, `webhooks.js` fallback); every fee/wallet order uses `getCollegePaymentConfig(collegeId)` |
+| Raw secrets never returned | no endpoint serialises `keySecret`; the mask is a kind prefix |
+| Constant-time verification | `src/razorpay.js` `verifyRazorpaySignature` + `safeCompare` (`timingSafeEqual`, byte-length guarded) on every webhook HMAC, fee signature, wallet signature and OTP |
+| Webhook mounted before auth with a raw body | `app.js` (raw body → webhook router → `authMiddleware`), so Razorpay's unsigned-JWT delivery works and the HMAC is the only trust anchor |
+| Atomic wallet credit | `wallet.js` claims the order (`{orderId, status:'created'}`) — verify and webhook can never both credit |
+| Amount from the server | wallet top-up credits the stored order's amount; the canteen order re-prices from the menu |
+| Tenant scoping of money reads | every fee/wallet/refund/settlement query pins `collegeFilter` or the caller's own `userId` |
+| Log redaction | `src/logRedaction.js` censors `authorization` and `x-razorpay-signature` |
+
+### Not implemented (documented, not faked)
+
+**Razorpay Partner (X) integration** — merchant onboarding, Add/Invite Customer, merchant
+KYC status, connected-merchant management and OAuth-instead-of-pasted-keys all require an
+**approved Razorpay Partner account** and its OAuth flow. This deployment has no Partner
+credentials, no Partner SDK and no Partner endpoints, so none of it exists and none of it is
+simulated. The extension point is reserved (`payment_configs.provider` = `'razorpay'`). The
+same limitation applies to Razorpay's **settlement/payout** API, which is why
+`GET /fees/reports/settlement` is explicitly a **ledger-computed** view (gross − refunds = net)
+and says so in its own response. See `docs/PAYMENT_MANAGEMENT.md` §7.
+
+---
+
 ## 3. Detailed findings
 
 ### SEC-001 — Unauthenticated-privilege WhatsApp sending (P0)
