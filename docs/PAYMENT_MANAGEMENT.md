@@ -273,6 +273,7 @@ deployment's variables.
 | `backend/tests/payment-admin.test.js` (13) | super-admin gateway management RBAC + list/detail/toggle/verify/delete, college-admin own-college toggle, super targeting of history/stats |
 | `backend/tests/payment-refund.test.js` (8) | refund initiation, partial amounts, idempotency, validation, RBAC/cross-college, audit, refund webhooks |
 | `backend/tests/payment-reports.test.js` (7) | settlement math + tenant isolation, receipt PDF access control, subscription activation via webhook |
+| `backend/tests/payment-accounts.test.js` (7) | **which account each flow uses**: college A's order carries college A's credentials (captured from the outbound Basic header), college B's carries B's, the subscription order carries the **platform** credentials, a student cannot verify with another college's secret, invalid credentials are rejected and the config is marked `error` |
 | `backend/tests/timing-safe.test.js` (14) | constant-time webhook HMAC + shared Razorpay verifier |
 | `backend/tests/security-audit.test.js` | `security_audit_log` stays insert-only (now also covers the payment-config actions) |
 
