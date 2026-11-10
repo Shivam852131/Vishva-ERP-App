@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { authUser, requireRole, collegeFilter, requireCollegeAccess } = require('../auth');
+const { authUser, requireRole, collegeFilter, requireCollegeAccess, canonicalRole } = require('../auth');
 const { serializeUser, sendError, makeCode, nowIso, isoDate, emitToCollege, paginationParams, sendPaginated } = require('../utils');
 const { verifyFace, encodeFace } = require('../faceVerify');
 const { queueSheetSync } = require('../services/googleSheets');
@@ -104,7 +104,14 @@ function createAttendanceRouter(io) {
     if (user.role === 'parent') {
       const qSid = req.query.studentId || req.query.wardId;
       if (qSid) {
-        targetId = qSid;
+        // Phase 10.1 (security hardening): the ward was taken from the
+        // query on trust, so a parent could read ANY student's attendance in
+        // their college (the college filter was the only guard). The ward
+        // must be linked to THIS parent account.
+        const ward = await db.collection('users')
+          .findOne({ _id: oid(qSid), parentId: oid(user._id), ...collegeFilter(req) });
+        if (!ward) return sendError(res, 'Student not found.', 404);
+        targetId = ward._id;
       } else {
         const child = await db.collection('users').findOne({ parentId: oid(user._id), ...collegeFilter(req) });
         if (child) targetId = child._id;
@@ -194,8 +201,20 @@ function createAttendanceRouter(io) {
       })
     );
     const userId = String(user._id);
+    // Phase 10.1 (security hardening): the QR code is the PROOF OF
+    // PRESENCE for a QR session (POST /attendance/checkin compares the
+    // submitted code against exactly this value), and this route is the
+    // STUDENT-facing one. Returning it let any student read the code and
+    // check in from anywhere — the attendance control was void. The code
+    // is now only rendered for the staff that owns the session (the
+    // faculty/admin routes already return it), and a student sees only
+    // that a QR session is running.
+    const isStaff = ['faculty', 'college_admin', 'super_admin'].includes(canonicalRole(user.role));
     const faceProfile = await db.collection('face_profiles').findOne({ userId: { $in: [oid(user._id), userId] }, ...collegeFilter(req) });
-    res.json({ sessions: enriched, face_enrolled: !!faceProfile });
+    res.json({
+      sessions: isStaff ? enriched : enriched.map((s) => ({ ...s, code: undefined })),
+      face_enrolled: !!faceProfile,
+    });
   });
 
   router.get('/attendance/sessions/mine', requireRole('faculty', 'college_admin', 'super_admin'), async (req, res) => {

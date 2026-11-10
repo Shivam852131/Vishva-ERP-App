@@ -130,20 +130,42 @@ function createApp(io, opts = {}) {
   // OTP endpoints are public (they predate auth) and trigger paid WhatsApp/SMS,
   // so they need their own tight limit. Previously they fell through to the
   // 300/min global limiter (SEC-007). Keyed per phone number, falling back to IP.
+  //
+  // Phase 10.1 (security hardening): the key used the RAW body value while
+  // the route normalises the number to its last 10 digits — so
+  // "9876543210", "+919876543210", "09876543210" and "98 765 43210" were
+  // four different buckets for ONE number (the cap was bypassable), and
+  // because a phone is always present the IP never entered the key at all
+  // (one IP could trigger 300 paid messages a minute, each to a different
+  // number). The key is now built from the NORMALISED number, and a second
+  // per-IP limiter caps the "many different numbers" pattern.
+  const normalizedPhoneKey = (req) => {
+    const digits = String((req.body && req.body.phone) || '').replace(/\D/g, '');
+    const phone = digits.length > 10 ? digits.slice(-10) : digits;
+    return phone || String(req.ip || '');
+  };
   const otpSendLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 5,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: req => `send-otp:${String(req.body?.phone || req.ip)}`,
+    keyGenerator: req => `send-otp:${normalizedPhoneKey(req)}`,
     message: { detail: 'Too many OTP requests for this number. Please try again later.' },
+  });
+  const otpSendIpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: req => `send-otp-ip:${String(req.ip || '')}`,
+    message: { detail: 'Too many OTP requests from this device. Please try again later.' },
   });
   const otpVerifyLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 30,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: req => `verify-otp:${String(req.body?.phone || req.ip)}`,
+    keyGenerator: req => `verify-otp:${normalizedPhoneKey(req)}`,
     message: { detail: 'Too many verification attempts. Please try again later.' },
   });
 
@@ -151,6 +173,7 @@ function createApp(io, opts = {}) {
   app.use('/api/auth/register', registerLimiter);
   app.use('/api/auth/google', googleAuthLimiter);
   app.use('/api/auth/send-otp', otpSendLimiter);
+  app.use('/api/auth/send-otp', otpSendIpLimiter);
   app.use('/api/auth/verify-otp', otpVerifyLimiter);
   app.post('/api/localshare/sessions', rateLimit({ windowMs: 60 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { detail: 'Too many sessions. Please try again later.' } }));
   app.use('/api', apiLimiter);

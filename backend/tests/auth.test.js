@@ -109,6 +109,26 @@ describe('POST /api/auth/register', () => {
 });
 
 describe('POST /api/auth/send-otp', () => {
+  // Phase 10.1 (security hardening): the endpoint used to return the OTP in
+  // its response whenever NODE_ENV !== 'production'. /auth/send-otp is
+  // PUBLIC, so any deployment whose NODE_ENV was not exactly 'production'
+  // handed the code for ANY phone number to whoever asked — a complete
+  // account-takeover primitive for every registered phone (including the
+  // super admins). The disclosure is now opt-in (ALLOW_DEV_OTP=true) and
+  // OFF by default; the tests that need the code to continue the flow
+  // switch it on explicitly.
+  let previousAllowDevOtp;
+
+  beforeAll(() => {
+    previousAllowDevOtp = process.env.ALLOW_DEV_OTP;
+    process.env.ALLOW_DEV_OTP = 'true';
+  });
+
+  afterAll(() => {
+    if (previousAllowDevOtp === undefined) delete process.env.ALLOW_DEV_OTP;
+    else process.env.ALLOW_DEV_OTP = previousAllowDevOtp;
+  });
+
   it('sends OTP for a valid 10-digit number', async () => {
     const res = await request(app)
       .post('/api/auth/send-otp')
@@ -125,6 +145,21 @@ describe('POST /api/auth/send-otp', () => {
     expect(res.status).toBe(200);
     expect(res.body.ok).toBe(true);
     expect(res.body.otp).toBeDefined();
+  });
+
+  it('does NOT disclose the OTP unless ALLOW_DEV_OTP is enabled', async () => {
+    const previous = process.env.ALLOW_DEV_OTP;
+    delete process.env.ALLOW_DEV_OTP;
+    try {
+      const res = await request(app)
+        .post('/api/auth/send-otp')
+        .send({ phone: '9876543214' });
+      expect(res.status).toBe(200);
+      expect(res.body.otp).toBeUndefined();
+    } finally {
+      if (previous === undefined) delete process.env.ALLOW_DEV_OTP;
+      else process.env.ALLOW_DEV_OTP = previous;
+    }
   });
 
   it('normalizes phone number with whitespace or hyphens', async () => {
@@ -144,6 +179,20 @@ describe('POST /api/auth/send-otp', () => {
 });
 
 describe('POST /api/auth/verify-otp', () => {
+  // The verify flow needs the code, which the endpoint no longer returns by
+  // default (Phase 10.1) — the disclosure is switched on for these tests.
+  let previousAllowDevOtp;
+
+  beforeAll(() => {
+    previousAllowDevOtp = process.env.ALLOW_DEV_OTP;
+    process.env.ALLOW_DEV_OTP = 'true';
+  });
+
+  afterAll(() => {
+    if (previousAllowDevOtp === undefined) delete process.env.ALLOW_DEV_OTP;
+    else process.env.ALLOW_DEV_OTP = previousAllowDevOtp;
+  });
+
   // SEC-009: OTP sign-in must never mint accounts. Unknown numbers previously
   // auto-provisioned a student assigned to `colleges.findOne({})` — an arbitrary
   // tenant — letting anyone on the internet create users by guessing a number.

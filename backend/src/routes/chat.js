@@ -106,6 +106,13 @@ function createChatRouter(io) {
       const currentUserId = req.user._id;
       const { receiverId, content } = req.body;
 
+      // Phase 10.1 (security hardening): the receiver was taken on trust, so
+      // ANY authenticated user could push a message into ANY other user's
+      // socket room (`user:<id>`) — across colleges. The receiver must be a
+      // member of the caller's college.
+      const receiver = await db.collection('users').findOne({ _id: oid(receiverId), ...collegeFilter(req) });
+      if (!receiver) return sendError(res, 'Recipient not found in your college.', 404);
+
       const message = {
         collegeId: oid(req.userCollegeId),
         senderId: oid(currentUserId),
@@ -125,11 +132,6 @@ function createChatRouter(io) {
       const savedMessage = { ...message, _id: insertedId };
 
       io.to(roomForUser(receiverId)).emit('chat:message', savedMessage);
-
-      const receiver = await db.collection('users').findOne(
-        { _id: oid(receiverId) },
-        { projection: { name: 1 } }
-      );
 
       const sender = await db.collection('users').findOne(
         { _id: oid(currentUserId) },

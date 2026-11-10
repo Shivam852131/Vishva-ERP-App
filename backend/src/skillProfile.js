@@ -62,9 +62,18 @@ function decorateSkill(entry) {
   };
 }
 
-async function getSkillEntries(studentId) {
+async function getSkillEntries(studentId, collegeFilter) {
   const db = getDB();
-  return db.collection('student_skills').find({ studentId: oid(studentId) }).toArray();
+  // Phase 10.1 (security hardening): the student's own skill rows were
+  // read WITHOUT a tenant predicate, while the three sibling collections on
+  // the same screen (certifications / projects / endorsements) were scoped.
+  // A faculty member could therefore read another college's students'
+  // skill ratings and assessment scores.
+  const filter = { studentId: oid(studentId) };
+  if (collegeFilter && Object.keys(collegeFilter).length) {
+    Object.assign(filter, collegeFilter);
+  }
+  return db.collection('student_skills').find(filter).toArray();
 }
 
 async function getSkillMap(studentId) {

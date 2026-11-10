@@ -79,11 +79,22 @@ router.post('/auth/send-otp', async (req, res) => {
     console.warn('[Twilio] No client configured. OTP stored in-memory only.');
   }
 
-  const isProduction = process.env.NODE_ENV === 'production';
+  // Phase 10.1 (security hardening): the OTP used to be echoed back
+  // whenever NODE_ENV !== 'production'. /auth/send-otp is PUBLIC, so any
+  // deployment whose NODE_ENV was not exactly the string 'production' (a
+  // preview environment, a self-host, a staging flavour pointing at the
+  // same backend) handed the OTP for ANY phone number to whoever asked —
+  // a complete account-takeover primitive for every registered phone
+  // (including the super admins). The echo is now explicitly opt-in and
+  // OFF by default.
+  const allowDevOtp = process.env.ALLOW_DEV_OTP === 'true';
+  if (allowDevOtp) {
+    console.warn('[Twilio] ALLOW_DEV_OTP=true — the OTP is being returned in the API response.');
+  }
   res.json({
     ok: true,
     message: 'OTP sent successfully.',
-    ...(!isProduction && { otp, expiresIn: OTP_TTL_MS / 1000 }),
+    ...(allowDevOtp && { otp, expiresIn: OTP_TTL_MS / 1000 }),
   });
 });
 
@@ -118,13 +129,24 @@ router.post('/auth/verify-otp', async (req, res) => {
   otpStore.delete(phone);
 
   const db = getDB();
-  let user = await db.collection('users').findOne({
+  const phoneFilter = {
     $or: [
       { phone: `+91${phone}` },
       { phone },
       { phone: `+91 ${phone}` },
     ],
-  });
+  };
+  // Phase 10.1 (security hardening): the phone number is an identity key
+  // here too, and the lookup was not tenant-scoped — the same number can
+  // exist in two colleges, and `findOne` then signs the holder into an
+  // ARBITRARY tenant (with that account's role). So: if the number is
+  // ambiguous, refuse rather than pick one.
+  const matches = await db.collection('users').find(phoneFilter).limit(3).toArray();
+  if (matches.length > 1) {
+    console.warn(`[Twilio] Phone ${phone} matches ${matches.length} accounts — refusing an ambiguous sign-in.`);
+    return sendError(res, 'This phone number is linked to more than one account. Please sign in with your email or contact your administrator.', 409);
+  }
+  const user = matches[0];
   if (!user) {
     // SEC-009: OTP sign-in must not mint accounts. This previously created a
     // student assigned to `colleges.findOne({})` — an arbitrary, non-deterministic

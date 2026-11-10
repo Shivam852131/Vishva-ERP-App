@@ -60,7 +60,7 @@ function createSkillsRouter(io) {
 
     const collegeQ = collegeFilter(req);
     const [entries, certifications, projects, endorsements] = await Promise.all([
-      getSkillEntries(studentId),
+      getSkillEntries(studentId, collegeQ),
       db.collection('student_certifications').find({ studentId: oid(studentId), ...collegeQ }).sort({ issuedAt: -1 }).toArray(),
       db.collection('student_projects').find({ studentId: oid(studentId), ...collegeQ }).sort({ createdAt: -1 }).toArray(),
       db.collection('skill_endorsements').find({ studentId: oid(studentId), ...collegeQ }).sort({ createdAt: -1 }).limit(50).toArray(),

@@ -99,6 +99,21 @@ async function resetDb() {
     'localshare_downloads',
     'localshare_feedback',
     'localshare_audit_logs',
+    // Phase 10.1 (test isolation): the payment collections were never in this
+    // list, so rows survived between runs against the shared test database.
+    // `processed_payments` in particular holds the exactly-once CLAIM, so a
+    // stale claim made a later run believe the payment was already
+    // processed (the verify route then answered 200 without recording
+    // anything). Each suite now starts from a clean slate.
+    'payment_configs',
+    'fee_payments',
+    'payment_receipts',
+    'processed_payments',
+    'webhook_logs',
+    'wallet_transactions',
+    'wallet_topup_orders',
+    'canteen_orders',
+    'subscriptions',
   ];
   await Promise.all(
     collections.map(c => db.collection(c).deleteMany({}).catch(() => {}))

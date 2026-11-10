@@ -14,7 +14,7 @@ const express = require('express');
 const { z } = require('zod');
 const { getDB, oid } = require('../db');
 const { sendError, nowIso, roomForUser } = require('../utils');
-const { requireRole, collegeIdOrThrow } = require('../auth');
+const { requireRole, collegeIdOrThrow, canonicalRole, collegeFilter } = require('../auth');
 const googleAuth = require('../services/googleAuth');
 const { createMeetEvent } = require('../services/googleMeet');
 const {
@@ -108,10 +108,15 @@ function createGoogleRouter(io) {
 
     try {
       if (targetType === 'live_class') {
-        const session = await db.collection('live_sessions').findOne({ _id: oid(targetId) });
+        // Phase 10.1 (security hardening): the session was read and updated
+        // by bare id, and the "isAdmin" branch was not tenant-scoped — so a
+        // college_admin of ANY college could overwrite another tenant's
+        // live-class meeting URL and broadcast the change into that
+        // tenant's socket room.
+        const session = await db.collection('live_sessions').findOne({ _id: oid(targetId), ...collegeFilter(req) });
         if (!session) return sendError(res, 'Live class not found.', 404);
         const isHost = String(session.hostId) === String(req.user._id);
-        const isAdmin = req.user.role === 'college_admin' || req.user.role === 'collegeAdmin' || req.isSuperAdmin;
+        const isAdmin = canonicalRole(req.user.role) === 'college_admin' || req.isSuperAdmin;
         if (!isHost && !isAdmin) return sendError(res, 'Only the class host can create the meeting link.', 403);
         if (session.meetingUrl) return res.json({ meeting_url: session.meetingUrl, existing: true });
 
@@ -123,7 +128,7 @@ function createGoogleRouter(io) {
           roomSeed: `live-class-${targetId}`,
         });
         await db.collection('live_sessions').updateOne(
-          { _id: session._id },
+          { _id: session._id, ...collegeFilter(req) },
           { $set: { meetingUrl: meet.meetUrl, meetCalendarEventId: meet.calendarEventId, updatedAt: nowIso() } },
         );
         const updated = await db.collection('live_sessions').findOne({ _id: session._id });

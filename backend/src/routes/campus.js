@@ -263,12 +263,23 @@ function createCampusRouter(io) {
     }
   });
 
-  router.post('/hostels/:id/allocate', requireCollegeAccess, async (req, res) => {
+  router.post('/hostels/:id/allocate', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
       const { room, bed } = req.body;
       const hostel = await db.collection('hostels').findOne({ _id: oid(req.params.id), ...collegeFilter(req) });
       if (!hostel) return sendError(res, 'Hostel not found', 404);
+
+      // Phase 10.1 (security hardening): this route only had the TENANT
+      // gate, so ANY authenticated member (a student included) could
+      // self-allocate a bed with a room/bed of their choosing and inflate
+      // the occupancy counter. Bed allocation is an administrative act —
+      // there is a separate admin-assign route for it.
+      const capacity = Number(hostel.total_rooms || hostel.capacity || 0);
+      const occupied = Number(hostel.occupied || 0);
+      if (capacity > 0 && occupied >= capacity) {
+        return sendError(res, 'This hostel has no vacancies.', 409);
+      }
 
       const existing = await db.collection('hostel_allocations').findOne({
         hostelId: oid(req.params.id),

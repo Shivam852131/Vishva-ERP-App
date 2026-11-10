@@ -263,11 +263,20 @@ router.delete('/books/:id', requireRole('college_admin', 'super_admin'), require
 });
 
 // ── POST /library/issue (Student self-reserve) ──────────────────────
-router.post('/issue', requireCollegeAccess, async (req, res) => {
+router.post('/issue', requireRole('faculty', 'college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
   try {
     const db = getDB();
     const { bookId, userId, dueDate } = req.body;
+    // Phase 10.1 (security hardening): the target was taken from the body
+    // with no role gate, so ANY member (a student included) could issue a
+    // book to an arbitrary user id and create a book_issues row (with a
+    // due date and a fine) attributed to somebody else. Issuing a book is
+    // a library/librarian act.
     const targetUserId = oid(userId) || oid(req.user._id);
+    if (targetUserId && String(targetUserId) !== String(req.user._id)) {
+      const target = await db.collection('users').findOne({ _id: targetUserId, ...collegeFilter(req) });
+      if (!target) return sendError(res, 'Student not found in your college.', 404);
+    }
 
     const book = await db.collection('books').findOne({ _id: oid(bookId), ...collegeFilter(req) });
     if (!book) return sendError(res, 'Book not found', 404);

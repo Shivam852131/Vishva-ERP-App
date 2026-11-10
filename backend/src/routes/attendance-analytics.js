@@ -268,7 +268,13 @@ function createAttendanceAnalyticsRouter(io) {
     if (user.role === 'parent') {
       const qSid = req.body.student_id || req.body.studentId;
       if (qSid) {
-        studentUser = await db.collection('users').findOne({ _id: oid(qSid), ...collegeFilter(req) }) || user;
+        // Phase 10.1 (security hardening): a parent could file a leave
+        // request for ANY student in the college (the ward was taken from
+        // the body on trust). It must be a child of THIS parent.
+        const ward = await db.collection('users')
+          .findOne({ _id: oid(qSid), parentId: oid(user._id), ...collegeFilter(req) });
+        if (!ward) return sendError(res, 'Student not found.', 404);
+        studentUser = ward;
       } else {
         studentUser = await db.collection('users').findOne({ parentId: oid(user._id), ...collegeFilter(req) }) || user;
       }
@@ -550,6 +556,21 @@ function createAttendanceAnalyticsRouter(io) {
       filter = { studentId: oid(user._id) };
     } else if (req.query.courseId) {
       filter = { courseId: oid(req.query.courseId) };
+    } else if (user.role === 'faculty') {
+      // Phase 10.1 (security hardening): a faculty member who asked for the
+      // export WITHOUT a course id used to receive EVERY attendance record
+      // of the college (all students, all courses). A faculty export is now
+      // scoped to the courses they actually teach — the same rule the
+      // leave-requests list on this router uses.
+      const taught = await db.collection('courses')
+        .find({ facultyId: oid(user._id), ...collegeFilter(req) })
+        .project({ _id: 1 })
+        .toArray();
+      const taughtIds = taught.map((c) => c._id);
+      if (!taughtIds.length) {
+        return sendError(res, 'No courses to export. Pass a courseId or teach a course.', 400);
+      }
+      filter = { courseId: { $in: taughtIds } };
     }
 
     if (req.query.startDate) filter.date = { ...filter.date, $gte: req.query.startDate };

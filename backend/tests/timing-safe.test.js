@@ -141,6 +141,20 @@ describe('POST /api/webhooks/razorpay — SEC-019 constant-time signature check'
 });
 
 describe('POST /api/auth/verify-otp — SEC-019 constant-time OTP check', () => {
+  // Phase 10.1: /auth/send-otp no longer discloses the OTP unless
+  // ALLOW_DEV_OTP is set — the constant-time check still needs the code.
+  let previousAllowDevOtp;
+
+  beforeAll(() => {
+    previousAllowDevOtp = process.env.ALLOW_DEV_OTP;
+    process.env.ALLOW_DEV_OTP = 'true';
+  });
+
+  afterAll(() => {
+    if (previousAllowDevOtp === undefined) delete process.env.ALLOW_DEV_OTP;
+    else process.env.ALLOW_DEV_OTP = previousAllowDevOtp;
+  });
+
   it('accepts the correct OTP and issues a token', async () => {
     const existing = await createUser({
       name: 'OTP Constant Time',

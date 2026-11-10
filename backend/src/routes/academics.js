@@ -395,7 +395,7 @@ router.delete('/timetable/:id', requireRole('college_admin', 'super_admin'), asy
     const _id = oid(req.params.id);
     if (!_id) return sendError(res, 'Invalid slot id.', 404);
 
-    const result = await db.collection('timetable_slots').deleteOne({ _id });
+    const result = await db.collection('timetable_slots').deleteOne({ _id, ...collegeFilter(req) });
     if (!result.deletedCount) return sendError(res, 'Slot not found.', 404);
     res.json({ ok: true });
   } catch (e) {
@@ -511,7 +511,7 @@ router.delete('/assignments/:id', requireRole('faculty', 'college_admin', 'super
     const _id = oid(req.params.id);
     if (!_id) return sendError(res, 'Invalid assignment id.', 404);
 
-    const result = await db.collection('assignments').deleteOne({ _id });
+    const result = await db.collection('assignments').deleteOne({ _id, ...collegeFilter(req) });
     if (!result.deletedCount) return sendError(res, 'Assignment not found.', 404);
     res.json({ ok: true });
   } catch (e) {
@@ -700,7 +700,7 @@ router.delete('/notes/:id', requireRole('faculty', 'college_admin', 'super_admin
     const _id = oid(req.params.id);
     if (!_id) return sendError(res, 'Invalid note id.', 404);
 
-    const result = await db.collection('notes').deleteOne({ _id });
+    const result = await db.collection('notes').deleteOne({ _id, ...collegeFilter(req) });
     if (!result.deletedCount) return sendError(res, 'Note not found.', 404);
     res.json({ ok: true });
   } catch (e) {
@@ -791,7 +791,7 @@ router.delete('/exams/:id', requireRole('faculty', 'college_admin', 'super_admin
     const _id = oid(req.params.id);
     if (!_id) return sendError(res, 'Invalid exam id.', 404);
 
-    const result = await db.collection('exams').deleteOne({ _id });
+    const result = await db.collection('exams').deleteOne({ _id, ...collegeFilter(req) });
     if (!result.deletedCount) return sendError(res, 'Exam not found.', 404);
     res.json({ ok: true });
   } catch (e) {
@@ -1052,7 +1052,7 @@ router.delete('/question-bank/:id', requireRole('faculty', 'college_admin', 'sup
     const _id = oid(req.params.id);
     if (!_id) return sendError(res, 'Invalid question id.', 404);
 
-    const result = await db.collection('question_bank_items').deleteOne({ _id });
+    const result = await db.collection('question_bank_items').deleteOne({ _id, ...collegeFilter(req) });
     if (!result.deletedCount) return sendError(res, 'Question not found.', 404);
     res.json({ ok: true });
   } catch (e) {
