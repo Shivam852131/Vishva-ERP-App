@@ -53,11 +53,13 @@ describe('SEC-016: token storage in Keychain/Keystore', () => {
     expect(await AsyncStorage.getItem(TOKEN_KEY)).toBeNull();
     // ...it is in the Keychain entry, JSON-encoded per the storage contract
     expect(keychain._store.get(SECURE_SERVICE)).toBe(JSON.stringify('jwt-secret-token'));
-    // the user record is non-sensitive UI data and stays in AsyncStorage
-    expect(JSON.parse((await AsyncStorage.getItem(USER_KEY)) as string)).toEqual({
-      name: 'Asha',
-      role: 'student',
-    });
+    // Phase 10.1 (security hardening): the user record used to stay in
+    // AsyncStorage on the grounds that it is "non-sensitive UI data" — but
+    // it carries name, email, phone, student id and CGPA, i.e. PII that
+    // any file access could read. It now lives in the secure store too
+    // (and getUser() reads it from there).
+    expect(await AsyncStorage.getItem(USER_KEY)).toBeNull();
+    expect(await getUser()).toEqual({ name: 'Asha', role: 'student' });
 
     expect(await getToken()).toBe('jwt-secret-token');
   });
@@ -92,19 +94,25 @@ describe('SEC-016: token storage in Keychain/Keystore', () => {
     expect(await AsyncStorage.getItem(USER_KEY)).toBeNull();
   });
 
-  it('degrades to the legacy write when the Keychain fails, then migrates once it recovers', async () => {
-    // Keychain persistently unavailable (device policy / keystore locked)
+  it('keeps the session working WITHOUT writing the token to disk when the Keychain fails', async () => {
+    // Keychain persistently unavailable (device policy / keystore locked).
     keychain.setGenericPassword.mockRejectedValue(new Error('keystore unavailable'));
 
     await setAuth('jwt-despite-failure', { name: 'Meera' });
-    // login survives: setAuth fell back to the legacy write
-    expect(await AsyncStorage.getItem(TOKEN_KEY)).toBe('jwt-despite-failure');
-    // the read works too, and the failed migration did NOT delete the only copy
-    expect(await getToken()).toBe('jwt-despite-failure');
-    expect(await AsyncStorage.getItem(TOKEN_KEY)).toBe('jwt-despite-failure');
-    expect(keychain._store.size).toBe(0);
 
-    // Keychain recovers: the next read performs the migration
+    // Phase 10.1 (security hardening): the OLD behaviour fell back to
+    // writing the session token in PLAINTEXT AsyncStorage — a readable copy
+    // of a 7-day bearer credential on disk (adb backup / rooted device).
+    // The token is now kept IN MEMORY ONLY: the session still works, but
+    // nothing unencrypted is written.
+    expect(await AsyncStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(keychain._store.size).toBe(0);
+    // the read still returns the token (from memory) for this session
+    expect(await getToken()).toBe('jwt-despite-failure');
+    expect(await AsyncStorage.getItem(TOKEN_KEY)).toBeNull();
+
+    // Keychain recovers: the next read migrates the token into it, and the
+    // plaintext copy (if any) is removed.
     keychain.setGenericPassword.mockImplementation(async (_u: string, password: string, options?: { service?: string }) => {
       keychain._store.set((options && options.service) || 'default', password);
       return true;

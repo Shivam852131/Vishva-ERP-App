@@ -29,8 +29,12 @@
 	  <!-- Do not change NSAllowsArbitraryLoads to true, or you will risk app rejection! -->
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
+		<!-- Phase 10.1 (security hardening): local networking (cleartext HTTP to
+		     192.168.x.x / .local) was permitted, so a rogue device on the same
+		     network could serve content to the app. The backend is reached over
+		     https only, so this stays off. -->
 		<key>NSAllowsLocalNetworking</key>
-		<true/>
+		<false/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Vishva ERP uses the camera so you can participate with video in live classes.</string>
@@ -38,12 +42,21 @@
 	<string>Vishva ERP uses the microphone so you can speak in live classes.</string>
 	<key>UIBackgroundModes</key>
 	<array>
-		<!-- Keep live-class audio + VoIP alive when the app is backgrounded. -->
+		<!-- Keep live-class audio alive when the app is backgrounded.
+		     Phase 10.1: the deprecated `voip` mode was removed — Apple now
+		     requires the PushKit entitlement for it, and the app has no
+		     CallKit/PushKit implementation. -->
 		<string>audio</string>
-		<string>voip</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<!-- Phase 10.1: this was EMPTY, so the iOS permission prompt showed a
+	     blank message (and App Store review rejects such a build). -->
+	<string>Vishva ERP uses your location to mark attendance for classes held on campus and to show your bus route.</string>
+	<!-- Phase 10.1: files (including the cached profile and receipts) are
+	     protected until the device is unlocked for the first time after a
+	     boot. -->
+	<key>NSFileProtectionComplete</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

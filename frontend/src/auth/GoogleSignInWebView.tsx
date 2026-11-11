@@ -41,7 +41,24 @@ export function GoogleSignInWebView({ onSuccess, onError, children }: GoogleSign
 
   const handleDeepLink = useCallback(
     (url: string): boolean => {
-      if (!url || !url.startsWith(`${APP_REDIRECT}`)) return false;
+      // Phase 10.1 (security hardening): the callback was matched with a
+      // STRING PREFIX (`startsWith('vishvaerp://auth')`), which also matches
+      // `vishvaerp://auth.evil.example/?token=…` and
+      // `vishvaerp://auth@evil.example/?token=…`. A page that managed to
+      // steer this WebView onto a hostile origin could then hand the app an
+      // attacker-chosen session token. The callback is now parsed as a URL
+      // and must match the scheme AND the host exactly.
+      if (!url) return false;
+      let parsed: URL;
+      try {
+        parsed = new URL(url);
+      } catch {
+        return false;
+      }
+      const APP_REDIRECT_URL = new URL(APP_REDIRECT);
+      if (parsed.protocol !== APP_REDIRECT_URL.protocol || parsed.host !== APP_REDIRECT_URL.host) {
+        return false;
+      }
       try {
         const query = url.slice(url.indexOf('?') + 1);
         const params = new URLSearchParams(query);
@@ -75,8 +92,17 @@ export function GoogleSignInWebView({ onSuccess, onError, children }: GoogleSign
         handleDeepLink(req.url);
         return false;
       }
-      // Otherwise let the WebView follow Google's flow normally.
-      return true;
+      // Phase 10.1 (security hardening): the flow may only visit the ERP
+      // backend and Google's own hosts. Any other origin (an attacker page
+      // that the flow was steered onto) is refused — the ERP token must
+      // never be handed to a page we do not control.
+      try {
+        const host = new URL(req.url).host;
+        const allowed = [new URL(BASE_URL).host, 'accounts.google.com', 'oauth2.googleapis.com', 'www.google.com'];
+        return allowed.includes(host);
+      } catch {
+        return false;
+      }
     },
     [handleDeepLink],
   );

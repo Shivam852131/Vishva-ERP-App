@@ -49,5 +49,9 @@ secrets.json
 # pre-Keychain token handling) — bundles are build artefacts, not sources.
 frontend/test.bundle
 *.bundle
+# Vestigial Expo config: the app is a bare React Native CLI project (no
+# `expo` dependency, no expo-router), so this file described a build flow
+# that cannot run here.
+frontend/eas.json
 .DS_Store
 .idea/

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { api, apiWithToken, getToken, setAuth as storeAuth, getUser, clearAuth as clearStoredAuth, setUnauthorizedHandler } from '../api';
+import { clearFetchCache } from '../hooks/useFetch';
 import type { AuthUser, AuthResp, LoginReq, UserRole } from '../types';
 import { disconnectRealtime, reconnectRealtime } from '@/src/realtime/socket';
 
@@ -48,6 +49,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => { refresh(); }, [refresh]);
 
   const login = useCallback(async (email: string, password: string) => {
+    // Phase 10.1 (security hardening): the read cache is a module-level
+    // singleton keyed by PATH only, and it was never cleared on a session
+    // change — so on a shared device the next account could be served the
+    // previous account's response for up to a minute (and the previous
+    // user's PII stayed resident in the JS heap after logout). The cache is
+    // now cleared whenever the session changes.
+    clearFetchCache();
     const res = await api<AuthResp>('/auth/login', {
       method: 'POST', body: JSON.stringify({ email, password } satisfies LoginReq),
     });
@@ -58,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string, role: UserRole, phone?: string) => {
+    clearFetchCache();
     const res = await api<AuthResp>('/auth/register', {
       method: 'POST', body: JSON.stringify({ name, email, password, role, phone }),
     });
@@ -69,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginWithToken = useCallback(async (sessionToken: string) => {
     if (!sessionToken) throw new Error('Google sign-in returned no session.');
+    clearFetchCache();
     // Resolve the full user profile with the freshly issued ERP token, then
     // persist everything exactly like a normal login.
     const u = await apiWithToken<AuthUser>('/auth/me', sessionToken);
@@ -79,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    clearFetchCache();
     await clearStoredAuth();
     disconnectRealtime();
     setToken(null);

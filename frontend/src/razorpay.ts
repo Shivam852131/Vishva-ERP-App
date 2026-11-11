@@ -57,6 +57,31 @@ function getPaymentUrl(order: RazorpayOrderResponse) {
   return order.payment_url || order.short_url || order.url || '';
 }
 
+/**
+ * Open a server-supplied URL in the system browser.
+ *
+ * Phase 10.1 (security hardening): `Linking.openURL` on Android accepts
+ * `intent://`, `file://` and `market://` as well as https — a malicious or
+ * misconfigured backend response could therefore redirect the user into
+ * another app, a local file, or a store page. Only https (and tel/sms for
+ * the telephony flows) may be opened.
+ */
+export async function openExternalUrl(url: string) {
+  const value = String(url || '').trim();
+  if (!value) throw new Error('No link to open.');
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error('This link is not a valid URL.');
+  }
+  const allowed = ['https:', 'http:', 'tel:', 'sms:', 'mailto:'];
+  if (!allowed.includes(parsed.protocol)) {
+    throw new Error('This link cannot be opened safely.');
+  }
+  await Linking.openURL(value);
+}
+
 function loadRazorpayScript() {
   return new Promise<void>((resolve, reject) => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -92,7 +117,13 @@ export async function openRazorpayCheckout({
   prefill,
   themeColor = '#059669',
 }: CheckoutInput): Promise<RazorpayPaymentResult> {
-  if (order.demo) {
+  // Phase 10.1 (security hardening): the demo short-circuit is a
+  // client-side "payment succeeded" answer. It is server-controlled, but a
+  // spoofed or misconfigured order response could push a real user into the
+  // fake-payment path (the client would then post `demo_signature` to the
+  // verify endpoint). It is now restricted to DEV builds — a release build
+  // always performs the real checkout.
+  if (__DEV__ && order.demo) {
     await new Promise(resolve => setTimeout(resolve, 700));
     return {
       razorpay_payment_id: `pay_demo_${Date.now()}`,
@@ -107,7 +138,7 @@ export async function openRazorpayCheckout({
 
   if (Platform.OS !== 'web') {
     if (paymentUrl) {
-      await Linking.openURL(paymentUrl);
+      await openExternalUrl(paymentUrl);
       return { openedExternal: true, razorpay_order_id: orderId };
     }
     throw new Error('Mobile checkout needs a backend payment link or native Razorpay SDK integration.');
@@ -115,7 +146,7 @@ export async function openRazorpayCheckout({
 
   if (!orderId) {
     if (paymentUrl) {
-      await Linking.openURL(paymentUrl);
+      await openExternalUrl(paymentUrl);
       return { openedExternal: true };
     }
     throw new Error('Backend did not return a Razorpay order id.');

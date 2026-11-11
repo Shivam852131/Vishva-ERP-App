@@ -169,9 +169,13 @@ export function useWebRTC({ sessionId, role, onMessage }) {
       source={{ html: WEBRTC_BRIDGE_HTML }}
       onMessage={onWebViewMessage}
       style={{ width: 0, height: 0, position: 'absolute' }}
-      originWhitelist={['*']}
+      // Phase 10.1 (security hardening): this WebView only ever loads a
+      // static HTML string, so it needs neither a wildcard origin nor file
+      // access. `allowFileAccess` in particular let the page reach the
+      // device filesystem.
+      originWhitelist={['about:blank']}
       javaScriptEnabled
-      allowFileAccess
+      allowFileAccess={false}
     />
   ), [onWebViewMessage]);
 

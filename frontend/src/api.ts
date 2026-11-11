@@ -20,10 +20,30 @@ const USER_KEY = 'campus_erp_user';
 // and as the fallback write target if the Keychain is unavailable, so a
 // login never fails because of storage.
 const SECURE_TOKEN_KEY = 'auth_token';
+// Phase 10.1 (security hardening): the profile is PII, so it is stored in
+// the secure store as well (the token already was).
+const SECURE_USER_KEY = 'auth_user';
+
+// Phase 10.1 (security hardening): the fallback for an unavailable
+// Keychain/Keystore. The token is NEVER written to disk in this state —
+// it lives in memory for the lifetime of the process only.
+let memoryToken: string | null = null;
 
 export async function getToken(): Promise<string | null> {
   const secure = await storage.secureGet<string | null>(SECURE_TOKEN_KEY, null);
   if (typeof secure === 'string' && secure.length) return secure;
+
+  // The in-memory fallback (secure storage was unavailable when the session
+  // started).
+  if (memoryToken) {
+    const token = memoryToken;
+    // The secure store may be available again (the keystore was locked, a
+    // device policy changed…): move the token back into it so the session
+    // survives an app restart, and stop holding it in memory.
+    const resecured = await storage.secureSet(SECURE_TOKEN_KEY, token);
+    if (resecured) memoryToken = null;
+    return token;
+  }
 
   // Dual-read migration: sessions created before 7.3 sit plaintext in
   // AsyncStorage under TOKEN_KEY. Read the raw value once (it is NOT
@@ -39,14 +59,38 @@ export async function getToken(): Promise<string | null> {
 
 export async function setAuth(token: string, user: any) {
   const secured = await storage.secureSet(SECURE_TOKEN_KEY, token);
-  // Keychain write failed (device policy / keystore unavailable): keep the
-  // old behaviour so login still works; getToken() will retry the migration
-  // on the next read. On success drop any plaintext copy from before.
-  if (secured) await AsyncStorage.removeItem(TOKEN_KEY);
-  else await AsyncStorage.setItem(TOKEN_KEY, token);
-  await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
+  // Phase 10.1 (security hardening): the Keychain write can fail (device
+  // policy, keystore unavailable). The old behaviour then wrote the session
+  // token to PLAINTEXT AsyncStorage — a readable copy of a 7-day bearer
+  // credential on disk (adb backup / rooted device / any file access), and
+  // the SEC-016 hardening silently degraded.
+  //
+  // The token is now kept IN MEMORY ONLY for the session when the Keychain
+  // is unavailable: the app keeps working, and nothing unencrypted is
+  // written. The in-memory copy is dropped when the session ends (the
+  // process dies) and is never persisted.
+  if (secured) {
+    await AsyncStorage.removeItem(TOKEN_KEY);
+  } else {
+    memoryToken = token;
+    console.warn('[auth] Secure storage unavailable — the session token is kept in memory only for this session.');
+  }
+  // The profile is PII (name, email, phone, student id) — it goes into the
+  // secure store as well, and only falls back to AsyncStorage when the
+  // Keychain is unavailable (the app still needs the display name).
+  const storedUser = await storage.secureSet(SECURE_USER_KEY, JSON.stringify(user));
+  if (storedUser) await AsyncStorage.removeItem(USER_KEY);
+  else await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 export async function getUser(): Promise<any | null> {
+  const secure = await storage.secureGet<string | null>(SECURE_USER_KEY, null);
+  if (typeof secure === 'string' && secure) {
+    try {
+      return JSON.parse(secure);
+    } catch {
+      await storage.secureRemove(SECURE_USER_KEY);
+    }
+  }
   const raw = await AsyncStorage.getItem(USER_KEY);
   if (!raw) return null;
   try {
@@ -57,7 +101,9 @@ export async function getUser(): Promise<any | null> {
   }
 }
 export async function clearAuth() {
+  memoryToken = null;
   await storage.secureRemove(SECURE_TOKEN_KEY);
+  await storage.secureRemove(SECURE_USER_KEY);
   await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
 }
 

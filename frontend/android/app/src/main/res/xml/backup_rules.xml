@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Phase 10.1 (security hardening).
+
+  The Android backup rules. The manifest sets `android:allowBackup="false"`,
+  which is the control that actually keeps the app data out of backups and
+  adb backups; these rules are the defence in depth behind it.
+
+  The app's sensitive data lives in:
+    - AsyncStorage            -> domain="database" (RKStorage)
+    - the Keychain/Keystore blob -> its own SharedPreferences file
+    - downloaded files (ID cards, receipts) -> domain="file"
+  so all of them are excluded.
+-->
 <full-backup-content>
-    <exclude domain="sharedpref" path="AuthPrefs.xml" />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="external" path="." />
 </full-backup-content>

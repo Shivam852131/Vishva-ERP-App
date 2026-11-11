@@ -113,6 +113,20 @@ class JitsiErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
 function InAppMeetingWebView({ url, onFail }: { url: string; onFail: (msg: string) => void }) {
   const [loading, setLoading] = useState(true);
 
+  // Phase 10.1 (security hardening): the meeting WebView accepted ANY
+  // origin (`originWhitelist={['*']}`) with no navigation allowlist, so a
+  // page loaded in the meeting surface could navigate off-origin with
+  // JavaScript enabled — while the app had already granted CAMERA and
+  // RECORD_AUDIO for that surface. The origin is now pinned: only the
+  // meeting host itself may load.
+  const allowedHost = (() => {
+    try {
+      return new URL(url).host;
+    } catch {
+      return null;
+    }
+  })();
+
   return (
     <View style={styles.fill}>
       <WebView
@@ -120,9 +134,17 @@ function InAppMeetingWebView({ url, onFail }: { url: string; onFail: (msg: strin
         key={url}
         testID="in-app-meeting-webview"
         source={{ uri: url }}
-        originWhitelist={['*']}
+        originWhitelist={['https://*']}
         javaScriptEnabled
         domStorageEnabled
+        onShouldStartLoadWithRequest={(request) => {
+          if (!allowedHost) return false;
+          try {
+            return new URL(request.url).host === allowedHost;
+          } catch {
+            return false;
+          }
+        }}
         // iOS: inline playback without an extra tap, video allowed to go full-screen.
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
