@@ -87,16 +87,17 @@ android {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
             } else if (System.getenv("CI") != null) {
-                // No release keystore in CI — correctly, since release.keystore and
-                // keystore.properties are gitignored and this repo is public.
-                // Fall back to the bundled debug keystore so the workflow still
-                // yields an APK that installs and runs on real devices (sideload).
-                // For Play Store uploads, supply keystore.properties via a CI secret.
-                logger.lifecycle("CI build: no release keystore found — signing with bundled debug.keystore (sideload installs only)")
-                storeFile file('debug.keystore')
-                storePassword 'android'
-                keyAlias 'androiddebugkey'
-                keyPassword 'android'
+                // Phase 10.3 (security hardening): a release build in CI must
+                // NEVER be signed with the bundled debug keystore. That key's
+                // password is the literal 'android' in this public repository,
+                // so anyone could produce an "update" the OS accepts as a
+                // legitimate upgrade. The release workflow materialises
+                // keystore.properties from the repository secrets; if they
+                // are missing the build fails here, loudly, on purpose.
+                throw new GradleException(
+                    "CI release build requires keystore.properties — supply the repository secrets " +
+                    "ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD " +
+                    "(see .github/workflows/android-release.yml)")
             } else {
                 storeFile file('debug.keystore')
                 storePassword 'android'

@@ -53,5 +53,8 @@ frontend/test.bundle
 # `expo` dependency, no expo-router), so this file described a build flow
 # that cannot run here.
 frontend/eas.json
+# Prepared locally by the release-secret helper: it holds the keystore and
+# its passwords in plain text for copying into GitHub. Never commit it.
+**/android/RELEASE-SECRETS-FOR-GITHUB.txt
 .DS_Store
 .idea/

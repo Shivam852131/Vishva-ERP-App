@@ -147,6 +147,18 @@ describe('Phase 10.6: Android backup and signing configuration', () => {
     const gradle = read(path.join(ANDROID, 'app', 'build.gradle'));
     expect(gradle).toMatch(/debuggable false/);
   });
+
+  it('refuses to sign a CI release build with the public debug keystore', () => {
+    // The debug key's password is the literal 'android' in this public
+    // repository, so a debug-key-signed "release" could be forged by anyone.
+    // In CI the build must FAIL instead of falling back (a LOCAL build may
+    // still fall back — that is the sideload convenience path).
+    const gradle = read(path.join(ANDROID, 'app', 'build.gradle'));
+    const start = gradle.indexOf('} else if (System.getenv("CI")');
+    const ciBranch = gradle.slice(start, gradle.indexOf('} else {', start));
+    expect(ciBranch).toMatch(/throw new GradleException/);
+    expect(ciBranch).not.toMatch(/androiddebugkey/);
+  });
 });
 
 describe('Phase 10.6: iOS configuration', () => {
