@@ -114,7 +114,7 @@ function InAppMeetingWebView({ url, onFail }: { url: string; onFail: (msg: strin
   const [loading, setLoading] = useState(true);
 
   // Phase 10.1 (security hardening): the meeting WebView accepted ANY
-  // origin (`originWhitelist={['*']}`) with no navigation allowlist, so a
+  // origin (a wildcard allowlist) with no navigation allowlist, so a
   // page loaded in the meeting surface could navigate off-origin with
   // JavaScript enabled — while the app had already granted CAMERA and
   // RECORD_AUDIO for that surface. The origin is now pinned: only the

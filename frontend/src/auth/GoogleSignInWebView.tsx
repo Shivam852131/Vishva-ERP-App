@@ -154,6 +154,11 @@ export function GoogleSignInWebView({ onSuccess, onError, children }: GoogleSign
 
           <WebView
             source={{ uri: startUrl }}
+            // Phase 10.1 (security hardening): an EXPLICIT allowlist — the
+            // library default is `['http://*', 'https://*']`, which would let
+            // the flow load a PLAIN-HTTP origin. Only https (plus the app's
+            // own redirect scheme) may load here.
+            originWhitelist={['https://*', 'vishvaerp://*']}
             onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
             onNavigationStateChange={onNavigationStateChange}
             onLoadStart={() => setBusy(true)}
