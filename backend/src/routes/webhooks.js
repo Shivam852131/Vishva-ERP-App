@@ -99,9 +99,14 @@ function createWebhookRouter(io) {
         : null;
 
       // Replay/dispute audit trail (collection indexed since Phase 1 but
-      // never written). Fire-and-forget: a log failure must not fail the
-      // webhook — Razorpay would retry and duplicate the event.
-      db.collection('webhook_logs').insertOne({
+      // never written). Phase 10.3: the write is AWAITED so the row is
+      // guaranteed to exist once the request returns (a fire-and-forget
+      // insert could still be in flight when the client gets its 200,
+      // which is exactly what a replay investigation needs to rely on) —
+      // it is still non-fatal, so a log failure can never fail the webhook
+      // (a failed log must not make Razorpay retry a payment we already
+      // processed).
+      await db.collection('webhook_logs').insertOne({
         collegeId: resolvedCollegeId,
         event,
         paymentId: payment?.id || null,
