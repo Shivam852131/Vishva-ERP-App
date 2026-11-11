@@ -3,12 +3,15 @@
 > Phase 1 deliverable. Sequencing of the work described in `PROJECT_AUDIT.md` and
 > `SECURITY_AUDIT.md`.
 > **Phase 2 (Stabilise) was approved and executed on 2026-10-26** — see §2.1 and §8.1 for what
-> landed, what was deferred, and the verification numbers. **Phases 3–9 have all been executed
-> and committed (through 2026-11-10)** — every phase table below carries its ✅ result row, the
-> Phase 8 gate measurements are recorded at the end of §3, and the Phase 9 payment-management
-> work (per-college Razorpay gateways, refunds, settlement + receipt PDF, webhook integrity)
-> is documented in §3 and in `docs/PAYMENT_MANAGEMENT.md`. The only outstanding work is
-> human: the Phase 8 manual device pass and the live-DB admissions backfill `--apply` (§8.1).
+> landed, what was deferred, and the verification numbers. **Phases 3–10 have all been executed
+> and committed (through 2026-11-11)** — every phase table below carries its ✅ result row, the
+> Phase 8 gate measurements are recorded at the end of §3, the Phase 9 payment-management work
+> (per-college Razorpay gateways, refunds, settlement + receipt PDF, webhook integrity) is in
+> §3 and `docs/PAYMENT_MANAGEMENT.md`, and the Phase 10 defensive hardening pass (4 P0 + 14 P1
+> + 22 P2 findings closed) is in §3 and `docs/SECURITY_HARDENING.md`. The only outstanding work
+> is human: the Phase 8 manual device pass, the live-DB admissions backfill `--apply` (§8.1),
+> and the owner actions listed in `docs/SECURITY_HARDENING.md` §4 (rotate the leaked Atlas
+> credential, register the Android release-signing secrets, set the iOS signing team).
 
 ---
 
@@ -35,6 +38,7 @@
 | **7** | Hardening & dependencies | `SEC-012`, `SEC-015`, token storage, audit trail | ✅ Done — backend audit 0; Keychain storage; `tokenVersion`; log redaction; lint budget pinned |
 | **8** | Verification | Full regression + release gate | ✅ Done 2026-11-06 — all suites green, lints within budget, gate results recorded at the end of §3 (manual device pass pending) |
 | **9** | Payment management | Multi-college Razorpay: role matrix, gateway management, refunds, reports | ✅ Done 2026-11-10 — per-college gateways managed by Super Admin, refunds, settlement + receipt PDF, webhook integrity; see §3 Phase 9 and `docs/PAYMENT_MANAGEMENT.md` |
+| **10** | Security hardening | Defensive pass over the whole tree: credentials, privilege, tenancy, input validation, client storage, CI | ✅ Done 2026-11-11 — 4 P0 + 14 P1 + 22 P2 fixed; see §3 Phase 10 and `docs/SECURITY_HARDENING.md` |
 
 Phases 3–5 may overlap per screen, but **Phase 2 must complete first**.
 
@@ -294,6 +298,37 @@ path, constant-time signature verification, and a correctly mounted webhook.
 
 ---
 
+### Phase 10 — Security hardening (defensive pass over the whole tree)
+
+Executed 2026-11-09 → 2026-11-11 in five green commits (`ae1832b`, `0b1ac8e`, `ca6f820`,
+`0b7ad52` + this close-out). Method: four independent **read-only static reviews**
+(backend injection/tenancy, backend runtime/crypto, frontend/mobile, repository/CI), then
+reproduction with **ordinary API calls from a test client** — no exploitation, no attack
+tooling, no live system touched, and no secret value ever printed or committed.
+
+Full record: **`docs/SECURITY_HARDENING.md`** (every finding, the fix, what was
+deliberately left alone and why, and the owner actions).
+
+| # | Task | Depends on | Result |
+|---|---|---|---|
+| 10.1 | Credentials, privilege escalation, tenant fail-closed | Phase 9 | **✅ done** - the **tracked** `prisma/seed-atlas.js` with a hardcoded Atlas **password** is now environment-only (and refuses to run without it); the shared seed password is gone; `canonicalRole()` kills the alias-based super-admin escalation; `targetCollegeId` is super-admin-only; `collegeFilter` fails **closed**; the email (the identity key) is unique on update and changing it revokes sessions; the bulk import is bounded |
+| 10.2 | OTP, attendance QR, cross-tenant writes, missing authorization | 10.1 | **✅ done** - the OTP is no longer disclosed unless `ALLOW_DEV_OTP=true`; the limiter keys on the **normalised** number and adds a per-IP cap; the attendance **QR code is no longer returned to students**; the faculty export is scoped to their courses; a parent can only read their own ward; chat and live-class writes are college-scoped; five unscoped DELETEs are tenant-scoped; hostel allocation and book issuing are staff actions |
+| 10.3 | Input validation, error masking, timeouts, indexes, CI | 10.2 | **✅ done** - 5xx messages are masked in production (56 call sites); user input can no longer become a Mongo `$regex`; every outbound gateway/provider call has a deadline; the webhook is outside the human rate-limit bucket; `trust proxy` is clamped; `MONGODB_DB` is required in production; the Cloudinary folder and the LocalShare code are sanitised/CSPRNG; the selfie payload is bounded; 21 tenant indexes added; **CI can no longer publish debug-key-signed release artefacts** (the keystore is required and the signature is verified), permissions are scoped, the token is not persisted, gitleaks + Dependabot added, the stale production bundle untracked |
+| 10.4 | Mobile client, WebViews, local storage, platform config | 10.3 | **✅ done** - the session token is no longer written in plaintext when the Keychain fails (memory-only, re-secured when it recovers) and the profile PII moved into the secure store; the read cache is cleared on every session change (no cross-account data on a shared device); the meeting WebView pins its origin; the Google sign-in callback matches scheme **and** host; the LocalShare WebView lost its wildcard origin and file access; the demo payment path is DEV-only; server URLs are scheme-checked before opening; Android's `dataExtractionRules` uses the right schema; iOS local networking, the empty location prompt, the deprecated `voip` mode and the empty privacy manifest are fixed |
+| 10.5 | Documentation & close-out | 10.1–10.4 | **✅ done** - `docs/SECURITY_HARDENING.md`, `SECURITY_AUDIT.md` §2.3, this roadmap section, `PROJECT_AUDIT.md` §4.7 |
+
+#### Phase 10 progress
+
+| # | ID(s) | Result |
+|---|---|---|
+| 10.1 | credentials · privilege · tenancy | ✅ **The four P0s are closed.** (1) `backend/prisma/seed-atlas.js` was **tracked in git with the Atlas host, user and password hardcoded** — every clone of the repository carried a read/write path to the production cluster: student PII, attendance, biometric profiles, and the encrypted Razorpay secrets of every college. The credentials now come from `ATLAS_HOSTS`/`ATLAS_USER`/`ATLAS_PASS`/`ATLAS_REPLICA_SET` and the script refuses to run without them; both seed scripts lost their shared hardcoded password (env or a per-run random one). The values were never printed: the rewrite ran as a script that only reports "HARDCODED LITERAL -> env-read". **The old credential is still in the git history and must be rotated** — an owner action, documented in `docs/SECURITY_HARDENING.md` §4. (2) **Privilege escalation via a legacy role alias**: the guards compared the raw role string against `{college_admin, super_admin}` while `auth.js` honoured `superadmin` as a super admin, so a college_admin could mint a platform super admin (and all tenant scoping then disappears). `canonicalRole()` normalises the aliases in one place and every guard compares and stores the canonical name; an unknown role is rejected. (3) **Cross-tenant write**: `academic-structure.js` accepted `req.body.college_id` from any caller — a college_admin could write a session/programme/subject into another tenant and clear its `isCurrent` flag; only a super admin may target another college now. (4) **The tenant filter failed OPEN**: `collegeFilter()` returned an empty filter for a college-less account (= no restriction at all), and the admin UI created exactly such accounts because it sends the college *name* which the backend ignored; the filter now matches nothing, and a new account must belong to a resolvable college (the resolver accepts the name the UI sends, trying the unique code first). Plus the email became unique on update (409), an email change forces a password change and revokes the account's sessions, and the CSV import is capped at 2 MB / 2 000 rows. Gate: `backend/tests/security-hardening.test.js` (16 tests, green first run); backend **31/31, 273/273** |
+| 10.2 | otp · qr · tenancy | ✅ **The public OTP endpoint is no longer an attack surface.** The OTP was echoed in the response whenever `NODE_ENV !== 'production'` — and `/auth/send-otp` is **public**, so any such deployment (a preview, a self-host, a staging flavour pointing at the same backend) handed the code for ANY phone number to whoever asked: a complete account-takeover primitive for every registered phone, including the super admins. The disclosure is now opt-in (`ALLOW_DEV_OTP=true`) and off by default. The rate-limit key used the raw body value while the route normalises to the last 10 digits, so four spellings of one number were four buckets, and since a phone is always present the IP never entered the key — one IP could trigger 300 **paid** messages a minute, each to a different number: the key is now the normalised number plus a per-IP limiter. The phone→account lookup was not tenant-scoped and picked an arbitrary match when a number existed in two colleges (signed into an arbitrary tenant, with that account's role) — an ambiguous number is now refused. The **attendance QR code was returned to students** on the student-facing route, and that code IS the proof of presence for a QR session (check-in compares against exactly it) — the control was void, so it is now staff-only. The faculty attendance export without a course id returned **every** record of the college — now scoped to their courses. A parent could read any student's attendance and file leave requests for any student — the ward must be linked to that parent. Chat (receiver on trust → any user's socket room, across colleges) and the live-class meeting link (cross-tenant write + broadcast) are college-scoped. Five DELETE handlers deleted by bare `_id` while their sibling PUTs pre-checked the tenant. Hostel self-allocation and issuing a library book to an arbitrary user were open to any member — both are staff actions now. Another college's students' skill ratings were readable (the skill rows had no tenant predicate while their three sibling collections did). Gate: `backend/tests/security-hardening-2.test.js` (12 tests, green first run); backend **32/32, 286/286** |
+| 10.3 | validation · runtime · ci | ✅ **The runtime no longer leaks, hangs or ships debug-signed artefacts.** `sendError(res, e.message, 500)` — 56 call sites — skipped the production mask (it only fired for the `Error` form), so raw driver internals reached the client: duplicate-key errors naming collections and indexes, topology hostnames, version strings; every 5xx is masked now, with an explicit `{ publicMessage }` escape hatch. User input used as a Mongo `$regex` in three routes (`.*` widened a library/placement/mentorship search to the whole college; a catastrophic pattern ran on the Mongo server) — `escapeRegex()` is now used everywhere. Every outbound Razorpay and LLM call had **no timeout**, so a hung provider parked the handler indefinitely (60 pending handlers were reachable through the AI limiter alone) — each call now has a deadline. The webhook shared the human rate-limit bucket (Razorpay's egress IP), where a dropped confirmation leaves a fee unpaid — it is mounted before the global limiter now. `trust proxy` was unbounded (a large `TRUST_PROXY_HOPS` made `req.ip` attacker-controlled and bypassed every IP limiter) — clamped to [0, 3]. The production database name fell back to `'test'` — required in production now. The Cloudinary folder was client-controlled (assets could be filed under another college's prefix) — the caller's sub-folder is sanitised and always nested under their own college. The LocalShare join code — the credential for a live class — came from `Math.random()` over a 32⁴ space (the exact pattern SEC-008 removed from the OTP) — now CSPRNG, 6 characters. The selfie payload was unbounded (≈7.5 MB into the face-api worker) — bounded at 2 MB. 21 tenant-scoped collections had **no index** (a full collection scan per hot-path query) — the indexes were added. On the repository side: the tracked 6.8 MB stale production bundle (it inlined the old backend host and the pre-Keychain token handling) is untracked, `.gitignore` covers the common credential filenames, and docker-compose no longer publishes two PostgreSQL ports with a hardcoded password. On CI: `permissions` are scoped, the token is not persisted, the lint/typecheck gates are real (they were `‖ true`), and a **release build now REQUIRES the release keystore from the repository secrets and verifies the artefact signature** — it used to fall back to the **public debug keystore**, so every published APK was signed with a key whose password is in the public repository (and the OS would accept an "update" signed with it). gitleaks and Dependabot were added. Gate: `backend/tests/security-hardening-3.test.js` (13 tests) + the upload-guard expectations updated; backend **33/33, 300/300** |
+| 10.4 | client · webviews · platform | ✅ **The mobile client stopped keeping unencrypted copies and stopped trusting the network.** The session token was written in **plaintext AsyncStorage** whenever the Keychain write failed — a readable copy of a 7-day bearer credential on disk — and the profile (name, email, phone, student id, CGPA) was always plaintext; the token is now kept **in memory only** when the secure store is unavailable (the session still works, and the token moves back into the Keychain as soon as it recovers), and the profile lives in the secure store. The 60-second read cache is a module singleton keyed by path and was never cleared on a session change, so on a shared device the next account could be served the previous account's response and the previous user's PII stayed in the heap after logout — it is cleared on login, register, Google sign-in and logout. The **meeting WebView** accepted any origin (`originWhitelist={['*']}`, no navigation allowlist) while the app had already granted camera and microphone — the origin is now pinned to the meeting host. The **Google sign-in callback** matched by string prefix, so `vishvaerp://auth.evil.example/?token=…` also matched and a page able to steer the flow could hand the app an attacker-chosen token (session fixation) — it is now parsed as a URL and must match scheme **and** host, and the flow may only visit the backend and Google's hosts. The **LocalShare WebView** loaded a static HTML string but kept a wildcard origin and `allowFileAccess` — both removed. The **demo payment** short-circuit is DEV-only, and server-supplied URLs are scheme-checked before `Linking.openURL` (Android also accepts `intent://`, `file://`, `market://`). On the platform side: Android's `android:dataExtractionRules` pointed at the `<full-backup-content>` file, but API 31+ requires a `<data-extraction-rules>` document, so the rule was **ignored on every device that supports device-to-device transfer** — the documents are now separate and correct and exclude the databases, preferences and files wholesale; iOS had local networking allowed (cleartext to a rogue device on the same network), an **empty** location usage description (a blank permission prompt, and App Store review rejects it), the deprecated `voip` background mode without its required entitlement, no file protection, and a privacy manifest declaring **no** collected data — all fixed. The SEC-016 test was updated to the stricter contract (no plaintext on disk, the profile in the secure store). Frontend **35/35, 677/677**, `tsc` 0, eslint **0 errors / 1,166 warnings** |
+| 10.5 | docs | ✅ **The record.** `docs/SECURITY_HARDENING.md`: the method, every finding with its fix, what was deliberately **not** changed and why (faculty self-registration is a product feature, so the dangerous over-broad faculty access was fixed instead; R8 stays off because it needs a device pass; Partner (X) needs an approved Partner account; wallet-credit refunds are a ledger decision; a cluster-wide rate-limit store needs infrastructure; iOS signing needs an Apple team), the **operator actions** (rotate the Atlas credential and purge the history, register the Android signing secrets, keep `ALLOW_DEV_OTP` off in production, rename the production database, set the real `TRUST_PROXY_HOPS`, configure the Apple team, review each college's `payment_configs`), the gates that now protect it, and the residual risks. `SECURITY_AUDIT.md` gained §2.3; this roadmap section; `PROJECT_AUDIT.md` §4.7 |
+
+---
+
 ## 4. Dependency graph (critical paths)
 
 ```
@@ -330,6 +365,8 @@ path, constant-time signature verification, and a correctly mounted webhook.
 | 6 | ●●○○○ | Small only if the product decisions are quick |
 | 7 | ●●●○○ | Dependency upgrades are high-variance |
 | 8 | ●○○○○ | Mostly running checks |
+| 9 | ●●●○○ | Payment work touches money paths; every change was gated by a new suite |
+| 10 | ●●●●○ | A whole-tree defensive pass; the risk is regression, so every fix came with a gate |
 
 ---
 
@@ -393,8 +430,11 @@ The table below was the approval list; every file listed was touched, plus the a
 
 ---
 
-*Phase 1 reviewed and Phase 2 executed 2026-10-26; Phases 3-9 executed and committed through
-2026-11-10 (Phase 8 gate results at the end of §3 - items 1-8 green; Phase 9 payment
-management in §3 + `docs/PAYMENT_MANAGEMENT.md`). Two human actions remain:
-the Phase 8 manual device pass (§3 item 9) and running the admissions backfill script against
-the live DB (dry run → review → `--apply`, §8.1 / `SECURITY_AUDIT.md` §2.1).*
+*Phase 1 reviewed and Phase 2 executed 2026-10-26; Phases 3-10 executed and committed through
+2026-11-11 (Phase 8 gate results at the end of §3 - items 1-8 green; Phase 9 payment management
+in §3 + `docs/PAYMENT_MANAGEMENT.md`; Phase 10 security hardening in §3 +
+`docs/SECURITY_HARDENING.md`). Remaining work is human: the Phase 8 manual device pass (§3
+item 9), running the admissions backfill script against the live DB (dry run → review →
+`--apply`, §8.1 / `SECURITY_AUDIT.md` §2.1), and the owner actions in
+`docs/SECURITY_HARDENING.md` §4 (rotate the Atlas credential that was committed in git,
+register the Android release-signing secrets, configure the Apple signing team).*

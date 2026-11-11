@@ -167,10 +167,10 @@
 | 119 | POST | `/api/auth/google` | **no** | `defer` | native idToken sign-in alternative — app standardised on the WebView flow (/auth/google/start); revisit only if the native SDK is adopted |
 | 120 | GET | `/api/auth/google/callback` | **no** | `keep` | Google OAuth redirect target (auth.js:209) — caller is Google's servers, reached via the WebView flow started in GoogleSignInWebView.tsx:40 |
 | 121 | GET | `/api/auth/google/start` | **no** | `keep` | loaded as the WebView start URL in GoogleSignInWebView.tsx:40 (raw uri, not an api() call); its redirect lands on /auth/google/callback |
-| 122 | POST | `/api/auth/login` | yes | `keep` | called from frontend/src/providers/AuthContext.tsx:51 |
-| 123 | GET | `/api/auth/me` | yes | `keep` | called from frontend/src/providers/AuthContext.tsx:31 (+1 more) |
+| 122 | POST | `/api/auth/login` | yes | `keep` | called from frontend/src/providers/AuthContext.tsx:59 |
+| 123 | GET | `/api/auth/me` | yes | `keep` | called from frontend/src/providers/AuthContext.tsx:32 (+1 more) |
 | 124 | PUT | `/api/auth/profile` | yes | `keep` | called from frontend/app/edit-profile.tsx:63 |
-| 125 | POST | `/api/auth/register` | yes | `keep` | called from frontend/src/providers/AuthContext.tsx:61 |
+| 125 | POST | `/api/auth/register` | yes | `keep` | called from frontend/src/providers/AuthContext.tsx:70 |
 | 126 | POST | `/api/auth/send-otp` | yes | `keep` | called from frontend/app/phone-login.tsx:95 (+1 more) |
 | 127 | POST | `/api/auth/verify-otp` | yes | `keep` | called from frontend/app/phone-login.tsx:119 |
 | 128 | GET | `/api/canteen/menu` | yes | `keep` | called from frontend/app/canteen.tsx:23 |

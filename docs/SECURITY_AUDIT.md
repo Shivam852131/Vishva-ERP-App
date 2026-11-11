@@ -150,6 +150,54 @@ and says so in its own response. See `docs/PAYMENT_MANAGEMENT.md` §7.
 
 ---
 
+## 2.3 Phase 10 security hardening (2026-11-09 → 2026-11-11)
+
+> A dedicated defensive pass over the whole tree (backend, frontend, Android, iOS, CI,
+> deploy config) after the Phase 9 payment work. Method: four independent read-only static
+> reviews, then reproduction with ordinary API calls from a test client — **no exploitation,
+> no attack tooling, no live system touched, and no secret value ever printed or committed**.
+>
+> **Full record: `docs/SECURITY_HARDENING.md`** (every finding, the fix, what was
+> deliberately left alone and why, and the operator actions that need the owner).
+
+Headline: **4 P0, 14 P1 and 22 P2 findings fixed**, of which the four P0s are the ones
+that mattered —
+
+| Sev | Finding | Fix |
+|---|---|---|
+| **P0** | `backend/prisma/seed-atlas.js` was **tracked** with the Atlas host, user and **password hardcoded** — every clone carried a read/write path to the production cluster (student PII, attendance, biometrics, and the encrypted Razorpay secrets of every college) | credentials come from the environment now and the script refuses to run without them. **The old credential must be rotated** (operator action — it is in the git history) |
+| **P0** | **Privilege escalation via a legacy role alias**: the guards compared the raw role against `{college_admin, super_admin}` while `auth.js` honoured `superadmin` as a super admin — a college_admin could mint a platform super admin | `canonicalRole()` normalises aliases in one place; every guard compares and stores the canonical name; unknown roles are rejected |
+| **P0** | **Cross-tenant write**: `academic-structure.js` accepted `college_id` from any caller (a college_admin could write into another tenant and clear its `isCurrent` flag) | only a super admin may target another college |
+| **P0** | **The tenant filter failed OPEN** for an account with no college (an empty filter = no restriction at all), and the admin UI created exactly such accounts | the filter now matches nothing; a new account must belong to a resolvable college |
+
+P1 highlights: the OTP was **disclosed in the response** on any non-`production` deployment
+(the endpoint is public — a full account-takeover primitive); the OTP limiter was bypassable
+by phone-format variants and never keyed on the IP (300 paid messages/minute); the
+attendance **QR code was returned to students** (it IS the proof of presence); a parent
+could read/act for any student; chat and live-class writes crossed colleges; five DELETEs
+deleted by bare `_id`; the email (the identity key) was not unique on update; the bulk
+import was unbounded.
+
+P2 highlights: 5xx messages were unmasked for the `sendError(res, e.message, 500)` form
+(56 sites); user input was used as a Mongo `$regex`; outbound calls had no timeout; the
+webhook shared the human rate-limit bucket; `trust proxy` was unbounded; the session token
+was written in plaintext when the Keychain failed; the read cache survived a session
+change (cross-account data on a shared device); the meeting WebView accepted any origin
+with camera/mic already granted; the Google sign-in callback matched by string prefix;
+Android's `dataExtractionRules` used the wrong schema (ignored on API 31+); CI published
+**debug-key-signed** release artefacts.
+
+**New gates:** `backend/tests/security-hardening.test.js` (16), `-2.test.js` (12) and
+`-3.test.js` (13) — 41 tests that pin the fixes. Backend jest **33/33, 300/300**;
+frontend jest **35/35, 677/677**; `tsc` 0; eslint 0 errors / 1,166 warnings.
+
+**Owner actions required** (see `docs/SECURITY_HARDENING.md` §4): rotate the Atlas
+credential and purge the git history; register the Android release-signing secrets; keep
+`ALLOW_DEV_OTP` off in production; rename the production database; set the real
+`TRUST_PROXY_HOPS`; configure the Apple team and the iOS entitlements.
+
+---
+
 ## 3. Detailed findings
 
 ### SEC-001 — Unauthenticated-privilege WhatsApp sending (P0)

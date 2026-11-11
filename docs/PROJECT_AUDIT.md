@@ -737,6 +737,32 @@ a real frontend caller (`docs/ENDPOINT_TRIAGE.md`).
 
 ---
 
+## 4.7 Phase 10 remediation status (Security hardening)
+
+> Phase 10 executed 2026-11-09 → 2026-11-11. A defensive pass over the WHOLE tree (backend,
+> frontend, Android, iOS, CI, deploy config) after the Phase 9 payment work. Method: four
+> independent read-only static reviews, then reproduction with ordinary API calls from a test
+> client — **no exploitation, no attack tooling, no live system touched, and no secret value
+> ever printed or committed**.
+>
+> **Full record: `docs/SECURITY_HARDENING.md`** (findings, fixes, what was deliberately left
+> alone and why, and the owner actions).
+
+| # | Area | Status | What changed | Verification |
+|---|---|---|---|---|
+| 10.1 | Credentials, privilege, tenancy | ✅ done | The **tracked** `prisma/seed-atlas.js` with a hardcoded Atlas **password** is environment-only now (and refuses to run without it) and both seed scripts lost their shared password; `canonicalRole()` closes the alias-based super-admin escalation; `targetCollegeId` is super-admin-only; `collegeFilter` fails **closed**; the email is unique on update and changing it revokes the account's sessions; the CSV import is bounded | `backend/tests/security-hardening.test.js` (16); backend **31/31, 273/273** |
+| 10.2 | OTP, attendance QR, cross-tenant writes | ✅ done | The OTP is no longer disclosed unless `ALLOW_DEV_OTP=true`; the limiter keys on the **normalised** number and adds a per-IP cap; the attendance **QR code is staff-only**; the faculty export is scoped to their courses; a parent can only read their own ward; chat and live-class writes are college-scoped; five unscoped DELETEs are tenant-scoped; hostel allocation and book issuing are staff actions | `backend/tests/security-hardening-2.test.js` (12); backend **32/32, 286/286** |
+| 10.3 | Validation, runtime, CI | ✅ done | 5xx messages are masked in production (56 call sites); user input can no longer become a Mongo `$regex`; every outbound call has a deadline; the webhook sits outside the human rate-limit bucket; `trust proxy` is clamped; `MONGODB_DB` is required in production; the Cloudinary folder and the LocalShare code are sanitised/CSPRNG; the selfie payload is bounded; 21 tenant indexes added; **CI can no longer publish debug-key-signed release artefacts** (the keystore is required, the signature verified); permissions scoped, token not persisted, gitleaks + Dependabot added, the stale bundle untracked | `backend/tests/security-hardening-3.test.js` (13); backend **33/33, 300/300** |
+| 10.4 | Client, WebViews, platform | ✅ done | The session token is no longer written in plaintext when the Keychain fails (memory-only, re-secured when it recovers) and the profile PII moved into the secure store; the read cache is cleared on every session change; the meeting WebView pins its origin; the Google sign-in callback matches scheme **and** host; the LocalShare WebView lost its wildcard origin and file access; the demo payment path is DEV-only; server URLs are scheme-checked; Android's `dataExtractionRules` uses the right schema; iOS local networking / location prompt / `voip` / privacy manifest fixed | frontend **35/35, 677/677**, `tsc` 0, eslint **0 errors / 1,166 warnings** |
+| 10.5 | Documentation | ✅ done | `docs/SECURITY_HARDENING.md` (findings, fixes, deliberate omissions, **owner actions**, gates, residual risks), `SECURITY_AUDIT.md` §2.3, the roadmap Phase 10 section | `docs/SECURITY_HARDENING.md` |
+
+**Phase 10 verification snapshot (after 10.1 → 10.5):** backend jest **33/33 suites,
+300/300**; frontend jest **35/35 suites, 677/677**; `tsc --noEmit` **0 errors**; `eslint .`
+**0 errors, 1,166 warnings** (pinned ceiling 1,168); `npm audit --omit=dev` backend **0** /
+frontend **8 (0 critical)**; 41 new hardening tests across three suites.
+
+---
+
 ## 5. Performance findings
 
 ### PERF-001 — `/chat/users` N+1 query (P1)
@@ -1049,13 +1075,15 @@ outstanding item and needs physical hardware.
 | 8 | Repo hygiene (7.9) | ✅ `frontend: npm ls` → **exit 0**; `arch-findings.test.ts` **4/4**; `migration-runbook.test.js` **3/3** |
 | 9 | Manual device pass | ⏳ **pending** — Android + iOS, light theme, small phone + tablet (incl. 7.3 keychain login/logout on Android, iOS `pod install` + Info.plist permissions, Jitsi 13 peer evaluation for ARCH-003) |
 
-**End state:** Phases 1–9 are complete and committed; every automated gate of the
-Phase 8 checklist passes on this tree (backend 29/29, 250/250 — including the SEC-013
-role-matrix gate from 7.10 and the four Phase 9 payment gates) and the Phase 9
-payment work (per-college gateway management, refunds, settlement + receipt PDF,
-webhook integrity) is documented in `IMPLEMENTATION_ROADMAP.md` §3 and
-`docs/PAYMENT_MANAGEMENT.md`. The roadmap is closed except for item 9, which is
-recorded above and in `IMPLEMENTATION_ROADMAP.md` §3 as a pending hardware checklist.
+**End state:** Phases 1–10 are complete and committed; every automated gate of the
+Phase 8 checklist passes on this tree (backend 33/33, 300/300 — including the SEC-013
+role-matrix gate from 7.10, the four Phase 9 payment gates and the three Phase 10
+hardening gates) and the Phase 9 payment work (per-college gateway management, refunds,
+settlement + receipt PDF, webhook integrity) is documented in `IMPLEMENTATION_ROADMAP.md` §3
+and `docs/PAYMENT_MANAGEMENT.md`, with the Phase 10 hardening pass in
+`docs/SECURITY_HARDENING.md`. The roadmap is closed except for item 9, which is
+recorded above and in `IMPLEMENTATION_ROADMAP.md` §3 as a pending hardware checklist, and
+the owner actions in `docs/SECURITY_HARDENING.md` §4.
 
 ---
 

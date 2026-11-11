@@ -99,12 +99,12 @@ A nested `theme.colors.dark` token block exists but is referenced by only **1** 
 | Validation | `zod` 3.24.1 | available; usage is partial |
 | Realtime | `socket.io` 4.8.x | `src/socket.js`, room helpers in `src/utils.js` (`emitToCollege`, `roomForUser`) |
 | Logging | `pino` 9 + `pino-http` 10 | structured JSON; `/health` excluded from request logs |
-| Security middleware | `helmet` 8, `cors`, `express-rate-limit` 7 | `trust proxy` is **not** configured (see `SEC-012`) |
+| Security middleware | `helmet` 8, `cors`, `express-rate-limit` 7 | `trust proxy` is a **clamped** hop count (Phase 10.3: `[0, 3]`, so `req.ip` cannot be forged into bypassing the IP limiters); the Razorpay webhook is mounted **before** the global API limiter (machine traffic, not human traffic) |
 | File storage | Cloudinary (`src/cloudinary.js`) | base64 upload API in `src/routes/upload.js` |
 | Payments | Razorpay (per-college accounts + one platform account) | `src/routes/payment-config.js` (college keys, AES-256-GCM at rest), `src/routes/admin-payments.js` (Super Admin gateway management), `src/routes/webhooks.js` (HMAC-SHA256, constant-time, per-college secret, exactly-once), `src/routes/fees.js` (orders, verify, refunds, settlement, receipt PDF), `src/routes/college-payments.js`, `src/paymentIdempotency.js`, `src/encryption.js` — full reference: `docs/PAYMENT_MANAGEMENT.md` |
 | SMS / WhatsApp | Twilio | `src/routes/twilio.js` |
 | Email / calendar / sheets | Google OAuth + service account | `src/services/googleAuth.js`, `googleMeet.js`, `googleSheets.js` |
-| AI / ML | `src/ml/llmService.js` (Gemini / Groq / OpenAI / Ollama), face recognition (`@vladmandic/face-api` + TensorFlow, optional deps) | |
+| AI / ML | `src/ml/llmService.js` (Gemini / Groq / OpenAI / Ollama), face recognition (`@vladmandic/face-api` + TensorFlow, optional deps) | every provider call has an `AbortSignal` deadline (Phase 10.3) |
 | Video | Jitsi (`src/services/jitsi.js`) + Google Meet | |
 | PDF / Excel | `pdfkit`, `pdf-parse`, `exceljs` | |
 | Rate limiting | login 10/15min, register 20/15min, google 30/15min, global API 300/min, AI 60/min, WhatsApp 30/min, localshare 10/hr | |
