@@ -17,7 +17,17 @@ router.post('/upload/image', requireRole('student', 'faculty', 'college_admin', 
     if (!guard.ok) return sendError(res, guard.reason, guard.status);
 
     const cid = collegeIdOrThrow(req);
-    const folderName = folder || (cid ? `vishva-erp/${cid}` : 'vishva-erp');
+    // Phase 10.1 (security hardening): the Cloudinary folder was taken from
+    // the request body verbatim, so a caller could file assets under
+    // "vishva-erp/<another-college-id>" (or any other prefix, or with a
+    // traversal) — which also desynchronised the delete guard, whose prefix
+    // check is derived from the caller's own college. The caller's SUBDIRECTORY
+    // is still honoured (the UI stores avatars under "avatars"), but it is
+    // sanitised to a single safe path segment and always nested under the
+    // caller's own college.
+    const requestedLeaf = String(folder || '').trim();
+    const leaf = /^[A-Za-z0-9_-]{1,32}$/.test(requestedLeaf) ? requestedLeaf : '';
+    const folderName = cid ? `vishva-erp/${cid}${leaf ? `/${leaf}` : ''}` : 'vishva-erp';
 
     // The SNIFFED type (not a hard-coded jpeg) names the resource for
     // Cloudinary — a PNG uploaded raw is stored as image/png.

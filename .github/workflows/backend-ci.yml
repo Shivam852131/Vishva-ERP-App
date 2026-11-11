@@ -11,13 +11,20 @@ on:
       - 'backend/**'
       - '.github/workflows/backend-ci.yml'
 
+# Phase 10.1 (security hardening): the workflow had no `permissions` block,
+# so GITHUB_TOKEN inherited the repository default (write-all on repositories
+# created before Aug-2023) and `actions/checkout` persisted that token into
+# .git/config — where code executed by a later step could read it. The token
+# is now read-only and is not persisted.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
-
     # The suite runs against MongoDB, not Postgres. It connects on 127.0.0.1,
     # which is where the service port maps to.
     services:
@@ -33,6 +40,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+  with:
+    # Phase 10.1 (security hardening): do not persist the GITHUB_TOKEN in
+    # .git/config — nothing that runs later in this job needs to push.
+    persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:

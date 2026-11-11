@@ -1,6 +1,15 @@
 const { MongoClient, ObjectId } = require('mongodb');
 
-const DB_NAME = process.env.MONGODB_DB || 'test';
+// Phase 10.1 (security hardening): the database name used to fall back to
+// 'test' when MONGODB_DB was unset — so a production deployment with a
+// missing variable silently wrote to (or read from) a database called
+// "test" instead of failing loudly. In production the name is now
+// REQUIRED; the fallback survives only outside production, where it is a
+// convenience for local work.
+const DB_NAME = process.env.MONGODB_DB
+  || (process.env.NODE_ENV === 'production'
+    ? (() => { throw new Error('MONGODB_DB environment variable is required in production.'); })()
+    : 'test');
 const MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
@@ -146,6 +155,31 @@ const INDEX_DEFS = [
   ['fee_payments', { razorpayPaymentId: 1 }],
   ['fee_payments', { orderId: 1 }],
   ['webhook_logs', { collegeId: 1, createdAt: -1 }],
+  // Phase 10.1 (security hardening): these collections are queried with a
+  // tenant predicate on hot paths (dashboard, fees, admission, events) but
+  // had NO index at all, so every request was a full collection scan —
+  // and with the $or-shaped collegeFilter, one scan per $or branch.
+  ['admission_applications', { collegeId: 1 }],
+  ['admission_applications', { collegeId: 1, status: 1 }],
+  ['question_bank_items', { collegeId: 1 }],
+  ['events', { collegeId: 1, date: -1 }],
+  ['reminders', { collegeId: 1, userId: 1 }],
+  ['payment_receipts', { collegeId: 1, userId: 1 }],
+  ['payment_receipts', { razorpayPaymentId: 1 }],
+  ['subscriptions', { collegeId: 1, userId: 1 }],
+  ['subscriptions', { userId: 1, status: 1 }],
+  ['canteen_orders', { studentId: 1 }],
+  ['canteen_items', { category: 1 }],
+  ['wallet_transactions', { userId: 1, createdAt: -1 }],
+  ['wallet_topup_orders', { orderId: 1 }],
+  ['wallet_topup_orders', { userId: 1 }],
+  ['attendance', { collegeId: 1 }],
+  ['books', { collegeId: 1 }],
+  ['book_issues', { collegeId: 1, userId: 1 }],
+  ['hostel_allocations', { collegeId: 1, studentId: 1 }],
+  ['live_sessions', { collegeId: 1, scheduledAt: -1 }],
+  ['chat_messages', { collegeId: 1, receiverId: 1, createdAt: -1 }],
+  ['student_skills', { studentId: 1 }],
   ['colleges', { code: 1 }, { unique: true }],
   ['courses', { facultyId: 1 }],
   ['courses', { collegeId: 1 }],

@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { sendError, nowIso, roomForUser, emitToCollege, paginationParams, sendPaginated } = require('../utils');
+const { sendError, nowIso, roomForUser, emitToCollege, paginationParams, sendPaginated, escapeRegex } = require('../utils');
 const { requireRole, collegeFilter } = require('../auth');
 const { ensureCareerSeed, SKILL_BY_KEY, PLACEMENT_ROUNDS, departmentMatches } = require('../careerData');
 const { getSkillMap } = require('../skillProfile');
@@ -178,8 +178,10 @@ function createPlacementRouter(io) {
     if (minPackage) filter.packageLpa = { $gte: Number(minPackage) };
     if (search) {
       filter.$or = [
-        { company: { $regex: String(search), $options: 'i' } },
-        { role: { $regex: String(search), $options: 'i' } },
+        // Phase 10.1 (security hardening): escape the user-supplied search
+        // before it becomes a Mongo $regex (regex injection / ReDoS).
+        { company: { $regex: escapeRegex(search), $options: 'i' } },
+        { role: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 

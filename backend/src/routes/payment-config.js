@@ -264,7 +264,9 @@ async function getCollegePaymentConfig(collegeId) {
 async function testCollegePaymentConfig(config) {
   const auth = Buffer.from(`${config.keyId}:${decrypt(config.keySecret)}`).toString('base64');
   const response = await fetch('https://api.razorpay.com/v1/payments', {
+
     headers: { Authorization: `Basic ${auth}` },
+    signal: AbortSignal.timeout(15000),
   });
   let body = null;
   if (!response.ok) {

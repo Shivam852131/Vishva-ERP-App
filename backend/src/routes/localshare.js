@@ -34,8 +34,14 @@ let cleanupStats = { totalCleaned: 0, errors: 0 };
 
 function generateShareCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  // Phase 10.1 (security hardening): the join code is the CREDENTIAL for a
+  // live class, and it was drawn from Math.random() — a non-cryptographic
+  // PRNG whose output is predictable, over a space of only 32^4 ≈ 1.05M
+  // codes. The codebase already replaced exactly this pattern elsewhere
+  // (SEC-008: the OTP moved to crypto.randomInt). It now uses the CSPRNG
+  // and is 6 characters long.
   let code = 'LS-';
-  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 6; i++) code += chars[crypto.randomInt(chars.length)];
   return code;
 }
 

@@ -245,6 +245,10 @@ async function generateWithGroq(type, message, conversationHistory = []) {
       temperature: 0.7,
       top_p: 0.9,
     }),
+    // Phase 10.1 (security hardening): a hung provider used to park the
+    // request handler forever (the Ollama and streaming paths already had a
+    // deadline; the hosted ones did not).
+    signal: AbortSignal.timeout(60000),
   });
   
   if (!response.ok) {
@@ -298,6 +302,8 @@ async function callGemini(contents, systemPrompt, maxOutputTokens) {
             maxOutputTokens,
           },
         }),
+        // Phase 10.1 (security hardening): hard deadline on the provider call.
+        signal: AbortSignal.timeout(60000),
       });
 
       if (response.ok) {
@@ -389,6 +395,8 @@ async function generateWithOpenAI(type, message, conversationHistory = []) {
       temperature: 0.7,
       top_p: 0.9,
     }),
+    // Phase 10.1 (security hardening): hard deadline on the provider call.
+    signal: AbortSignal.timeout(60000),
   });
   
   if (!response.ok) {
@@ -488,6 +496,8 @@ async function visionWithOpenAICompatible(baseUrl, apiKey, model, type, message,
       max_tokens: 2048,
       temperature: 0.4,
     }),
+    // Phase 10.1 (security hardening): hard deadline on the provider call.
+    signal: AbortSignal.timeout(60000),
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
@@ -518,6 +528,8 @@ async function visionWithGemini(type, message, img) {
         systemInstruction: { parts: [{ text: systemPromptFor(type, 'question_extractor') }] },
         generationConfig: { temperature: 0.4, maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS },
       }),
+      // Phase 10.1 (security hardening): hard deadline on the provider call.
+      signal: AbortSignal.timeout(60000),
     }
   );
   if (!response.ok) {

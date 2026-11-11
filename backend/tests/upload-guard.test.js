@@ -176,8 +176,25 @@ describe('POST /api/upload/image — SEC-018 gate', () => {
     expect(uploadImage).toHaveBeenCalledTimes(1);
     const [payload, folder, mime] = uploadImage.mock.calls[0];
     expect(payload).toBe(b64(PNG));
-    expect(folder).toBe('avatars');
+    // Phase 10.1: the requested sub-folder is still honoured, but it is
+    // always nested under the CALLER'S OWN college (a caller can no longer
+    // file assets under another college's prefix, and the delete guard's
+    // prefix check stays in sync).
+    expect(folder).toBe(`vishva-erp/${user.collegeId}/avatars`);
     expect(mime).toBe('image/png'); // sniffed, not a hard-coded jpeg
+  });
+
+  it('refuses a folder that tries to escape the caller\'s college prefix', async () => {
+    const user = await createUser({ role: 'student' });
+    const res = await request(app)
+      .post('/api/upload/image')
+      .set('Authorization', `Bearer ${tokenFor(user)}`)
+      .send({ image: b64(PNG), folder: '../other-college/avatars' });
+
+    expect(res.status).toBe(200);
+    const [, folder] = uploadImage.mock.calls[0];
+    expect(folder).toBe(`vishva-erp/${user.collegeId}`);
+    expect(folder).not.toContain('..');
   });
 
   it('still requires authentication', async () => {

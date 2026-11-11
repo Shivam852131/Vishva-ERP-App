@@ -114,6 +114,19 @@ async function resetDb() {
     'wallet_topup_orders',
     'canteen_orders',
     'subscriptions',
+    // Phase 10.1 (test isolation, continued): the collections the
+    // hardening suites seed directly.
+    'books',
+    'book_issues',
+    'hostels',
+    'hostel_allocations',
+    'live_sessions',
+    'student_skills',
+    'student_certifications',
+    'student_projects',
+    'skill_endorsements',
+    'leave_requests',
+    'canteen_items',
   ];
   await Promise.all(
     collections.map(c => db.collection(c).deleteMany({}).catch(() => {}))

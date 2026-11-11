@@ -84,7 +84,13 @@ function createApp(io, opts = {}) {
   // NEVER set this to `true`: that lets anyone spoof X-Forwarded-For and bypass
   // every IP-based limiter (ERR_ERL_PERMISSIVE_TRUST_PROXY).
   const proxyHops = Number(process.env.TRUST_PROXY_HOPS);
-  app.set('trust proxy', Number.isFinite(proxyHops) && proxyHops >= 0 ? proxyHops : 1);
+  // Phase 10.1 (security hardening): the hop count is now CLAMPED to
+  // [0, 3]. An unbounded value (e.g. TRUST_PROXY_HOPS=1000) made Express
+  // trust the whole X-Forwarded-For chain, so `req.ip` became
+  // attacker-controlled and every IP-keyed rate limiter (login, OTP, API)
+  // could be bypassed with a forged header. 1 is correct behind Render's
+  // single proxy; a directly exposed service must set 0.
+  app.set('trust proxy', Number.isFinite(proxyHops) ? Math.min(Math.max(proxyHops, 0), 3) : 1);
 
   const corsOrigins = parseCorsOrigins();
   // SEC-014 (Phase 7.2): fail fast — an empty allow-list in production would
@@ -176,9 +182,17 @@ function createApp(io, opts = {}) {
   app.use('/api/auth/send-otp', otpSendIpLimiter);
   app.use('/api/auth/verify-otp', otpVerifyLimiter);
   app.post('/api/localshare/sessions', rateLimit({ windowMs: 60 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { detail: 'Too many sessions. Please try again later.' } }));
-  app.use('/api', apiLimiter);
 
+  // Phase 10.1 (security hardening): the webhook router is mounted BEFORE
+  // the global API limiter. It is a machine-to-machine delivery from
+  // Razorpay's shared egress IP; inside the human-traffic bucket it could
+  // be throttled together with human traffic (a dropped confirmation means
+  // a fee that stays unpaid until a retry). The route is unauthenticated
+  // but HMAC-verified, and it has its own raw-body requirement — so it does
+  // not need the API limiter, and it must not be starved by it.
   app.use('/api', createWebhookRouter(io));
+
+  app.use('/api', apiLimiter);
 
   app.use('/api', authMiddleware);
 

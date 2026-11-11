@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { sendError, nowIso, roomForUser, paginationParams, sendPaginated } = require('../utils');
+const { sendError, nowIso, roomForUser, paginationParams, sendPaginated, escapeRegex } = require('../utils');
 const { ensureCareerSeed, SKILL_BY_KEY, CAREER_BY_KEY } = require('../careerData');
 const { getSkillMap } = require('../skillProfile');
 const { collegeFilter, requireCollegeAccess } = require('../auth');
@@ -105,7 +105,7 @@ function createMentorshipRouter(io) {
     if (track) filter.careerTracks = track;
     if (search) {
       filter.$or = [
-        { name: { $regex: String(search), $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
         { company: { $regex: String(search), $options: 'i' } },
         { headline: { $regex: String(search), $options: 'i' } },
       ];

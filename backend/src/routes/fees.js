@@ -172,6 +172,9 @@ function createFeesRouter(io) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(orderBody),
+        // Phase 10.1 (security hardening): a hung gateway left the handler
+        // pending forever; every outbound call now has a hard deadline.
+        signal: AbortSignal.timeout(15000),
       });
 
       if (!response.ok) {
@@ -510,12 +513,14 @@ function createFeesRouter(io) {
         }
         const auth = Buffer.from(`${config.keyId}:${config.keySecret}`).toString('base64');
         const resp = await fetch(`https://api.razorpay.com/v1/payments/${payment.razorpayPaymentId}/refund`, {
+
           method: 'POST',
           headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             amount: refundAmount,
             notes: { reason, collegeId: String(collegeId), feePaymentId: String(payment._id) },
           }),
+          signal: AbortSignal.timeout(15000),
         });
         if (!resp.ok) {
           const err = await resp.json().catch(() => null);
@@ -714,6 +719,7 @@ function createFeesRouter(io) {
       const receipt = `sub_${String(req.user._id).slice(-8)}_${Date.now()}`;
 
       const response = await fetch('https://api.razorpay.com/v1/orders', {
+
         method: 'POST',
         headers: {
           Authorization: `Basic ${auth}`,
@@ -729,6 +735,7 @@ function createFeesRouter(io) {
             purpose: 'erp_subscription',
           },
         }),
+        signal: AbortSignal.timeout(15000),
       });
 
       if (!response.ok) {

@@ -1,6 +1,6 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
-const { serializeUser, sendError, makeCode, nowIso, paginationParams, sendPaginated } = require('../utils');
+const { serializeUser, sendError, makeCode, nowIso, paginationParams, sendPaginated, escapeRegex } = require('../utils');
 const { collegeFilter, requireCollegeAccess, requireRole } = require('../auth');
 
 const router = express.Router();
@@ -51,9 +51,13 @@ router.get('/books', requireCollegeAccess, async (req, res) => {
     if (department && department !== 'All') filter.department = department;
     if (search) {
       filter.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { author: { $regex: search, $options: 'i' } },
-        { isbn: { $regex: search, $options: 'i' } },
+        // Phase 10.1 (security hardening): a user-supplied string used as a
+        // Mongo $regex is a regex injection — `.*` widened the search to
+        // every record in the college, and a catastrophic pattern is
+        // evaluated by the Mongo server.
+        { title: { $regex: escapeRegex(search), $options: 'i' } },
+        { author: { $regex: escapeRegex(search), $options: 'i' } },
+        { isbn: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 

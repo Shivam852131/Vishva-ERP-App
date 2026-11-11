@@ -1,17 +1,20 @@
 services:
+  # Phase 10.1 (security hardening): the password was a hardcoded literal
+  # ('vishva') and both databases published their port on the HOST, so a
+  # PostgreSQL with a known password was reachable from the network. The
+  # password now comes from the environment and the ports are NOT published
+  # (a local client connects through the compose network by service name).
   postgres:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: vishva
-      POSTGRES_PASSWORD: vishva
-      POSTGRES_DB: vishva_erp
-    ports:
-      - '5432:5432'
+      POSTGRES_USER: ${POSTGRES_USER:-vishva}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-vishva_erp}
     volumes:
       - vishva_erp_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U vishva -d vishva_erp']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-vishva} -d ${POSTGRES_DB:-vishva_erp}']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -20,15 +23,13 @@ services:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: vishva
-      POSTGRES_PASSWORD: vishva
-      POSTGRES_DB: vishva_erp_test
-    ports:
-      - '5433:5432'
+      POSTGRES_USER: ${POSTGRES_USER:-vishva}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_TEST_DB:-vishva_erp_test}
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U vishva -d vishva_erp_test']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-vishva} -d ${POSTGRES_TEST_DB:-vishva_erp_test}']
       interval: 5s
       timeout: 5s
       retries: 10

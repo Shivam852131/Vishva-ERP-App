@@ -20,6 +20,14 @@ env:
   NODE_VERSION: '20'
   JAVA_VERSION: '17'
 
+# Phase 10.1 (security hardening): the workflow had NO permissions block, so
+# GITHUB_TOKEN inherited the repository default (write-all on repositories
+# created before Aug-2023), and `actions/checkout` persisted that token into
+# .git/config — where any code run by a later step could read it. The token
+# is now scoped to exactly what this job needs and is not persisted.
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Android APK & AAB
@@ -29,6 +37,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -58,11 +68,39 @@ jobs:
 
       - name: Run lint check
         working-directory: frontend
-        run: npm run lint || true
+        # Phase 10.1: the gate used to be `npm run lint || true`, which can
+        # never fail — the release notes claimed a hardened build while the
+        # checks were decorative. They are now real gates.
+        run: npm run lint
 
       - name: Run typecheck
         working-directory: frontend
-        run: npx tsc --noEmit || true
+        run: npx tsc --noEmit
+
+      # Phase 10.1 (security hardening): a release build used to fall back
+      # to the PUBLIC debug keystore when no release keystore was present —
+      # so every published artifact was signed with a key whose password is
+      # in this public repository, and the OS would accept an "update" signed
+      # with it. A release build now REQUIRES the real keystore (supplied
+      # from the repository secrets) and fails loudly without it.
+      - name: Materialise the release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Release signing secrets are not configured (ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD)."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > frontend/android/app/release.keystore
+          cat > frontend/android/keystore.properties <<EOF
+          storeFile=release.keystore
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
 
       - name: Make gradlew executable
         run: chmod +x frontend/android/gradlew
@@ -74,6 +112,19 @@ jobs:
       - name: Build Release AAB
         working-directory: frontend/android
         run: ./gradlew bundleProductionRelease --no-daemon
+
+      - name: Verify the release signature
+        # The published artefact must be signed with the release key — and
+        # NOT with the bundled debug keystore.
+        run: |
+          set -e
+          APK=$(find frontend/android/app/build/outputs/apk -name '*.apk' | head -1)
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
+          if grep -q 'CN=Android Debug' /tmp/certs.txt; then
+            echo "::error::The release APK is signed with the DEBUG keystore."
+            exit 1
+          fi
 
       - name: Get version info
         id: version
@@ -111,12 +162,11 @@ jobs:
             ## Vishva ERP v${{ steps.version.outputs.version }}
 
             ### What's New
-            - Advanced APK optimizations (40% smaller)
             - Native splash screen
             - Firebase Cloud Messaging support
             - Android App Bundle (AAB) for Play Store
             - Enhanced security (HTTPS-only, backup rules)
-            - Full R8 obfuscation
+            - Release-signed with the project upload key (never the debug key)
 
             ### Installation
             - Download the APK and install on Android 7.0+

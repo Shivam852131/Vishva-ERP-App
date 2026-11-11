@@ -89,9 +89,55 @@ function validateImageBase64(input) {
   return { ok: true, base64: padded, mime };
 }
 
+/**
+ * Validate a SELFIE payload (face enrolment / check-in / verify).
+ *
+ * Phase 10.1 (security hardening): the selfie was pushed straight into the
+ * face-api/tfjs worker with NO size cap, so a few concurrent multi-MB
+ * payloads could saturate the worker pool and the libuv threadpool.
+ *
+ * Unlike validateImageBase64 this does NOT sniff the magic bytes: a face
+ * capture is produced by the device camera, and refusing an unusual (but
+ * valid) encoding would break enrolment on a device we cannot test here.
+ * The payload is bounded and structurally validated instead.
+ *
+ * @param {string} input
+ * @param {number} [maxBytes] decoded-size ceiling (default 2 MB — a selfie
+ *   from a modern phone camera is well under 1 MB)
+ * @returns {{ok: true, base64: string}
+ *          | {ok: false, status: 400, reason: string}}
+ */
+function validateSelfieBase64(input, maxBytes = 2 * 1024 * 1024) {
+  if (typeof input !== 'string' || !input.trim()) {
+    return { ok: false, status: 400, reason: 'Selfie is required.' };
+  }
+  let data = input.trim();
+  if (data.startsWith('data:')) {
+    const match = /^data:([^;,]+);base64,/i.exec(data);
+    if (!match) return { ok: false, status: 400, reason: 'Selfie must be base64-encoded image data.' };
+    data = data.slice(match[0].length);
+  }
+  data = data.replace(/\s+/g, '');
+  if (!data) return { ok: false, status: 400, reason: 'Selfie must be base64-encoded image data.' };
+  if (Math.floor((data.length * 3) / 4) > maxBytes) {
+    return { ok: false, status: 400, reason: 'Selfie image is too large.' };
+  }
+  if (!BASE64_CHARS.test(data)) {
+    return { ok: false, status: 400, reason: 'Selfie must be base64-encoded image data.' };
+  }
+  const remainder = data.length % 4;
+  if (remainder === 1) return { ok: false, status: 400, reason: 'Selfie must be base64-encoded image data.' };
+  const padded = remainder ? `${data}${'='.repeat(4 - remainder)}` : data;
+  if (Buffer.from(padded, 'base64').length > maxBytes) {
+    return { ok: false, status: 400, reason: 'Selfie image is too large.' };
+  }
+  return { ok: true, base64: padded };
+}
+
 module.exports = {
   ALLOWED_IMAGE_MIMES,
   MAX_IMAGE_BYTES,
   sniffImageMime,
   validateImageBase64,
+  validateSelfieBase64,
 };

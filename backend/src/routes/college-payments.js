@@ -76,6 +76,7 @@ router.post('/college-payments/create-order', requireRole('student', 'college_ad
     const receipt = `rcpt_${String(collegeId)}_${Date.now()}`;
 
     const response = await fetch('https://api.razorpay.com/v1/orders', {
+
       method: 'POST',
       headers: {
         Authorization: `Basic ${auth}`,
@@ -94,6 +95,7 @@ router.post('/college-payments/create-order', requireRole('student', 'college_ad
           studentId: String(req.user._id),
         },
       }),
+      signal: AbortSignal.timeout(15000),
     });
 
     if (!response.ok) {
@@ -168,7 +170,9 @@ router.post('/college-payments/verify', requireRole('student', 'college_admin'),
       amountSource = 'client_test_env';
     } else {
       const orderRes = await fetch(`https://api.razorpay.com/v1/orders/${razorpayOrderId}`, {
+
         headers: { Authorization: `Basic ${Buffer.from(`${config.keyId}:${config.keySecret}`).toString('base64')}` },
+        signal: AbortSignal.timeout(15000),
       });
       if (!orderRes.ok) {
         return sendError(res, 'Could not confirm the payment amount with the gateway.', 500);

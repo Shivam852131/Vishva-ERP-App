@@ -130,6 +130,7 @@ const STATUS_TEXT = {
 
 function sendError(res, message, status = 400) {
   let fromError = false;
+  let explicitPublic = false;
 
   // 1. A caught Error object as `message` means a server fault, not a client one.
   //    (JSON.stringify(new Error('x')) === '{}', so it must never be serialised.)
@@ -147,16 +148,36 @@ function sendError(res, message, status = 400) {
     message = swapped;
   }
 
+  // Phase 10.1 (security hardening) — a caller may mark a 5xx message as
+  // deliberately public: `sendError(res, 'Razorpay API error: …', 502)`.
+  // Everything else that is a server fault is masked in production, whether
+  // the message arrived as an Error or as a STRING. The string form used to
+  // skip the mask entirely (`fromError` was false), so 56 call sites of
+  // `sendError(res, e.message, 500)` returned raw driver/Node internals —
+  // duplicate-key errors with collection and index names, topology
+  // hostnames, version strings.
+  if (message && typeof message === 'object' && message.publicMessage) {
+    explicitPublic = true;
+    message = message.publicMessage;
+  }
+
   if (!Number.isInteger(status) || status < 100 || status > 599) status = 500;
   if (typeof message !== 'string' || !message) message = STATUS_TEXT[status] || 'Request failed.';
 
-  // 3. Never leak internals (driver/stack details from a caught Error) to clients
-  //    in production. Deliberate messages such as `err.publicMessage` are kept.
-  if (fromError && status >= 500 && process.env.NODE_ENV === 'production') {
-    message = STATUS_TEXT[500];
+  // 3. Never leak internals (driver/stack details) to clients in production.
+  if (status >= 500 && process.env.NODE_ENV === 'production' && !explicitPublic) {
+    message = STATUS_TEXT[status] || STATUS_TEXT[500];
   }
 
   res.status(status).json({ detail: message });
+}
+
+function escapeRegex(value) {
+  // Phase 10.1 (security hardening): a user-supplied string used as a
+  // MongoDB $regex is a regex INJECTION (and a ReDoS vector): `.*` widens a
+  // filtered search to every record, and a catastrophic pattern is evaluated
+  // by the Mongo server. Every user-supplied regex goes through this.
+  return String(value == null ? '' : value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function parseCsv(csvText) {
@@ -201,6 +222,7 @@ module.exports = {
   serializeUser,
   serializeUserWithCollege,
   sendError,
+  escapeRegex,
   parseCsv,
   emitToCollege,
   safeCompare,

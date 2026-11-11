@@ -104,6 +104,7 @@ router.post('/wallet/topup', requireCollegeAccess, async (req, res) => {
 
     const auth = Buffer.from(`${config.keyId}:${config.keySecret}`).toString('base64');
     const response = await fetch('https://api.razorpay.com/v1/orders', {
+
       method: 'POST',
       headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -113,6 +114,7 @@ router.post('/wallet/topup', requireCollegeAccess, async (req, res) => {
         receipt: `wallet_${userId.slice(-8)}_${Date.now()}`,
         notes: { userId, collegeId: String(collegeId), purpose: 'canteen_wallet_topup' },
       }),
+      signal: AbortSignal.timeout(15000),
     });
 
     if (!response.ok) {

@@ -1,6 +1,7 @@
 const express = require('express');
 const { getDB, oid } = require('../db');
 const { authUser, requireRole, collegeFilter, requireCollegeAccess, canonicalRole } = require('../auth');
+const { validateSelfieBase64 } = require('../uploadGuard');
 const { serializeUser, sendError, makeCode, nowIso, isoDate, emitToCollege, paginationParams, sendPaginated } = require('../utils');
 const { verifyFace, encodeFace } = require('../faceVerify');
 const { queueSheetSync } = require('../services/googleSheets');
@@ -403,6 +404,17 @@ function createAttendanceRouter(io) {
     if (method === 'face' || req.body.selfie_base64) {
       const selfie = req.body.selfie_base64;
       if (!selfie) return sendError(res, 'Selfie is required for face check-in.', 400);
+
+      // Phase 10.1 (security hardening): the selfie was pushed straight
+      // into the face-api/tfjs worker with NO size cap (the global body
+      // limit allowed ~7.5 MB decoded), so a few concurrent large payloads
+      // could saturate the worker pool and the libuv threadpool — a
+      // single-request DoS. The payload now passes the same guard as the
+      // upload route (allow-listed type, 5 MB decoded cap, magic-byte
+      // sniff).
+      const selfieGuard = validateSelfieBase64(selfie);
+      if (!selfieGuard.ok) return sendError(res, selfieGuard.reason, selfieGuard.status);
+      req.body.selfie_base64 = selfieGuard.base64;
 
       // Get enrolled face profile
       const faceProfile = await db.collection('face_profiles').findOne({ userId: { $in: [uid, String(user._id)] }, ...collegeFilter(req) });
@@ -983,6 +995,11 @@ function createAttendanceRouter(io) {
     const db = getDB();
     const selfie = req.body.selfie_base64;
     if (!selfie) return sendError(res, 'Selfie is required.', 400);
+    // Phase 10.1 (security hardening): size/type-guard the selfie before it
+    // reaches the face-api worker (see the check-in path).
+    const selfieGuard = validateSelfieBase64(selfie);
+    if (!selfieGuard.ok) return sendError(res, selfieGuard.reason, selfieGuard.status);
+    req.body.selfie_base64 = selfieGuard.base64;
 
     const uid = oid(user._id);
     // Check existing profile
@@ -1061,6 +1078,11 @@ function createAttendanceRouter(io) {
     const db = getDB();
     const selfie = req.body.selfie_base64;
     if (!selfie) return sendError(res, 'Selfie is required.', 400);
+    // Phase 10.1 (security hardening): size/type-guard the selfie before it
+    // reaches the face-api worker (see the check-in path).
+    const selfieGuard = validateSelfieBase64(selfie);
+    if (!selfieGuard.ok) return sendError(res, selfieGuard.reason, selfieGuard.status);
+    req.body.selfie_base64 = selfieGuard.base64;
 
     const uid = oid(user._id);
     const profile = await db.collection('face_profiles').findOne({

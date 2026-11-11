@@ -23,5 +23,31 @@ build/
 *.keystore
 !**/android/app/debug.keystore
 **/android/keystore.properties
+# Phase 10.1 (security hardening): the common credential filenames were not
+# covered, so a developer could have committed a signing key, a service
+# account or a production env file without git noticing.
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.provisionprofile
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+*-service-account*.json
+credentials.json
+secrets.json
+.env.*
+!.env.example
+!.env.test.example
+!**/.env.example
+!**/.env.test.example
+# A stale production Metro bundle (it inlined the old backend host and the
+# pre-Keychain token handling) — bundles are build artefacts, not sources.
+frontend/test.bundle
+*.bundle
 .DS_Store
 .idea/

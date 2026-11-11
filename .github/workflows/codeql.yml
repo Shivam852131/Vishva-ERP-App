@@ -64,6 +64,10 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
+with:
+  # Phase 10.1 (security hardening): do not persist the GITHUB_TOKEN in
+  # .git/config — the analysis job does not push.
+  persist-credentials: false
 
     # Add any setup steps before running the `github/codeql-action/init` action.
     # This includes steps like installing compilers or runtimes (`actions/setup-node`
