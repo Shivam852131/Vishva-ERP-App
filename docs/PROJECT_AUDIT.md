@@ -755,11 +755,13 @@ a real frontend caller (`docs/ENDPOINT_TRIAGE.md`).
 | 10.3 | Validation, runtime, CI | ✅ done | 5xx messages are masked in production (56 call sites); user input can no longer become a Mongo `$regex`; every outbound call has a deadline; the webhook sits outside the human rate-limit bucket; `trust proxy` is clamped; `MONGODB_DB` is required in production; the Cloudinary folder and the LocalShare code are sanitised/CSPRNG; the selfie payload is bounded; 21 tenant indexes added; **CI can no longer publish debug-key-signed release artefacts** (the keystore is required, the signature verified); permissions scoped, token not persisted, gitleaks + Dependabot added, the stale bundle untracked | `backend/tests/security-hardening-3.test.js` (13); backend **33/33, 300/300** |
 | 10.4 | Client, WebViews, platform | ✅ done | The session token is no longer written in plaintext when the Keychain fails (memory-only, re-secured when it recovers) and the profile PII moved into the secure store; the read cache is cleared on every session change; the meeting WebView pins its origin; the Google sign-in callback matches scheme **and** host; the LocalShare WebView lost its wildcard origin and file access; the demo payment path is DEV-only; server URLs are scheme-checked; Android's `dataExtractionRules` uses the right schema; iOS local networking / location prompt / `voip` / privacy manifest fixed | frontend **35/35, 677/677**, `tsc` 0, eslint **0 errors / 1,166 warnings** |
 | 10.5 | Documentation | ✅ done | `docs/SECURITY_HARDENING.md` (findings, fixes, deliberate omissions, **owner actions**, gates, residual risks), `SECURITY_AUDIT.md` §2.3, the roadmap Phase 10 section | `docs/SECURITY_HARDENING.md` |
+| 10.6 | Client-security gate | ✅ done | `frontend/tests/client-security.test.ts` (26 tests) pins the Phase 10.4 client invariants that no other test covered: no plaintext token write, the secure profile, the cache clear on every session change, no wildcard WebView origin, the pinned meeting host, the scheme-**and**-host match of the sign-in callback, the DEV-only demo payment, the openURL scheme allowlist, the Android backup rules, the iOS ATS/privacy configuration, and "no credential material in the client sources". **It found a real gap on its first run**: the Google sign-in WebView had no explicit allowlist, so the library default (`['http://*','https://*']`) applied — it now declares `['https://*','vishvaerp://*']` | frontend **36/36, 703/703**, `tsc` 0, eslint **0 errors / 1,166 warnings** |
 
-**Phase 10 verification snapshot (after 10.1 → 10.5):** backend jest **33/33 suites,
-300/300**; frontend jest **35/35 suites, 677/677**; `tsc --noEmit` **0 errors**; `eslint .`
+**Phase 10 verification snapshot (after 10.1 → 10.6):** backend jest **33/33 suites,
+300/300**; frontend jest **36/36 suites, 703/703**; `tsc --noEmit` **0 errors**; `eslint .`
 **0 errors, 1,166 warnings** (pinned ceiling 1,168); `npm audit --omit=dev` backend **0** /
-frontend **8 (0 critical)**; 41 new hardening tests across three suites.
+frontend **8 (0 critical)**; 41 backend hardening tests across three suites + 26
+client-security tests.
 
 ---
 

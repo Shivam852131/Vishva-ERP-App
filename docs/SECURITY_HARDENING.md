@@ -111,6 +111,7 @@
 | `backend/tests/security-hardening-3.test.js` (13) | 5xx masking, `escapeRegex`, the selfie bound, and the repository/CI hygiene checks |
 | `backend/tests/payment-*.test.js` (44) | the payment system itself (Phase 9) |
 | `frontend/tests/secure-token.test.tsx` | the in-memory-only token fallback and the secure profile |
+| `frontend/tests/client-security.test.ts` (26) | the **client** invariants of this pass: no plaintext token write, the secure profile, the cache clear on every session change, no wildcard WebView origin, the pinned meeting host, the sign-in callback matched on scheme **and** host, the DEV-only demo payment, the openURL scheme allowlist, the Android backup rules, the iOS ATS/privacy configuration, and no credential material in the client sources. It found a real gap on its first run (the Google sign-in WebView had no explicit allowlist, so the library default `['http://*','https://*']` applied) |
 
 ## 6. Residual risks (accepted, documented)
 
