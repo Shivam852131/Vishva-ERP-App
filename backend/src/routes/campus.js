@@ -427,6 +427,53 @@ function createCampusRouter(io) {
     }
   });
 
+  // Dynamic Mess Menu Endpoints (FUNC-MOB-002)
+  const DEFAULT_MESS_MENU = {
+    breakfast: { label: 'Breakfast', time: '7:30 - 9:00 AM', items: ['Poha & Hot Tea', 'Bread Butter Jam', 'Cornflakes & Milk', 'Idli Sambar', 'Boiled Eggs / Toast'], icon: '🌅' },
+    lunch: { label: 'Lunch', time: '12:30 - 2:00 PM', items: ['Steamed Rice, Dal Tadka, Aloo Gobi', 'Warm Chapatis, Paneer Butter Masala', 'Curd Rice, Papad & Pickle', 'Seasonal Salad'], icon: '☀️' },
+    snacks: { label: 'Snacks', time: '4:30 - 5:30 PM', items: ['Crispy Samosa & Mint Chutney', 'Biscuits & Filter Coffee/Tea', 'Assorted Pakoras'], icon: '🍵' },
+    dinner: { label: 'Dinner', time: '7:30 - 9:00 PM', items: ['Jeera Rice, Punjabi Rajma', 'Tandoori Roti, Chicken Curry / Shahi Paneer', 'Veg Dum Biryani with Raita', 'Sweet: Gulab Jamun'], icon: '🌙' },
+  };
+
+  router.get('/hostel/mess-menu', requireCollegeAccess, async (req, res) => {
+    try {
+      const db = getDB();
+      const menu = await db.collection('mess_menus').findOne({ ...collegeFilter(req) });
+      if (!menu) {
+        return res.json({ success: true, menu: DEFAULT_MESS_MENU, isCustom: false });
+      }
+      res.json({ success: true, menu: menu.schedule || menu, isCustom: true });
+    } catch (e) {
+      sendError(res, e);
+    }
+  });
+
+  router.put('/hostel/mess-menu', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
+    try {
+      const db = getDB();
+      const { schedule } = req.body;
+      if (!schedule || typeof schedule !== 'object') {
+        return sendError(res, 'Valid schedule object is required.', 400);
+      }
+      await db.collection('mess_menus').updateOne(
+        { ...collegeFilter(req) },
+        {
+          $set: {
+            collegeId: oid(req.userCollegeId),
+            schedule,
+            updatedBy: oid(req.user._id),
+            updatedAt: nowIso(),
+          },
+        },
+        { upsert: true }
+      );
+      if (io) emitToCollege(io, req.userCollegeId, 'hostel:mess-updated', { updatedAt: nowIso() });
+      res.json({ success: true, message: 'Mess menu updated successfully.' });
+    } catch (e) {
+      sendError(res, e);
+    }
+  });
+
   router.get('/hostel/stats', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
