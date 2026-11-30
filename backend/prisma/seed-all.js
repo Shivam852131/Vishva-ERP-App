@@ -376,6 +376,20 @@ async function seed() {
   ]);
 
   // ══════════════════════════════════════════════
+  // 24.1. MESS MENUS
+  // ══════════════════════════════════════════════
+  await db.collection('mess_menus').insertOne({
+    college: 'Vishva Institute of Technology',
+    schedule: {
+      breakfast: { label: 'Breakfast', time: '7:30 - 9:00 AM', items: ['Poha & Hot Tea', 'Bread Butter Jam', 'Cornflakes & Milk', 'Idli Sambar', 'Boiled Eggs / Toast'], icon: '🌅' },
+      lunch: { label: 'Lunch', time: '12:30 - 2:00 PM', items: ['Steamed Rice, Dal Tadka, Aloo Gobi', 'Warm Chapatis, Paneer Butter Masala', 'Curd Rice, Papad & Pickle', 'Seasonal Salad'], icon: '☀️' },
+      snacks: { label: 'Snacks', time: '4:30 - 5:30 PM', items: ['Crispy Samosa & Mint Chutney', 'Biscuits & Filter Coffee/Tea', 'Assorted Pakoras'], icon: '🍵' },
+      dinner: { label: 'Dinner', time: '7:30 - 9:00 PM', items: ['Jeera Rice, Punjabi Rajma', 'Tandoori Roti, Chicken Curry / Shahi Paneer', 'Veg Dum Biryani with Raita', 'Sweet: Gulab Jamun'], icon: '🌙' },
+    },
+    updatedAt: now,
+  });
+
+  // ══════════════════════════════════════════════
   // 25. TRANSPORT ROUTES
   // ══════════════════════════════════════════════
   const rtResult = await db.collection('transport_routes').insertMany([
