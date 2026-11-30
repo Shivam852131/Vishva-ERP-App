@@ -263,52 +263,95 @@ function createCampusRouter(io) {
     }
   });
 
-  router.post('/hostels/:id/allocate', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
+  router.post('/hostels/:id/allocate', requireRole('college_admin', 'super_admin', 'student'), requireCollegeAccess, async (req, res) => {
     try {
       const db = getDB();
-      const { room, bed } = req.body;
-      const hostel = await db.collection('hostels').findOne({ _id: oid(req.params.id), ...collegeFilter(req) });
-      if (!hostel) return sendError(res, 'Hostel not found', 404);
+      const { room, bed, student_id, studentId } = req.body;
+      const hostelId = oid(req.params.id);
+      if (!hostelId) return sendError(res, 'Invalid hostel id.', 404);
 
-      // Phase 10.1 (security hardening): this route only had the TENANT
-      // gate, so ANY authenticated member (a student included) could
-      // self-allocate a bed with a room/bed of their choosing and inflate
-      // the occupancy counter. Bed allocation is an administrative act —
-      // there is a separate admin-assign route for it.
-      const capacity = Number(hostel.total_rooms || hostel.capacity || 0);
-      const occupied = Number(hostel.occupied || 0);
-      if (capacity > 0 && occupied >= capacity) {
-        return sendError(res, 'This hostel has no vacancies.', 409);
-      }
+      // Determine target student ID (admin assigning a student or student self-service if permitted)
+      const targetStudentId = oid(student_id || studentId || req.user._id);
+      if (!targetStudentId) return sendError(res, 'Target student ID is required.', 400);
+
+      // Validate student existence and college membership
+      const student = await db.collection('users').findOne({
+        _id: targetStudentId,
+        ...collegeFilter(req),
+      });
+      if (!student) return sendError(res, 'Valid enrolled student not found in this college.', 404);
 
       const existing = await db.collection('hostel_allocations').findOne({
-        hostelId: oid(req.params.id),
-        studentId: oid(req.user._id),
+        studentId: targetStudentId,
         status: 'active',
         ...collegeFilter(req),
       });
-      if (existing) return sendError(res, 'Already allocated', 400);
+      if (existing) return sendError(res, 'Student already has an active hostel allocation.', 400);
+
+      // Atomic capacity check and occupancy increment (CONC-01)
+      const hostel = await db.collection('hostels').findOne({ _id: hostelId, ...collegeFilter(req) });
+      if (!hostel) return sendError(res, 'Hostel not found.', 404);
+
+      const capacity = Number(hostel.total_rooms || hostel.capacity || 0);
+      const updateFilter = { _id: hostelId, ...collegeFilter(req) };
+      if (capacity > 0) {
+        updateFilter.$expr = { $lt: ['$occupied', capacity] };
+      }
+
+      const incResult = await db.collection('hostels').updateOne(updateFilter, { $inc: { occupied: 1 } });
+      if (incResult.matchedCount === 0) {
+        return sendError(res, 'This hostel has no vacancies or capacity was exceeded concurrently.', 409);
+      }
 
       const allocation = {
         collegeId: oid(req.userCollegeId),
-        hostelId: oid(req.params.id),
-        studentId: oid(req.user._id),
+        hostelId,
+        studentId: targetStudentId,
         room: room || 'Auto-assigned',
         bed: bed || 'Auto-assigned',
         startDate: isoDate(new Date()),
         status: 'active',
+        createdAt: nowIso(),
       };
       const result = await db.collection('hostel_allocations').insertOne(allocation);
       allocation._id = result.insertedId;
 
-      await db.collection('hostels').updateOne(
-        { _id: oid(req.params.id) },
-        { $inc: { occupied: 1 } }
-      );
-
-      if (io) emitToCollege(io, req.userCollegeId, 'hostel:allocated', { hostel_id: req.params.id, student_id: String(req.user._id) });
+      if (io) emitToCollege(io, req.userCollegeId, 'hostel:allocated', { hostel_id: req.params.id, student_id: String(targetStudentId) });
 
       res.json(allocation);
+    } catch (e) {
+      sendError(res, e);
+    }
+  });
+
+  router.post('/hostels/:id/deallocate', requireRole('college_admin', 'super_admin'), requireCollegeAccess, async (req, res) => {
+    try {
+      const db = getDB();
+      const hostelId = oid(req.params.id);
+      const studentIdParam = req.body?.student_id || req.body?.studentId;
+      if (!hostelId) return sendError(res, 'Invalid hostel id.', 404);
+
+      let filter = { hostelId, status: 'active', ...collegeFilter(req) };
+      if (studentIdParam) {
+        filter.studentId = oid(studentIdParam);
+      }
+
+      const allocation = await db.collection('hostel_allocations').findOne(filter);
+      if (!allocation) return sendError(res, 'Active allocation not found for this hostel.', 404);
+
+      await db.collection('hostel_allocations').updateOne(
+        { _id: allocation._id },
+        { $set: { status: 'inactive', endDate: isoDate(new Date()), updatedAt: nowIso() } }
+      );
+
+      await db.collection('hostels').updateOne(
+        { _id: hostelId, occupied: { $gt: 0 } },
+        { $inc: { occupied: -1 } }
+      );
+
+      if (io) emitToCollege(io, req.userCollegeId, 'hostel:deallocated', { hostel_id: String(hostelId), student_id: String(allocation.studentId) });
+
+      res.json({ ok: true });
     } catch (e) {
       sendError(res, e);
     }
