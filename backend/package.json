@@ -32,7 +32,7 @@
     "multer": "^2.4.0",
     "pdf-parse": "^2.4.5",
     "pdfkit": "^0.20.2",
-    "pino": "^9.5.0",
+    "pino": "^10.4.0",
     "pino-http": "^10.3.0",
     "proxy-addr": "^2.0.8",
     "socket.io": "^4.8.1",
