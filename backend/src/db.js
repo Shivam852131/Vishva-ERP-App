@@ -1,4 +1,11 @@
 const { MongoClient, ObjectId } = require('mongodb');
+const dns = require('dns');
+
+if (process.env.MONGODB_URI && process.env.MONGODB_URI.includes('+srv')) {
+  try {
+    dns.setServers(['8.8.8.8', '8.8.4.4']);
+  } catch {}
+}
 
 // Phase 10.1 (security hardening): the database name used to fall back to
 // 'test' when MONGODB_DB was unset — so a production deployment with a
