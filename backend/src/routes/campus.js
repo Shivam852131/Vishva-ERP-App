@@ -316,6 +316,18 @@ function createCampusRouter(io) {
       const result = await db.collection('hostel_allocations').insertOne(allocation);
       allocation._id = result.insertedId;
 
+      // Bidirectional sync: update rooms collection in Web schema
+      try {
+        if (room) {
+          await db.collection('rooms').updateOne(
+            { hostelId, roomNumber: String(room) },
+            { $addToSet: { occupants: targetStudentId } }
+          );
+        }
+      } catch (err) {
+        console.warn('[Campus] Room web sync warning:', err.message);
+      }
+
       if (io) emitToCollege(io, req.userCollegeId, 'hostel:allocated', { hostel_id: req.params.id, student_id: String(targetStudentId) });
 
       res.json(allocation);
@@ -348,6 +360,16 @@ function createCampusRouter(io) {
         { _id: hostelId, occupied: { $gt: 0 } },
         { $inc: { occupied: -1 } }
       );
+
+      // Bidirectional sync: update rooms collection in Web schema
+      try {
+        await db.collection('rooms').updateMany(
+          { hostelId },
+          { $pull: { occupants: allocation.studentId } }
+        );
+      } catch (err) {
+        console.warn('[Campus] Room web deallocation sync warning:', err.message);
+      }
 
       if (io) emitToCollege(io, req.userCollegeId, 'hostel:deallocated', { hostel_id: String(hostelId), student_id: String(allocation.studentId) });
 
