@@ -171,7 +171,7 @@ export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs
   if (isWrite) invalidateReadCaches(normalized);
 
   const token = await getToken();
-  const headers: any = { ...(init.headers as any) };
+  const headers: any = { 'X-Client-Dialect': 'android', ...(init.headers as any) };
   // FormData must keep the Content-Type fetch generates — it carries the
   // multipart boundary, so overwriting it with application/json corrupts
   // the body and the server never sees the file.
@@ -229,7 +229,7 @@ export function apiUrl(path: string): string {
 /** Same as `api()` but authenticates with an explicit token (Google sign-in flow). */
 export async function apiWithToken<T = any>(path: string, token: string, opts: RequestInit = {}): Promise<T> {
   const normalized = normalizePath(path);
-  const headers: any = { ...(opts.headers as any) };
+  const headers: any = { 'X-Client-Dialect': 'android', ...(opts.headers as any) };
   if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   headers.Authorization = `Bearer ${token}`;
 
