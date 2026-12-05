@@ -9,7 +9,7 @@ try {
 } catch (e) {}
 
 const watchFolders = Array.from(
-  new Set([projectRoot, realRoot, 'Z:/', 'Z:\\', 'C:/Users/shiva/OneDrive/Desktop/vishva erp app/frontend'])
+  new Set([projectRoot, realRoot, 'Z:/', 'Z:\\'])
 ).filter(dir => {
   try {
     return fs.existsSync(dir);
