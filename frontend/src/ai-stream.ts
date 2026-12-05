@@ -108,6 +108,7 @@ export async function streamChat({
 
     xhr.open('POST', apiUrl('/ai/chat/stream'));
     xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('X-Client-Dialect', 'android');
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     // SSE arrives as plain text chunks.
     xhr.responseType = 'text' as any;
