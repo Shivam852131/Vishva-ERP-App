@@ -55,6 +55,7 @@ export default function EmailIntegration() {
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [archivedIds, setArchivedIds] = useState<Set<string>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const listScrollRef = useRef<ScrollView>(null);
@@ -184,6 +185,28 @@ export default function EmailIntegration() {
     }
   };
 
+  const handleSendTestEmail = async () => {
+    if (sendingTest) return;
+    setSendingTest(true);
+    try {
+      const res: any = await api('/notification-preferences/test', {
+        method: 'POST',
+        body: JSON.stringify({ channel: 'email' }),
+      });
+      refresh();
+      Alert.alert(
+        'Test Email Triggered',
+        res?.result?.success
+          ? 'Live SMTP test email sent and logged to your inbox.'
+          : 'Test alert synced to your real-time inbox (configure SMTP on backend for external relay).',
+      );
+    } catch (e: any) {
+      Alert.alert('Test Failed', e?.message || 'Could not send test email.');
+    } finally {
+      setSendingTest(false);
+    }
+  };
+
   const selected = normalizedList.find((e: any) => e.id === selectedEmail);
 
   if (selected) {
@@ -286,6 +309,7 @@ export default function EmailIntegration() {
             style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' }}
           />
 
+          <View style={{ flex: 1, overflow: 'hidden', backgroundColor: theme.colors.surface }}>
           <View style={styles.searchBox}>
             <Search size={16} color={theme.colors.muted} />
             <TextInput
@@ -330,9 +354,12 @@ export default function EmailIntegration() {
               onRetry={refresh}
               empty={!loading && !error && filteredEmails.length === 0}
               emptyNode={
-                <View style={{ alignItems: 'center', marginTop: 40, gap: 8 }}>
+                <View style={{ alignItems: 'center', marginTop: 28, marginBottom: 12, gap: 8 }}>
                   <Mail size={32} color={theme.colors.muted} />
                   <Text style={{ fontSize: 14, color: theme.colors.muted, fontWeight: '600' }}>No emails yet</Text>
+                  <Text style={{ fontSize: 12, color: theme.colors.muted, textAlign: 'center' }}>
+                    Send a test email below to verify live SMTP and real-time inbox sync.
+                  </Text>
                 </View>
               }
             >
@@ -395,8 +422,14 @@ export default function EmailIntegration() {
                   </View>
                 );
               })}
+              <GradientButton
+                label={sendingTest ? 'Sending Test...' : 'Send Test Email'}
+                onPress={handleSendTestEmail}
+                disabled={sendingTest}
+              />
             </Card>
           </ScrollView>
+          </View>
         </SafeAreaView>
       </Animated.View>
     </ErrorBoundary>

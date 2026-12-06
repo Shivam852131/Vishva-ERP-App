@@ -978,6 +978,7 @@ describe('Enterprise Management Roles Verification Suite', () => {
       const em = render(<EmailIntegration />);
       expect(em.getByText('Email Integration')).toBeTruthy();
       expect(em.getByText('Exam Schedule Posted')).toBeTruthy();
+      expect(em.getByText('Send Test Email')).toBeTruthy();
     });
 
     it('renders Payment Gateways filter chips and college rows', () => {

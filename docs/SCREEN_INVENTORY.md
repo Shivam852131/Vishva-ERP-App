@@ -162,7 +162,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `chat` | Shared | stack | 187 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 47 |  |
 | `complaints` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 90 |  |
 | `edit-profile` | Shared | stack | 222 | PageHeader | yes | inline spinner | no | no | 1 | 0 | 20 | unsaved-change guard added (FUNC-006) |
-| `email` | Shared | stack | 433 | PageHeader | yes | AsyncView | yes | yes | 8 | 0 | 82 |  |
+| `email` | Shared | stack | 466 | PageHeader | yes | AsyncView | yes | yes | 8 | 0 | 84 |  |
 | `events` | Shared | stack | 70 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 13 |  |
 | `exam-prep-attempt` | Shared | stack | 540 | PageHeader | yes | AsyncView | no | no | 6 | 0 | 109 |  |
 | `exam-prep-bookmarks` | Shared | stack | 190 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 43 |  |
