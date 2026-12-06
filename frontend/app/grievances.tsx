@@ -1,25 +1,31 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Modal, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Modal, RefreshControl, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Plus, X, CheckCircle2, Clock, AlertTriangle } from 'lucide-react-native';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
+import { useAuth } from '@/src/providers/AuthContext';
 import type { Grievance } from '@/src/types';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { theme } from '@/src/theme';
 import { Card, AsyncView, Badge, GradientButton, PageHeader } from '@/src/ui';
 
-const CATEGORIES = ['academic', 'hostel', 'transport', 'library', 'other'];
+const CATEGORIES = ['academic', 'fee', 'hostel', 'transport', 'library', 'other'];
 
 export default function Grievances() {
+  const { user } = useAuth();
+  const canTriage = ['college_admin', 'super_admin', 'accountant', 'librarian', 'warden', 'transport'].includes(user?.role || '');
   const { data: grievances, loading, error, refresh } = useFetch<Grievance[]>('/grievances');
   const { mutate: submitGrievance, loading: submitting } = useMutate();
+  const { mutate: updateGrievance, loading: updating } = useMutate();
   const [showForm, setShowForm] = useState(false);
   const [category, setCategory] = useState('academic');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [anonymous, setAnonymous] = useState(false);
 
-  const itemsSafe = grievances || [];
+  const itemsSafe: any[] = Array.isArray(grievances)
+    ? grievances
+    : (Array.isArray((grievances as any)?.grievances) ? (grievances as any).grievances : []);
 
   const submit = async () => {
     if (!subject.trim() || !description.trim()) return;
@@ -43,10 +49,29 @@ export default function Grievances() {
     }
   };
 
+  const handleStatusUpdate = async (item: any, nextStatus: 'in-progress' | 'resolved') => {
+    const id = item?.id || item?._id;
+    if (!id) return;
+    try {
+      await updateGrievance(`/grievances/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          status: nextStatus,
+          ...(nextStatus === 'resolved' ? { resolution: 'Marked resolved by department manager.' } : {}),
+        }),
+      });
+      refresh();
+    } catch (e: any) {
+      Alert.alert('Update Failed', e?.message || 'Could not update grievance.');
+    }
+  };
+
   const statusColor = (s: string) => {
     switch (s) {
       case 'open': return theme.colors.warning;
-      case 'in_progress': return theme.colors.info;
+      case 'in_progress':
+      case 'in-progress':
+        return theme.colors.info;
       case 'resolved': return theme.colors.success;
       case 'rejected': return theme.colors.error;
       default: return theme.colors.muted;
@@ -56,7 +81,9 @@ export default function Grievances() {
   const statusIcon = (s: string) => {
     switch (s) {
       case 'open': return <Clock size={14} color={theme.colors.warning} />;
-      case 'in_progress': return <AlertTriangle size={14} color={theme.colors.info} />;
+      case 'in_progress':
+      case 'in-progress':
+        return <AlertTriangle size={14} color={theme.colors.info} />;
       case 'resolved': return <CheckCircle2 size={14} color={theme.colors.success} />;
       default: return <X size={14} color={theme.colors.error} />;
     }
@@ -93,29 +120,61 @@ export default function Grievances() {
             contentContainerStyle={{ padding: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 100 }}
             refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.colors.brandPrimary} />}
           >
-            {itemsSafe.map(g => (
-              <Card key={g.id} style={{ marginBottom: 4 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Badge count={g.category} color={theme.colors.brandPrimary} />
-                  <View style={[styles.statusPill, { backgroundColor: statusColor(g.status) + '20' }]}>
-                    {statusIcon(g.status)}
-                    <Text style={[styles.statusTxt, { color: statusColor(g.status) }]}>{g.status.replace('_', ' ')}</Text>
+            {itemsSafe.map((g: any) => {
+              const gId = g.id || g._id;
+              const gIsAnon = Boolean(g.is_anonymous ?? g.isAnonymous);
+              const gAuthor = g.student_name || g.raisedBy?.name || 'User';
+              const gDate = g.created_at || g.createdAt;
+              const gResponse = g.response || g.resolution || g.responses?.[g.responses.length - 1]?.message;
+              const isClosed = g.status === 'resolved' || g.status === 'closed';
+              return (
+                <Card key={gId} style={{ marginBottom: 4 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Badge count={g.category} color={theme.colors.brandPrimary} />
+                    <View style={[styles.statusPill, { backgroundColor: statusColor(g.status) + '20' }]}>
+                      {statusIcon(g.status)}
+                      <Text style={[styles.statusTxt, { color: statusColor(g.status) }]}>
+                        {String(g.status || 'open').replace(/[_-]/g, ' ')}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-                <Text style={styles.gSubject}>{g.subject}</Text>
-                <Text style={styles.gDesc}>{g.description}</Text>
-                <View style={styles.gMeta}>
-                  <Text style={[styles.gMetaTxt, { flex: 1 }]} numberOfLines={1}>{g.is_anonymous ? 'Anonymous' : g.student_name}</Text>
-                  <Text style={styles.gMetaTxt}>{new Date(g.created_at).toLocaleDateString()}</Text>
-                </View>
-                {g.response && (
-                  <View style={styles.responseBox}>
-                    <Text style={styles.responseLabel}>Admin Response:</Text>
-                    <Text style={styles.responseTxt}>{g.response}</Text>
+                  <Text style={styles.gSubject}>{g.subject || g.title}</Text>
+                  <Text style={styles.gDesc}>{g.description}</Text>
+                  <View style={styles.gMeta}>
+                    <Text style={[styles.gMetaTxt, { flex: 1 }]} numberOfLines={1}>{gIsAnon ? 'Anonymous' : gAuthor}</Text>
+                    <Text style={styles.gMetaTxt}>{gDate ? new Date(gDate).toLocaleDateString() : ''}</Text>
                   </View>
-                )}
-              </Card>
-            ))}
+                  {gResponse && (
+                    <View style={styles.responseBox}>
+                      <Text style={styles.responseLabel}>Resolution / Response:</Text>
+                      <Text style={styles.responseTxt}>{gResponse}</Text>
+                    </View>
+                  )}
+                  {canTriage && !isClosed && (
+                    <View style={styles.triageRow}>
+                      {g.status !== 'in-progress' && g.status !== 'in_progress' && (
+                        <Pressable
+                          onPress={() => handleStatusUpdate(g, 'in-progress')}
+                          disabled={updating}
+                          style={styles.triageBtn}
+                          accessibilityLabel={`Mark ${g.subject || g.title || 'grievance'} in progress`}
+                          accessibilityRole="button">
+                          <Text style={styles.triageTxt}>Mark In Progress</Text>
+                        </Pressable>
+                      )}
+                      <Pressable
+                        onPress={() => handleStatusUpdate(g, 'resolved')}
+                        disabled={updating}
+                        style={styles.triageBtnPrimary}
+                        accessibilityLabel={`Resolve ${g.subject || g.title || 'grievance'}`}
+                        accessibilityRole="button">
+                        <Text style={styles.triageTxtPrimary}>Resolve Ticket</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </Card>
+              );
+            })}
           </ScrollView>
         </AsyncView>
 
@@ -202,6 +261,11 @@ const styles = StyleSheet.create({
   responseBox: { backgroundColor: theme.colors.brandTertiary, padding: theme.screen.pad(theme.spacing.md), borderRadius: theme.radius.md, marginTop: 10 },
   responseLabel: { fontSize: 11, fontWeight: '700', color: theme.colors.brand },
   responseTxt: { fontSize: 12, color: theme.colors.onBrandTertiary, marginTop: 4, lineHeight: 18 },
+  triageRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 },
+  triageBtn: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 7, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.info, backgroundColor: theme.colors.surface },
+  triageBtnPrimary: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 7, borderRadius: theme.radius.md, backgroundColor: theme.colors.brandPrimary },
+  triageTxt: { fontSize: 12, fontWeight: '700', color: theme.colors.info },
+  triageTxtPrimary: { fontSize: 12, fontWeight: '700', color: theme.colors.white },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: theme.colors.surfaceSecondary, borderTopLeftRadius: theme.radius.lg, borderTopRightRadius: theme.radius.lg, padding: theme.screen.pad(theme.spacing.xl), paddingBottom: 40, maxHeight: '90%' },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md },

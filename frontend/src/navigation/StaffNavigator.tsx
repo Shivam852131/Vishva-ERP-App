@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { CreditCard, Home, Library, Bus, MessageSquare, Bell, User } from 'lucide-react-native';
+import { CreditCard, Home, Library, Bus, MessageSquare, Bell, User, Briefcase } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../providers/AuthContext';
 import { theme } from '../theme';
@@ -14,6 +14,7 @@ import TransportScreen from '../../app/transport';
 import ChatScreen from '../../app/chat';
 import NotificationsScreen from '../../app/notifications';
 import StaffProfileScreen from '../../app/(student)/profile';
+import StaffOperationsTab from '../screens/staff/StaffOperationsTab';
 
 const Tabs = createBottomTabNavigator();
 
@@ -78,6 +79,15 @@ export default function StaffTabNavigator() {
           title: workspaceMeta.title,
           tabBarLabel: ({ color, focused }) => <TabLabel title={workspaceMeta.title} color={color} focused={focused} />,
           tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={workspaceMeta.Icon} color={color} size={size} focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
+        name="/(staff)/ops"
+        component={StaffOperationsTab}
+        options={{
+          title: 'Desk',
+          tabBarLabel: ({ color, focused }) => <TabLabel title="Desk" color={color} focused={focused} />,
+          tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Briefcase} color={color} size={size} focused={focused} />,
         }}
       />
       <Tabs.Screen

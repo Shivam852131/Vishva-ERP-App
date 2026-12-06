@@ -41,6 +41,7 @@ const ROOT_GROUPS: Record<string, string> = {
   '/(super_admin)/reports': '/(super_admin)',
   '/(super_admin)/profile': '/(super_admin)',
   '/(staff)/dashboard': '/(staff)',
+  '/(staff)/ops': '/(staff)',
   '/(staff)/chat': '/(staff)',
   '/(staff)/notifications': '/(staff)',
   '/(staff)/profile': '/(staff)',
