@@ -498,6 +498,55 @@ jest.mock('@/src/hooks/useFetch', () => ({
     if (url.includes('/transport/routes/') && url.includes('/students')) {
       return { data: mockRouteStudents, loading: false, error: null, refresh: jest.fn() };
     }
+    if (url === '/twilio/whatsapp/status') {
+      return {
+        data: {
+          ok: true,
+          linked: true,
+          channelEnabled: true,
+          whatsappPhone: '+919876543210',
+          providerConfigured: false,
+          supportPhone: '+918000011111',
+          collegeName: 'Vishva Institute of Technology',
+          preferences: { attendance: { whatsapp: true }, fees: { whatsapp: true } },
+        },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url === '/twilio/whatsapp/messages') {
+      return {
+        data: {
+          ok: true,
+          messages: [
+            { id: 'wa-1', text: 'Attendance alert for Aarav', time: '09:00 AM', type: 'received' },
+          ],
+        },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url === '/notification-preferences/preferences') {
+      return { data: { success: true, prefs: { preferences: {} } }, loading: false, error: null, refresh: jest.fn() };
+    }
+    if (url === '/notifications') {
+      return {
+        data: [{ id: 'n-1', title: 'Exam Schedule Posted', body: 'Mid-semester dates live', type: 'exam', read: false }],
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url.startsWith('/admin/payments/colleges')) {
+      return {
+        data: [{ id: 'c-1', name: 'Vishva Institute of Technology', code: 'VIT', configured: false, status: 'not_configured', mode: null, capturedTotal: 0 }],
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
 
     return { data: null, loading: false, error: null, refresh: jest.fn() };
   }),
@@ -535,6 +584,9 @@ import TransportScreen from '@/app/transport';
 import AnalyticsScreen from '@/app/analytics';
 import GatePassScreen from '@/app/gatepass';
 import StaffOperationsTab from '@/src/screens/staff/StaffOperationsTab';
+import WhatsAppIntegration from '@/app/whatsapp';
+import EmailIntegration from '@/app/email';
+import PaymentGateway from '@/app/(super_admin)/payment-gateway';
 
 describe('Enterprise Management Roles Verification Suite', () => {
   // ==========================================
@@ -899,6 +951,41 @@ describe('Enterprise Management Roles Verification Suite', () => {
       const { getByText } = render(<AnalyticsScreen />);
       expect(getByText('Revenue & Fee Collection')).toBeTruthy();
       expect(getByText('Collection Rate')).toBeTruthy();
+    });
+  });
+
+  // ==========================================
+  // 5. WHATSAPP, EMAIL & GATEWAY UI HARDENING
+  // ==========================================
+  describe('5. WhatsApp Integration, Email & Payment Gateways', () => {
+    it('renders real-time WhatsApp Integration chat, settings, and interactive quick actions', () => {
+      mockCurrentUser = { id: 'sa-1', name: 'Super Admin', role: 'super_admin', department: 'Platform', email: 'sa@vishva.edu' };
+      const wa = render(<WhatsAppIntegration />);
+      expect(wa.getByText('WhatsApp Integration')).toBeTruthy();
+      expect(wa.getByText('Attendance alert for Aarav')).toBeTruthy();
+      fireEvent.press(wa.getByText('Settings'));
+      expect(wa.getByText('Campus Broadcast')).toBeTruthy();
+      expect(wa.getByText('Send Test Alert')).toBeTruthy();
+      expect(wa.getByText('Call Support')).toBeTruthy();
+      expect(wa.getByText('Video Call')).toBeTruthy();
+      expect(wa.getByText('Scan QR Code')).toBeTruthy();
+      expect(wa.getByText('Open WhatsApp Web')).toBeTruthy();
+      fireEvent.press(wa.getByText('Video Call'));
+    });
+
+    it('renders Email Integration safely from /notifications payload without crash', () => {
+      mockCurrentUser = { id: 'sa-1', name: 'Super Admin', role: 'super_admin', department: 'Platform', email: 'sa@vishva.edu' };
+      const em = render(<EmailIntegration />);
+      expect(em.getByText('Email Integration')).toBeTruthy();
+      expect(em.getByText('Exam Schedule Posted')).toBeTruthy();
+    });
+
+    it('renders Payment Gateways filter chips and college rows', () => {
+      mockCurrentUser = { id: 'sa-1', name: 'Super Admin', role: 'super_admin', department: 'Platform', email: 'sa@vishva.edu' };
+      const pg = render(<PaymentGateway />);
+      expect(pg.getByText('Payment Gateways')).toBeTruthy();
+      expect(pg.getByText('Vishva Institute of Technology')).toBeTruthy();
+      expect(pg.getAllByText('Not configured').length).toBeGreaterThanOrEqual(2);
     });
   });
 });

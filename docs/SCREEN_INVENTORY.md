@@ -34,9 +34,9 @@ the three `(super_admin)` screen aliases with dedicated screens; `(super_admin)/
 | Literal hex colours | **68** | 68 | 0 |
 | Screens with **zero** `accessibilityLabel` | **14** | **5** | 9 |
 | Screens with interactive controls but no label | **0** | 0 | 0 |
-| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 879 / 843 / 216 | — | — |
+| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 883 / 847 / 219 | — | — |
 | Screens using responsive helpers | **101** | 100 | 1 |
-| Screens referencing a confirmation prompt | **27** | 27 | 0 |
+| Screens referencing a confirmation prompt | **28** | 28 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
 | Screens making no backend call | 20 | 10 | 10 |
 
@@ -162,7 +162,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `chat` | Shared | stack | 187 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 47 |  |
 | `complaints` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 5 | 0 | 90 |  |
 | `edit-profile` | Shared | stack | 222 | PageHeader | yes | inline spinner | no | no | 1 | 0 | 20 | unsaved-change guard added (FUNC-006) |
-| `email` | Shared | stack | 277 | PageHeader | yes | AsyncView | yes | yes | 8 | 0 | 80 |  |
+| `email` | Shared | stack | 433 | PageHeader | yes | AsyncView | yes | yes | 8 | 0 | 82 |  |
 | `events` | Shared | stack | 70 | PageHeader | yes | AsyncView | yes | yes | 0 | 0 | 13 |  |
 | `exam-prep-attempt` | Shared | stack | 540 | PageHeader | yes | AsyncView | no | no | 6 | 0 | 109 |  |
 | `exam-prep-bookmarks` | Shared | stack | 190 | PageHeader | yes | AsyncView | yes | yes | 3 | 0 | 43 |  |
@@ -209,7 +209,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `study-planner` | Shared | stack | 243 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 66 |  |
 | `transport` | Shared | stack | 463 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 11 |  |
 | `visitor` | Shared | stack | 564 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 72 |  |
-| `whatsapp` | Shared | stack | 260 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 76 |  |
+| `whatsapp` | Shared | stack | 731 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 112 |  |
 | `(student)/fees` | Student | alias | 5 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
 | `(student)/ai` | Student | tab | 841 | custom | n/a | AsyncView | yes | yes | 8 | 0 | 113 |  |
 | `(student)/assignments` | Student | tab | 320 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 64 |  |
@@ -218,7 +218,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(student)/timetable` | Student | tab | 170 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 37 |  |
 | `(super_admin)/colleges` | SuperAdmin | tab | 236 | custom | n/a | AsyncView | yes | yes | 9 | 0 | 48 |  |
 | `(super_admin)/dashboard` | SuperAdmin | tab | 200 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 40 |  |
-| `(super_admin)/payment-gateway` | SuperAdmin | stack | 438 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 54 | Phase 9.4: Razorpay gateway management (list, toggle, test, remove) |
+| `(super_admin)/payment-gateway` | SuperAdmin | stack | 442 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 54 | Phase 9.4: Razorpay gateway management (list, toggle, test, remove) |
 | `(super_admin)/profile` | SuperAdmin | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` — documented wrapper, role-aware (FUNC-012/6.4) |
 | `(super_admin)/reports` | SuperAdmin | tab | 181 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 34 |  |
 | `(super_admin)/users` | SuperAdmin | tab | 21 | custom | n/a | inline spinner | yes | no | 0 | 0 | 1 | documented wrapper hosting `src/screens/admin/UserManagement` (title="Platform Users", FUNC-012/6.4) |

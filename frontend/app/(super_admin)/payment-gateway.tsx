@@ -301,6 +301,7 @@ export default function PaymentGateway() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={styles.chipScroll}
           contentContainerStyle={styles.chipRow}
         >
           {STATUS_FILTERS.map((f) => {
@@ -320,6 +321,7 @@ export default function PaymentGateway() {
         </ScrollView>
 
         <ScrollView
+          style={{ flex: 1 }}
           contentContainerStyle={{ paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 10, paddingBottom: 120 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brandPrimary} />}
         >
@@ -388,8 +390,10 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   searchInput: { flex: 1, color: theme.colors.onSurface, fontSize: 14, paddingVertical: 10 },
-  chipRow: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8, paddingBottom: 12 },
+  chipScroll: { flexGrow: 0, flexShrink: 0 },
+  chipRow: { paddingHorizontal: theme.screen.pad(theme.spacing.lg), gap: 8, paddingBottom: 12, alignItems: 'center' },
   chip: {
+    alignSelf: 'center',
     paddingHorizontal: theme.screen.pad(theme.spacing.md),
     paddingVertical: 8,
     borderRadius: 999,
