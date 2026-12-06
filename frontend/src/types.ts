@@ -1,4 +1,13 @@
-export type UserRole = 'super_admin' | 'college_admin' | 'faculty' | 'student' | 'parent';
+export type UserRole =
+  | 'super_admin'
+  | 'college_admin'
+  | 'faculty'
+  | 'student'
+  | 'parent'
+  | 'accountant'
+  | 'librarian'
+  | 'warden'
+  | 'transport';
 
 export interface AuthUser {
   id: string;

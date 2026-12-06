@@ -58,7 +58,7 @@ import IssueModal from '@/src/screens/library/IssueModal';
 
 export default function LibraryScreen() {
   const { user } = useAuth();
-  const isAdmin = ['college_admin', 'super_admin'].includes(user?.role || '');
+  const isAdmin = ['college_admin', 'super_admin', 'librarian'].includes(user?.role || '');
   const isParent = user?.role === 'parent';
   const isFaculty = user?.role === 'faculty';
 

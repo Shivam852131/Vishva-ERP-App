@@ -26,6 +26,10 @@ const ROLE_LABEL: Record<string, string> = {
   parent: 'Parent',
   college_admin: 'College Admin',
   super_admin: 'Super Admin',
+  accountant: 'Accountant',
+  librarian: 'Librarian',
+  warden: 'Warden',
+  transport: 'Transport Manager',
 };
 
 export default function Profile() {
@@ -85,6 +89,27 @@ export default function Profile() {
         { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Broadcast Notifications', to: '/push-notifications' },
         { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'Email Integration', to: '/email' },
         { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'WhatsApp Integration', to: '/whatsapp' },
+      ];
+    }
+    if (role === 'accountant' || role === 'librarian' || role === 'warden' || role === 'transport') {
+      const domainLink =
+        role === 'accountant'
+          ? { icon: <Award size={18} color={theme.colors.brand} />, label: 'Fee Payments & Invoices', to: '/(college_admin)/payments' }
+          : role === 'librarian'
+            ? { icon: <Library size={18} color={theme.colors.brand} />, label: 'Library Management', to: '/library' }
+            : role === 'warden'
+              ? { icon: <Home size={18} color={theme.colors.brand} />, label: 'Hostel & Gate Passes', to: '/hostel' }
+              : { icon: <Bus size={18} color={theme.colors.brand} />, label: 'Transport & Fleet', to: '/transport' };
+      return [
+        domainLink,
+        { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Digital ID Card', to: '/id-card' },
+        { icon: <FileText size={18} color={theme.colors.brand} />, label: 'Leave Requests', to: '/leave-management' },
+        ...(role === 'warden' ? [
+          { icon: <Users size={18} color={theme.colors.brand} />, label: 'Visitor Management', to: '/visitor' },
+          { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'Grievances', to: '/grievances' },
+        ] : []),
+        { icon: <Users size={18} color={theme.colors.brand} />, label: 'Messages', to: '/chat' },
+        { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Notifications', to: '/notifications' },
       ];
     }
     if (role === 'parent') {

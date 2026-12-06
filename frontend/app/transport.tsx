@@ -67,7 +67,7 @@ import BroadcastModal from '@/src/screens/transport/BroadcastModal';
 
 export default function TransportScreen() {
   const { user } = useAuth();
-  const isAdmin = ['college_admin', 'super_admin'].includes(user?.role || '');
+  const isAdmin = ['college_admin', 'super_admin', 'transport'].includes(user?.role || '');
   const isParent = user?.role === 'parent';
 
   // Tabs

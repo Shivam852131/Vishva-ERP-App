@@ -65,7 +65,7 @@ import ComplaintModal from '@/src/screens/hostel/ComplaintModal';
 
 export default function HostelManagementScreen() {
   const { user } = useAuth();
-  const isAdmin = ['college_admin', 'super_admin'].includes(user?.role || '');
+  const isAdmin = ['college_admin', 'super_admin', 'warden'].includes(user?.role || '');
   const isParent = user?.role === 'parent';
 
   // Tabs
