@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
   controls: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 8 },
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.surface, borderRadius: 10, paddingHorizontal: theme.screen.pad(12), paddingVertical: 8, borderWidth: 1, borderColor: theme.colors.border },
   searchInput: { flex: 1, fontSize: 14, color: theme.colors.text, padding: 0 },
-  filterBar: { marginTop: 8 },
+  filterBar: { marginTop: 8, flexGrow: 0, flexShrink: 0 },
   filterChip: { paddingHorizontal: theme.screen.pad(12), paddingVertical: 6, borderRadius: 16, backgroundColor: theme.colors.surface, marginRight: 8, borderWidth: 1, borderColor: theme.colors.border },
   filterText: { fontSize: 12, fontWeight: '600', color: theme.colors.text },
 
