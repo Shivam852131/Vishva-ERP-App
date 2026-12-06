@@ -74,4 +74,32 @@ export const ROLE_THEMES: Record<string, RoleTheme> = {
     gradient: [theme.colors.rose800, theme.colors.rose600, theme.colors.rose800],
     Icon: Crown,
   },
+  accountant: {
+    label: 'ACCOUNTANT',
+    idLabel: 'Staff ID',
+    accent: theme.colors.idCardTeal,
+    gradient: [theme.colors.idCardTeal, theme.colors.idCardTealLight, theme.colors.idCardTeal],
+    Icon: Building2,
+  },
+  librarian: {
+    label: 'LIBRARIAN',
+    idLabel: 'Staff ID',
+    accent: theme.colors.blue700,
+    gradient: [theme.colors.blue900, theme.colors.blue600, theme.colors.blue900],
+    Icon: BookOpen,
+  },
+  warden: {
+    label: 'WARDEN',
+    idLabel: 'Staff ID',
+    accent: theme.colors.violet700,
+    gradient: [theme.colors.violet800, theme.colors.violet600, theme.colors.violet800],
+    Icon: Building2,
+  },
+  transport: {
+    label: 'TRANSPORT',
+    idLabel: 'Staff ID',
+    accent: theme.colors.amber700,
+    gradient: [theme.colors.amber800, theme.colors.amber600, theme.colors.amber800],
+    Icon: Users,
+  },
 };

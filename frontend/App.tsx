@@ -29,6 +29,7 @@ const ParentTabNavigator = LS(() => import('./src/navigation/ParentNavigator'));
 const FacultyTabNavigator = LS(() => import('./src/navigation/FacultyNavigator'));
 const CollegeAdminTabNavigator = LS(() => import('./src/navigation/CollegeAdminNavigator'));
 const SuperAdminTabNavigator = LS(() => import('./src/navigation/SuperAdminNavigator'));
+const StaffTabNavigator = LS(() => import('./src/navigation/StaffNavigator'));
 
 // ── Auth screens ──
 const IndexScreen = LS(() => import('./app/index'));
@@ -153,6 +154,7 @@ export default function App() {
                   <RootStack.Screen name="/(faculty)" component={FacultyTabNavigator} />
                   <RootStack.Screen name="/(college_admin)" component={CollegeAdminTabNavigator} />
                   <RootStack.Screen name="/(super_admin)" component={SuperAdminTabNavigator} />
+                  <RootStack.Screen name="/(staff)" component={StaffTabNavigator} />
                   <RootStack.Screen name="/(student)/fees" component={StudentFeesScreen} />
                   <RootStack.Screen name="/(faculty)/exam-generator" component={FacultyExamGeneratorScreen} />
                   <RootStack.Screen name="/(college_admin)/payments" component={CollegeAdminPaymentsScreen} />

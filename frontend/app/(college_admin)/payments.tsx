@@ -29,18 +29,19 @@ const FEE_TYPES = ['Tuition Fee', 'Exam Fee', 'Library Fee', 'Hostel Fee', 'Lab 
 export default function PaymentsScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const isAdmin = user?.role === 'college_admin' || user?.role === 'super_admin';
+  const isAdmin = ['college_admin', 'super_admin', 'accountant'].includes(user?.role || '');
+  const canManageGateway = user?.role === 'college_admin' || user?.role === 'super_admin';
   const [tab, setTab] = useState<'overview' | 'receipts' | 'fees' | 'refunds' | 'settings'>('overview');
   const { data: receipts, loading: receiptsLoading, error: receiptsError, refresh: refreshReceipts } = useFetch<Receipt[]>('/fees/receipts');
   const { data: fees, loading: feesLoading, error: feesError, refresh: refreshF } = useFetch<Fee[]>(isAdmin ? '/fees/all' : null);
-  const { data: gateway } = useFetch<any>('/payment-config');
+  const { data: gateway } = useFetch<any>(canManageGateway ? '/payment-config' : null);
   const { data: payments, loading: paymentsLoading, error: paymentsError, refresh: refreshPayments } = useFetch<any[]>(isAdmin ? '/fees/payments/all' : null);
   const [refundTarget, setRefundTarget] = useState<any | null>(null);
   const [refundAmount, setRefundAmount] = useState('');
   const [refundReason, setRefundReason] = useState('');
   const [refunding, setRefunding] = useState(false);
-  const { data: dash } = useFetch<any>('/dashboard/admin');
-  const { data: users = [] } = useFetch<any[]>('/admin/users');
+  const { data: dash } = useFetch<any>(canManageGateway ? '/dashboard/admin' : null);
+  const { data: users = [] } = useFetch<any[]>(canManageGateway ? '/admin/users' : null);
   const { mutate } = useMutate();
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateFee, setShowCreateFee] = useState(false);
@@ -205,7 +206,8 @@ export default function PaymentsScreen() {
           }
         />
 
-        {/* Gateway Banner — real config state, not a static claim */}
+        {/* Gateway Banner — visible to college/super admins who manage Razorpay keys */}
+        {canManageGateway && (
         <View style={styles.gatewayBanner}>
           {gateway?.configured
             ? (gateway.status === 'active'
@@ -223,6 +225,7 @@ export default function PaymentsScreen() {
             <Text style={styles.gatewayLink}>Settings</Text>
           </TouchableOpacity>
         </View>
+        )}
 
         {/* Tabs */}
         <View style={styles.tabBar}>

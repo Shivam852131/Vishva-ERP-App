@@ -26,7 +26,7 @@ REM      can shadow the fresh one.
 REM    * Summary is appended to <frontend>\build-log.txt (git-ignored).
 REM ==========================================================================
 
-set "REAL=C:\Users\shiva\OneDrive\Desktop\vishva erp app\frontend"
+for %%I in ("%~dp0..") do set "REAL=%%~fI"
 set "MODE=all"
 set "CLEAN=1"
 

@@ -2,6 +2,7 @@ import { theme } from '@/src/theme';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Animated } from 'react-native';
 import { router } from '@/src/navigation/router';
+import { getDashboardRouteForRole } from '@/src/navigation/roleRoutes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@/src/providers/AuthContext';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
@@ -35,19 +36,7 @@ export default function Index() {
           router.replace('/landing');
         } else if (token && user) {
           // Authenticated → role dashboard
-          const role = user.role;
-          const roleRouteMap: Record<string, string> = {
-            student: '/(student)/dashboard',
-            faculty: '/(faculty)/dashboard',
-            college_admin: '/(college_admin)/dashboard',
-            super_admin: '/(super_admin)/dashboard',
-            parent: '/(parent)/dashboard',
-          };
-          if (roleRouteMap[role]) {
-            router.replace(roleRouteMap[role] as any);
-          } else {
-            router.replace('/login');
-          }
+          router.replace(getDashboardRouteForRole(user.role) as any);
         } else {
           // Not authenticated → login
           router.replace('/login');

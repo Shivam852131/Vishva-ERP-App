@@ -2,14 +2,14 @@ const fs = require('fs');
 const path = require('path');
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 
-const projectRoot = path.resolve(__dirname);
+const projectRoot = path.resolve(__dirname).replace(/^[a-z]:/, d => d.toUpperCase());
 let realRoot = projectRoot;
 try {
-  realRoot = fs.realpathSync(projectRoot);
+  realRoot = (fs.realpathSync.native || fs.realpathSync)(projectRoot);
 } catch (e) {}
 
 const watchFolders = Array.from(
-  new Set([projectRoot, realRoot, 'Z:/', 'Z:\\', 'C:/Users/shiva/OneDrive/Desktop/vishva erp app/frontend'])
+  new Set([projectRoot, realRoot, 'Z:/', 'Z:\\'])
 ).filter(dir => {
   try {
     return fs.existsSync(dir);

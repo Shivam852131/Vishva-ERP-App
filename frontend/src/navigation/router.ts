@@ -7,6 +7,9 @@ import {
 
 import { navigationRef } from '@/src/navigation/navigation-ref';
 import { getUser } from '@/src/api';
+import { ROLE_DASHBOARDS, getDashboardRouteForRole } from '@/src/navigation/roleRoutes';
+
+export { ROLE_DASHBOARDS, getDashboardRouteForRole };
 
 type Params = Record<string, string | number | boolean | undefined>;
 
@@ -37,14 +40,10 @@ const ROOT_GROUPS: Record<string, string> = {
   '/(super_admin)/users': '/(super_admin)',
   '/(super_admin)/reports': '/(super_admin)',
   '/(super_admin)/profile': '/(super_admin)',
-};
-
-const ROLE_DASHBOARDS: Record<string, string> = {
-  student: '/(student)/dashboard',
-  faculty: '/(faculty)/dashboard',
-  parent: '/(parent)/dashboard',
-  college_admin: '/(college_admin)/dashboard',
-  super_admin: '/(super_admin)/dashboard',
+  '/(staff)/dashboard': '/(staff)',
+  '/(staff)/chat': '/(staff)',
+  '/(staff)/notifications': '/(staff)',
+  '/(staff)/profile': '/(staff)',
 };
 
 // Root group of the last screen we navigated to, e.g. '/(student)'. Used as the

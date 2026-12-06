@@ -22,6 +22,10 @@ const ROLE_LABEL: Record<string, string> = {
   parent: 'Parent',
   college_admin: 'Admin',
   super_admin: 'Super Admin',
+  accountant: 'Accountant',
+  librarian: 'Librarian',
+  warden: 'Warden',
+  transport: 'Transport',
 };
 
 const ROLE_COLORS: Record<string, string> = {
@@ -30,6 +34,10 @@ const ROLE_COLORS: Record<string, string> = {
   parent: '#F59E0B',
   college_admin: '#10B981',
   super_admin: '#EF4444',
+  accountant: theme.colors.pink500,
+  librarian: theme.colors.teal500,
+  warden: theme.colors.brandPrimary,
+  transport: theme.colors.orange600,
 };
 
 const ROLE_ICONS: Record<string, string> = {
@@ -38,6 +46,10 @@ const ROLE_ICONS: Record<string, string> = {
   parent: '👪',
   college_admin: '🏛️',
   super_admin: '👑',
+  accountant: '💼',
+  librarian: '📚',
+  warden: '🏠',
+  transport: '🚌',
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -95,8 +107,8 @@ export default function UserManagement({ title = 'User Management' }: UserManage
   }, [load]);
 
   const filters = me?.role === 'super_admin'
-    ? ['all', 'student', 'faculty', 'parent', 'college_admin']
-    : ['all', 'student', 'faculty', 'parent'];
+    ? ['all', 'student', 'faculty', 'parent', 'accountant', 'librarian', 'warden', 'transport', 'college_admin', 'super_admin']
+    : ['all', 'student', 'faculty', 'parent', 'accountant', 'librarian', 'warden', 'transport'];
 
   const stats = useMemo(() => {
     const total = users.length;

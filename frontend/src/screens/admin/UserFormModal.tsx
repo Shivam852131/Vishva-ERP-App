@@ -7,8 +7,8 @@ import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { theme } from '@/src/theme';
 import { Button, Input } from '@/src/ui';
 
-const ROLES_CA = ['student', 'faculty', 'parent'] as const;
-const ROLES_SA = ['student', 'faculty', 'parent', 'college_admin'] as const;
+const ROLES_CA = ['student', 'faculty', 'parent', 'accountant', 'librarian', 'warden', 'transport'] as const;
+const ROLES_SA = ['student', 'faculty', 'parent', 'accountant', 'librarian', 'warden', 'transport', 'college_admin', 'super_admin'] as const;
 
 function Field({ label, testID, ...props }: { label: string; testID: string; [key: string]: any }) {
   return (
