@@ -111,6 +111,8 @@ export default function TransportScreen() {
   const { data: passengers, loading: passLoading, error: passError, refresh: refreshPassengers } = useFetch<TransportStudentPassenger[]>(
     isAdmin && selectedRouteId ? `/transport/routes/${selectedRouteId}/students` : null
   );
+  const { data: liveFleetResp, refresh: refreshLiveFleet } = useFetch<{ fleet?: any[] }>('/transport/live-fleet');
+  const liveFleet = useMemo(() => (Array.isArray(liveFleetResp?.fleet) ? liveFleetResp.fleet : []), [liveFleetResp]);
 
   const { mutate: enrollApi, loading: enrolling } = useMutate();
   const { mutate: deEnrollApi, loading: deEnrolling } = useMutate();
@@ -131,11 +133,13 @@ export default function TransportScreen() {
     const unsub1 = subscribeRealtime<any>('transport:enrolled', () => {
       refreshRoutes();
       refreshMyRoute();
+      refreshLiveFleet();
       if (refreshStats) refreshStats();
     });
     const unsub2 = subscribeRealtime<any>('transport:deenrolled', () => {
       refreshRoutes();
       refreshMyRoute();
+      refreshLiveFleet();
       if (refreshStats) refreshStats();
     });
     const unsub3 = subscribeRealtime<any>('transport:delay_broadcast', (data) => {
@@ -146,19 +150,20 @@ export default function TransportScreen() {
       unsub2();
       unsub3();
     };
-  }, [refreshRoutes, refreshMyRoute, refreshStats]);
+  }, [refreshRoutes, refreshMyRoute, refreshLiveFleet, refreshStats]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await Promise.all([
       refreshRoutes(),
       refreshMyRoute(),
+      refreshLiveFleet(),
       isAdmin && refreshStats ? refreshStats() : Promise.resolve(),
       isAdmin && refreshPassengers ? refreshPassengers() : Promise.resolve(),
       isParent && refreshParent ? refreshParent() : Promise.resolve(),
     ]);
     setRefreshing(false);
-  }, [refreshRoutes, refreshMyRoute, refreshStats, refreshPassengers, refreshParent, isAdmin, isParent]);
+  }, [refreshRoutes, refreshMyRoute, refreshLiveFleet, refreshStats, refreshPassengers, refreshParent, isAdmin, isParent]);
 
   // Filtered routes
   const filteredRoutes = useMemo(() => {
@@ -387,7 +392,7 @@ export default function TransportScreen() {
              ════════════════════════════════════════════════════════════ */}
           {(tab === 'telemetry' || tab === 'tracker') && (
             <TelemetryTab {...{
-                myRoute, routesSafe,
+                liveFleet, myRoute, routesSafe,
             }} />
           )}
 

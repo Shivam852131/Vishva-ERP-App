@@ -284,7 +284,7 @@ export default function LibraryScreen() {
 
   const handleSelfReserve = async (book: LibraryBook) => {
     try {
-      await reserveApi('/library/issue', {
+      await reserveApi('/library/reserve', {
         method: 'POST',
         body: JSON.stringify({ bookId: book._id }),
       });
@@ -303,8 +303,16 @@ export default function LibraryScreen() {
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Send Alert',
-          onPress: () => {
-            Alert.alert('Alert Dispatched', `Reminder sent via Push & SMS to ${issue.user?.name || 'student'}.`);
+          onPress: async () => {
+            try {
+              const res: any = await returnApi('/library/remind-overdue', {
+                method: 'POST',
+                body: JSON.stringify({ recordIds: [issue._id] }),
+              });
+              Alert.alert('Alert Dispatched', res?.message || `Reminder sent to ${issue.user?.name || 'student'}.`);
+            } catch (e: any) {
+              Alert.alert('Reminder Failed', e?.message || 'Could not dispatch overdue reminder.');
+            }
           },
         },
       ]

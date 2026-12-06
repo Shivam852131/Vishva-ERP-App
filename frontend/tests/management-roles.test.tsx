@@ -393,11 +393,79 @@ jest.mock('@/src/hooks/useFetch', () => ({
     if (url === '/hostel/allocations') {
       return { data: mockAllocations, loading: false, error: null, refresh: jest.fn() };
     }
+    if (url === '/hostel/stats') {
+      return {
+        data: { total_hostels: 2, total_rooms: 180, total_beds: 360, occupied_beds: 157, active_allocations: 157 },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url === '/hostel/mess-menu') {
+      return {
+        data: {
+          success: true,
+          menu: {
+            breakfast: { label: 'Breakfast', time: '7:30 - 9:00 AM', items: ['Poha & Hot Tea'], icon: '🌅' },
+            lunch: { label: 'Lunch', time: '12:30 - 2:00 PM', items: ['Rice, Dal Tadka'], icon: '☀️' },
+            snacks: { label: 'Snacks', time: '4:30 - 5:30 PM', items: ['Samosa & Tea'], icon: '🍵' },
+            dinner: { label: 'Dinner', time: '7:30 - 9:00 PM', items: ['Roti, Rajma'], icon: '🌙' },
+          },
+        },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
     if (url === '/gate-passes') {
       return { data: mockGatePasses, loading: false, error: null, refresh: jest.fn() };
     }
+    if (url === '/gatepass/all') {
+      return { data: { passes: mockGatePasses }, loading: false, error: null, refresh: jest.fn() };
+    }
     if (url === '/grievances') {
       return { data: mockGrievances, loading: false, error: null, refresh: jest.fn() };
+    }
+
+    // Specialist dashboards & feeds
+    if (url === '/dashboard/specialist') {
+      const kpisByRole: Record<string, any> = {
+        accountant: { invoiced: 500000, collected: 420000, pending: 80000, overdue: 15000, overdueCount: 4, activeStructures: 3, openFeeTickets: 2, collectionRate: 84 },
+        librarian: { totalTitles: 120, totalCopies: 600, availableCopies: 480, activeLoans: 95, overdueCount: 6, reservations: 4, fineCollected: 1250, finePending: 300, openLibTickets: 1 },
+        warden: { hostels: 2, totalRooms: 180, totalBeds: 360, occupiedBeds: 157, vacantBeds: 203, maintenanceRooms: 2, pendingApps: 1, pendingOutpasses: 3, visitorsInside: 5, openHostelTickets: 2 },
+        transport: { totalRoutes: 4, activeRoutes: 4, totalCapacity: 180, totalCommuters: 140, activePasses: 132, liveFleet: 2, openTransportTickets: 1 },
+      };
+      return {
+        data: { success: true, role: mockCurrentUser.role, kpis: kpisByRole[mockCurrentUser.role] || {} },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url === '/fees/reports/settlement') {
+      return { data: { grossAmount: 250000, netAmount: 245000 }, loading: false, error: null, refresh: jest.fn() };
+    }
+    if (url.startsWith('/library/issues')) {
+      return {
+        data: { records: [{ _id: 'iss-r-1', bookId: { title: 'Clean Code' }, userId: { name: 'Rohan' }, status: 'reserved', fine: 0 }] },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url === '/hostel/applications') {
+      return {
+        data: { applications: [{ _id: 'app-1', studentId: { name: 'Karan' }, hostelId: { name: 'Block A' }, requestedRoomType: 'double', status: 'pending' }] },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url === '/transport') {
+      return { data: { routes: mockRoutes }, loading: false, error: null, refresh: jest.fn() };
+    }
+    if (url === '/transport/logs') {
+      return { data: { logs: [{ _id: 'log-1', title: 'Morning loop' }] }, loading: false, error: null, refresh: jest.fn() };
     }
 
     // Transport
@@ -409,6 +477,23 @@ jest.mock('@/src/hooks/useFetch', () => ({
     }
     if (url === '/transport/my-route') {
       return { data: mockMyRouteEnrollment, loading: false, error: null, refresh: jest.fn() };
+    }
+    if (url === '/transport/live-fleet') {
+      return {
+        data: {
+          success: true,
+          fleet: [
+            {
+              routeId: 'rt-1',
+              driverPhone: '+91 98765 43210',
+              location: { isLive: true, speed: 38, currentStopIndex: 0, lat: 12.971, lng: 77.594 },
+            },
+          ],
+        },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
     }
     if (url.includes('/transport/routes/') && url.includes('/students')) {
       return { data: mockRouteStudents, loading: false, error: null, refresh: jest.fn() };
@@ -447,6 +532,9 @@ jest.mock('react-native-qrcode-svg', () => {
 import LibraryScreen from '@/app/library';
 import HostelManagementScreen from '@/app/hostel';
 import TransportScreen from '@/app/transport';
+import AnalyticsScreen from '@/app/analytics';
+import GatePassScreen from '@/app/gatepass';
+import StaffOperationsTab from '@/src/screens/staff/StaffOperationsTab';
 
 describe('Enterprise Management Roles Verification Suite', () => {
   // ==========================================
@@ -750,6 +838,67 @@ describe('Enterprise Management Roles Verification Suite', () => {
         expect(getAllByText(/Rajesh Kumar/)[0]).toBeTruthy();
         expect(getByText('Call Driver')).toBeTruthy();
       });
+    });
+  });
+
+  // ==========================================
+  // 4. SPECIALIST STAFF OPERATIONS & RBAC UI
+  // ==========================================
+  describe('4. Specialist Staff Operations & Role Experience', () => {
+    it('renders Finance & Ledger Desk for accountant', () => {
+      mockCurrentUser = { id: 'acc-1', name: 'Asha', role: 'accountant', department: 'Accounts', email: 'acc@vishva.edu' };
+      const { getByText } = render(<StaffOperationsTab />);
+      expect(getByText('Finance & Ledger Desk')).toBeTruthy();
+      expect(getByText('Settlement Summary')).toBeTruthy();
+      expect(getByText('Remind Overdue')).toBeTruthy();
+      expect(getByText('Apply Late Fees')).toBeTruthy();
+    });
+
+    it('renders Circulation & Fine Desk for librarian plus full Library management', () => {
+      mockCurrentUser = { id: 'lib-1', name: 'Meera', role: 'librarian', department: 'Library', email: 'lib@vishva.edu' };
+      const desk = render(<StaffOperationsTab />);
+      expect(desk.getByText('Circulation & Fine Desk')).toBeTruthy();
+      expect(desk.getByText('Scan Overdues')).toBeTruthy();
+      expect(desk.getByText('Remind Borrowers')).toBeTruthy();
+
+      const lib = render(<LibraryScreen />);
+      expect(lib.getByText('Library Command Center')).toBeTruthy();
+      expect(lib.getByText('Overdue Defaulters')).toBeTruthy();
+      expect(lib.getByText('Add Book')).toBeTruthy();
+    });
+
+    it('renders Campus Ops, real hostel bed capacity, and gate pass verification for warden', () => {
+      mockCurrentUser = { id: 'war-1', name: 'Vikram', role: 'warden', department: 'Hostel', email: 'war@vishva.edu' };
+      const desk = render(<StaffOperationsTab />);
+      expect(desk.getByText('Campus Ops & Admissions')).toBeTruthy();
+      expect(desk.getByText('Gate Pass QR Verification')).toBeTruthy();
+      expect(desk.getByText('Hostel Admission Queue (1)')).toBeTruthy();
+
+      const hostel = render(<HostelManagementScreen />);
+      expect(hostel.getByText('157 / 360')).toBeTruthy();
+
+      const gp = render(<GatePassScreen />);
+      expect(gp.getByText('All Gate Passes')).toBeTruthy();
+      expect(gp.getByText('Verify QR')).toBeTruthy();
+    });
+
+    it('renders Fleet Desk and live GPS telemetry speed for transport manager', () => {
+      mockCurrentUser = { id: 'trn-1', name: 'Suresh', role: 'transport', department: 'Transport', email: 'trn@vishva.edu' };
+      const desk = render(<StaffOperationsTab />);
+      expect(desk.getByText('Fleet & Pass Operations')).toBeTruthy();
+      expect(desk.getByText('Digital Bus Pass QR Check')).toBeTruthy();
+      expect(desk.getByText('Record Fleet Log (1 logged)')).toBeTruthy();
+
+      const trn = render(<TransportScreen />);
+      fireEvent.press(trn.getByText('Live Telemetry'));
+      expect(trn.getByText(/38 km\/h/)).toBeTruthy();
+    });
+
+    it('renders domain analytics for specialist roles', () => {
+      mockCurrentUser = { id: 'acc-1', name: 'Asha', role: 'accountant', department: 'Accounts', email: 'acc@vishva.edu' };
+      const { getByText } = render(<AnalyticsScreen />);
+      expect(getByText('Revenue & Fee Collection')).toBeTruthy();
+      expect(getByText('Collection Rate')).toBeTruthy();
     });
   });
 });

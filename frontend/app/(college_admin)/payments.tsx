@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Modal, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Modal, RefreshControl, ActivityIndicator, Share } from 'react-native';
 import { useRouter } from '@/src/navigation/router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -133,12 +133,16 @@ export default function PaymentsScreen() {
     } catch (e: any) { Alert.alert('Error', e.message); }
   };
 
-  const exportFees = () => {
+  const exportFees = async () => {
     const header = 'Student ID,Type,Amount,Status,Due Date,Semester\n';
     const rows = filteredFees.map((f: any) =>
       `${f.student_id || ''},${f.type || ''},${f.amount || 0},${f.status || ''},${f.due_date || ''},${f.semester || ''}`
     ).join('\n');
-    Alert.alert('Export', `Would export ${filteredFees.length} fee records as CSV`);
+    try {
+      await Share.share({ title: 'VishvaERP Fee Ledger CSV', message: header + rows });
+    } catch (e: any) {
+      Alert.alert('Export Failed', e?.message || 'Could not share CSV export.');
+    }
   };
 
   // Phase 9.4 — refunds (backend P9.3). A refund targets a captured
@@ -199,9 +203,11 @@ export default function PaymentsScreen() {
               <TouchableOpacity onPress={exportFees} style={styles.iconBtn} accessibilityLabel="Export fees" accessibilityRole="button" hitSlop={8}>
                 <Download size={16} color={theme.colors.brand} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} style={styles.iconBtn} accessibilityLabel="Payment settings" accessibilityRole="button" hitSlop={8}>
-                <Settings size={16} color={theme.colors.brand} />
-              </TouchableOpacity>
+              {canManageGateway && (
+                <TouchableOpacity onPress={() => router.push('/(college_admin)/payment-settings' as any)} style={styles.iconBtn} accessibilityLabel="Payment settings" accessibilityRole="button" hitSlop={8}>
+                  <Settings size={16} color={theme.colors.brand} />
+                </TouchableOpacity>
+              )}
             </View>
           }
         />

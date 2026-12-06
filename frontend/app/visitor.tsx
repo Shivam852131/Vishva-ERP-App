@@ -25,6 +25,7 @@ export default function VisitorManagement() {
 
   const { data: visitors, loading, error, refresh } = useFetch<any[]>('/visitors');
   const { mutate: registerVisitor, loading: registering } = useMutate('/visitors');
+  const { mutate: reviewVisitor } = useMutate();
 
   const visitorList = useMemo(() => (Array.isArray(visitors) ? visitors : []), [visitors]);
 
@@ -220,14 +221,30 @@ export default function VisitorManagement() {
                       <View style={styles.approvalActions}>
                         <Pressable
                           style={styles.approveBtn}
-                          onPress={() => Alert.alert('Approved', `${p.name} entrance pass has been authorized`)}
+                          onPress={async () => {
+                            try {
+                              await reviewVisitor(`/visitors/${p.id || p._id}/approve`, { method: 'POST', body: JSON.stringify({}) });
+                              Alert.alert('Approved', `${p.name} entrance pass authorized.`);
+                              refresh();
+                            } catch (e: any) {
+                              Alert.alert('Approval Failed', e?.message || 'Could not approve visitor.');
+                            }
+                          }}
                          accessibilityLabel="Approve Pass" accessibilityRole="button">
                           <Check size={14} color={theme.colors.white} />
                           <Text style={styles.approveBtnText}>Approve Pass</Text>
                         </Pressable>
                         <Pressable
                           style={styles.rejectBtn}
-                          onPress={() => Alert.alert('Denied', `${p.name} entrance has been declined`)}
+                          onPress={async () => {
+                            try {
+                              await reviewVisitor(`/visitors/${p.id || p._id}/decline`, { method: 'POST', body: JSON.stringify({}) });
+                              Alert.alert('Declined', `${p.name} entrance has been declined.`);
+                              refresh();
+                            } catch (e: any) {
+                              Alert.alert('Action Failed', e?.message || 'Could not decline visitor.');
+                            }
+                          }}
                          accessibilityLabel="Decline" accessibilityRole="button">
                           <X size={14} color={theme.colors.error} />
                           <Text style={styles.rejectBtnText}>Decline</Text>

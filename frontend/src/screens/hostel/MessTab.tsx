@@ -3,7 +3,8 @@ import sharedStyles from './sharedStyles';
 import { View, Text, StyleSheet } from 'react-native';
 import { theme } from '@/src/theme';
 
-export default function MessTab() {
+export default function MessTab({ menu }: { menu?: Record<string, { label?: string; time?: string; items?: string[]; icon?: string }> }) {
+  const activeMenu = menu && typeof menu === 'object' && Object.keys(menu).length > 0 ? { ...MESS_MENU, ...menu } : MESS_MENU;
   return (
             <View>
               <View style={sharedStyles.sectionHeader}>
@@ -12,7 +13,7 @@ export default function MessTab() {
               </View>
 
               <View style={styles.messGrid}>
-                {Object.entries(MESS_MENU).map(([key, item]: any) => (
+                {Object.entries(activeMenu).map(([key, item]: any) => (
                   <View key={key} style={styles.messCard}>
                     <View style={styles.messCardHeader}>
                       <Text style={styles.messIcon}>{item.icon}</Text>
@@ -23,7 +24,7 @@ export default function MessTab() {
                     </View>
                     <View style={styles.messDivider} />
                     <View style={styles.messItemList}>
-                      {item.items.map((dish: any, i: any) => (
+                      {(Array.isArray(item?.items) ? item.items : []).map((dish: any, i: any) => (
                         <View key={i} style={styles.messItemRow}>
                           <Text style={styles.messItemBullet}>•</Text>
                           <Text style={styles.messItemName}>{dish}</Text>

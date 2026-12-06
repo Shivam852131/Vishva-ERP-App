@@ -7,6 +7,7 @@ import {
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { AppImage as Image } from '@/src/components/AppImage';
 import { router } from '@/src/navigation/router';
+import { getDashboardRouteForRole } from '@/src/navigation/roleRoutes';
 import {
   Smartphone, Shield, Check, ChevronRight, ArrowLeft,
   RefreshCw, Lock, KeyRound, Fingerprint, Eye, EyeOff,
@@ -74,14 +75,7 @@ export default function PhoneOTPLogin() {
 
   useEffect(() => {
     if (!user) return;
-    const roleRouteMap: Record<string, string> = {
-      student: '/(student)/dashboard',
-      faculty: '/(faculty)/dashboard',
-      college_admin: '/(college_admin)/dashboard',
-      super_admin: '/(super_admin)/dashboard',
-      parent: '/(parent)/dashboard',
-    };
-    router.replace((roleRouteMap[user.role] || '/login') as any);
+    router.replace(getDashboardRouteForRole(user.role) as any);
   }, [user]);
 
   const handleSendOTP = async () => {

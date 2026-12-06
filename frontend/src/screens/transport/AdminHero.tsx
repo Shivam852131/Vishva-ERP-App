@@ -21,7 +21,7 @@ export default function AdminHero({
                   <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(16, 185, 129, 0.1)' }]}>
                     <Users size={18} color={theme.colors.success} />
                   </View>
-                  <Text style={styles.kpiValue}>{stats?.total_enrolled ?? 142}</Text>
+                  <Text style={styles.kpiValue}>{stats?.total_enrolled ?? 0}</Text>
                   <Text style={styles.kpiLabel}>Enrolled Commuters</Text>
                 </View>
 

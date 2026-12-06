@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   BarChart3, Users, BookOpen, TrendingUp,
   TrendingDown, GraduationCap, Building2, AlertTriangle,
-  CheckCircle, Clock, DollarSign,
+  CheckCircle, Clock, DollarSign, Bus, Shield,
 } from 'lucide-react-native';
 import { useAuth } from '@/src/providers/AuthContext';
 import { useFetch } from '@/src/hooks/useFetch';
@@ -18,6 +18,8 @@ export default function AnalyticsScreen() {
   const { user } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
 
+  const isSpecialist = ['accountant', 'librarian', 'warden', 'transport'].includes(user?.role || '');
+
   const { data: studentData, loading: sLoad, error: sErr, refresh: sRefresh } = useFetch<any>(
     user?.role === 'student' ? '/analytics/dashboard/student' : null,
   );
@@ -27,19 +29,23 @@ export default function AnalyticsScreen() {
   const { data: adminData, loading: aLoad, error: aErr, refresh: aRefresh } = useFetch<any>(
     user?.role === 'college_admin' || user?.role === 'super_admin' ? '/analytics/admin' : null,
   );
+  const { data: specialistData, loading: spLoad, error: spErr, refresh: spRefresh } = useFetch<any>(
+    isSpecialist ? '/dashboard/specialist' : null,
+  );
 
-  const loading = sLoad || fLoad || aLoad;
-  const error = sErr || fErr || aErr;
-  const hasData = !!(studentData || facultyData || adminData);
+  const loading = sLoad || fLoad || aLoad || spLoad;
+  const error = sErr || fErr || aErr || spErr;
+  const hasData = !!(studentData || facultyData || adminData || specialistData);
   const onRefresh = async () => {
     setRefreshing(true);
     sRefresh();
     fRefresh();
     aRefresh();
+    spRefresh();
     await new Promise(r => setTimeout(r, 800));
     setRefreshing(false);
   };
-  const onRetry = () => { sRefresh(); fRefresh(); aRefresh(); };
+  const onRetry = () => { sRefresh(); fRefresh(); aRefresh(); spRefresh(); };
 
   return (
     <ErrorBoundary>
@@ -50,7 +56,11 @@ export default function AnalyticsScreen() {
           subtitle={
             user?.role === 'student' ? 'Your academic performance'
               : user?.role === 'faculty' ? 'Your courses and classes'
-                : 'Institution-wide insights'
+                : user?.role === 'accountant' ? 'Finance & fee ledger analytics'
+                  : user?.role === 'librarian' ? 'Catalog & circulation analytics'
+                    : user?.role === 'warden' ? 'Hostel occupancy & gate pass telemetry'
+                      : user?.role === 'transport' ? 'Fleet capacity & commuter analytics'
+                        : 'Institution-wide insights'
           }
           tone="dark"
           gradient={[theme.colors.brand, theme.colors.violet600]}
@@ -199,6 +209,132 @@ export default function AnalyticsScreen() {
                     <Text style={styles.alertText}>{adminData.open_grievances} open grievances need attention</Text>
                   </View>
                 </Card>
+              )}
+            </>
+          )}
+
+          {/* Specialist Role Analytics */}
+          {isSpecialist && specialistData?.kpis && (
+            <>
+              {user?.role === 'accountant' && (
+                <>
+                  <SectionTitle title="Revenue & Fee Collection" />
+                  <View style={styles.statRow}>
+                    <StatCard label="Invoiced" value={`₹${specialistData.kpis.invoiced || 0}`} color={theme.colors.sky500} icon={<DollarSign size={18} color={theme.colors.sky500} />} />
+                    <StatCard label="Collected" value={`₹${specialistData.kpis.collected || 0}`} color={theme.colors.success} icon={<CheckCircle size={18} color={theme.colors.success} />} />
+                  </View>
+                  <View style={styles.statRow}>
+                    <StatCard label="Pending Dues" value={`₹${specialistData.kpis.pending || 0}`} color={theme.colors.warning} icon={<Clock size={18} color={theme.colors.warning} />} />
+                    <StatCard label="Overdue Cases" value={specialistData.kpis.overdueCount || 0} color={theme.colors.error} icon={<AlertTriangle size={18} color={theme.colors.error} />} />
+                  </View>
+                  <Card style={{ marginHorizontal: 0, marginTop: 8 }}>
+                    <View style={styles.metricRow}>
+                      <Text style={styles.metricLabel}>Collection Rate</Text>
+                      <Text style={styles.metricValue}>{specialistData.kpis.collectionRate || 0}%</Text>
+                    </View>
+                    <ProgressBar value={specialistData.kpis.collectionRate || 0} height={8} showPct color={theme.colors.success} />
+                    <View style={[styles.metricRow, { marginTop: 14 }]}>
+                      <Text style={styles.metricLabel}>Active Fee Structures</Text>
+                      <Text style={styles.metricValue}>{specialistData.kpis.activeStructures || 0}</Text>
+                    </View>
+                    <View style={styles.metricRow}>
+                      <Text style={styles.metricLabel}>Open Fee Tickets</Text>
+                      <Text style={styles.metricValue}>{specialistData.kpis.openFeeTickets || 0}</Text>
+                    </View>
+                  </Card>
+                </>
+              )}
+
+              {user?.role === 'librarian' && (
+                <>
+                  <SectionTitle title="Catalog & Circulation Metrics" />
+                  <View style={styles.statRow}>
+                    <StatCard label="Book Titles" value={specialistData.kpis.totalTitles || 0} color={theme.colors.brandPrimary} icon={<BookOpen size={18} color={theme.colors.brandPrimary} />} />
+                    <StatCard label="Available Copies" value={specialistData.kpis.availableCopies || 0} color={theme.colors.success} icon={<CheckCircle size={18} color={theme.colors.success} />} />
+                  </View>
+                  <View style={styles.statRow}>
+                    <StatCard label="Active Loans" value={specialistData.kpis.activeLoans || 0} color={theme.colors.info} icon={<TrendingUp size={18} color={theme.colors.info} />} />
+                    <StatCard label="Overdue Books" value={specialistData.kpis.overdueCount || 0} color={theme.colors.error} icon={<AlertTriangle size={18} color={theme.colors.error} />} />
+                  </View>
+                  <Card style={{ marginHorizontal: 0, marginTop: 8 }}>
+                    <View style={styles.metricRow}>
+                      <Text style={styles.metricLabel}>Pending Reservations</Text>
+                      <Text style={styles.metricValue}>{specialistData.kpis.reservations || 0}</Text>
+                    </View>
+                    <View style={styles.metricRow}>
+                      <Text style={styles.metricLabel}>Fine Collected</Text>
+                      <Text style={styles.metricValue}>₹{specialistData.kpis.fineCollected || 0}</Text>
+                    </View>
+                    <View style={styles.metricRow}>
+                      <Text style={styles.metricLabel}>Pending Fines</Text>
+                      <Text style={styles.metricValue}>₹{specialistData.kpis.finePending || 0}</Text>
+                    </View>
+                  </Card>
+                </>
+              )}
+
+              {user?.role === 'warden' && (
+                <>
+                  <SectionTitle title="Hostel Occupancy & Gate Security" />
+                  <View style={styles.statRow}>
+                    <StatCard label="Hostels" value={specialistData.kpis.hostels || 0} color={theme.colors.brandPrimary} icon={<Building2 size={18} color={theme.colors.brandPrimary} />} />
+                    <StatCard label="Vacant Beds" value={specialistData.kpis.vacantBeds || 0} color={theme.colors.success} icon={<CheckCircle size={18} color={theme.colors.success} />} />
+                  </View>
+                  <View style={styles.statRow}>
+                    <StatCard label="Pending Passes" value={specialistData.kpis.pendingOutpasses || 0} color={theme.colors.warning} icon={<Shield size={18} color={theme.colors.warning} />} />
+                    <StatCard label="Visitors Inside" value={specialistData.kpis.visitorsInside || 0} color={theme.colors.info} icon={<Users size={18} color={theme.colors.info} />} />
+                  </View>
+                  <Card style={{ marginHorizontal: 0, marginTop: 8 }}>
+                    <View style={styles.metricRow}>
+                      <Text style={styles.metricLabel}>Bed Occupancy</Text>
+                      <Text style={styles.metricValue}>
+                        {specialistData.kpis.occupiedBeds || 0} / {specialistData.kpis.totalBeds || 0}
+                      </Text>
+                    </View>
+                    <ProgressBar
+                      value={specialistData.kpis.totalBeds ? Math.round(((specialistData.kpis.occupiedBeds || 0) / specialistData.kpis.totalBeds) * 100) : 0}
+                      height={8}
+                      showPct
+                      color={theme.colors.brandPrimary}
+                    />
+                    <View style={[styles.metricRow, { marginTop: 14 }]}>
+                      <Text style={styles.metricLabel}>Open Hostel Tickets</Text>
+                      <Text style={styles.metricValue}>{specialistData.kpis.openHostelTickets || 0}</Text>
+                    </View>
+                  </Card>
+                </>
+              )}
+
+              {user?.role === 'transport' && (
+                <>
+                  <SectionTitle title="Fleet & Commuter Telemetry" />
+                  <View style={styles.statRow}>
+                    <StatCard label="Total Routes" value={specialistData.kpis.totalRoutes || 0} color={theme.colors.brandPrimary} icon={<Bus size={18} color={theme.colors.brandPrimary} />} />
+                    <StatCard label="Live Fleet" value={specialistData.kpis.liveFleet || 0} color={theme.colors.success} icon={<CheckCircle size={18} color={theme.colors.success} />} />
+                  </View>
+                  <View style={styles.statRow}>
+                    <StatCard label="Active Commuters" value={specialistData.kpis.totalCommuters || 0} color={theme.colors.info} icon={<Users size={18} color={theme.colors.info} />} />
+                    <StatCard label="Active Passes" value={specialistData.kpis.activePasses || 0} color={theme.colors.violet500} icon={<TrendingUp size={18} color={theme.colors.violet500} />} />
+                  </View>
+                  <Card style={{ marginHorizontal: 0, marginTop: 8 }}>
+                    <View style={styles.metricRow}>
+                      <Text style={styles.metricLabel}>Seat Utilization</Text>
+                      <Text style={styles.metricValue}>
+                        {specialistData.kpis.totalCommuters || 0} / {specialistData.kpis.totalCapacity || 0}
+                      </Text>
+                    </View>
+                    <ProgressBar
+                      value={specialistData.kpis.totalCapacity ? Math.round(((specialistData.kpis.totalCommuters || 0) / specialistData.kpis.totalCapacity) * 100) : 0}
+                      height={8}
+                      showPct
+                      color={theme.colors.emerald700}
+                    />
+                    <View style={[styles.metricRow, { marginTop: 14 }]}>
+                      <Text style={styles.metricLabel}>Open Transport Tickets</Text>
+                      <Text style={styles.metricValue}>{specialistData.kpis.openTransportTickets || 0}</Text>
+                    </View>
+                  </Card>
+                </>
               )}
             </>
           )}

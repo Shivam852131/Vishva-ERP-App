@@ -102,12 +102,17 @@ export default function Profile() {
               : { icon: <Bus size={18} color={theme.colors.brand} />, label: 'Transport & Fleet', to: '/transport' };
       return [
         domainLink,
+        { icon: <Award size={18} color={theme.colors.brand} />, label: 'Operations Analytics', to: '/analytics' },
         { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Digital ID Card', to: '/id-card' },
         { icon: <FileText size={18} color={theme.colors.brand} />, label: 'Leave Requests', to: '/leave-management' },
         ...(role === 'warden' ? [
           { icon: <Users size={18} color={theme.colors.brand} />, label: 'Visitor Management', to: '/visitor' },
-          { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'Grievances', to: '/grievances' },
+          { icon: <Home size={18} color={theme.colors.brand} />, label: 'Gate Pass Verification', to: '/gatepass' },
         ] : []),
+        ...(role === 'transport' ? [
+          { icon: <Bus size={18} color={theme.colors.brand} />, label: 'Live Bus Tracking', to: '/bus-tracking' },
+        ] : []),
+        { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'Grievances & Tickets', to: '/grievances' },
         { icon: <Users size={18} color={theme.colors.brand} />, label: 'Messages', to: '/chat' },
         { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Notifications', to: '/notifications' },
       ];

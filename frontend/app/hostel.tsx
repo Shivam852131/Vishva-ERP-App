@@ -115,6 +115,8 @@ export default function HostelManagementScreen() {
   const { data: gatePasses, loading: gateLoading, error: gateError, refresh: refreshGatePasses } = useFetch<GatePass[]>('/gate-passes');
   const { data: grievances, loading: grievLoading, error: grievError, refresh: refreshGrievances } = useFetch<Grievance[]>('/grievances');
   const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/parent/dashboard' : null);
+  const { data: hostelStats, refresh: refreshHostelStats } = useFetch<any>(isAdmin ? '/hostel/stats' : null);
+  const { data: messMenuResp, refresh: refreshMessMenu } = useFetch<any>('/hostel/mess-menu');
 
   const { mutate: createHostelApi, loading: savingHostel } = useMutate();
   const { mutate: deleteHostelApi, loading: deletingHostel } = useMutate();
@@ -148,10 +150,12 @@ export default function HostelManagementScreen() {
       refreshAllocs(),
       refreshGatePasses(),
       refreshGrievances(),
+      refreshMessMenu(),
+      isAdmin && refreshHostelStats ? refreshHostelStats() : Promise.resolve(),
       isParent && refreshParent ? refreshParent() : Promise.resolve(),
     ]);
     setRefreshing(false);
-  }, [refreshHostels, refreshAllocs, refreshGatePasses, refreshGrievances, refreshParent, isParent]);
+  }, [refreshHostels, refreshAllocs, refreshGatePasses, refreshGrievances, refreshMessMenu, refreshHostelStats, refreshParent, isAdmin, isParent]);
 
   // Filtered Hostels
   const filteredHostels = useMemo(() => {
@@ -167,9 +171,10 @@ export default function HostelManagementScreen() {
   }, [hostelsSafe, search]);
 
   // Overall Stats
-  const totalHostels = hostelsSafe.length;
-  const totalRooms = hostelsSafe.reduce((s, h) => s + (h.total_rooms || 0), 0);
-  const occupiedBeds = allocsSafe.filter((a) => a.active).length;
+  const totalHostels = typeof hostelStats?.total_hostels === 'number' ? hostelStats.total_hostels : hostelsSafe.length;
+  const totalRooms = typeof hostelStats?.total_rooms === 'number' ? hostelStats.total_rooms : hostelsSafe.reduce((s, h) => s + (h.total_rooms || 0), 0);
+  const totalBeds = typeof hostelStats?.total_beds === 'number' ? hostelStats.total_beds : 0;
+  const occupiedBeds = typeof hostelStats?.occupied_beds === 'number' ? hostelStats.occupied_beds : allocsSafe.filter((a) => a.active).length;
   const pendingGatePasses = gatePassesSafe.filter((g) => g.status === 'pending');
   const openComplaints = grievancesSafe.filter((g) => g.status === 'open' || g.status === 'in_progress');
 
@@ -401,7 +406,7 @@ export default function HostelManagementScreen() {
           {/* 1. ADMIN HERO KPI GRID */}
           {isAdmin && (
             <AdminHero {...{
-                occupiedBeds, openComplaints, pendingGatePasses, totalHostels, totalRooms,
+                occupiedBeds, openComplaints, pendingGatePasses, totalHostels, totalRooms, totalBeds,
             }} />
           )}
 
@@ -473,7 +478,7 @@ export default function HostelManagementScreen() {
               TAB: MESS MENU (ALL ROLES)
              ════════════════════════════════════════════════════════════ */}
           {tab === 'mess' && (
-            <MessTab />
+            <MessTab menu={messMenuResp?.menu} />
           )}
         </ScrollView>
 
