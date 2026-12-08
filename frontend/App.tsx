@@ -1,139 +1,155 @@
-import React, { Suspense } from 'react';
-import { ActivityIndicator, View, StatusBar, Platform } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import React from 'react';
+import { StatusBar } from 'react-native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { ErrorBoundary } from './src/ErrorBoundary';
 import { navigationRef } from './src/navigation/navigation-ref';
+import { flushPendingNavigation } from './src/navigation/router';
 import { AuthProvider } from './src/providers/AuthContext';
 import { ToastProvider } from './src/providers/ToastContext';
 import { NetworkBanner } from './src/components/NetworkBanner';
 import { theme } from './src/theme';
 
-function LoadingScreen() {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.colors.bg }}>
-      <ActivityIndicator size="large" color={theme.colors.brand} />
-    </View>
-  );
+const NAV_THEME = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: theme.colors.surface,
+    card: theme.colors.surfaceSecondary,
+  },
+};
+
+// Synchronously resolve each screen module on first visit instead of throwing
+// React.lazy Promises against a top-level Suspense around RootStack.Navigator
+// (which unmounts/remounts Android ScreenStack mid-transition).
+function LS<P extends object = any>(
+  load: () => { default: React.ComponentType<P> },
+): React.ComponentType<P> {
+  let Cached: React.ComponentType<P> | null = null;
+  return function RouteScreen(props: P) {
+    if (!Cached) {
+      Cached = load().default;
+    }
+    const Component = Cached;
+    return <Component {...props} />;
+  };
 }
 
-const LS = (fn: () => Promise<{ default: React.ComponentType<any> }>) => React.lazy(fn);
-
 // ── Role-based navigators — only the active role's code is loaded ──
-const StudentTabNavigator = LS(() => import('./src/navigation/StudentNavigator'));
-const ParentTabNavigator = LS(() => import('./src/navigation/ParentNavigator'));
-const FacultyTabNavigator = LS(() => import('./src/navigation/FacultyNavigator'));
-const CollegeAdminTabNavigator = LS(() => import('./src/navigation/CollegeAdminNavigator'));
-const SuperAdminTabNavigator = LS(() => import('./src/navigation/SuperAdminNavigator'));
-const StaffTabNavigator = LS(() => import('./src/navigation/StaffNavigator'));
+const StudentTabNavigator = LS(() => require('./src/navigation/StudentNavigator'));
+const ParentTabNavigator = LS(() => require('./src/navigation/ParentNavigator'));
+const FacultyTabNavigator = LS(() => require('./src/navigation/FacultyNavigator'));
+const CollegeAdminTabNavigator = LS(() => require('./src/navigation/CollegeAdminNavigator'));
+const SuperAdminTabNavigator = LS(() => require('./src/navigation/SuperAdminNavigator'));
+const StaffTabNavigator = LS(() => require('./src/navigation/StaffNavigator'));
 
 // ── Auth screens ──
-const IndexScreen = LS(() => import('./app/index'));
-const LandingScreen = LS(() => import('./app/landing'));
-const LoginScreen = LS(() => import('./app/login'));
-const PhoneOTPLoginScreen = LS(() => import('./app/phone-login'));
+const IndexScreen = LS(() => require('./app/index'));
+const LandingScreen = LS(() => require('./app/landing'));
+const LoginScreen = LS(() => require('./app/login'));
+const PhoneOTPLoginScreen = LS(() => require('./app/phone-login'));
 
 // ── Role sub-screens ──
-const StudentFeesScreen = LS(() => import('./app/(student)/fees'));
-const ParentAiScreen = LS(() => import('./app/(parent)/ai'));
-const FacultyExamGeneratorScreen = LS(() => import('./app/(faculty)/exam-generator'));
-const FacultyQuestionPaperScreen = LS(() => import('./app/(faculty)/question-paper'));
-const CollegeAdminPaymentsScreen = LS(() => import('./app/(college_admin)/payments'));
-const SuperAdminPaymentGatewayScreen = LS(() => import('./app/(super_admin)/payment-gateway'));
-const CollegeAdminSubscriptionScreen = LS(() => import('./app/(college_admin)/subscription'));
-const CollegeAdminHostelAdminScreen = LS(() => import('./app/(college_admin)/hostel-admin'));
-const CollegeAdminPaymentSettingsScreen = LS(() => import('./app/(college_admin)/payment-settings'));
-const CollegeAdminGoogleSettingsScreen = LS(() => import('./app/(college_admin)/google-settings'));
-const CollegeAdminCareerHubScreen = LS(() => import('./app/(college_admin)/career-hub'));
-const CollegeAdminPlacementsScreen = LS(() => import('./app/(college_admin)/placements'));
-const CollegeAdminAssessmentsAdminScreen = LS(() => import('./app/(college_admin)/assessments-admin'));
-const CollegeAdminMentorshipAdminScreen = LS(() => import('./app/(college_admin)/mentorship-admin'));
-const CollegeAdminSkillAdminScreen = LS(() => import('./app/(college_admin)/skill-admin'));
-const CollegeAdminAcademicManagementScreen = LS(() => import('./app/(college_admin)/academic-management'));
-const CollegeAdminAcademicEnrollmentScreen = LS(() => import('./app/(college_admin)/academic-enrollment'));
+const StudentFeesScreen = LS(() => require('./app/(student)/fees'));
+const ParentAiScreen = LS(() => require('./app/(parent)/ai'));
+const FacultyExamGeneratorScreen = LS(() => require('./app/(faculty)/exam-generator'));
+const FacultyQuestionPaperScreen = LS(() => require('./app/(faculty)/question-paper'));
+const CollegeAdminPaymentsScreen = LS(() => require('./app/(college_admin)/payments'));
+const SuperAdminPaymentGatewayScreen = LS(() => require('./app/(super_admin)/payment-gateway'));
+const CollegeAdminSubscriptionScreen = LS(() => require('./app/(college_admin)/subscription'));
+const CollegeAdminHostelAdminScreen = LS(() => require('./app/(college_admin)/hostel-admin'));
+const CollegeAdminPaymentSettingsScreen = LS(() => require('./app/(college_admin)/payment-settings'));
+const CollegeAdminGoogleSettingsScreen = LS(() => require('./app/(college_admin)/google-settings'));
+const CollegeAdminCareerHubScreen = LS(() => require('./app/(college_admin)/career-hub'));
+const CollegeAdminPlacementsScreen = LS(() => require('./app/(college_admin)/placements'));
+const CollegeAdminAssessmentsAdminScreen = LS(() => require('./app/(college_admin)/assessments-admin'));
+const CollegeAdminMentorshipAdminScreen = LS(() => require('./app/(college_admin)/mentorship-admin'));
+const CollegeAdminSkillAdminScreen = LS(() => require('./app/(college_admin)/skill-admin'));
+const CollegeAdminAcademicManagementScreen = LS(() => require('./app/(college_admin)/academic-management'));
+const CollegeAdminAcademicEnrollmentScreen = LS(() => require('./app/(college_admin)/academic-enrollment'));
 
 // ── Shared screens ──
-const AnalyticsScreen = LS(() => import('./app/analytics'));
-const AttendanceScreen = LS(() => import('./app/attendance'));
-const AttendanceLiveScreen = LS(() => import('./app/attendance-live'));
-const AttendanceAdvancedScreen = LS(() => import('./app/attendance-advanced'));
-const AttendanceLiveAdvancedScreen = LS(() => import('./app/attendance-live-advanced'));
-const AttendanceHistoryScreen = LS(() => import('./app/attendance-history'));
-const FacultyAttendanceScreen = LS(() => import('./app/faculty-attendance'));
-const FacultyAttendanceCourseScreen = LS(() => import('./app/faculty-attendance-course'));
-const LeaveManagementScreen = LS(() => import('./app/leave-management'));
-const ChatScreen = LS(() => import('./app/chat'));
-const EventsScreen = LS(() => import('./app/events'));
-const ExamsScreen = LS(() => import('./app/exams'));
-const FeesScreen = LS(() => import('./app/fees'));
-const GrievancesScreen = LS(() => import('./app/grievances'));
-const HostelScreen = LS(() => import('./app/hostel'));
-const IdCardScreen = LS(() => import('./app/id-card'));
-const LibraryScreen = LS(() => import('./app/library'));
-const NotesScreen = LS(() => import('./app/notes'));
-const NotificationsScreen = LS(() => import('./app/notifications'));
-const PlacementScreen = LS(() => import('./app/placement'));
-const ResultsScreen = LS(() => import('./app/results'));
-const ScanScreen = LS(() => import('./app/scan'));
-const SelfieScreen = LS(() => import('./app/selfie'));
-const SessionScreen = LS(() => import('./app/session'));
-const StartSessionScreen = LS(() => import('./app/start-session'));
-const TransportScreen = LS(() => import('./app/transport'));
-const VisitorManagementScreen = LS(() => import('./app/visitor'));
-const ComplaintManagementScreen = LS(() => import('./app/complaints'));
-const AssetManagementScreen = LS(() => import('./app/assets'));
-const PushNotificationsScreen = LS(() => import('./app/push-notifications'));
-const EmailIntegrationScreen = LS(() => import('./app/email'));
-const WhatsAppIntegrationScreen = LS(() => import('./app/whatsapp'));
-const AssignmentCheckerScreen = LS(() => import('./app/assignment-checker'));
-const ReportCardScreen = LS(() => import('./app/report-card'));
-const CareerAdvisorScreen = LS(() => import('./app/career-advisor'));
-const ResumeBuilderScreen = LS(() => import('./app/resume-builder'));
-const InterviewPracticeScreen = LS(() => import('./app/interview-practice'));
-const StudyPlannerScreen = LS(() => import('./app/study-planner'));
-const BusTrackingScreen = LS(() => import('./app/bus-tracking'));
-const LiveClassesScreen = LS(() => import('./app/live-classes'));
-const LiveClassRoomScreen = LS(() => import('./app/live-class'));
-const SkillAssessmentScreen = LS(() => import('./app/skill-assessment'));
-const AssessmentAttemptScreen = LS(() => import('./app/assessment-attempt'));
-const MentorshipScreen = LS(() => import('./app/mentorship'));
-const SkillProfileScreen = LS(() => import('./app/skill-profile'));
-const CareerDashboardScreen = LS(() => import('./app/career-dashboard'));
-const FaceEnrollScreen = LS(() => import('./app/face-enroll'));
-const EditProfileScreen = LS(() => import('./app/edit-profile'));
-const GatePassScreen = LS(() => import('./app/gatepass'));
-const CanteenScreen = LS(() => import('./app/canteen'));
-const AdmissionScreen = LS(() => import('./app/admission'));
+const AnalyticsScreen = LS(() => require('./app/analytics'));
+const AttendanceScreen = LS(() => require('./app/attendance'));
+const AttendanceLiveScreen = LS(() => require('./app/attendance-live'));
+const AttendanceAdvancedScreen = LS(() => require('./app/attendance-advanced'));
+const AttendanceLiveAdvancedScreen = LS(() => require('./app/attendance-live-advanced'));
+const AttendanceHistoryScreen = LS(() => require('./app/attendance-history'));
+const FacultyAttendanceScreen = LS(() => require('./app/faculty-attendance'));
+const FacultyAttendanceCourseScreen = LS(() => require('./app/faculty-attendance-course'));
+const LeaveManagementScreen = LS(() => require('./app/leave-management'));
+const ChatScreen = LS(() => require('./app/chat'));
+const EventsScreen = LS(() => require('./app/events'));
+const ExamsScreen = LS(() => require('./app/exams'));
+const FeesScreen = LS(() => require('./app/fees'));
+const GrievancesScreen = LS(() => require('./app/grievances'));
+const HostelScreen = LS(() => require('./app/hostel'));
+const IdCardScreen = LS(() => require('./app/id-card'));
+const LibraryScreen = LS(() => require('./app/library'));
+const NotesScreen = LS(() => require('./app/notes'));
+const NotificationsScreen = LS(() => require('./app/notifications'));
+const PlacementScreen = LS(() => require('./app/placement'));
+const ResultsScreen = LS(() => require('./app/results'));
+const ScanScreen = LS(() => require('./app/scan'));
+const SelfieScreen = LS(() => require('./app/selfie'));
+const SessionScreen = LS(() => require('./app/session'));
+const StartSessionScreen = LS(() => require('./app/start-session'));
+const TransportScreen = LS(() => require('./app/transport'));
+const VisitorManagementScreen = LS(() => require('./app/visitor'));
+const ComplaintManagementScreen = LS(() => require('./app/complaints'));
+const AssetManagementScreen = LS(() => require('./app/assets'));
+const PushNotificationsScreen = LS(() => require('./app/push-notifications'));
+const EmailIntegrationScreen = LS(() => require('./app/email'));
+const WhatsAppIntegrationScreen = LS(() => require('./app/whatsapp'));
+const AssignmentCheckerScreen = LS(() => require('./app/assignment-checker'));
+const ReportCardScreen = LS(() => require('./app/report-card'));
+const CareerAdvisorScreen = LS(() => require('./app/career-advisor'));
+const ResumeBuilderScreen = LS(() => require('./app/resume-builder'));
+const InterviewPracticeScreen = LS(() => require('./app/interview-practice'));
+const StudyPlannerScreen = LS(() => require('./app/study-planner'));
+const BusTrackingScreen = LS(() => require('./app/bus-tracking'));
+const LiveClassesScreen = LS(() => require('./app/live-classes'));
+const LiveClassRoomScreen = LS(() => require('./app/live-class'));
+const SkillAssessmentScreen = LS(() => require('./app/skill-assessment'));
+const AssessmentAttemptScreen = LS(() => require('./app/assessment-attempt'));
+const MentorshipScreen = LS(() => require('./app/mentorship'));
+const SkillProfileScreen = LS(() => require('./app/skill-profile'));
+const CareerDashboardScreen = LS(() => require('./app/career-dashboard'));
+const FaceEnrollScreen = LS(() => require('./app/face-enroll'));
+const EditProfileScreen = LS(() => require('./app/edit-profile'));
+const GatePassScreen = LS(() => require('./app/gatepass'));
+const CanteenScreen = LS(() => require('./app/canteen'));
+const AdmissionScreen = LS(() => require('./app/admission'));
 // FUNC-009: debug screenshot screen — registered only in dev builds so the
 // route never ships in a release bundle.
-const ScreenshotTestScreen = __DEV__ ? LS(() => import('./app/screenshot-test')) : null;
-const LocalShareHomeScreen = LS(() => import('./app/localshare-home'));
-const LocalShareCreateScreen = LS(() => import('./app/localshare-create'));
-const LocalShareActiveScreen = LS(() => import('./app/localshare-active'));
-const LocalShareJoinScreen = LS(() => import('./app/localshare-join'));
-const LocalShareTransferScreen = LS(() => import('./app/localshare-transfer'));
-const LocalShareHistoryScreen = LS(() => import('./app/localshare-history'));
+const ScreenshotTestScreen = __DEV__ ? LS(() => require('./app/screenshot-test')) : null;
+const LocalShareHomeScreen = LS(() => require('./app/localshare-home'));
+const LocalShareCreateScreen = LS(() => require('./app/localshare-create'));
+const LocalShareActiveScreen = LS(() => require('./app/localshare-active'));
+const LocalShareJoinScreen = LS(() => require('./app/localshare-join'));
+const LocalShareTransferScreen = LS(() => require('./app/localshare-transfer'));
+const LocalShareHistoryScreen = LS(() => require('./app/localshare-history'));
 
 // ── Exam Prep screens ──
-const ExamPrepDashboardScreen = LS(() => import('./app/exam-prep-dashboard'));
-const ExamPrepPracticeScreen = LS(() => import('./app/exam-prep-practice'));
-const ExamPrepQuestionBankScreen = LS(() => import('./app/exam-prep-question-bank'));
-const ExamPrepQuestionManagerScreen = LS(() => import('./app/exam-prep-question-manager'));
-const ExamPrepQuizBuilderScreen = LS(() => import('./app/exam-prep-quiz-builder'));
-const ExamPrepAttemptScreen = LS(() => import('./app/exam-prep-attempt'));
-const ExamPrepBookmarksScreen = LS(() => import('./app/exam-prep-bookmarks'));
+const ExamPrepDashboardScreen = LS(() => require('./app/exam-prep-dashboard'));
+const ExamPrepPracticeScreen = LS(() => require('./app/exam-prep-practice'));
+const ExamPrepQuestionBankScreen = LS(() => require('./app/exam-prep-question-bank'));
+const ExamPrepQuestionManagerScreen = LS(() => require('./app/exam-prep-question-manager'));
+const ExamPrepQuizBuilderScreen = LS(() => require('./app/exam-prep-quiz-builder'));
+const ExamPrepAttemptScreen = LS(() => require('./app/exam-prep-attempt'));
+const ExamPrepBookmarksScreen = LS(() => require('./app/exam-prep-bookmarks'));
 
 const RootStack = createNativeStackNavigator();
 
 export default function App() {
   return (
     <ErrorBoundary>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <SafeAreaProvider>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.surface }}>
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <StatusBar
             barStyle="dark-content"
             backgroundColor={theme.colors.surface}
@@ -143,9 +159,18 @@ export default function App() {
             <ToastProvider>
               <BottomSheetModalProvider>
                 <NetworkBanner />
-                <NavigationContainer ref={navigationRef}>
-                <Suspense fallback={<LoadingScreen />}>
-                <RootStack.Navigator screenOptions={{ headerShown: false }}>
+                <NavigationContainer
+                  ref={navigationRef}
+                  theme={NAV_THEME}
+                  onReady={flushPendingNavigation}
+                >
+                <RootStack.Navigator
+                  initialRouteName="/"
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: theme.colors.surface },
+                  }}
+                >
                   <RootStack.Screen name="/" component={IndexScreen} />
                   <RootStack.Screen name="/landing" component={LandingScreen} />
                   <RootStack.Screen name="/login" component={LoginScreen} />
@@ -241,7 +266,6 @@ export default function App() {
                     <RootStack.Screen name="/__screenshots" component={ScreenshotTestScreen} options={{ headerShown: false }} />
                   ) : null}
                 </RootStack.Navigator>
-                </Suspense>
               </NavigationContainer>
             </BottomSheetModalProvider>
           </ToastProvider>

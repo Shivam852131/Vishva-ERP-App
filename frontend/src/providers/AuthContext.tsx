@@ -1,8 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { api, apiWithToken, getToken, setAuth as storeAuth, getUser, clearAuth as clearStoredAuth, setUnauthorizedHandler } from '../api';
 import { clearFetchCache } from '../hooks/useFetch';
 import type { AuthUser, AuthResp, LoginReq, UserRole } from '../types';
 import { disconnectRealtime, reconnectRealtime } from '@/src/realtime/socket';
+import { router } from '@/src/navigation/router';
+import { navigationRef } from '@/src/navigation/navigation-ref';
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -22,21 +24,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const loggingOutRef = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
       const t = await getToken();
       if (t) {
         setToken(t);
+        const cached = await getUser().catch(() => null);
+        if (cached) {
+          setUser(cached);
+          setLoading(false);
+        }
         try {
-          const u = await api<AuthUser>('/auth/me');
+          const u = await api<AuthUser>('/auth/me', { timeoutMs: 12000 });
           setUser(u);
+          await storeAuth(t, u).catch(() => {});
           await reconnectRealtime().catch(() => {});
-        } catch {
-          await clearStoredAuth();
-          disconnectRealtime();
-          setToken(null);
-          setUser(null);
+        } catch (err: any) {
+          const status = err?.status;
+          // Preserve cached session on transient cold-start timeouts or offline
+          // network blips; wipe credentials only on explicit 401/403 or missing profile.
+          if (status === 401 || status === 403 || !cached) {
+            await clearStoredAuth();
+            disconnectRealtime();
+            setToken(null);
+            setUser(null);
+          } else {
+            await reconnectRealtime().catch(() => {});
+          }
         }
       }
     } catch {
@@ -89,15 +105,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    clearFetchCache();
-    await clearStoredAuth();
-    disconnectRealtime();
-    setToken(null);
-    setUser(null);
+    if (loggingOutRef.current) return;
+    loggingOutRef.current = true;
+    try {
+      clearFetchCache();
+      await clearStoredAuth();
+      disconnectRealtime();
+      setToken(null);
+      setUser(null);
+    } finally {
+      loggingOutRef.current = false;
+    }
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => { logout(); });
+    setUnauthorizedHandler(() => {
+      void (async () => {
+        await logout();
+        const current = navigationRef.isReady()
+          ? (navigationRef.getCurrentRoute() as { name?: string } | undefined)?.name
+          : undefined;
+        if (current && current !== '/login' && current !== '/phone-login' && current !== '/landing' && current !== '/') {
+          router.replace('/login');
+        }
+      })();
+    });
     return () => setUnauthorizedHandler(null);
   }, [logout]);
 

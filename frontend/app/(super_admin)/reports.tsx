@@ -25,7 +25,11 @@ export default function SuperAdminReports() {
   const { data: analyticsRaw, refresh: reloadAnalytics } = useFetch<any>('/analytics/admin');
   const { data: collegesRaw, refresh: reloadColleges } = useFetch<College[]>('/colleges');
   const analytics = analyticsRaw ?? {};
-  const colleges = collegesRaw ?? [];
+  const colleges: College[] = Array.isArray(collegesRaw)
+    ? collegesRaw
+    : Array.isArray((collegesRaw as any)?.colleges)
+      ? ((collegesRaw as any).colleges as College[])
+      : [];
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(() => {

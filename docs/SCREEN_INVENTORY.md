@@ -142,7 +142,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(parent)/fees` | Parent | tab | 6 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
 | `(parent)/profile` | Parent | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` |
 | `attendance-live` | Shared | alias | 6 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `./attendance-live-advanced` |
-| `index` | Shared | auth | 96 | none | n/a | inline spinner | no | no | 0 | 0 | 3 |  |
+| `index` | Shared | auth | 99 | none | n/a | inline spinner | no | no | 0 | 0 | 3 |  |
 | `landing` | Shared | auth | 585 | none | n/a | none | no | no | 2 | 0 | 36 |  |
 | `login` | Shared | auth | 750 | none | n/a | inline spinner | no | yes | 7 | 0 | 79 |  |
 | `phone-login` | Shared | auth | 488 | none | n/a | none | no | yes | 4 | 0 | 81 |  |
@@ -209,7 +209,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `study-planner` | Shared | stack | 243 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 66 |  |
 | `transport` | Shared | stack | 463 | PageHeader | yes | AsyncView | yes | yes | 26 | 0 | 11 |  |
 | `visitor` | Shared | stack | 564 | PageHeader | yes | AsyncView | yes | yes | 2 | 0 | 72 |  |
-| `whatsapp` | Shared | stack | 731 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 112 |  |
+| `whatsapp` | Shared | stack | 759 | PageHeader | yes | AsyncView | yes | yes | 7 | 0 | 112 |  |
 | `(student)/fees` | Student | alias | 5 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../fees` |
 | `(student)/ai` | Student | tab | 841 | custom | n/a | AsyncView | yes | yes | 8 | 0 | 113 |  |
 | `(student)/assignments` | Student | tab | 320 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 64 |  |

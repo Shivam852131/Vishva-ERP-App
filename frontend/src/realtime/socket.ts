@@ -4,6 +4,7 @@ import { getToken } from '@/src/api';
 
 let socketPromise: Promise<Socket | null> | null = null;
 let currentSocket: Socket | null = null;
+const activeListeners = new Set<{ event: string; handler: (payload: any) => void }>();
 
 async function createSocket(): Promise<Socket | null> {
   if (!SOCKET_URL) return null;
@@ -13,11 +14,15 @@ async function createSocket(): Promise<Socket | null> {
       transports: ['websocket', 'polling'],
       auth: { token: token || '' },
       reconnection: true,
-      reconnectionAttempts: 10,
-      reconnectionDelay: 2000,
-      timeout: 5000,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 10000,
+      timeout: 20000,
     });
     socket.on('connect_error', () => {});
+    for (const entry of activeListeners) {
+      socket.on(entry.event, entry.handler);
+    }
     currentSocket = socket;
     return socket;
   } catch {
@@ -32,21 +37,21 @@ export async function connectRealtime(): Promise<Socket | null> {
 
 export function subscribeRealtime<T = any>(event: string, handler: (payload: T) => void) {
   let active = true;
-  let socketRef: Socket | null = null;
+  const entry = { event, handler: handler as (payload: any) => void };
+  activeListeners.add(entry);
 
   connectRealtime()
     .then(socket => {
       if (!active || !socket) return;
-      socketRef = socket;
-      socket.on(event, handler);
+      socket.off(entry.event, entry.handler);
+      socket.on(entry.event, entry.handler);
     })
-    .catch(() => {
-      socketRef = null;
-    });
+    .catch(() => {});
 
   return () => {
     active = false;
-    if (socketRef) socketRef.off(event, handler);
+    activeListeners.delete(entry);
+    if (currentSocket) currentSocket.off(entry.event, entry.handler);
   };
 }
 

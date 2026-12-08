@@ -10,7 +10,11 @@ import { AsyncView, Button, Card } from '@/src/ui';
 
 export default function Colleges() {
   const { data, loading, error, refresh: load } = useFetch<College[]>('/colleges');
-  const colleges = data || [];
+  const colleges: College[] = Array.isArray(data)
+    ? data
+    : Array.isArray((data as any)?.colleges)
+      ? ((data as any).colleges as College[])
+      : [];
   const { mutate: saveMutation, loading: saving } = useMutate();
   const { mutate: deleteMutation } = useMutate();
   const [refreshing, setRefreshing] = useState(false);
