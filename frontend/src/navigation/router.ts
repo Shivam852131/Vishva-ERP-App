@@ -13,6 +13,22 @@ export { ROLE_DASHBOARDS, getDashboardRouteForRole };
 
 type Params = Record<string, string | number | boolean | undefined>;
 
+type PendingNavigation = {
+  path: string;
+  replace: boolean;
+  extraParams?: Params;
+} | null;
+
+let pendingNavigation: PendingNavigation = null;
+
+/** Flush any navigation requested before NavigationContainer.onReady fired. */
+export function flushPendingNavigation() {
+  if (!pendingNavigation || !navigationRef.isReady()) return;
+  const next = pendingNavigation;
+  pendingNavigation = null;
+  navigateTo(next.path, next.replace, next.extraParams);
+}
+
 const ROOT_GROUPS: Record<string, string> = {
   '/(student)/dashboard': '/(student)',
   '/(student)/timetable': '/(student)',
@@ -105,6 +121,7 @@ function parsePath(path: string) {
 
 function navigateTo(path: string, replace = false, extraParams?: Params) {
   if (!navigationRef.isReady()) {
+    pendingNavigation = { path, replace, extraParams };
     return;
   }
 
@@ -112,6 +129,23 @@ function navigateTo(path: string, replace = false, extraParams?: Params) {
   const mergedParams = { ...params, ...(extraParams || {}) };
   const group = ROOT_GROUPS[pathname];
   if (group) lastRootGroup = group;
+
+  if (replace && Object.keys(mergedParams).length === 0) {
+    const current = (navigationRef.getCurrentRoute() as { name?: string } | undefined)?.name;
+    if (current === pathname) {
+      return;
+    }
+  }
+
+  if (replace && (pathname === '/login' || pathname === '/landing')) {
+    navigationRef.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: pathname, params: mergedParams }],
+      }),
+    );
+    return;
+  }
 
   if (group) {
     navigationRef.dispatch(

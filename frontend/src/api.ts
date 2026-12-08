@@ -160,6 +160,17 @@ async function parseResponse(res: Response) {
   }
 }
 
+function extractApiErrorMessage(payload: unknown, status: number): string {
+  if (payload && typeof payload === 'object') {
+    const record = payload as Record<string, unknown>;
+    const raw = record.detail ?? record.message ?? record.error;
+    if (raw !== undefined && raw !== null && raw !== '') {
+      return typeof raw === 'string' ? raw : JSON.stringify(raw);
+    }
+  }
+  return typeof payload === 'string' && payload ? payload : `HTTP ${status}`;
+}
+
 export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
   const normalized = normalizePath(path);
   const { timeoutMs, ...init } = opts;
@@ -189,13 +200,7 @@ export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs
     clearTimeout(timeoutId);
     const payload = await parseResponse(res);
     if (!res.ok) {
-      const detail = payload && typeof payload === 'object' && 'detail' in payload
-        ? (payload as { detail?: unknown }).detail
-        : undefined;
-      const msg = detail
-        ? (typeof detail === 'string' ? detail : JSON.stringify(detail))
-        : (typeof payload === 'string' ? payload : `HTTP ${res.status}`);
-      const httpError: ApiError = new Error(msg);
+      const httpError: ApiError = new Error(extractApiErrorMessage(payload, res.status));
       httpError.status = res.status;
       throw httpError;
     }
@@ -214,7 +219,10 @@ export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs
       throw timeoutError;
     }
     const status = (error as ApiError)?.status;
-    if (status === 401) {
+    // Wrong-password/OTP 401s on credential attempts must surface on the form
+    // instead of firing the expired-session handler and clearing/resetting routes.
+    const isAuthAttempt = /^\/auth\/(login|register|phone|otp|google)/.test(normalized);
+    if (status === 401 && !isAuthAttempt) {
       onUnauthorized?.();
     }
     throw error;
@@ -236,13 +244,7 @@ export async function apiWithToken<T = any>(path: string, token: string, opts: R
   const res = await fetch(`${BASE_URL}/api${normalized}`, { ...opts, headers });
   const payload = await parseResponse(res);
   if (!res.ok) {
-    const detail = payload && typeof payload === 'object' && 'detail' in payload
-      ? (payload as { detail?: unknown }).detail
-      : undefined;
-    const msg = detail
-      ? (typeof detail === 'string' ? detail : JSON.stringify(detail))
-      : (typeof payload === 'string' ? payload : `HTTP ${res.status}`);
-    const httpError: ApiError = new Error(msg);
+    const httpError: ApiError = new Error(extractApiErrorMessage(payload, res.status));
     httpError.status = res.status;
     throw httpError;
   }

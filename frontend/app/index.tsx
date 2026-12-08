@@ -1,5 +1,5 @@
 import { theme } from '@/src/theme';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Animated } from 'react-native';
 import { router } from '@/src/navigation/router';
 import { getDashboardRouteForRole } from '@/src/navigation/roleRoutes';
@@ -13,6 +13,7 @@ const ONBOARDING_KEY = 'vishva_onboarding_done';
 export default function Index() {
   const { user, token, loading } = useAuth();
   const [routeDone, setRouteDone] = useState(false);
+  const navigatedRef = useRef(false);
   const fadeAnim = useState(new Animated.Value(0))[0];
   const scaleAnim = useState(new Animated.Value(0.8))[0];
 
@@ -25,9 +26,11 @@ export default function Index() {
   }, []);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || routeDone || navigatedRef.current) return;
 
     const navigate = async () => {
+      if (navigatedRef.current) return;
+      navigatedRef.current = true;
       try {
         const onboardingDone = await AsyncStorage.getItem(ONBOARDING_KEY);
 
@@ -41,7 +44,7 @@ export default function Index() {
           // Not authenticated → login
           router.replace('/login');
         }
-      } catch (err) {
+      } catch {
         // Fallback to login on any error
         router.replace('/login');
       } finally {
@@ -49,10 +52,10 @@ export default function Index() {
       }
     };
 
-    // Minimum splash display time (800ms) for smooth UX
-    const timer = setTimeout(navigate, 800);
+    // Short launch pause so navigation container mounts cleanly
+    const timer = setTimeout(navigate, 450);
     return () => clearTimeout(timer);
-  }, [loading, token, user]);
+  }, [loading, routeDone, token, user]);
 
   return (
     <ErrorBoundary>

@@ -20,7 +20,11 @@ import { StatCard, Card, SectionTitle, ProgressBar, AsyncView } from '@/src/ui';
 export default function SuperAdminDashboard() {
   const { data: dash, loading, error, refresh: reloadDash } = useFetch<AdminDashboardData>('/dashboard/admin');
   const { data: collegesRaw, refresh: reloadColleges } = useFetch<College[]>('/colleges');
-  const colleges = collegesRaw ?? [];
+  const colleges: College[] = Array.isArray(collegesRaw)
+    ? collegesRaw
+    : Array.isArray((collegesRaw as any)?.colleges)
+      ? ((collegesRaw as any).colleges as College[])
+      : [];
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(() => {

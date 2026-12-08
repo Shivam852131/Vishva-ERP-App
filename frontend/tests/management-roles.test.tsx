@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 
 // Dynamic auth user that tests can switch per test case
 let mockCurrentUser = {
@@ -980,11 +980,32 @@ describe('Enterprise Management Roles Verification Suite', () => {
   // 5. WHATSAPP, EMAIL & GATEWAY UI HARDENING
   // ==========================================
   describe('5. WhatsApp Integration, Email & Payment Gateways', () => {
-    it('renders real-time WhatsApp Integration chat, settings, and interactive quick actions', () => {
+    it('renders real-time WhatsApp Integration chat, settings, and interactive quick actions', async () => {
       mockCurrentUser = { id: 'sa-1', name: 'Super Admin', role: 'super_admin', department: 'Platform', email: 'sa@vishva.edu' };
+      const { api } = require('@/src/api');
+      (api as jest.Mock).mockImplementation((url: string) => {
+        if (url === '/twilio/whatsapp/link') {
+          return Promise.resolve({ ok: true, linked: true, whatsappPhone: '+919876543210', preferences: { attendance: { whatsapp: true } } });
+        }
+        if (url === '/twilio/whatsapp/send') {
+          return Promise.resolve({
+            ok: true,
+            sent: false,
+            messageRecord: { id: 'wa-new-1', text: 'Confirm attendance', time: '10:00 AM', type: 'sent', deliveryStatus: 'pending' },
+          });
+        }
+        return Promise.resolve({ ok: true });
+      });
+
       const wa = render(<WhatsAppIntegration />);
       expect(wa.getByText('WhatsApp Integration')).toBeTruthy();
       expect(wa.getByText('Attendance alert for Aarav')).toBeTruthy();
+
+      await act(async () => {
+        fireEvent.press(wa.getByLabelText('Send quick reply Confirm attendance'));
+      });
+      expect(api).toHaveBeenCalledWith('/twilio/whatsapp/send', expect.objectContaining({ method: 'POST' }));
+
       fireEvent.press(wa.getByText('Settings'));
       expect(wa.getByText('Campus Broadcast')).toBeTruthy();
       expect(wa.getByText('Send Test Alert')).toBeTruthy();
@@ -992,6 +1013,20 @@ describe('Enterprise Management Roles Verification Suite', () => {
       expect(wa.getByText('Video Call')).toBeTruthy();
       expect(wa.getByText('Scan QR Code')).toBeTruthy();
       expect(wa.getByText('Open WhatsApp Web')).toBeTruthy();
+
+      fireEvent.press(wa.getByText('Update / Unlink Number'));
+      fireEvent.changeText(wa.getByPlaceholderText('+91 9876543210'), '+91 98765 43210');
+      await act(async () => {
+        fireEvent.press(wa.getByText('Save & Link'));
+      });
+      expect(api).toHaveBeenCalledWith(
+        '/twilio/whatsapp/link',
+        expect.objectContaining({
+          method: 'PUT',
+          body: JSON.stringify({ linked: true, whatsappPhone: '+91 98765 43210' }),
+        }),
+      );
+
       fireEvent.press(wa.getByText('Video Call'));
     });
 

@@ -12,6 +12,8 @@ import {
   Alert,
   Linking,
   RefreshControl,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@/src/theme';
@@ -137,11 +139,16 @@ export default function WhatsAppIntegration() {
         setPrefsOverride(upd.preferences);
       }
     });
+    const unsubReady = subscribeRealtime('socket:ready', () => {
+      refreshStatus();
+      refreshMessages();
+    });
     return () => {
       unsubMsg();
       unsubUpd();
+      unsubReady();
     };
-  }, []);
+  }, [refreshStatus, refreshMessages]);
 
   const allMessages = useMemo(() => {
     const serverMsgs: ChatEntry[] = Array.isArray(messagesResp?.messages)
@@ -213,10 +220,14 @@ export default function WhatsAppIntegration() {
     };
     setPrefsOverride(nextPrefs);
     try {
-      await api('/twilio/whatsapp/link', {
+      const res: any = await api('/twilio/whatsapp/link', {
         method: 'PUT',
         body: JSON.stringify({ preferences: nextPrefs }),
       });
+      if (res?.preferences && typeof res.preferences === 'object') {
+        setPrefsOverride(res.preferences);
+      }
+      refreshStatus();
     } catch (e: any) {
       setPrefsOverride(prevOverride);
       Alert.alert('Save Failed', e?.message || 'Could not update notification preference.');
@@ -224,19 +235,31 @@ export default function WhatsAppIntegration() {
   };
 
   const handleSaveLink = async (targetLinked: boolean) => {
-    const cleaned = (phoneDraft || whatsappPhone).trim();
-    if (targetLinked && !cleaned) {
-      Alert.alert('Phone Required', 'Enter your WhatsApp mobile number with country code (e.g. +919876543210).');
-      return;
+    const rawInput = linkModalOpen ? phoneDraft : (phoneDraft || whatsappPhone);
+    const cleaned = rawInput.trim();
+    if (targetLinked) {
+      const digitsOnly = cleaned.replace(/[\s()-]/g, '').replace(/^\+/, '');
+      if (!digitsOnly || !/^\d{8,15}$/.test(digitsOnly)) {
+        Alert.alert('Invalid Phone Number', 'Enter a valid WhatsApp mobile number (8–15 digits with country code, e.g. +919876543210).');
+        return;
+      }
     }
     setSavingLink(true);
     try {
+      const payload: Record<string, any> = { linked: targetLinked };
+      if (cleaned || targetLinked) {
+        payload.whatsappPhone = cleaned;
+      }
       const res: any = await api('/twilio/whatsapp/link', {
         method: 'PUT',
-        body: JSON.stringify({ whatsappPhone: cleaned, linked: targetLinked }),
+        body: JSON.stringify(payload),
       });
       setLinkedOverride(Boolean(res?.linked));
-      setPhoneOverride(res?.whatsappPhone || cleaned);
+      setPhoneOverride(res?.whatsappPhone !== undefined ? res.whatsappPhone : cleaned);
+      if (res?.preferences && typeof res.preferences === 'object') {
+        setPrefsOverride(res.preferences);
+      }
+      refreshStatus();
       setLinkModalOpen(false);
       Alert.alert(
         res?.linked ? 'WhatsApp Linked' : 'WhatsApp Paused',
@@ -257,12 +280,15 @@ export default function WhatsAppIntegration() {
       if (res?.messageRecord) {
         setRealtimeMessages((prev) => (prev.some((m) => m.id === res.messageRecord.id) ? prev : [...prev, res.messageRecord]));
       }
+      refreshMessages();
       setActiveTab('chat');
       Alert.alert(
-        'Test Dispatched',
+        res?.deliveryError ? 'Delivered In-App (Carrier Error)' : 'Test Dispatched',
         res?.sent
           ? 'Live WhatsApp test alert sent to your linked number.'
-          : 'Real-time alert delivered to your WhatsApp Chat stream (external Twilio carrier is optional).',
+          : res?.deliveryError
+            ? `Logged to your real-time WhatsApp Chat, but Twilio returned: ${res.deliveryError}`
+            : 'Real-time alert delivered to your WhatsApp Chat stream (external Twilio carrier is optional).',
       );
     } catch (e: any) {
       Alert.alert('Test Failed', e?.message || 'Could not send test alert.');
@@ -353,7 +379,7 @@ export default function WhatsAppIntegration() {
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
           <PageHeader
             title="WhatsApp Integration"
-            subtitle={linked ? `Connected • ${displayPhone}` : phoneDraft ? `Paused • ${displayPhone}` : 'Tap Link to add number'}
+            subtitle={linked ? `Connected • ${displayPhone}` : whatsappPhone ? `Paused • ${displayPhone}` : 'Tap Link to add number'}
             tone="dark"
             gradient={[theme.colors.whatsapp, theme.colors.whatsappDark]}
             testID="back-btn"
@@ -398,7 +424,7 @@ export default function WhatsAppIntegration() {
             </View>
           </PageHeader>
 
-          <View style={styles.bodyClip}>
+          <KeyboardAvoidingView style={styles.bodyClip} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             {activeTab === 'chat' ? (
               <>
                 <ScrollView
@@ -437,7 +463,9 @@ export default function WhatsAppIntegration() {
                         <View style={styles.msgMetaRow}>
                           <Text style={[styles.msgTime, msg.type === 'sent' && { color: 'rgba(255,255,255,0.75)' }]}>
                             {msg.time}
-                            {msg.type === 'sent' && msg.deliveryStatus ? ` • ${msg.deliveryStatus === 'sent' ? 'Twilio Sent' : 'Synced'}` : ''}
+                            {msg.type === 'sent' && msg.deliveryStatus
+                              ? ` • ${msg.deliveryStatus === 'sent' ? 'Twilio Sent' : msg.deliveryStatus === 'failed' ? 'Carrier Failed' : 'Synced'}`
+                              : ''}
                           </Text>
                           {msg.type === 'sent' && (
                             <CheckCheck size={13} color={msg.deliveryStatus === 'sent' ? theme.colors.white : 'rgba(255,255,255,0.7)'} />
@@ -629,10 +657,10 @@ export default function WhatsAppIntegration() {
                 </Card>
               </ScrollView>
             )}
-          </View>
+          </KeyboardAvoidingView>
 
           <Modal visible={linkModalOpen} transparent animationType="slide" onRequestClose={() => setLinkModalOpen(false)}>
-            <View style={styles.modalBackdrop}>
+            <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
               <View style={styles.modalSheet}>
                 <View style={styles.modalHeader}>
                   <Text style={styles.modalTitle}>Link WhatsApp Number</Text>
@@ -677,7 +705,7 @@ export default function WhatsAppIntegration() {
                   </Pressable>
                 </View>
               </View>
-            </View>
+            </KeyboardAvoidingView>
           </Modal>
         </SafeAreaView>
       </Animated.View>
