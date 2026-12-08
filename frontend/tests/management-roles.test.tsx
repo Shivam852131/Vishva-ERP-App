@@ -529,7 +529,28 @@ jest.mock('@/src/hooks/useFetch', () => ({
       };
     }
     if (url === '/notification-preferences/preferences') {
-      return { data: { success: true, prefs: { preferences: {} } }, loading: false, error: null, refresh: jest.fn() };
+      return {
+        data: {
+          success: true,
+          prefs: {
+            channels: { push: true },
+            quietHours: { enabled: false, start: '22:00', end: '07:00' },
+            pushSettings: { soundName: 'Campus Chime', vibrate: true, dnd: false, priorityOnly: false, categories: {} },
+            preferences: {},
+          },
+        },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
+    }
+    if (url === '/notifications/status') {
+      return {
+        data: { success: true, pushEnabled: true, deviceCount: 2 },
+        loading: false,
+        error: null,
+        refresh: jest.fn(),
+      };
     }
     if (url === '/notifications') {
       return {
@@ -587,6 +608,7 @@ import StaffOperationsTab from '@/src/screens/staff/StaffOperationsTab';
 import WhatsAppIntegration from '@/app/whatsapp';
 import EmailIntegration from '@/app/email';
 import PaymentGateway from '@/app/(super_admin)/payment-gateway';
+import PushNotifications from '@/app/push-notifications';
 
 describe('Enterprise Management Roles Verification Suite', () => {
   // ==========================================
@@ -987,6 +1009,19 @@ describe('Enterprise Management Roles Verification Suite', () => {
       expect(pg.getByText('Payment Gateways')).toBeTruthy();
       expect(pg.getByText('Vishva Institute of Technology')).toBeTruthy();
       expect(pg.getAllByText('Not configured').length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('renders Push Notifications with real controls, quick settings, test delivery, and admin broadcast', () => {
+      mockCurrentUser = { id: 'sa-1', name: 'Super Admin', role: 'super_admin', department: 'Platform', email: 'sa@vishva.edu' };
+      const pn = render(<PushNotifications />);
+      expect(pn.getByText('Push Notifications')).toBeTruthy();
+      expect(pn.getByText('Broadcast Notification')).toBeTruthy();
+      expect(pn.getByText('Send Test Push')).toBeTruthy();
+      expect(pn.getByText('Campus Chime')).toBeTruthy();
+      expect(pn.getByText('Exam Schedule Posted')).toBeTruthy();
+      fireEvent.press(pn.getByText('Vibration'));
+      fireEvent.press(pn.getByText('Quiet Hours'));
+      expect(pn.getByText('Quiet Hours Schedule')).toBeTruthy();
     });
   });
 });

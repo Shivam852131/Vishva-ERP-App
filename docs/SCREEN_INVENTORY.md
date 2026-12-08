@@ -34,7 +34,7 @@ the three `(super_admin)` screen aliases with dedicated screens; `(super_admin)/
 | Literal hex colours | **68** | 68 | 0 |
 | Screens with **zero** `accessibilityLabel` | **14** | **5** | 9 |
 | Screens with interactive controls but no label | **0** | 0 | 0 |
-| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 883 / 847 / 219 | — | — |
+| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 890 / 854 / 221 | — | — |
 | Screens using responsive helpers | **101** | 100 | 1 |
 | Screens referencing a confirmation prompt | **28** | 28 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
@@ -195,7 +195,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `notes` | Shared | stack | 551 | PageHeader | yes | AsyncView | yes | yes | 9 | 0 | 129 |  |
 | `notifications` | Shared | stack | 587 | PageHeader | yes | AsyncView | yes | yes | 13 | 0 | 113 |  |
 | `placement` | Shared | stack | 993 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 234 |  |
-| `push-notifications` | Shared | stack | 179 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 47 |  |
+| `push-notifications` | Shared | stack | 696 | PageHeader | yes | AsyncView | yes | yes | 4 | 0 | 91 |  |
 | `report-card` | Shared | stack | 316 | PageHeader | yes | AsyncView | yes | yes | 2 | 13 | 66 |  |
 | `results` | Shared | stack | 135 | PageHeader | yes | AsyncView | yes | yes | 1 | 11 | 23 |  |
 | `resume-builder` | Shared | stack | 344 | PageHeader | yes | none | no | no | 6 | 11 | 67 |  |
