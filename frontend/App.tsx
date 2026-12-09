@@ -12,6 +12,7 @@ import { flushPendingNavigation } from './src/navigation/router';
 import { AuthProvider } from './src/providers/AuthContext';
 import { ToastProvider } from './src/providers/ToastContext';
 import { NetworkBanner } from './src/components/NetworkBanner';
+import { RazorpayCheckoutHost } from './src/components/RazorpayCheckoutModal';
 import { theme } from './src/theme';
 
 const NAV_THEME = {
@@ -60,6 +61,7 @@ const FacultyExamGeneratorScreen = LS(() => require('./app/(faculty)/exam-genera
 const FacultyQuestionPaperScreen = LS(() => require('./app/(faculty)/question-paper'));
 const CollegeAdminPaymentsScreen = LS(() => require('./app/(college_admin)/payments'));
 const SuperAdminPaymentGatewayScreen = LS(() => require('./app/(super_admin)/payment-gateway'));
+const SuperAdminSubscriptionsScreen = LS(() => require('./app/(super_admin)/subscriptions'));
 const CollegeAdminSubscriptionScreen = LS(() => require('./app/(college_admin)/subscription'));
 const CollegeAdminHostelAdminScreen = LS(() => require('./app/(college_admin)/hostel-admin'));
 const CollegeAdminPaymentSettingsScreen = LS(() => require('./app/(college_admin)/payment-settings'));
@@ -159,6 +161,7 @@ export default function App() {
             <ToastProvider>
               <BottomSheetModalProvider>
                 <NetworkBanner />
+                <RazorpayCheckoutHost />
                 <NavigationContainer
                   ref={navigationRef}
                   theme={NAV_THEME}
@@ -185,8 +188,10 @@ export default function App() {
                   <RootStack.Screen name="/(college_admin)/payments" component={CollegeAdminPaymentsScreen} />
                   <RootStack.Screen name="/(college_admin)/payment-settings" component={CollegeAdminPaymentSettingsScreen} />
                   <RootStack.Screen name="/(super_admin)/payment-gateway" component={SuperAdminPaymentGatewayScreen} />
+                  <RootStack.Screen name="/(super_admin)/subscriptions" component={SuperAdminSubscriptionsScreen} />
                   <RootStack.Screen name="/(college_admin)/google-settings" component={CollegeAdminGoogleSettingsScreen} />
                   <RootStack.Screen name="/(college_admin)/subscription" component={CollegeAdminSubscriptionScreen} />
+                  <RootStack.Screen name="/subscription" component={CollegeAdminSubscriptionScreen} />
                   <RootStack.Screen name="/(college_admin)/hostel-admin" component={CollegeAdminHostelAdminScreen} />
                   <RootStack.Screen name="/(college_admin)/career-hub" component={CollegeAdminCareerHubScreen} />
                   <RootStack.Screen name="/(college_admin)/placements" component={CollegeAdminPlacementsScreen} />

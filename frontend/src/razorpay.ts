@@ -137,11 +137,31 @@ export async function openRazorpayCheckout({
   const paymentUrl = getPaymentUrl(order);
 
   if (Platform.OS !== 'web') {
+    const rawOrder = order as Record<string, any>;
+    const key = String(rawOrder.key || rawOrder.keyId || rawOrder.key_id || '').trim();
+    const amount = Number(rawOrder.order?.amount ?? rawOrder.amount ?? 0);
+    const currency = String(rawOrder.order?.currency || rawOrder.currency || 'INR');
+
+    if (orderId && key) {
+      const { presentRazorpayCheckoutModal } = require('./components/RazorpayCheckoutModal');
+      return presentRazorpayCheckoutModal({
+        key,
+        amount,
+        currency,
+        orderId,
+        name,
+        description,
+        prefill,
+        themeColor,
+        mode: rawOrder.mode ? String(rawOrder.mode) : undefined,
+      });
+    }
+
     if (paymentUrl) {
       await openExternalUrl(paymentUrl);
       return { openedExternal: true, razorpay_order_id: orderId };
     }
-    throw new Error('Mobile checkout needs a backend payment link or native Razorpay SDK integration.');
+    throw new Error('Mobile checkout requires an active Razorpay orderId and keyId or a backend payment link.');
   }
 
   if (!orderId) {

@@ -175,6 +175,17 @@ export default function SuperAdminDashboard() {
                 <Text style={[styles.linkTxt, { flex: 1 }]}>Payment Gateways</Text>
                 <ChevronRight size={16} color={theme.colors.muted} />
               </Pressable>
+              <Pressable
+                testID="goto-super-admin-subscriptions"
+                onPress={() => router.push('/(super_admin)/subscriptions' as any)}
+                style={styles.linkRow}
+                accessibilityRole="button"
+                accessibilityLabel="Open subscription and owner Razorpay management"
+              >
+                <Wallet size={16} color={theme.colors.success} />
+                <Text style={[styles.linkTxt, { flex: 1 }]}>Subscriptions & Owner Razorpay</Text>
+                <ChevronRight size={16} color={theme.colors.muted} />
+              </Pressable>
               <View style={styles.trendRow}>
                 <TrendingUp size={14} color={theme.colors.success} />
                 <Text style={styles.trendTxt}>

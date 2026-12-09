@@ -97,9 +97,9 @@ describe('UI-004/005/006: screens render loading/error/empty through AsyncView',
 
   it('parses the inventory', () => {
     // 6.1 replaced the three (super_admin) screen aliases with real screens:
-    // 101 standalone + 10 documented wrapper aliases = 111 (Phase 6.1 replaced
-    // the three (super_admin) aliases; Phase 9.4 added payment-gateway).
-    expect(standalone.length).toBe(101);
+    // 102 standalone + 10 documented wrapper aliases = 112 (Phase 9.4 added payment-gateway;
+    // Owner Razorpay & Subscription studio added (super_admin)/subscriptions).
+    expect(standalone.length).toBe(102);
     expect(aliases.length).toBe(10);
   });
 

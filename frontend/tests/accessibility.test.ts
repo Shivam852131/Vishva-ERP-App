@@ -138,8 +138,8 @@ const srcControls = controls(SRC);
 const where = (c: Ctl[]) => c.map((x) => `${x.file}:${x.line} <${x.tag}>`);
 
 describe('UI-007: every interactive control is labelled, roled and tappable', () => {
-  it('parses both trees (111 screens + shared components)', () => {
-    expect(collect(APP).length).toBe(111);
+  it('parses both trees (112 screens + shared components)', () => {
+    expect(collect(APP).length).toBe(112);
     // 544 + 260 = 804 at 5.3 — identical to the app-side total before the
     // PERF-003 splits moved screen controls into src/screens/<feature>/
     // extracts (593 + 211 = 804 just after id-card; 727 + 65 = 792 at 4.1).

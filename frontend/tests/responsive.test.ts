@@ -114,11 +114,11 @@ describe('UI-009: screens use the shared responsive helper', () => {
 
   it('parses the inventory and the file tree', () => {
     // Phase 6.1 replaced the three (super_admin) screen aliases with real
-    // screens; Phase 9.4 added (super_admin)/payment-gateway: 101 standalone
-    // + 10 documented wrapper aliases = 111.
-    expect(files.length).toBe(111);
-    expect(rows.length).toBe(111);
-    expect(standalone.length).toBe(101);
+    // screens; Phase 9.4 added (super_admin)/payment-gateway; Owner Razorpay
+    // added (super_admin)/subscriptions: 102 standalone + 10 aliases = 112.
+    expect(files.length).toBe(112);
+    expect(rows.length).toBe(112);
+    expect(standalone.length).toBe(102);
     expect(aliases.length).toBe(10);
   });
 

@@ -71,6 +71,7 @@ describe('Phase 10.6: no WebView may load an arbitrary origin', () => {
     path.join(SRC, 'jitsi', 'JitsiMeetingModal.tsx'),
     path.join(SRC, 'auth', 'GoogleSignInWebView.tsx'),
     path.join(SRC, 'localshare', 'hooks', 'useWebRTC.js'),
+    path.join(SRC, 'components', 'RazorpayCheckoutModal.tsx'),
   ];
 
   it.each(webviews.map(f => [path.relative(ROOT, f), f]))('%s has no wildcard origin', (_label, file) => {
