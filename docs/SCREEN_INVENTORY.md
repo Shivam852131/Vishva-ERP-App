@@ -16,7 +16,7 @@ The 110 files break down as **100 standalone screens** and **10 one-line alias r
 the three `(super_admin)` screen aliases with dedicated screens; `(super_admin)/profile` and
 `(super_admin)/users` remain thin, documented wrappers.)
 
-| Dimension | All 111 | Standalone 101 | Alias 10 |
+| Dimension | All 112 | Standalone 102 | Alias 10 |
 |---|---|---|---|
 | Kind: stack / tab / auth / alias | 78 / 26 / 4 / 3 | — | — |
 | **Back affordance missing on a pushed screen** | **14** (Phase 1) | **0** after Phase 2: 6 fixed with the shared `BackButton`, 5 were scan false-positives (they already had one), 3 are aliases | — |
@@ -34,9 +34,9 @@ the three `(super_admin)` screen aliases with dedicated screens; `(super_admin)/
 | Literal hex colours | **68** | 68 | 0 |
 | Screens with **zero** `accessibilityLabel` | **14** | **5** | 9 |
 | Screens with interactive controls but no label | **0** | 0 | 0 |
-| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 890 / 854 / 221 | — | — |
-| Screens using responsive helpers | **101** | 100 | 1 |
-| Screens referencing a confirmation prompt | **28** | 28 | 0 |
+| Total `accessibilityLabel` / `accessibilityRole` / `hitSlop` | 918 / 871 / 222 | — | — |
+| Screens using responsive helpers | **102** | 101 | 1 |
+| Screens referencing a confirmation prompt | **29** | 29 | 0 |
 | Screens with an unsaved-changes guard | **0** (Phase 1) | **6** after Phase 2 | 0 |
 | Screens making no backend call | 20 | 10 | 10 |
 
@@ -122,7 +122,7 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(college_admin)/payment-settings` | CollegeAdmin | stack | 344 | PageHeader | yes | AsyncView | no | yes | 6 | 1 | 67 | unsaved-change guard added (FUNC-006) |
 | `(college_admin)/placements` | CollegeAdmin | stack | 555 | PageHeader | yes | AsyncView | yes | yes | 11 | 0 | 129 | shared `BackButton` added (FUNC-005) |
 | `(college_admin)/skill-admin` | CollegeAdmin | stack | 578 | PageHeader | yes | AsyncView | yes | yes | 19 | 0 | 131 | shared `BackButton` added (FUNC-005) |
-| `(college_admin)/subscription` | CollegeAdmin | stack | 198 | PageHeader | yes | AsyncView | no | yes | 2 | 1 | 34 |  |
+| `(college_admin)/subscription` | CollegeAdmin | stack | 457 | PageHeader | yes | AsyncView | no | yes | 2 | 1 | 53 |  |
 | `(college_admin)/academics` | CollegeAdmin | tab | 710 | custom | n/a | AsyncView | yes | yes | 23 | 0 | 140 |  |
 | `(college_admin)/attendance` | CollegeAdmin | tab | 343 | custom | n/a | AsyncView | yes | yes | 26 | 0 | 22 |  |
 | `(college_admin)/dashboard` | CollegeAdmin | tab | 577 | custom | n/a | AsyncView | yes | yes | 10 | 0 | 192 |  |
@@ -214,13 +214,14 @@ horizontal fit). Gate: `frontend/tests/responsive.test.ts`.
 | `(student)/ai` | Student | tab | 841 | custom | n/a | AsyncView | yes | yes | 8 | 0 | 113 |  |
 | `(student)/assignments` | Student | tab | 320 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 64 |  |
 | `(student)/dashboard` | Student | tab | 598 | custom | n/a | AsyncView | no | yes | 7 | 0 | 130 |  |
-| `(student)/profile` | Student | tab | 399 | custom | n/a | AsyncView | no | yes | 4 | 0 | 106 |  |
+| `(student)/profile` | Student | tab | 404 | custom | n/a | AsyncView | no | yes | 4 | 0 | 111 |  |
 | `(student)/timetable` | Student | tab | 170 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 37 |  |
-| `(super_admin)/colleges` | SuperAdmin | tab | 236 | custom | n/a | AsyncView | yes | yes | 9 | 0 | 48 |  |
-| `(super_admin)/dashboard` | SuperAdmin | tab | 200 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 40 |  |
-| `(super_admin)/payment-gateway` | SuperAdmin | stack | 442 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 54 | Phase 9.4: Razorpay gateway management (list, toggle, test, remove) |
+| `(super_admin)/colleges` | SuperAdmin | tab | 240 | custom | n/a | AsyncView | yes | yes | 9 | 0 | 48 |  |
+| `(super_admin)/dashboard` | SuperAdmin | tab | 215 | custom | n/a | AsyncView | yes | yes | 3 | 0 | 42 |  |
+| `(super_admin)/payment-gateway` | SuperAdmin | stack | 470 | PageHeader | yes | AsyncView | yes | yes | 6 | 0 | 64 | Phase 9.4: Razorpay gateway management (list, toggle, test, remove) |
 | `(super_admin)/profile` | SuperAdmin | tab | 7 | none | n/a | none | no | no | 0 | 0 | 0 | alias of `../(student)/profile` — documented wrapper, role-aware (FUNC-012/6.4) |
-| `(super_admin)/reports` | SuperAdmin | tab | 181 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 34 |  |
+| `(super_admin)/reports` | SuperAdmin | tab | 185 | custom | n/a | AsyncView | yes | yes | 1 | 0 | 34 |  |
+| `(super_admin)/subscriptions` | SuperAdmin | stack | 1049 | PageHeader | yes | AsyncView | yes | yes | 1 | 0 | 123 | Owner Razorpay gateway, plan pricing, and subscription management |
 | `(super_admin)/users` | SuperAdmin | tab | 21 | custom | n/a | inline spinner | yes | no | 0 | 0 | 1 | documented wrapper hosting `src/screens/admin/UserManagement` (title="Platform Users", FUNC-012/6.4) |
 
 ---

@@ -65,6 +65,7 @@ export default function Profile() {
         { icon: <FileText size={18} color={theme.colors.brand} />, label: 'Leave Requests', to: '/leave-management' },
         { icon: <Library size={18} color={theme.colors.brand} />, label: 'Library Resources', to: '/library' },
         { icon: <Users size={18} color={theme.colors.brand} />, label: 'Faculty Chat', to: '/chat' },
+        { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Plans & Subscription', to: '/(college_admin)/subscription' },
         { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Notifications', to: '/notifications' },
       ];
     }
@@ -84,6 +85,7 @@ export default function Profile() {
     if (role === 'super_admin') {
       return [
         { icon: <Home size={18} color={theme.colors.brand} />, label: 'Institutions & Colleges', to: '/(super_admin)/colleges' },
+        { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Subscriptions & Owner Pay', to: '/(super_admin)/subscriptions' },
         { icon: <Users size={18} color={theme.colors.brand} />, label: 'Platform Users', to: '/(super_admin)/users' },
         { icon: <Award size={18} color={theme.colors.brand} />, label: 'Platform Analytics', to: '/analytics' },
         { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Broadcast Notifications', to: '/push-notifications' },
@@ -114,6 +116,7 @@ export default function Profile() {
         ] : []),
         { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'Grievances & Tickets', to: '/grievances' },
         { icon: <Users size={18} color={theme.colors.brand} />, label: 'Messages', to: '/chat' },
+        { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Plans & Subscription', to: '/(college_admin)/subscription' },
         { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Notifications', to: '/notifications' },
       ];
     }
@@ -125,6 +128,7 @@ export default function Profile() {
         { icon: <FileText size={18} color={theme.colors.brand} />, label: 'Parent AI Assistant', to: '/(parent)/ai' },
         { icon: <Bus size={18} color={theme.colors.brand} />, label: 'Bus & Transport Tracker', to: '/bus-tracking' },
         { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'Submit Grievance', to: '/grievances' },
+        { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Plans & Subscription', to: '/(college_admin)/subscription' },
         { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Notifications', to: '/notifications' },
       ];
     }
@@ -147,6 +151,7 @@ export default function Profile() {
       { icon: <Home size={18} color={theme.colors.brand} />, label: 'Hostel Portal', to: '/hostel' },
       { icon: <Bus size={18} color={theme.colors.brand} />, label: 'Transport & Bus', to: '/transport' },
       { icon: <MessageSquare size={18} color={theme.colors.brand} />, label: 'Grievances & Support', to: '/grievances' },
+      { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Plans & Subscription', to: '/(college_admin)/subscription' },
       { icon: <Bell size={18} color={theme.colors.brand} />, label: 'Notifications', to: '/notifications' },
     ];
   };

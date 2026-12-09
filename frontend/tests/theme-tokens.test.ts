@@ -109,9 +109,9 @@ describe('UI-001: screen colours come from theme tokens', () => {
 
   it('parses the inventory', () => {
     // Phase 6.1 replaced the three (super_admin) screen aliases with real
-    // screens; Phase 9.4 added (super_admin)/payment-gateway: 101 standalone
-    // + 10 documented wrapper aliases = 111.
-    expect(standalone.length).toBe(101);
+    // screens; Phase 9.4 added (super_admin)/payment-gateway; Owner Razorpay
+    // added (super_admin)/subscriptions: 102 standalone + 10 aliases = 112.
+    expect(standalone.length).toBe(102);
     expect(aliases.length).toBe(10);
   });
 

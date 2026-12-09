@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, ActivityIndicator, RefreshControl, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from '@/src/navigation/router';
 import {
   CreditCard, Search, Building2, Power, Zap, Trash2, CheckCircle2, CircleAlert, ChevronDown, ChevronRight,
 } from 'lucide-react-native';
@@ -286,6 +287,19 @@ export default function PaymentGateway() {
           testID="back-btn"
         />
 
+        <Pressable
+          onPress={() => router.push('/(super_admin)/subscriptions' as any)}
+          style={styles.ownerCallout}
+          accessibilityLabel="Manage Owner Subscription Razorpay Account"
+          accessibilityRole="button"
+        >
+          <CreditCard size={16} color={theme.colors.brandPrimary} />
+          <Text style={styles.ownerCalloutTxt}>
+            Manage Owner Subscription Razorpay & Plans
+          </Text>
+          <ChevronRight size={16} color={theme.colors.brandPrimary} />
+        </Pressable>
+
         <View style={styles.searchRow}>
           <Search size={16} color={theme.colors.muted} />
           <TextInput
@@ -377,6 +391,20 @@ export default function PaymentGateway() {
 }
 
 const styles = StyleSheet.create({
+  ownerCallout: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: theme.screen.pad(theme.spacing.lg),
+    marginBottom: 10,
+    paddingHorizontal: theme.screen.pad(theme.spacing.md),
+    paddingVertical: 10,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.brandTertiary,
+    borderWidth: 1,
+    borderColor: theme.colors.brandPrimary,
+  },
+  ownerCalloutTxt: { flex: 1, fontSize: 12, fontWeight: '700', color: theme.colors.brandPrimary },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
