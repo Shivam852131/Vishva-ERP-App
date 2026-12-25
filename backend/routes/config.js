@@ -1,5 +1,6 @@
 const express = require('express');
 const { resolveGoogleOAuthConfig } = require('../controllers/authController');
+const { wrap } = require('../services/cacheService');
 
 const router = express.Router();
 
@@ -17,9 +18,9 @@ const demoAccountsEnabled = process.env.PUBLIC_DEMO_ACCOUNTS
   ? /^(1|true|yes|on)$/i.test(String(process.env.PUBLIC_DEMO_ACCOUNTS))
   : process.env.NODE_ENV !== 'production';
 
-router.get('/public', (req, res) => {
+function computePublicConfig() {
   const oauth = resolveGoogleOAuthConfig();
-  res.json({
+  return {
     success: true,
     appName: 'Vishva ERP',
     pushEnabled: Boolean(process.env.FIREBASE_PROJECT_ID),
@@ -32,7 +33,18 @@ router.get('/public', (req, res) => {
       android: true,
       ios: true,
     },
-  });
+  };
+}
+
+// Public config is effectively static (driven by env vars only) and is called
+// by every page on load — cache it for a short TTL.
+router.get('/public', async (req, res, next) => {
+  try {
+    const config = await wrap('public:config', 60, computePublicConfig);
+    res.json(config);
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;
