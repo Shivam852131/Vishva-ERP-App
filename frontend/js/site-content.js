@@ -37,17 +37,26 @@
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  var MODULE_STYLE = [
-    'background:linear-gradient(135deg,#EEF2FF,#E0E7FF);color:#4F46E5',
-    'background:linear-gradient(135deg,#F0F9FF,#E0F2FE);color:#0284C7',
-    'background:linear-gradient(135deg,#ECFDF5,#D1FAE5);color:#059669',
-    'background:linear-gradient(135deg,#FFFBEB,#FEF3C7);color:#D97706',
-    'background:linear-gradient(135deg,#FFF1F2,#FFE4E6);color:#E11D48',
-    'background:linear-gradient(135deg,#ECFEFF,#CFFAFE);color:#0891B2',
-    'background:linear-gradient(135deg,#F5F3FF,#EDE9FE);color:#7C3AED',
-    'background:linear-gradient(135deg,#FDF4FF,#FAE8FF);color:#C026D3'
-  ];
-  var OPS_COLOR = ['#0EA5E9', '#10B981', '#F59E0B'];
+  // Tailwind palette names used by the modern landing cards. A renderer picks
+  // the colour already present on the original element (so an in-place CMS
+  // edit keeps each card's tint) and falls back to this cycle when rebuilding.
+  var TINTS = ['indigo', 'blue', 'sky', 'cyan', 'teal', 'emerald', 'amber', 'orange', 'rose', 'purple', 'violet', 'fuchsia'];
+
+  function tint(el, fallback) {
+    var cls = el && typeof el.className === 'string' ? el.className : '';
+    var m = cls.match(/\b(?:text|bg)-(indigo|blue|sky|cyan|teal|emerald|amber|orange|rose|purple|violet|fuchsia)-\d/);
+    return m ? m[1] : fallback;
+  }
+
+  function tintIn(orig, sel, idx, fallback) {
+    var el = orig && sel ? orig.querySelector(sel) : orig;
+    return tint(el, fallback || TINTS[idx % TINTS.length]);
+  }
+
+  // Pricing cards: modern Tailwind shells (the legacy .lp-plan classes were
+  // dropped when the landing page was modernised).
+  var PLAN_DEFAULT_CLASS = 'group relative p-8 sm:p-10 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 text-center';
+  var PLAN_FEATURED_CLASS = 'group relative p-8 sm:p-10 rounded-3xl bg-indigo-50 border-2 border-indigo-200 shadow-xl hover:border-indigo-300 hover:-translate-y-2 hover:shadow-2xl transition-all text-center';
 
   // ── Item renderers (innerHTML for ONE child of the container) ──────────
   var RENDERERS = {
@@ -55,68 +64,100 @@
       return '<i class="' + esc(item.icon) + '"></i> ' + esc(item.label);
     },
     proof: function (item) {
-      return '<i class="fas fa-check"></i> ' + esc(item);
+      return '<i class="fas fa-check text-emerald-400"></i> ' + esc(item);
     },
-    featureCard: function (item, i) {
+    featureCard: function (item, i, orig) {
       if (i === 0) {
-        return '<div class="lp-feature-num">' + pad2(i + 1) + '</div><h3>' + esc(item.title) +
-          '</h3><p>' + esc(item.description) + '</p>';
+        return '<div class="flex items-center gap-4 mb-6"><span class="text-6xl font-black text-indigo-100">' +
+          pad2(i + 1) + '</span></div><h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">' +
+          esc(item.title) + '</h3><p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms-feature="desc">' +
+          esc(item.description) + '</p>';
       }
-      return '<div class="lp-feature-icon"><i class="' + esc(item.icon || 'fas fa-star') +
-        '"></i></div><h3>' + esc(item.title) + '</h3><p>' + esc(item.description) + '</p>';
+      var c = tintIn(orig, '.w-12', i);
+      return '<div class="w-12 h-12 rounded-2xl bg-' + c + '-50 flex items-center justify-center text-' + c +
+        '-600 text-xl mb-4 shrink-0"><i class="' + esc(item.icon || 'fas fa-star') + '"></i></div>' +
+        '<h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">' + esc(item.title) +
+        '</h3><p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms-feature="desc">' +
+        esc(item.description) + '</p>';
     },
     opsRow: function (item, i, orig) {
-      var color = '';
-      if (orig) {
-        var iconEl = orig.querySelector('i');
-        color = iconEl ? (iconEl.getAttribute('style') || '') : '';
-      }
-      if (!color) color = 'color:' + OPS_COLOR[i % OPS_COLOR.length];
-      return '<i class="' + esc(item.icon) + '" style="' + color + '"></i><div><strong>' +
-        esc(item.title) + '</strong><span>' + esc(item.description) + '</span></div>';
+      // Static rows carry a decorative icon plus the main icon; read the tint
+      // from the main one (second <i>) so each row keeps its colour.
+      var icons = orig ? orig.querySelectorAll('i') : null;
+      var c = tint(icons && icons[1], ['cyan', 'emerald', 'amber'][i % 3]);
+      return '<div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="' +
+        esc(item.icon) + ' text-' + c + '-500 text-xl"></i></div><i class="' + esc(item.icon) + ' text-' + c +
+        '-500 text-lg mb-3 block"></i><strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">' +
+        esc(item.title) + '</strong><span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">' +
+        esc(item.description) + '</span>';
     },
-    engineCard: function (item) {
-      return '<div class="lp-engine-icon"><i class="' + esc(item.icon) + '"></i></div><strong>' +
-        esc(item.title) + '</strong><p>' + esc(item.description) + '</p>';
+    engineCard: function (item, i, orig) {
+      var c = tintIn(orig, '.w-14', i, ['indigo', 'purple', 'pink'][i % 3]);
+      return '<div class="w-14 h-14 rounded-3xl bg-' + c + '-500/20 flex items-center justify-center text-' + c +
+        '-400 text-2xl mb-5 shrink-0 group-hover:bg-' + c + '-500 group-hover:text-white transition-colors"><i class="' +
+        esc(item.icon) + '"></i></div><strong class="block text-lg font-black mb-3">' + esc(item.title) +
+        '</strong><p class="text-sm leading-relaxed text-white/60 mb-0">' + esc(item.description) + '</p>';
     },
     moduleCard: function (item, i, orig) {
-      var st = '';
-      if (orig) {
-        var iconBox = orig.querySelector('.lp-module-icon');
-        st = iconBox ? (iconBox.getAttribute('style') || '') : '';
-      }
-      if (!st) st = MODULE_STYLE[i % MODULE_STYLE.length];
-      return '<div class="lp-module-icon" style="' + st + '"><i class="' + esc(item.icon) +
-        '"></i></div><h3>' + esc(item.title) + '</h3><p>' + esc(item.description) + '</p>';
+      var c = tintIn(orig, '.w-12', i);
+      return '<div class="w-12 h-12 rounded-2xl bg-' + c + '-50 flex items-center justify-center text-' + c +
+        '-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="' + esc(item.icon) +
+        '"></i></div><h3 class="text-lg font-black text-ink mb-2 dark:text-white">' + esc(item.title) +
+        '</h3><p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">' + esc(item.description) + '</p>';
     },
-    flowNodes: function (item) {
-      return '<i class="' + esc(item.icon) + '"></i><strong>' + esc(item.title) +
-        '</strong><span>' + esc(item.description) + '</span>';
+    flowNodes: function (item, i, orig) {
+      var c = tintIn(orig, 'i', i);
+      var strongEl = orig ? orig.querySelector('strong') : null;
+      var spanEl = orig ? orig.querySelector('span') : null;
+      var strongCls = strongEl ? strongEl.className : 'text-sm font-black text-ink dark:text-white';
+      var spanCls = spanEl ? spanEl.className : 'text-[10px] font-medium text-ink/60';
+      return '<i class="' + esc(item.icon) + ' text-2xl text-' + c + '-600"></i><strong class="' + esc(strongCls) +
+        '">' + esc(item.title) + '</strong><span class="' + esc(spanCls) + '">' + esc(item.description) + '</span>';
     },
-    roleCard: function (item) {
-      return '<span><i class="' + esc(item.icon) + '"></i></span><h3>' + esc(item.title) +
-        '</h3><p>' + esc(item.description) + '</p>';
+    roleCard: function (item, i, orig) {
+      var c = tintIn(orig, 'span', i);
+      return '<span class="w-14 h-14 rounded-3xl bg-' + c + '-50 flex items-center justify-center text-' + c +
+        '-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="' + esc(item.icon) +
+        '"></i></span><h3 class="text-lg font-black text-ink mb-2 dark:text-white">' + esc(item.title) +
+        '</h3><p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">' +
+        esc(item.description) + '</p>';
     },
-    insightRow: function (item) {
-      return '<i class="' + esc(item.icon) + '"></i><span>' + esc(item.text) + '</span>';
+    insightRow: function (item, i, orig) {
+      var c = tintIn(orig, 'i', i, 'indigo');
+      return '<div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-' + c + '-500 group-hover:bg-' + c +
+        '-400"></div><i class="' + esc(item.icon) + ' text-' + c + '-500 w-5 text-sm shrink-0"></i>' +
+        '<span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">' + esc(item.text) + '</span>';
     },
-    installFeature: function (item) {
-      return '<div class="lp-install-icon"><i class="' + esc(item.icon) + '"></i></div>' +
-        '<div><strong>' + esc(item.title) + '</strong><span>' + esc(item.description) + '</span></div>';
+    installFeature: function (item, i, orig) {
+      var c = tintIn(orig, '.w-10', i);
+      return '<div class="w-10 h-10 rounded-xl bg-' + c + '-50 flex items-center justify-center text-' + c +
+        '-600 shrink-0"><i class="' + esc(item.icon) + '"></i></div><div><strong class="block text-sm font-black text-ink dark:text-white">' +
+        esc(item.title) + '</strong><span class="text-xs leading-relaxed text-ink/60 dark:text-white/60">' +
+        esc(item.description) + '</span></div>';
     },
     stepCard: function (item) {
-      return '<div class="lp-step-num">' + esc(item.num) + '</div><strong>' + esc(item.title) +
-        '</strong><em>' + esc(item.description) + '</em>';
+      return '<div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">' +
+        esc(item.num) + '</div><strong class="block text-sm font-black text-ink mb-1 dark:text-white">' +
+        esc(item.title) + '</strong><em class="text-[11px] leading-relaxed text-ink/60 dark:text-white/60 text-center">' +
+        esc(item.description) + '</em>';
     },
-    securityPoint: function (item) {
-      return '<i class="' + esc(item.icon) + '"></i><span>' + esc(item.text) + '</span>';
+    securityPoint: function (item, i, orig) {
+      var c = tintIn(orig, 'i', i, 'indigo');
+      return '<i class="' + esc(item.icon) + ' text-' + c + '-500 w-5 text-sm shrink-0 mt-0.5"></i>' +
+        '<span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">' + esc(item.text) + '</span>';
     },
     planCard: function (item) {
-      return (item.badge ? '<div class="lp-plan-badge">' + esc(item.badge) + '</div>' : '') +
-        '<h3>' + esc(item.title) + '</h3><p>' + esc(item.description) + '</p><strong>' +
-        esc(item.highlight) + '</strong><a href="' + esc(item.ctaHref || '#') +
-        '" class="lp-plan-btn' + (item.featured ? ' lp-plan-btn-primary' : '') + '">' +
-        esc(item.ctaLabel) + '</a>';
+      var featured = !!item.featured;
+      var badge = featured && item.badge
+        ? '<div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-[10px] font-bold tracking-wider uppercase lp-badge-shine">' + esc(item.badge) + '</div>'
+        : '';
+      var btn = featured
+        ? '<a href="' + esc(item.ctaHref || '#') + '" class="lp-plan-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-lg shadow-indigo-300/40 hover:shadow-indigo-300/60 hover:-translate-y-0.5 transition-all">' + esc(item.ctaLabel) + '</a>'
+        : '<a href="' + esc(item.ctaHref || '#') + '" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-border bg-white text-ink font-bold text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-white/[0.04] dark:border-white/10 dark:text-white">' + esc(item.ctaLabel) + '</a>';
+      return badge + '<h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-plan="name">' +
+        esc(item.title) + '</h3><p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-4" data-cms-plan="desc">' +
+        esc(item.description) + '</p><strong class="block text-sm font-bold text-indigo-600 mb-6 dark:text-indigo-400">' +
+        esc(item.highlight) + '</strong>' + btn;
     }
   };
 
@@ -125,7 +166,8 @@
       child.setAttribute('href', item.href || '#');
     },
     planCard: function (child, item) {
-      child.className = 'lp-plan' + (item.featured ? ' lp-plan-featured' : '');
+      // Keep the modern card shell and just move the "featured" treatment.
+      child.className = item.featured ? PLAN_FEATURED_CLASS : PLAN_DEFAULT_CLASS;
     }
   };
 
@@ -160,21 +202,26 @@
   // Flow: nodes interleaved with arrow divs — only nodes carry content.
   function applyFlow(container, items) {
     var kids = Array.prototype.slice.call(container.children);
-    var nodes = kids.filter(function (k) { return k.classList.contains('lp-flow-node'); });
-    var arrow = kids.filter(function (k) { return k.classList.contains('lp-flow-arrow'); })[0];
+    // Modern arrows are plain divs wrapping a fa-arrow-right icon; the legacy
+    // .lp-flow-arrow/.lp-flow-node classes are also honoured if present.
+    function isArrow(k) {
+      return (k.classList && k.classList.contains('lp-flow-arrow')) || !!k.querySelector('.fa-arrow-right');
+    }
+    var nodes = kids.filter(function (k) { return !isArrow(k); });
+    var arrow = kids.filter(isArrow)[0];
     if (!nodes.length) return;
     var shellA = nodes[0].cloneNode(false);
     var shellB = (nodes[1] || nodes[0]).cloneNode(false);
 
     if (items.length === nodes.length) {
       items.forEach(function (item, i) {
-        nodes[i].innerHTML = RENDERERS.flowNodes(item, i);
+        nodes[i].innerHTML = RENDERERS.flowNodes(item, i, nodes[i]);
       });
     } else {
       container.innerHTML = '';
       items.forEach(function (item, i) {
         var shell = (i === 0 ? shellA : shellB).cloneNode(false);
-        shell.innerHTML = RENDERERS.flowNodes(item, i);
+        shell.innerHTML = RENDERERS.flowNodes(item, i, null);
         container.appendChild(shell);
         if (i < items.length - 1 && arrow) container.appendChild(arrow.cloneNode(true));
       });
@@ -184,14 +231,16 @@
   // Footer grid: brand block first, then .lp-footer-col children only.
   function footerColInner(item) {
     var links = (item.links || []).map(function (l) {
-      return '<a href="' + esc(l.href || '#') + '">' + esc(l.label) + '</a>';
+      return '<a href="' + esc(l.href || '#') + '" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">' + esc(l.label) + '</a>';
     }).join('');
-    return '<strong>' + esc(item.title) + '</strong>' + links;
+    return '<strong class="block text-sm font-bold text-ink mb-3 dark:text-white">' + esc(item.title) + '</strong>' + links;
   }
 
   function applyFooterCols(container, items) {
+    // Modern footer columns start with a <strong> heading; the brand block
+    // (first child) starts with its logo <a> and must be left untouched.
     var cols = Array.prototype.filter.call(container.children, function (c) {
-      return c.classList && c.classList.contains('lp-footer-col');
+      return c.firstElementChild && c.firstElementChild.tagName === 'strong';
     });
     if (!cols.length) return;
     var shellA = cols[0].cloneNode(false);
@@ -223,7 +272,7 @@
     ['sections.implementation.enabled', '@sections.implementation.steps'],
     ['sections.security.enabled', '#security'],
     ['pricing.enabled', '#pricing'],
-    ['cta.enabled', '.lp-cta']
+    ['cta.enabled', '#cta']
   ];
 
   function applyVisibility(cfg) {

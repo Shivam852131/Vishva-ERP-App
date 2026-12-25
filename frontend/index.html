@@ -94,7 +94,7 @@
       {
         "@type": "Question",
         "name": "How is our academic and financial data protected?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Data is isolated per institution with role-based access for Super Admin, College Admin, Faculty, Student and Parent roles. Sensitive actions are covered by a full audit trail, and smart attendance is consent-based with classroom geofence signals." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Data is isolated per institution with role-based access for all nine roles: Super Admin, College Admin, Accountant, Librarian, Warden, Transport, Faculty, Student, and Parent. Sensitive actions are covered by a full audit trail, and smart attendance is consent-based with classroom geofence signals." }
       },
       {
         "@type": "Question",
@@ -796,7 +796,7 @@
             <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600"><i class="fas fa-bolt"></i> Real-time WebSocket Telemetry &bull; 99.99% Uptime</span>
           </div>
           <div class="lp-dash-foot-right">
-            <a href="./pages/college-admin/dashboard.html" class="lp-dash-explore-link inline-flex items-center gap-2 text-[11px] font-bold text-indigo-700 hover:text-indigo-900 transition-all">Open Full Live College Admin Demo <i class="fas fa-arrow-right text-xs"></i></a>
+            <a href="./pages/college-admin/dashboard.html" class="lp-dash-explore-link inline-flex items-center gap-2 text-[11px] font-bold text-indigo-700 hover:text-indigo-900 transition-all">Open the College Admin workspace <i class="fas fa-arrow-right text-xs"></i></a>
           </div>
         </div>
         </div>
@@ -831,13 +831,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 stagger">
           <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Operational Scope</span>
-            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="20">0</span>+ modules</strong>
+            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="24">0</span> modules</strong>
             <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Academics, finance, HR, logistics, portals, communication, and analytics.</p>
           </article>
           <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Role Workspaces</span>
-            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="5">0</span> portals</strong>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Super Admin, College Admin, Faculty, Student, and Parent dashboards.</p>
+            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="9">0</span> portals</strong>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Super Admin, College Admin, Accountant, Librarian, Warden, Transport, Faculty, Student, and Parent dashboards.</p>
           </article>
           <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Automation Layer</span>
@@ -909,7 +909,7 @@
                 <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-shield-halved text-emerald-500 text-xl"></i></div>
                 <i class="fas fa-shield-halved text-emerald-500 text-lg mb-3 block"></i>
                 <strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">Role and tenant isolation</strong>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Separate Super Admin, College Admin, Faculty, Student, and Parent experiences.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Separate workspaces for all nine roles: Super Admin, College Admin, Accountant, Librarian, Warden, Transport, Faculty, Student, and Parent.</span>
               </div>
               <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
                 <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-chart-simple text-amber-500 text-xl"></i></div>
@@ -1013,44 +1013,124 @@
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.modules.title">Everything a real institution runs every day.</h2>
           <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.modules.description">Core modules designed for repeated operational use, not brochure screens. Each area connects to the same data.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 stagger" data-cms-list="sections.modules.items" data-cms-render="moduleCard">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8 stagger" data-cms-list="sections.modules.items" data-cms-render="moduleCard">
           <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-user-plus"></i></div>
-            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Admissions & Enrollment</h3>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Admissions &amp; Enrollment</h3>
             <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Lead capture, application review, document checks, seat allocation, and parent accounts.</p>
           </article>
           <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-calendar-check"></i></div>
-            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Attendance & Timetable</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Batch-wise schedules, shortage alerts, smart location, faculty workload, and live class links.</p>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-id-card"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Students &amp; Records</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Profiles, enrollment history, documents, sections, certificates, and bulk imports.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-signature"></i></div>
-            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Exams & Results</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Subject plans, marks entry, grading, CGPA, bulk uploads, and parent/student views.</p>
-          </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-invoice-dollar"></i></div>
-            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Fees & Finance</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Fee heads, dues, receipts, partial payments, reminders, collection charts, and risk lists.</p>
-          </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <div class="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-people-roof"></i></div>
-            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">HR, Leave & Payroll</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Staff profiles, leave approvals, department capacity, HR alerts, and payroll-ready records.</p>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-sky-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 flex items-center justify-center text-sky-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-chalkboard-user"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Faculty &amp; Departments</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Staff profiles, departments, workload, designations, leave, and capacity planning.</p>
           </article>
           <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-cyan-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <div class="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bus"></i></div>
-            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Hostel & Transport</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Rooms, routes, vehicles, allocations, capacity tracking, and transport communication.</p>
+            <div class="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-layer-group"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Courses &amp; Curriculum</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Programs, semesters, subjects, credits, syllabus, and batch mapping.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-comments"></i></div>
-            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Communications</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Notices, broadcasts, real-time messages, parent alerts, and audit trails.</p>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-teal-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-calendar-week"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Timetable &amp; Scheduling</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Weekly grids, room allotment, clash detection, substitutions, and live class links.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-calendar-check"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Attendance &amp; Smart Signals</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Manual marking, consent-based smart presence, shortage alerts, and eligibility forecasts.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-signature"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Exams &amp; Evaluation</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Question plans, schedules, marks entry, grading, re-evaluation, and malpractice records.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-orange-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-graduation-cap"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Results &amp; Transcripts</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">CGPA, rank lists, grade cards, bulk publish, and parent or student result views.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-invoice-dollar"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Fees &amp; Finance</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Fee heads, dues, receipts, partial payments, reminders, collection charts, and risk lists.</p>
           </article>
           <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-purple-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-brain"></i></div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-people-roof"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">HR, Leave &amp; Payroll</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Staff profiles, leave approvals, department capacity, HR alerts, and payroll-ready records.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-violet-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-book-reader"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Library &amp; Circulation</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Catalog, issue and return, reservations, fines, stock audit, and reading-room logs.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-fuchsia-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-fuchsia-50 flex items-center justify-center text-fuchsia-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bed"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Hostel &amp; Rooms</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Blocks, rooms, allocations, vacancies, mess, complaints, and warden rounds.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bus"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Transport &amp; Routes</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Routes, stops, vehicles, drivers, GPS tracking, pickups, and parent alerts.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-boxes-stacked"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Inventory &amp; Assets</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Store items, purchase requests, stock levels, issues, returns, and asset registers.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-sky-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 flex items-center justify-center text-sky-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-briefcase"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Placements &amp; Careers</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Company drives, eligibility rules, student registrations, offers, and placement reports.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-cyan-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-user-group"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Alumni Network</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Alumni profiles, batches, reunions, donations, and mentorship connections.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-teal-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-calendar-days"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Events &amp; Calendar</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Academic calendar, seminars, fests, registrations, attendance, and galleries.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bullhorn"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Notices &amp; Communication</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Circulars, targeted broadcasts, real-time messages, parent alerts, and audit trails.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-headset"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Grievances &amp; Helpdesk</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Ticket intake, routing, SLAs, escalation, resolution tracking, and feedback.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-orange-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-door-open"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Visitors &amp; Gate Pass</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Visitor logs, approvals, campus passes, exit tracking, and security alerts.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-microchip"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Campus IoT &amp; Smart Devices</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Geofence beacons, classroom sensors, device health, and live telemetry.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-purple-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-leaf"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Sustainability &amp; Energy</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Energy and water meters, carbon tracking, green campus goals, and reports.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-violet-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-violet-50 flex items-center justify-center text-violet-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-chart-pie"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Analytics &amp; Dashboards</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Cross-college KPIs, risk radars, collection trends, and exportable reports.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-fuchsia-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-fuchsia-50 flex items-center justify-center text-fuchsia-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-brain"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">AI Tools Hub</h3>
             <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Exam generation, notes, doubt solving, insight summaries, and admin automation.</p>
           </article>
@@ -1108,7 +1188,7 @@
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.roles.title">Different users, one connected source of truth.</h2>
           <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.roles.description">Every stakeholder gets the workspace they need while administrators keep centralized governance.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-8 stagger" data-cms-list="sections.roles.items" data-cms-render="roleCard">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 stagger" data-cms-list="sections.roles.items" data-cms-render="roleCard">
           <a href="./pages/super-admin/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="w-14 h-14 rounded-3xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-satellite-dish"></i></span>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Super Admin</h3>
@@ -1119,8 +1199,28 @@
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">College Admin</h3>
             <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Run admissions, faculty, students, fees, logistics, courses, and HR.</p>
           </a>
-          <a href="./pages/faculty/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
-            <span class="w-14 h-14 rounded-3xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-chalkboard-user"></i></span>
+          <a href="./pages/college-admin/fees.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-invoice-dollar"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Accountant</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Fee heads, dues, receipts, concessions, reconciliation, and collection reports.</p>
+          </a>
+          <a href="./pages/college-admin/library.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-cyan-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-book-reader"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Librarian</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Catalog, issue and return, reservations, fines, stock audit, and reading-room logs.</p>
+          </a>
+          <a href="./pages/college-admin/hostel.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-purple-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-purple-50 flex items-center justify-center text-purple-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bed"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Warden</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Room allocation, vacancies, mess, resident leave, complaints, and welfare rounds.</p>
+          </a>
+          <a href="./pages/college-admin/transport.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-orange-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-orange-50 flex items-center justify-center text-orange-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bus"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Transport</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Routes, stops, vehicles, drivers, GPS tracking, pickups, and parent alerts.</p>
+          </a>
+          <a href="./pages/faculty/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-teal-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-teal-50 flex items-center justify-center text-teal-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-chalkboard-user"></i></span>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Faculty</h3>
             <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Attendance, grading, live classes, assignments, leave, timetable, and AI support.</p>
           </a>
@@ -1335,7 +1435,7 @@
             <div class="space-y-4 stagger" data-cms-list="sections.security.points" data-cms-render="securityPoint">
               <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <i class="fas fa-user-shield text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Scoped access for Super Admin, College Admin, Faculty, Student, and Parent users.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Scoped access for all nine roles: Super Admin, College Admin, Accountant, Librarian, Warden, Transport, Faculty, Student, and Parent.</span>
               </div>
               <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <i class="fas fa-clock-rotate-left text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
@@ -1496,7 +1596,7 @@
               <i class="fas fa-chevron-down text-indigo-500 text-sm shrink-0 transition-transform duration-300"></i>
             </button>
             <div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2">
-              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Data is isolated per institution with role-based access for Super Admin, College Admin, Faculty, Student and Parent roles. Sensitive actions are covered by a full audit trail, and smart attendance is consent-based with classroom geofence signals.</p></div>
+              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Data is isolated per institution with role-based access for all nine roles: Super Admin, College Admin, Accountant, Librarian, Warden, Transport, Faculty, Student, and Parent. Sensitive actions are covered by a full audit trail, and smart attendance is consent-based with classroom geofence signals.</p></div>
             </div>
           </div>
           <div class="faq-item bg-white border border-border rounded-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
@@ -1540,7 +1640,7 @@
     </section>
 
     <!-- ═══════════════ CTA ═══════════════ -->
-    <section class="py-20 lg:py-32 relative overflow-hidden text-center bg-[linear-gradient(135deg,#0F172A_0%,#1E1B4B_55%,#312E81_100%)]" data-reveal>
+    <section class="py-20 lg:py-32 relative overflow-hidden text-center bg-[linear-gradient(135deg,#0F172A_0%,#1E1B4B_55%,#312E81_100%)]" id="cta" data-reveal>
       <div class="absolute inset-0 -z-10">
         <div class="w-[500px] h-[500px] rounded-full bg-indigo-500/20 blur-[120px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
       </div>
@@ -1592,7 +1692,12 @@
         </div>
         <div class="flex flex-col gap-2">
           <strong class="block text-sm font-bold text-ink mb-3 dark:text-white">Portals</strong>
+          <a href="./pages/super-admin/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Super Admin</a>
           <a href="./pages/college-admin/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">College Admin</a>
+          <a href="./pages/college-admin/fees.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Accountant</a>
+          <a href="./pages/college-admin/library.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Librarian</a>
+          <a href="./pages/college-admin/hostel.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Warden</a>
+          <a href="./pages/college-admin/transport.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Transport</a>
           <a href="./pages/faculty/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Faculty</a>
           <a href="./pages/student/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Student</a>
           <a href="./pages/parent/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Parent</a>
