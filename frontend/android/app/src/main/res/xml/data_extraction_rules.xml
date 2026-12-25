@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Phase 10.1 (security hardening).
+
+  `android:dataExtractionRules` (Android 12+ / API 31) requires a
+  <data-extraction-rules> document, but the manifest pointed it at THIS
+  <full-backup-content> file — so the rule was ignored on every device
+  that supports device-to-device transfer.
+
+  The manifest also sets `android:allowBackup="false"`, which is the
+  control that actually keeps the app data out of backups; these rules are
+  the defence in depth behind it (and they now use the right schema).
+
+  The old file excluded one preferences file. The app's sensitive data
+  lives in AsyncStorage (a SQLite database), the Keychain/Keystore blob
+  (its own SharedPreferences) and the files directory — so all three
+  domains are excluded wholesale.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>
