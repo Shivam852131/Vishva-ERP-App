@@ -365,7 +365,6 @@
       display: none; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
     }
     .error-msg.show { display: flex; animation: shake 0.4s ease; }
-    .success-msg {
       background: #D1FAE5; color: #065F46; font-size: 12px;
       padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;
       display: none; align-items: center; gap: 7px; flex-shrink: 0;
@@ -1065,6 +1064,10 @@
     hideMessages();
     document.getElementById('errorText').textContent = msg;
     document.getElementById('errorMsg').classList.add('show');
+    const emailEl = document.getElementById('email');
+    const passEl = document.getElementById('password');
+    if (emailEl) emailEl.setAttribute('aria-invalid', 'true');
+    if (passEl) passEl.setAttribute('aria-invalid', 'true');
   }
 
   function showSuccess(msg) {
@@ -1076,6 +1079,10 @@
   function hideMessages() {
     document.getElementById('errorMsg').classList.remove('show');
     document.getElementById('successMsg').classList.remove('show');
+    const emailEl = document.getElementById('email');
+    const passEl = document.getElementById('password');
+    if (emailEl) emailEl.removeAttribute('aria-invalid');
+    if (passEl) passEl.removeAttribute('aria-invalid');
   }
 
   // ── Toast (Safe DOM textContent construction) ──
@@ -1143,6 +1150,7 @@
 
     try {
       btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
       btn.innerHTML = '<span class="spinner"></span> Signing in...';
       hideMessages();
 
@@ -1177,6 +1185,7 @@
       showError(err.message || 'Login failed. Please verify your credentials.');
     } finally {
       btn.disabled = false;
+      btn.removeAttribute('aria-busy');
       btn.innerHTML = '<i class="fas fa-lock"></i> Sign In Securely';
     }
   });

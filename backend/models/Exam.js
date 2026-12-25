@@ -29,4 +29,8 @@ examSchema.pre('validate', function (next) {
   next();
 });
 
+examSchema.index({ collegeId: 1, courseId: 1, semester: 1 });
+examSchema.index({ collegeId: 1, subjectId: 1 });
+examSchema.index({ collegeId: 1, date: 1 });
+
 module.exports = mongoose.model('Exam', examSchema);

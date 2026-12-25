@@ -26,6 +26,12 @@ const submissionSchema = new mongoose.Schema({
   status: { type: String, enum: ['submitted', 'graded', 'late', 'missing'], default: 'submitted' },
 }, { timestamps: true });
 
+assignmentSchema.index({ collegeId: 1, subjectId: 1 });
+assignmentSchema.index({ collegeId: 1, facultyId: 1 });
+
+submissionSchema.index({ collegeId: 1, assignmentId: 1, studentId: 1 });
+submissionSchema.index({ collegeId: 1, studentId: 1 });
+
 const Assignment = mongoose.model('Assignment', assignmentSchema);
 const Submission = mongoose.model('Submission', submissionSchema);
 

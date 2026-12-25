@@ -106,6 +106,10 @@ userSchema.set('toJSON', {
   },
 });
 
+// Indexes for performance
+userSchema.index({ collegeId: 1, role: 1 });
+userSchema.index({ collegeId: 1, email: 1 });
+
 userSchema.add({
   walletBalance: { type: Number, default: 0, min: 0 },
 });
