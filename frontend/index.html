@@ -7,7 +7,7 @@
   <meta name="description" data-cms-meta="seo.description" content="Vishva ERP is an enterprise academic platform for colleges and universities covering admissions, timetable, smart attendance, exams, fees, HR, logistics, and analytics.">
   <meta name="keywords" data-cms-meta="seo.keywords" content="ERP, college ERP, university ERP, campus management, smart attendance, timetable, AI education, student portal, faculty portal, Vishva ERP">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#6366F1">
+  <meta name="theme-color" content="#4F46E5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="VishvaERP">
@@ -81,86 +81,118 @@
     ]
   }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="./css/custom.css?v=3">
+  <link rel="stylesheet" href="./css/custom.css?v=4">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            primary: '#6366F1',
+            primary: '#4F46E5',
+            primaryHover: '#4338CA',
             accent: '#8B5CF6',
             surface: '#F8FAFC',
-            ink: '#0F172A'
+            ink: '#0F172A',
+            brand: '#4F46E5',
+            border: '#E2E8F0',
+            'indigo-25': '#EEF2FF',
+            'amber-25': '#FFFBEB'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
           }
         }
       }
     };
   </script>
 </head>
-<body class="landing-page antialiased">
-    <div id="lp-announcement" hidden style="position:fixed;top:0;left:0;right:0;z-index:120;background:linear-gradient(90deg,#7C3AED,#0EA5E9);color:#fff;text-align:center;padding:9px 16px;font-size:13.5px;font-weight:600;letter-spacing:.01em"><span id="lp-announcement-text"></span><a id="lp-announcement-link" href="#" style="color:#fff;text-decoration:underline;margin-left:10px" hidden></a></div>
+<body class="landing-page antialiased bg-surface text-ink">
+  <div id="lp-announcement" hidden style="position:fixed;top:0;left:0;right:0;z-index:120;background:linear-gradient(90deg,#7C3AED,#0EA5E9);color:#fff;text-align:center;padding:9px 16px;font-size:13.5px;font-weight:600;letter-spacing:.01em"><span id="lp-announcement-text"></span><a id="lp-announcement-link" href="#" style="color:#fff;text-decoration:underline;margin-left:10px" hidden></a></div>
 
   <!-- ═══════════════ NAV ═══════════════ -->
-  <nav class="lp-nav" id="mainNav">
+  <nav class="lp-nav fixed top-0 left-0 right-0 z-50" id="mainNav">
     <div class="lp-nav-progress" id="scrollProgress"></div>
-    <div class="lp-nav-inner">
-      <a href="#top" class="lp-nav-brand" aria-label="Vishva ERP home">
-        <span class="lp-brand-icon"><img src="icons/logo.png" alt="VishvaERP"></span>
-        <span data-cms-brand="branding.siteName" class="lp-brand-text">Vishva <strong>ERP</strong></span>
+    <div class="lp-nav-inner relative z-10">
+      <a href="#top" class="lp-nav-brand flex items-center gap-10 px-6" aria-label="Vishva ERP home">
+        <span class="lp-brand-icon inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-200/50 border border-white/60">
+          <img src="icons/logo.png" alt="VishvaERP" class="w-5 h-5 rounded-lg object-cover">
+        </span>
+        <span data-cms-brand="branding.siteName" class="lp-brand-text text-2xl font-display font-bold tracking-tight">Vishva <span class="text-indigo-600">ERP</span></span>
       </a>
-      <div class="lp-nav-links" id="navLinks">
-        <a href="#features" class="lp-nav-link">Features</a>
-        <a href="#modules" class="lp-nav-link">Modules</a>
-        <a href="#platform" class="lp-nav-link">Platform</a>
-        <a href="#security" class="lp-nav-link">Security</a>
-        <a href="#pricing" class="lp-nav-link">Pricing</a>
+      <div class="lp-nav-links hidden md:flex gap-8" id="navLinks">
+        <a href="#features" class="lp-nav-link text-sm font-semibold transition-colors">Features</a>
+        <a href="#modules" class="lp-nav-link text-sm font-semibold transition-colors">Modules</a>
+        <a href="#platform" class="lp-nav-link text-sm font-semibold transition-colors">Platform</a>
+        <a href="#security" class="lp-nav-link text-sm font-semibold transition-colors">Security</a>
+        <a href="#pricing" class="lp-nav-link text-sm font-semibold transition-colors">Pricing</a>
       </div>
-      <div class="lp-nav-actions">
-        <button onclick="openCommandPalette()" class="lp-icon-btn" aria-label="Search"><i class="fas fa-search"></i></button>
-        <button id="theme-toggle" class="lp-icon-btn" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
-        <a href="./pages/login.html" class="lp-btn-ghost">Sign In</a>
-        <a href="./pages/register.html" class="lp-btn-primary">Get Started <i class="fas fa-arrow-right"></i></a>
+      <div class="lp-nav-actions flex items-center gap-4">
+        <button onclick="openCommandPalette()" class="lp-icon-btn p-2.5 rounded-xl bg-surface border border-border hover:bg-indigo-50 hover:text-indigo-600 transition-all" aria-label="Search">
+          <i class="fas fa-search text-lg"></i>
+        </button>
+        <button id="theme-toggle" class="lp-icon-btn p-2.5 rounded-xl bg-surface border border-border hover:bg-indigo-50 hover:text-indigo-600 transition-all" aria-label="Toggle theme">
+          <i class="fas fa-moon text-lg"></i>
+        </button>
+        <a href="./pages/login.html" class="lp-btn-ghost hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-surface border border-border font-medium text-sm hover:bg-indigo-50 hover:text-indigo-600 transition-all">Sign In</a>
+        <a href="./pages/register.html" class="lp-btn-primary px-6 py-2.5 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-semibold text-sm shadow-lg shadow-indigo-200/60 hover:shadow-indigo-200/80 hover:-translate-y-1 hover:scale-[1.02] transition-all">Get Started</a>
       </div>
-      <button class="lp-mobile-toggle" id="mobileDrawerBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      <button class="lp-mobile-toggle md:hidden p-2.5 rounded-xl bg-surface border border-border text-ink hover:bg-indigo-50 transition-all" id="mobileDrawerBtn" aria-label="Menu">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
     </div>
   </nav>
 
   <!-- ═══════════════ MOBILE DRAWER ═══════════════ -->
-  <div id="mobileDrawer" class="lp-drawer invisible" aria-hidden="true">
-    <div class="lp-drawer-overlay" id="drawerOverlay"></div>
-    <div class="lp-drawer-panel" id="drawerContent">
-      <div class="lp-drawer-header">
-        <a href="#top" class="lp-nav-brand"><span class="lp-brand-icon"><img src="icons/logo.png" alt="VishvaERP"></span><span data-cms-brand="branding.siteName" class="lp-brand-text" style="color:#0F172A">Vishva <strong>ERP</strong></span></a>
-        <button class="lp-drawer-close" id="closeDrawer" aria-label="Close"><i class="fas fa-times"></i></button>
+  <div id="mobileDrawer" class="lp-drawer fixed inset-0 z-50 invisible pointer-events-none opacity-0 transition-opacity duration-300" aria-hidden="true">
+    <div class="lp-drawer-overlay" id="drawerOverlay" class="absolute inset-0 bg-ink/80 backdrop-blur-sm"></div>
+    <div class="lp-drawer-panel fixed inset-y-0 right-0 z-50 w-full md:w-80 bg-white border-l border-border p-6 transform translate-x-full transition-transform duration-300 ease-out shadow-2xl" id="drawerContent">
+      <div class="lp-drawer-header flex items-center justify-between mb-8">
+        <a href="#top" class="lp-nav-brand flex items-center gap-10 px-0">
+          <span class="lp-brand-icon inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/60">
+            <img src="icons/logo.png" alt="VishvaERP" class="w-4 h-4 rounded-lg object-cover">
+          </span>
+          <span data-cms-brand="branding.siteName" class="lp-brand-text text-xl font-display font-bold tracking-tight">Vishva <span class="text-indigo-600">ERP</span></span>
+        </a>
+        <button class="lp-drawer-close p-2 rounded-lg bg-surface hover:bg-indigo-50 transition-colors" id="closeDrawer" aria-label="Close">
+          <i class="fas fa-times text-lg text-ink"></i>
+        </button>
       </div>
-      <div class="lp-drawer-links">
-        <a href="#features" class="lp-drawer-link">Features</a>
-        <a href="#modules" class="lp-drawer-link">Modules</a>
-        <a href="#platform" class="lp-drawer-link">Platform</a>
-        <a href="#security" class="lp-drawer-link">Security</a>
-        <a href="#pricing" class="lp-drawer-link">Pricing</a>
-      </div>
-      <div class="lp-drawer-footer">
-        <a href="./pages/login.html" class="lp-btn-outline-full">Sign In</a>
-        <a href="./pages/register.html" class="lp-btn-primary-full">Get Started</a>
+      <nav class="lp-drawer-links space-y-3">
+        <a href="#features" class="lp-drawer-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-ink/70 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-star w-5"></i> Features</a>
+        <a href="#modules" class="lp-drawer-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-ink/70 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-layer-group w-5"></i> Modules</a>
+        <a href="#platform" class="lp-drawer-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-ink/70 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-gauge-high w-5"></i> Platform</a>
+        <a href="#security" class="lp-drawer-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-ink/70 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-shield-halved w-5"></i> Security</a>
+        <a href="#pricing" class="lp-drawer-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-ink/70 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-credit-card w-5"></i> Pricing</a>
+      </nav>
+      <div class="lp-drawer-footer mt-8 pt-6 border-t border-border">
+        <a href="./pages/login.html" class="block px-5 py-3 rounded-xl bg-surface border border-border text-center font-medium text-sm text-ink/70 hover:bg-indigo-50 hover:text-indigo-600 transition-all mb-3">Sign In</a>
+        <a href="./pages/register.html" class="block w-full text-center px-5 py-3 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-semibold text-sm shadow-lg shadow-indigo-200/60 hover:shadow-indigo-200/80 transition-all">Get Started</a>
       </div>
     </div>
   </div>
 
   <!-- ═══════════════ COMMAND PALETTE ═══════════════ -->
   <div class="command-palette-backdrop" id="commandPalette" onclick="if(event.target===this)closeCommandPalette()">
-    <div class="command-palette">
-      <div class="cp-search-wrap"><i class="fas fa-search"></i><input type="text" class="cp-input" placeholder="Search admissions, fees, attendance, AI..." id="cpInput"></div>
-      <div class="cp-results" id="cpResults">
-        <div class="cp-label">Explore</div>
-        <a href="#features" class="cp-item"><i class="fas fa-star w-5"></i> Features</a>
-        <a href="#modules" class="cp-item"><i class="fas fa-layer-group w-5"></i> ERP Modules</a>
-        <a href="#platform" class="cp-item"><i class="fas fa-gauge-high w-5"></i> Command Center</a>
-        <a href="#security" class="cp-item"><i class="fas fa-shield-halved w-5"></i> Security</a>
-        <a href="./pages/login.html" class="cp-item"><i class="fas fa-right-to-bracket w-5"></i> Sign In</a>
+    <div class="command-palette fixed inset-0 z-[60] flex items-start justify-center p-4 pt-20">
+      <div class="bg-white rounded-2xl border border-border shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+        <div class="cp-search-wrap px-6 py-4 border-b border-border">
+          <i class="fas fa-search text-ink/40 mr-3"></i>
+          <input type="text" class="cp-input w-full border-none outline-none text-ink text-sm placeholder-ink/40" placeholder="Search features, modules, AI..." id="cpInput">
+        </div>
+        <div class="cp-results max-h-64 overflow-y-auto p-2" id="cpResults">
+          <div class="cp-label px-4 py-2 text-xs font-bold text-ink/40 uppercase tracking-wider">Explore</div>
+          <a href="#features" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-star w-5 text-indigo-500"></i> Features</a>
+          <a href="#modules" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-layer-group w-5 text-indigo-500"></i> ERP Modules</a>
+          <a href="#platform" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-gauge-high w-5 text-indigo-500"></i> Command Center</a>
+          <a href="#security" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-shield-halved w-5 text-indigo-500"></i> Security</a>
+          <a href="./pages/login.html" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-right-to-bracket w-5 text-indigo-500"></i> Sign In</a>
+        </div>
       </div>
     </div>
   </div>
@@ -168,47 +200,52 @@
   <main id="top">
 
     <!-- ═══════════════ HERO ═══════════════ -->
-    <section class="lp-hero">
-      <div class="lp-hero-bg">
-        <div class="lp-orb lp-orb-1"></div>
-        <div class="lp-orb lp-orb-2"></div>
-        <div class="lp-orb lp-orb-3"></div>
-        <canvas id="heroCanvas"></canvas>
+    <section class="lp-hero relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-32 bg-gradient-to-b from-surface via-indigo-50/20 to-surface">
+      <div class="lp-hero-bg absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="lp-orb lp-orb-1 absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-indigo-500/10 via-purple-500/10 to-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="lp-orb lp-orb-2 absolute top-10 left-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-2xl"></div>
+        <div class="lp-orb lp-orb-3 absolute bottom-10 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-2xl"></div>
+        <canvas id="heroCanvas" class="absolute inset-0 w-full h-full opacity-40"></canvas>
       </div>
-      <div class="lp-hero-content">
-        <div class="lp-hero-badge" data-reveal>
-          <span class="lp-live-dot"></span>
+      <div class="lp-hero-content relative z-10 max-w-7xl mx-auto px-6 text-center">
+        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 shadow-sm text-indigo-700 text-xs font-semibold mb-8 animate-fade-in-down" data-reveal>
+          <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
           <span data-cms="hero.badge">Campus-grade operating system for modern institutions</span>
         </div>
-        <h1 data-reveal data-cms="hero.title" data-cms-accent="hero.titleAccent">Run your entire campus from <span class="lp-gradient-text">one intelligent platform.</span></h1>
-        <p class="lp-hero-desc" data-reveal data-cms="hero.description">
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-black tracking-tight text-ink max-w-5xl mx-auto leading-[1.1] mb-6" data-reveal data-cms="hero.title" data-cms-accent="hero.titleAccent">
+          Run your entire campus from <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">one intelligent platform.</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-ink/70 max-w-3xl mx-auto leading-relaxed mb-10 font-normal" data-reveal data-cms="hero.description">
           Vishva ERP unifies admissions, timetable planning, smart attendance, examinations, fee management, HR, logistics, and analytics into a single connected system.
         </p>
-        <div class="lp-hero-tags" data-reveal data-cms-list="hero.tags" data-cms-render="heroTags">
-          <span><i class="fas fa-check-circle"></i> Multi-campus ready</span>
-          <span><i class="fas fa-shield-halved"></i> Role-based controls</span>
-          <span><i class="fas fa-bolt"></i> Real-time workflows</span>
-          <span><i class="fas fa-robot"></i> AI-powered</span>
+        <div class="flex flex-wrap items-center justify-center gap-6 mb-12 text-sm font-semibold text-ink/70" data-reveal data-cms-list="hero.tags" data-cms-render="heroTags">
+          <span class="flex items-center gap-2"><i class="fas fa-check-circle text-indigo-600"></i> Multi-campus ready</span>
+          <span class="flex items-center gap-2"><i class="fas fa-shield-halved text-indigo-600"></i> Role-based controls</span>
+          <span class="flex items-center gap-2"><i class="fas fa-bolt text-indigo-600"></i> Real-time workflows</span>
+          <span class="flex items-center gap-2"><i class="fas fa-robot text-indigo-600"></i> AI-powered</span>
         </div>
-        <div class="lp-hero-actions" data-reveal>
-          <a href="./pages/register.html" class="lp-btn-hero-primary" data-cms-href="hero.primaryCtaHref"><span data-cms="hero.primaryCtaLabel">Register Institution</span> <i class="fas fa-arrow-right"></i></a>
-          <a href="./pages/login.html" class="lp-btn-hero-secondary" data-cms-href="hero.secondaryCtaHref"><span data-cms="hero.secondaryCtaLabel">Sign In</span> <i class="fas fa-right-to-bracket"></i></a>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" data-reveal>
+          <a href="./pages/register.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-display font-bold text-base shadow-xl shadow-indigo-300/40 hover:shadow-indigo-300/60 hover:-translate-y-1 hover:scale-[1.02] transition-all" data-cms-href="hero.primaryCtaHref">
+            <span data-cms="hero.primaryCtaLabel">Register Institution</span> <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="./pages/login.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white border border-border text-ink font-display font-bold text-base shadow-sm hover:bg-indigo-50/50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all" data-cms-href="hero.secondaryCtaHref">
+            <span data-cms="hero.secondaryCtaLabel">Sign In</span> <i class="fas fa-right-to-bracket text-indigo-600"></i>
+          </a>
         </div>
-        <div class="lp-hero-proof" data-reveal data-cms-list="hero.proof" data-cms-render="proof">
-          <span><i class="fas fa-check"></i> Free to start</span>
-          <span><i class="fas fa-check"></i> No credit card required</span>
-          <span><i class="fas fa-check"></i> Setup in minutes</span>
+        <div class="flex flex-wrap items-center justify-center gap-8 text-xs sm:text-sm font-medium text-ink/60" data-reveal data-cms-list="hero.proof" data-cms-render="proof">
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600"></i> Free to start</span>
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600"></i> No credit card required</span>
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600"></i> Setup in minutes</span>
         </div>
       </div>
 
       <!-- ═══════════════ REAL ERP DASHBOARD PREVIEW ═══════════════ -->
-      <div class="lp-dashboard-showcase lp-console" data-reveal>
-        <!-- Window Chrome / Title Bar -->
-        <div class="lp-dash-window-bar">
-          <div class="lp-dash-window-controls">
-            <span class="lp-dot-close" title="Close"></span>
-            <span class="lp-dot-min" title="Minimize"></span>
-            <span class="lp-dot-max" title="Expand"></span>
+      <div class="lp-dashboard-showcase mx-auto max-w-6xl lg:max-w-7xl relative z-10 mt-20 rounded-3xl bg-white border border-border shadow-2xl shadow-indigo-50/40 overflow-hidden" data-reveal>
+        <div class="lp-dash-window-bar flex items-center justify-between px-6 py-3 bg-indigo-50 border-b border-indigo-100">
+          <div class="lp-dash-window-controls flex gap-2">
+            <span class="lp-dot-close w-3 h-3 rounded-full bg-red-500"></span>
+            <span class="lp-dot-min w-3 h-3 rounded-full bg-yellow-500"></span>
+            <span class="lp-dot-max w-3 h-3 rounded-full bg-green-500"></span>
           </div>
           <div class="lp-dash-window-title">
             <i class="fas fa-shield-halved"></i>
@@ -225,8 +262,8 @@
         </div>
 
         <!-- Dashboard Navigation & Perspective Tabs -->
-        <div class="lp-dash-subnav">
-          <div class="lp-dash-tabs" role="tablist">
+        <div class="lp-dash-subnav border-b border-indigo-50 px-6 py-4 bg-indigo-25">
+          <div class="lp-dash-tabs flex gap-2 overflow-x-auto pb-2 no-scrollbar" role="tablist">
             <button class="lp-dash-tab active" id="tabBtn-overview" onclick="switchHeroDashboardTab('overview')" type="button">
               <i class="fas fa-chart-pie"></i> Campus Overview
             </button>
@@ -240,164 +277,172 @@
               <i class="fas fa-brain"></i> AI Risk Radar
             </button>
           </div>
-          <div class="lp-dash-quick-search">
-            <i class="fas fa-magnifying-glass"></i>
-            <span>Search student PRN, faculty ID, courses...</span>
-            <kbd>&ShortHtmlMeta;K</kbd>
+          <div class="lp-dash-quick-search hidden md:flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-border text-sm focus-within:border-indigo-200 focus-within:ring-1 focus-within:ring-indigo-200 transition-all">
+            <i class="fas fa-magnifying-glass text-indigo-400 text-xs"></i>
+            <span class="text-indigo-900/60 font-medium">Search student PRN, faculty ID, courses...</span>
+            <kbd class="text-[10px] px-1 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-100">⌘K</kbd>
           </div>
         </div>
 
         <!-- Top Metric KPI Bar (LIVE DATABASE BINDINGS) -->
-        <div class="lp-dash-kpis">
-          <div class="lp-dash-kpi-card">
-            <div class="lp-kpi-top">
-              <span class="lp-kpi-label">Active Learners</span>
-              <span class="lp-kpi-badge up"><i class="fas fa-arrow-trend-up"></i> Live DB</span>
+        <div class="lp-dash-kpis grid grid-cols-2 md:grid-cols-4 gap-4 p-6 bg-white/80 backdrop-blur border-t border-indigo-50">
+          <div class="lp-dash-kpi-card flex flex-col gap-3 p-4 rounded-xl bg-indigo-50 border border-indigo-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-3 opacity-20"><i class="fas fa-users text-4xl text-indigo-600"></i></div>
+            <div class="flex items-center justify-between">
+              <span class="lp-kpi-label text-xs font-bold uppercase tracking-wider text-indigo-700">Active Learners</span>
+              <span class="lp-kpi-badge flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-arrow-trend-up"></i> Live DB</span>
             </div>
-            <div class="lp-kpi-val"><span id="kpiLearnersVal" data-count="10">10</span></div>
-            <div class="lp-kpi-meta">
+            <div class="lp-kpi-val text-2xl font-display font-black text-indigo-900"><span id="kpiLearnersVal" data-count="10">10</span></div>
+            <div class="lp-kpi-meta text-[11px] text-indigo-600/70 font-medium">
               <span id="kpiLearnersMeta">Across 5 departments in database</span>
-              <div class="lp-kpi-sparkline"><span style="height:35%"></span><span style="height:55%"></span><span style="height:45%"></span><span style="height:70%"></span><span style="height:60%"></span><span style="height:85%"></span><span style="height:100%"></span></div>
+            </div>
+            <div class="lp-kpi-sparkline h-1 w-full mt-2 flex gap-1">
+              <span style="height:35%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:55%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:45%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:70%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:60%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:85%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:100%;background:currentColor;opacity:0.6;border-radius:999px"></span>
             </div>
           </div>
 
-          <div class="lp-dash-kpi-card">
-            <div class="lp-kpi-top">
-              <span class="lp-kpi-label">Live Attendance</span>
-              <span class="lp-kpi-badge live"><span class="lp-pulse-sm"></span> Biometric Synced</span>
+          <div class="lp-dash-kpi-card flex flex-col gap-3 p-4 rounded-xl bg-white border border-indigo-50 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-3 opacity-20"><i class="fas fa-camera text-4xl text-indigo-600"></i></div>
+            <div class="flex items-center justify-between">
+              <span class="lp-kpi-label text-xs font-bold uppercase tracking-wider text-indigo-700">Live Attendance</span>
+              <span class="lp-kpi-badge flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold"><span class="lp-pulse-sm w-1.5 h-1.5 rounded-full bg-indigo-600 animate-ping"></span> Biometric Synced</span>
             </div>
-            <div class="lp-kpi-val"><span id="kpiAttendanceVal" data-count="94" data-suffix="%">94%</span></div>
-            <div class="lp-kpi-meta">
+            <div class="lp-kpi-val text-2xl font-display font-black text-indigo-900"><span id="kpiAttendanceVal" data-count="94" data-suffix="%">94%</span></div>
+            <div class="lp-kpi-meta text-[11px] text-indigo-600/70 font-medium">
               <span id="kpiAttendanceMeta">Verified records logged in system</span>
-              <div class="lp-kpi-bar-track"><div class="lp-kpi-bar-fill" style="width:94%"></div></div>
             </div>
+            <div class="lp-kpi-bar-track w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden mt-3"><div class="lp-kpi-bar-fill h-full bg-indigo-600 rounded-full" style="width:94%"></div></div>
           </div>
 
-          <div class="lp-dash-kpi-card">
-            <div class="lp-kpi-top">
-              <span class="lp-kpi-label">Fee Collection</span>
-              <span class="lp-kpi-badge verified"><i class="fas fa-check-double"></i> Ledger Sync</span>
+          <div class="lp-dash-kpi-card flex flex-col gap-3 p-4 rounded-xl bg-white border border-indigo-50 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-3 opacity-20"><i class="fas fa-rupee-sign text-4xl text-indigo-600"></i></div>
+            <div class="flex items-center justify-between">
+              <span class="lp-kpi-label text-xs font-bold uppercase tracking-wider text-indigo-700">Fee Collection</span>
+              <span class="lp-kpi-badge flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-check-double"></i> Ledger Sync</span>
             </div>
-            <div class="lp-kpi-val"><span id="kpiFeeVal">&#8377;42.5 L</span></div>
-            <div class="lp-kpi-meta">
+            <div class="lp-kpi-val text-2xl font-display font-black text-indigo-900"><span id="kpiFeeVal">₹42.5 L</span></div>
+            <div class="lp-kpi-meta text-[11px] text-indigo-600/70 font-medium">
               <span id="kpiFeeMeta">Current cycle collections recorded</span>
-              <div class="lp-kpi-bar-track warning"><div class="lp-kpi-bar-fill" style="width:83%"></div></div>
             </div>
+            <div class="lp-kpi-bar-track w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden mt-3"><div class="lp-kpi-bar-fill h-full bg-emerald-600 rounded-full" style="width:83%"></div></div>
           </div>
 
-          <div class="lp-dash-kpi-card">
-            <div class="lp-kpi-top">
-              <span class="lp-kpi-label">Faculty &amp; Staff</span>
-              <span class="lp-kpi-badge up"><i class="fas fa-chalkboard-user"></i> Active</span>
+          <div class="lp-dash-kpi-card flex flex-col gap-3 p-4 rounded-xl bg-indigo-50 border border-indigo-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-3 opacity-20"><i class="fas fa-chalkboard-user text-4xl text-indigo-600"></i></div>
+            <div class="flex items-center justify-between">
+              <span class="lp-kpi-label text-xs font-bold uppercase tracking-wider text-indigo-700">Faculty &amp; Staff</span>
+              <span class="lp-kpi-badge flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold"><i class="fas fa-chalkboard-user"></i> Active</span>
             </div>
-            <div class="lp-kpi-val"><span id="kpiFacultyVal" data-count="4">4</span></div>
-            <div class="lp-kpi-meta">
+            <div class="lp-kpi-val text-2xl font-display font-black text-indigo-900"><span id="kpiFacultyVal" data-count="4">4</span></div>
+            <div class="lp-kpi-meta text-[11px] text-indigo-600/70 font-medium">
               <span id="kpiFacultyMeta">Faculty members verified in DB</span>
-              <div class="lp-kpi-sparkline purple"><span style="height:60%"></span><span style="height:75%"></span><span style="height:65%"></span><span style="height:80%"></span><span style="height:90%"></span><span style="height:85%"></span><span style="height:96%"></span></div>
+            </div>
+            <div class="lp-kpi-sparkline h-1 w-full mt-2 flex gap-1">
+              <span style="height:60%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:75%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:65%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:80%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:90%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:85%;background:currentColor;opacity:0.5;border-radius:999px"></span><span style="height:96%;background:currentColor;opacity:0.6;border-radius:999px"></span>
             </div>
           </div>
         </div>
 
         <!-- Tab Panels Container -->
-        <div class="lp-dash-panels">
+        <div class="lp-dash-panels p-6">
           <!-- PANEL 1: CAMPUS OVERVIEW -->
           <div class="lp-dash-panel active" id="heroPanel-overview">
-            <div class="lp-dash-grid">
+            <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6">
               <!-- Left Column: Live Biometric Attendance Stream -->
-              <div class="lp-dash-stream-box">
-                <div class="lp-box-header">
+              <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
+                <div class="lp-box-header flex items-center justify-between px-6 py-4 border-b border-indigo-25/50">
                   <div>
-                    <span class="lp-box-title"><i class="fas fa-fingerprint text-cyan"></i> Real-time Biometric &amp; Campus Stream</span>
-                    <span class="lp-box-subtitle">Live hardware telemetry from Gate FaceID terminals, turnstiles &amp; lecture halls</span>
+                    <span class="lp-box-title flex items-center gap-2 text-lg font-semibold text-indigo-900"><i class="fas fa-fingerprint text-cyan-600"></i> Real-time Biometric &amp; Campus Stream</span>
+                    <span class="lp-box-subtitle text-sm text-indigo-600/60 mt-0.5 block">Live hardware telemetry from Gate FaceID terminals, turnstiles &amp; lecture halls</span>
                   </div>
-                  <span class="lp-status-pill green"><span class="lp-pulse-sm"></span> Gates Live</span>
+                  <span class="lp-status-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-bold"><span class="lp-pulse-sm w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span> Gates Live</span>
                 </div>
-                <div class="lp-dash-table-wrap">
-                  <table class="lp-dash-table">
+                <div class="lp-dash-table-wrap overflow-x-auto p-4">
+                  <table class="lp-dash-table w-full text-sm border-collapse">
                     <thead>
-                      <tr>
-                        <th>Student / Faculty</th>
-                        <th>Department &amp; PRN</th>
-                        <th>Terminal Mode</th>
-                        <th>Room / Location</th>
-                        <th>Status</th>
+                      <tr class="bg-indigo-25 border-b border-indigo-100">
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Student / Faculty</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Department &amp; PRN</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Terminal Mode</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Room / Location</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Status</th>
                       </tr>
                     </thead>
-                    <tbody id="heroStudentTableBody">
-                      <tr>
-                        <td>
-                          <div class="lp-user-cell">
-                            <span class="lp-avatar blue">ST</span>
-                            <div>
-                              <strong>Student #CS-108</strong>
-                              <small>Computer Science &bull; Year 2</small>
+                    <tbody class="divide-y divide-indigo-25" id="heroStudentTableBody">
+                      <tr class="group hover:bg-indigo-10 transition-colors">
+                        <td class="px-4 py-3">
+                          <div class="lp-user-cell flex items-center gap-3">
+                            <span class="lp-avatar w-8 h-8 rounded-lg bg-blue-100 text-blue-700 inline-flex items-center justify-center font-bold text-xs">ST</span>
+                            <div class="min-w-0">
+                              <strong class="block text-indigo-900 text-sm">Student #CS-108</strong>
+                              <small class="text-indigo-500/70">Computer Science • Year 2</small>
                             </div>
                           </div>
                         </td>
-                        <td><span class="lp-tag">PRN-2026-CS108</span></td>
-                        <td><span class="lp-mode-badge"><i class="fas fa-camera"></i> FaceID Gate 2</span></td>
-                        <td><span class="lp-loc-cell"><i class="fas fa-location-dot"></i> Lab 401 (AI Lab) &bull; Verified</span></td>
-                        <td><span class="lp-badge-success"><i class="fas fa-check"></i> Present</span></td>
+                        <td class="px-4 py-3"><span class="lp-tag inline-flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold">PRN-2026-CS108</span></td>
+                        <td class="px-4 py-3"><span class="lp-mode-badge flex items-center gap-1.5 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold"><i class="fas fa-camera"></i> FaceID Gate 2</span></td>
+                        <td class="px-4 py-3"><span class="lp-loc-cell flex items-center gap-1 text-[10px] text-indigo-600"><i class="fas fa-location-dot"></i> Lab 401 (AI Lab) • Verified</span></td>
+                        <td class="px-4 py-3"><span class="lp-badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-check"></i> Present</span></td>
                       </tr>
-                      <tr>
-                        <td>
-                          <div class="lp-user-cell">
-                            <span class="lp-avatar purple">ST</span>
-                            <div>
-                              <strong>Student #EC-045</strong>
-                              <small>Electronics &amp; Comm &bull; Year 2</small>
+                      <tr class="group hover:bg-indigo-10 transition-colors">
+                        <td class="px-4 py-3">
+                          <div class="lp-user-cell flex items-center gap-3">
+                            <span class="lp-avatar w-8 h-8 rounded-lg bg-purple-100 text-purple-700 inline-flex items-center justify-center font-bold text-xs">ST</span>
+                            <div class="min-w-0">
+                              <strong class="block text-indigo-900 text-sm">Student #EC-045</strong>
+                              <small class="text-indigo-500/70">Electronics & Comm • Year 2</small>
                             </div>
                           </div>
                         </td>
-                        <td><span class="lp-tag">PRN-2026-EC045</span></td>
-                        <td><span class="lp-mode-badge"><i class="fas fa-id-card"></i> Smart RFID Swipe</span></td>
-                        <td><span class="lp-loc-cell"><i class="fas fa-location-dot"></i> Embedded Lab 102 &bull; Verified</span></td>
-                        <td><span class="lp-badge-success"><i class="fas fa-check"></i> Present</span></td>
+                        <td class="px-4 py-3"><span class="lp-tag inline-flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold">PRN-2026-EC045</span></td>
+                        <td class="px-4 py-3"><span class="lp-mode-badge flex items-center gap-1.5 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold"><i class="fas fa-id-card"></i> Smart RFID Swipe</span></td>
+                        <td class="px-4 py-3"><span class="lp-loc-cell flex items-center gap-1 text-[10px] text-indigo-600"><i class="fas fa-location-dot"></i> Embedded Lab 102 • Verified</span></td>
+                        <td class="px-4 py-3"><span class="lp-badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-check"></i> Present</span></td>
                       </tr>
-                      <tr>
-                        <td>
-                          <div class="lp-user-cell">
-                            <span class="lp-avatar amber">ST</span>
-                            <div>
-                              <strong>Student #ME-019</strong>
-                              <small>Mechanical &bull; Year 3</small>
+                      <tr class="group hover:bg-indigo-10 transition-colors">
+                        <td class="px-4 py-3">
+                          <div class="lp-user-cell flex items-center gap-3">
+                            <span class="lp-avatar w-8 h-8 rounded-lg bg-amber-100 text-amber-700 inline-flex items-center justify-center font-bold text-xs">ST</span>
+                            <div class="min-w-0">
+                              <strong class="block text-indigo-900 text-sm">Student #ME-019</strong>
+                              <small class="text-indigo-500/70">Mechanical • Year 3</small>
                             </div>
                           </div>
                         </td>
-                        <td><span class="lp-tag">PRN-2026-ME019</span></td>
-                        <td><span class="lp-mode-badge"><i class="fas fa-qrcode"></i> Geofence QR</span></td>
-                        <td><span class="lp-loc-cell"><i class="fas fa-location-dot"></i> Robotics Center &bull; Verified</span></td>
-                        <td><span class="lp-badge-success"><i class="fas fa-check"></i> Present</span></td>
+                        <td class="px-4 py-3"><span class="lp-tag inline-flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold">PRN-2026-ME019</span></td>
+                        <td class="px-4 py-3"><span class="lp-mode-badge flex items-center gap-1.5 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold"><i class="fas fa-qrcode"></i> Geofence QR</span></td>
+                        <td class="px-4 py-3"><span class="lp-loc-cell flex items-center gap-1 text-[10px] text-indigo-600"><i class="fas fa-location-dot"></i> Robotics Center • Verified</span></td>
+                        <td class="px-4 py-3"><span class="lp-badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-check"></i> Present</span></td>
                       </tr>
-                      <tr>
-                        <td>
-                          <div class="lp-user-cell">
-                            <span class="lp-avatar teal">ST</span>
-                            <div>
-                              <strong>Student #CV-032</strong>
-                              <small>Civil Engineering &bull; Year 1</small>
+                      <tr class="group hover:bg-indigo-10 transition-colors">
+                        <td class="px-4 py-3">
+                          <div class="lp-user-cell flex items-center gap-3">
+                            <span class="lp-avatar w-8 h-8 rounded-lg bg-teal-100 text-teal-700 inline-flex items-center justify-center font-bold text-xs">ST</span>
+                            <div class="min-w-0">
+                              <strong class="block text-indigo-900 text-sm">Student #CV-032</strong>
+                              <small class="text-indigo-500/70">Civil Engineering • Year 1</small>
                             </div>
                           </div>
                         </td>
-                        <td><span class="lp-tag">PRN-2026-CV032</span></td>
-                        <td><span class="lp-mode-badge"><i class="fas fa-camera"></i> FaceID Gate 1</span></td>
-                        <td><span class="lp-loc-cell"><i class="fas fa-location-dot"></i> CAD Studio &bull; Verified</span></td>
-                        <td><span class="lp-badge-success"><i class="fas fa-check"></i> Present</span></td>
+                        <td class="px-4 py-3"><span class="lp-tag inline-flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold">PRN-2026-CV032</span></td>
+                        <td class="px-4 py-3"><span class="lp-mode-badge flex items-center gap-1.5 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold"><i class="fas fa-camera"></i> FaceID Gate 1</span></td>
+                        <td class="px-4 py-3"><span class="lp-loc-cell flex items-center gap-1 text-[10px] text-indigo-600"><i class="fas fa-location-dot"></i> CAD Studio • Verified</span></td>
+                        <td class="px-4 py-3"><span class="lp-badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-check"></i> Present</span></td>
                       </tr>
-                      <tr>
-                        <td>
-                          <div class="lp-user-cell">
-                            <span class="lp-avatar indigo">FC</span>
-                            <div>
-                              <strong>Faculty #CS-01</strong>
-                              <small>Faculty of Computing &bull; Block A</small>
+                      <tr class="group hover:bg-indigo-10 transition-colors">
+                        <td class="px-4 py-3">
+                          <div class="lp-user-cell flex items-center gap-3">
+                            <span class="lp-avatar w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 inline-flex items-center justify-center font-bold text-xs">FC</span>
+                            <div class="min-w-0">
+                              <strong class="block text-indigo-900 text-sm">Faculty #CS-01</strong>
+                              <small class="text-indigo-500/70">Faculty of Computing • Block A</small>
                             </div>
                           </div>
                         </td>
-                        <td><span class="lp-tag fac">FAC-CSE-01</span></td>
-                        <td><span class="lp-mode-badge"><i class="fas fa-shield-check"></i> Biometric Scan</span></td>
-                        <td><span class="lp-loc-cell"><i class="fas fa-location-dot"></i> Auditorium B &bull; Verified</span></td>
-                        <td><span class="lp-badge-info"><i class="fas fa-chalkboard-user"></i> Lecturing</span></td>
+                        <td class="px-4 py-3"><span class="lp-tag inline-flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold fac">FAC-CSE-01</span></td>
+                        <td class="px-4 py-3"><span class="lp-mode-badge flex items-center gap-1.5 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold"><i class="fas fa-shield-check"></i> Biometric Scan</span></td>
+                        <td class="px-4 py-3"><span class="lp-loc-cell flex items-center gap-1 text-[10px] text-indigo-600"><i class="fas fa-location-dot"></i> Auditorium B • Verified</span></td>
+                        <td class="px-4 py-3"><span class="lp-badge-info inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-100 text-blue-700 text-[10px] font-bold"><i class="fas fa-chalkboard-user"></i> Lecturing</span></td>
                       </tr>
                     </tbody>
                   </table>
@@ -405,49 +450,49 @@
               </div>
 
               <!-- Right Column: AI Insights & Quick Action Stack -->
-              <div class="lp-dash-side-box">
+              <div class="lp-dash-side-box lg:col-span-5 space-y-4">
                 <!-- AI Copilot Card -->
-                <div class="lp-ai-card">
-                  <div class="lp-ai-head">
-                    <div class="lp-ai-title">
-                      <span class="lp-ai-spark"><i class="fas fa-wand-magic-sparkles"></i></span>
-                      <strong>AI Campus Copilot</strong>
+                <div class="lp-ai-card bg-white rounded-2xl border border-indigo-50 shadow-sm p-5">
+                  <div class="lp-ai-head flex items-center justify-between mb-4">
+                    <div class="lp-ai-title flex items-center gap-2">
+                      <span class="lp-ai-spark w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 inline-flex items-center justify-center"><i class="fas fa-wand-magic-sparkles text-xs"></i></span>
+                      <strong class="text-indigo-900 text-sm font-semibold">AI Campus Copilot</strong>
                     </div>
-                    <span class="lp-ai-tag">Real-time Radar</span>
+                    <span class="lp-ai-tag px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">Real-time Radar</span>
                   </div>
-                  <div class="lp-ai-items" id="heroAiItems">
-                    <div class="lp-ai-item info">
-                      <i class="fas fa-shield-check"></i>
-                      <div>
-                        <strong>Campus Database Telemetry Online</strong>
-                        <span>Active student records and faculty rosters linked to real database instance.</span>
+                  <div class="lp-ai-items space-y-3" id="heroAiItems">
+                    <div class="lp-ai-item flex items-start gap-3 p-3 rounded-xl bg-indigo-25 border border-indigo-100">
+                      <i class="fas fa-shield-check text-emerald-600 w-5 flex-shrink-0 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <strong class="block text-indigo-900 text-sm">Campus Database Telemetry Online</strong>
+                        <span class="text-indigo-600/60 text-[11px]">Active student records and faculty rosters linked to real database instance.</span>
                       </div>
                     </div>
-                    <div class="lp-ai-item warning">
-                      <i class="fas fa-coins"></i>
-                      <div>
-                        <strong>Financial Reconciliations</strong>
-                        <span>Real-time fee ledger sync active across semester cycles.</span>
+                    <div class="lp-ai-item flex items-start gap-3 p-3 rounded-xl bg-indigo-25 border border-indigo-100">
+                      <i class="fas fa-coins text-amber-600 w-5 flex-shrink-0 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <strong class="block text-indigo-900 text-sm">Financial Reconciliations</strong>
+                        <span class="text-indigo-600/60 text-[11px]">Real-time fee ledger sync active across semester cycles.</span>
                       </div>
                     </div>
-                    <div class="lp-ai-item danger">
-                      <i class="fas fa-camera"></i>
-                      <div>
-                        <strong>Attendance Threshold Monitoring</strong>
-                        <span>Automated risk tracking active for student attendance benchmarks.</span>
+                    <div class="lp-ai-item flex items-start gap-3 p-3 rounded-xl bg-indigo-25 border border-indigo-100">
+                      <i class="fas fa-camera text-rose-600 w-5 flex-shrink-0 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <strong class="block text-indigo-900 text-sm">Attendance Threshold Monitoring</strong>
+                        <span class="text-indigo-600/60 text-[11px]">Automated risk tracking active for student attendance benchmarks.</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <!-- Fast Actions -->
-                <div class="lp-dash-actions-box">
-                  <span class="lp-actions-title">Command Actions</span>
-                  <div class="lp-actions-grid">
-                    <a href="./pages/college-admin/students.html" class="lp-action-btn"><i class="fas fa-user-plus"></i> + Enroll Student</a>
-                    <a href="./pages/college-admin/attendance.html" class="lp-action-btn"><i class="fas fa-sync"></i> Sync Gates</a>
-                    <a href="./pages/college-admin/fees.html" class="lp-action-btn"><i class="fas fa-receipt"></i> Fee Notices</a>
-                    <a href="./pages/college-admin/ai-intelligence.html" class="lp-action-btn primary"><i class="fas fa-brain"></i> AI Studio &rarr;</a>
+                <div class="lp-dash-actions-box bg-white rounded-2xl border border-indigo-50 shadow-sm p-5">
+                  <span class="lp-actions-title text-[10px] font-bold uppercase tracking-wider text-indigo-600 mb-3 block">Command Actions</span>
+                  <div class="lp-actions-grid grid-cols-2 gap-2">
+                    <a href="./pages/college-admin/students.html" class="lp-action-btn flex items-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold hover:bg-indigo-100 hover:-translate-y-0.5 transition-all"><i class="fas fa-user-plus w-4"></i> Enroll Student</a>
+                    <a href="./pages/college-admin/attendance.html" class="lp-action-btn flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-indigo-100 text-indigo-600 text-[11px] font-semibold hover:bg-indigo-50 hover:-translate-y-0.5 transition-all"><i class="fas fa-sync w-4"></i> Sync Gates</a>
+                    <a href="./pages/college-admin/fees.html" class="lp-action-btn flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-indigo-100 text-indigo-600 text-[11px] font-semibold hover:bg-indigo-50 hover:-translate-y-0.5 transition-all"><i class="fas fa-receipt w-4"></i> Fee Notices</a>
+                    <a href="./pages/college-admin/ai-intelligence.html" class="lp-action-btn primary flex items-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-[11px] font-semibold shadow-lg shadow-indigo-200/40 hover:shadow-indigo-200/60 hover:-translate-y-0.5 transition-all"><i class="fas fa-brain w-4"></i> AI Studio →</a>
                   </div>
                 </div>
               </div>
@@ -455,81 +500,83 @@
           </div>
 
           <!-- PANEL 2: SMART ATTENDANCE & FACEID -->
-          <div class="lp-dash-panel" id="heroPanel-attendance">
-            <div class="lp-dash-grid">
-              <div class="lp-dash-stream-box">
-                <div class="lp-box-header">
+          <div class="lp-dash-panel" id="heroPanel-attendance" style="display:none">
+            <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6 p-0">
+              <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
+                <div class="lp-box-header flex items-center justify-between px-6 py-4 border-b border-indigo-25/50">
                   <div>
-                    <span class="lp-box-title"><i class="fas fa-camera text-cyan"></i> Hardware Biometric Terminals Status</span>
-                    <span class="lp-box-subtitle">Hardware sensor telemetry across campus gates, hostels and laboratory corridors</span>
+                    <span class="lp-box-title flex items-center gap-2 text-lg font-semibold text-indigo-900"><i class="fas fa-camera text-cyan-600"></i> Hardware Biometric Terminals Status</span>
+                    <span class="lp-box-subtitle text-sm text-indigo-600/60 mt-0.5 block">Hardware sensor telemetry across campus gates, hostels and laboratory corridors</span>
                   </div>
-                  <span class="lp-status-pill green"><i class="fas fa-signal"></i> 18 Terminals Online</span>
+                  <span class="lp-status-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-signal"></i> 18 Terminals Online</span>
                 </div>
-                <div class="lp-terminals-grid">
-                  <div class="lp-terminal-card online">
-                    <div class="lp-term-top">
-                      <strong>Gate 1 Main Entry &bull; 4 Turnstiles</strong>
-                      <span class="badge-online">Online</span>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="lp-terminal-card rounded-xl border border-indigo-50 bg-white p-4 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="flex items-center justify-between mb-3">
+                      <strong class="text-indigo-900 text-sm font-semibold">Gate 1 Main Entry</strong>
+                      <span class="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-bold">Online</span>
                     </div>
-                    <div class="lp-term-stats">
-                      <div><span>Scanned</span><strong>6,420</strong></div>
-                      <div><span>Speed</span><strong>0.4s avg</strong></div>
-                      <div><span>Success</span><strong>99.8%</strong></div>
+                    <div class="space-y-2">
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Scanned</span><strong class="text-indigo-900">6,420</strong></div>
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Speed</span><strong class="text-indigo-900">0.4s avg</strong></div>
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Success</span><strong class="text-indigo-900">99.8%</strong></div>
                     </div>
-                    <div class="lp-term-meter"><div style="width:99.8%"></div></div>
+                    <div class="mt-3 h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:99.8%"></div></div>
                   </div>
-                  <div class="lp-terminal-card online">
-                    <div class="lp-term-top">
-                      <strong>Gate 2 Science &amp; Tech Block &bull; FaceID AI</strong>
-                      <span class="badge-online">Online</span>
+                  <div class="lp-terminal-card rounded-xl border border-indigo-50 bg-white p-4 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="flex items-center justify-between mb-3">
+                      <strong class="text-indigo-900 text-sm font-semibold">Gate 2 Science &amp; Tech</strong>
+                      <span class="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-bold">Online</span>
                     </div>
-                    <div class="lp-term-stats">
-                      <div><span>Scanned</span><strong>4,890</strong></div>
-                      <div><span>Speed</span><strong>0.3s avg</strong></div>
-                      <div><span>Success</span><strong>99.9%</strong></div>
+                    <div class="space-y-2">
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Scanned</span><strong class="text-indigo-900">4,890</strong></div>
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Speed</span><strong class="text-indigo-900">0.3s avg</strong></div>
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Success</span><strong class="text-indigo-900">99.9%</strong></div>
                     </div>
-                    <div class="lp-term-meter"><div style="width:99.9%"></div></div>
+                    <div class="mt-3 h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:99.9%"></div></div>
                   </div>
-                  <div class="lp-terminal-card online">
-                    <div class="lp-term-top">
-                      <strong>Hostel A &amp; B Night Turnstile &bull; RFID</strong>
-                      <span class="badge-online">Online</span>
+                  <div class="lp-terminal-card rounded-xl border border-indigo-50 bg-white p-4 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="flex items-center justify-between mb-3">
+                      <strong class="text-indigo-900 text-sm font-semibold">Hostel A &amp; B Turnstile</strong>
+                      <span class="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-bold">Online</span>
                     </div>
-                    <div class="lp-term-stats">
-                      <div><span>Residents</span><strong>2,140</strong></div>
-                      <div><span>In Campus</span><strong>2,098</strong></div>
-                      <div><span>Curfew Log</span><strong>Synced</strong></div>
+                    <div class="space-y-2">
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Residents</span><strong class="text-indigo-900">2,140</strong></div>
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">In Campus</span><strong class="text-indigo-900">2,098</strong></div>
+                      <div class="flex justify-between text-[11px]"><span class="text-indigo-500">Curfew Log</span><strong class="text-indigo-900">Synced</strong></div>
                     </div>
-                    <div class="lp-term-meter"><div style="width:98%"></div></div>
+                    <div class="mt-3 h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:98%"></div></div>
                   </div>
                 </div>
               </div>
-              <div class="lp-dash-side-box">
-                <div class="lp-ai-card">
-                  <div class="lp-ai-head">
-                    <div class="lp-ai-title"><strong>Department Breakdown</strong></div>
-                    <span class="lp-status-pill green">94.8% Average</span>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="lp-ai-card bg-white rounded-2xl border border-indigo-50 shadow-sm p-5">
+                  <div class="lp-ai-head flex items-center justify-between mb-4">
+                    <div class="lp-ai-title flex items-center gap-2">
+                      <strong class="text-indigo-900 text-sm font-semibold">Department Breakdown</strong>
+                    </div>
+                    <span class="lp-ai-tag px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">94.8% Average</span>
                   </div>
-                  <div class="lp-dept-bars" id="heroDeptBars">
+                  <div class="lp-dept-bars space-y-3" id="heroDeptBars">
                     <div class="lp-dept-bar-item">
-                      <div><span>Computer Science</span><strong>97.2%</strong></div>
-                      <div class="lp-kpi-bar-track"><div class="lp-kpi-bar-fill" style="width:97.2%"></div></div>
+                      <div class="flex justify-between text-[11px] mb-1"><span class="text-indigo-600">Computer Science</span><strong class="text-indigo-900">97.2%</strong></div>
+                      <div class="lp-kpi-bar-track w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="lp-kpi-bar-fill h-full bg-indigo-600 rounded-full" style="width:97.2%"></div></div>
                     </div>
                     <div class="lp-dept-bar-item">
-                      <div><span>Electronics</span><strong>94.5%</strong></div>
-                      <div class="lp-kpi-bar-track"><div class="lp-kpi-bar-fill" style="width:94.5%"></div></div>
+                      <div class="flex justify-between text-[11px] mb-1"><span class="text-indigo-600">Electronics</span><strong class="text-indigo-900">94.5%</strong></div>
+                      <div class="lp-kpi-bar-track w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="lp-kpi-bar-fill h-full bg-indigo-600 rounded-full" style="width:94.5%"></div></div>
                     </div>
                     <div class="lp-dept-bar-item">
-                      <div><span>Mechanical</span><strong>91.8%</strong></div>
-                      <div class="lp-kpi-bar-track"><div class="lp-kpi-bar-fill" style="width:91.8%"></div></div>
+                      <div class="flex justify-between text-[11px] mb-1"><span class="text-indigo-600">Mechanical</span><strong class="text-indigo-900">91.8%</strong></div>
+                      <div class="lp-kpi-bar-track w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="lp-kpi-bar-fill h-full bg-indigo-600 rounded-full" style="width:91.8%"></div></div>
                     </div>
                     <div class="lp-dept-bar-item">
-                      <div><span>Civil</span><strong>93.4%</strong></div>
-                      <div class="lp-kpi-bar-track"><div class="lp-kpi-bar-fill" style="width:93.4%"></div></div>
+                      <div class="flex justify-between text-[11px] mb-1"><span class="text-indigo-600">Civil</span><strong class="text-indigo-900">93.4%</strong></div>
+                      <div class="lp-kpi-bar-track w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="lp-kpi-bar-fill h-full bg-indigo-600 rounded-full" style="width:93.4%"></div></div>
                     </div>
                     <div class="lp-dept-bar-item">
-                      <div><span>Business Administration</span><strong>96.1%</strong></div>
-                      <div class="lp-kpi-bar-track"><div class="lp-kpi-bar-fill" style="width:96.1%"></div></div>
+                      <div class="flex justify-between text-[11px] mb-1"><span class="text-indigo-600">Business Admin</span><strong class="text-indigo-900">96.1%</strong></div>
+                      <div class="lp-kpi-bar-track w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden"><div class="lp-kpi-bar-fill h-full bg-indigo-600 rounded-full" style="width:96.1%"></div></div>
                     </div>
                   </div>
                 </div>
@@ -538,78 +585,103 @@
           </div>
 
           <!-- PANEL 3: FEES & FINANCE ENGINE -->
-          <div class="lp-dash-panel" id="heroPanel-finance">
-            <div class="lp-dash-grid">
-              <div class="lp-dash-stream-box">
-                <div class="lp-box-header">
+          <div class="lp-dash-panel" id="heroPanel-finance" style="display:none">
+            <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6 p-0">
+              <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
+                <div class="lp-box-header flex items-center justify-between px-6 py-4 border-b border-indigo-25/50">
                   <div>
-                    <span class="lp-box-title"><i class="fas fa-indian-rupee-sign text-cyan"></i> Semester Fee Inflow Stream</span>
-                    <span class="lp-box-subtitle">Live payment gateway reconciliations via UPI, NetBanking, Demand Draft &amp; installments</span>
+                    <span class="lp-box-title flex items-center gap-2 text-lg font-semibold text-indigo-900"><i class="fas fa-indian-rupee-sign text-cyan-600"></i> Semester Fee Inflow Stream</span>
+                    <span class="lp-box-subtitle text-sm text-indigo-600/60 mt-0.5 block">Live payment gateway reconciliations via UPI, NetBanking, Demand Draft &amp; installments</span>
                   </div>
-                  <span class="lp-status-pill green"><i class="fas fa-circle-check"></i> Gateway Sync 100%</span>
+                  <span class="lp-status-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-circle-check"></i> Gateway Sync 100%</span>
                 </div>
-                <div class="lp-finance-cards" id="heroFinanceCards">
-                  <div class="lp-fin-card">
-                    <span>Tuition Collections</span>
-                    <strong id="finCardPaid">&#8377;42.5 L</strong>
-                    <em id="finCardRate">83.3% collected from active enrollments</em>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="lp-fin-card rounded-xl border border-indigo-50 bg-indigo-50 p-4 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Tuition Collections</span>
+                        <strong class="text-2xl font-display font-black text-indigo-900" id="finCardPaid">₹42.5 L</strong>
+                      </div>
+                      <span class="w-10 h-10 rounded-xl bg-indigo-200 text-indigo-600 inline-flex items-center justify-center group-hover:rotate-12 transition-transform"><i class="fas fa-rupee-sign"></i></span>
+                    </div>
+                    <div class="mt-2"><span class="text-[11px] text-indigo-600/70" id="finCardRate">83.3% collected from active enrollments</span></div>
                   </div>
-                  <div class="lp-fin-card">
-                    <span>Total Fee Booked</span>
-                    <strong id="finCardTotal">&#8377;51.0 L</strong>
-                    <em>Academic year collection ledger</em>
+                  <div class="lp-fin-card rounded-xl border border-indigo-50 bg-white p-4 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Total Fee Booked</span>
+                        <strong class="text-2xl font-display font-black text-indigo-900" id="finCardTotal">₹51.0 L</strong>
+                      </div>
+                      <span class="w-10 h-10 rounded-xl bg-indigo-200 text-indigo-600 inline-flex items-center justify-center group-hover:rotate-12 transition-transform"><i class="fas fa-credit-card"></i></span>
+                    </div>
+                    <div class="mt-2"><span class="text-[11px] text-indigo-600/70">Academic year collection ledger</span></div>
                   </div>
-                  <div class="lp-fin-card">
-                    <span>Active Enrolled Students</span>
-                    <strong id="finCardCount">10</strong>
-                    <em>5 departments in database</em>
+                  <div class="lp-fin-card rounded-xl border border-indigo-50 bg-white p-4 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Active Enrolled Students</span>
+                        <strong class="text-2xl font-display font-black text-indigo-900" id="finCardCount">10</strong>
+                      </div>
+                      <span class="w-10 h-10 rounded-xl bg-indigo-200 text-indigo-600 inline-flex items-center justify-center group-hover:rotate-12 transition-transform"><i class="fas fa-users"></i></span>
+                    </div>
+                    <div class="mt-2"><span class="text-[11px] text-indigo-600/70">5 departments in database</span></div>
                   </div>
                 </div>
-                <div class="lp-dash-table-wrap" style="margin-top:14px">
-                  <table class="lp-dash-table">
+                <div class="lp-dash-table-wrap mt-6 overflow-x-auto p-4 border-t border-indigo-25">
+                  <table class="lp-dash-table w-full text-sm border-collapse">
                     <thead>
-                      <tr><th>Transaction ID</th><th>Student / Course</th><th>Category</th><th>Amount</th><th>Method</th><th>Status</th></tr>
-                    </thead>
-                    <tbody id="heroFinanceTableBody">
-                      <tr>
-                        <td><code>TXN-BATCH-841</code></td>
-                        <td><strong>B.Tech Computer Science</strong> <small>(Sem IV Tuition)</small></td>
-                        <td>Tuition Collection</td>
-                        <td><strong>&#8377;75,000</strong></td>
-                        <td><span class="lp-mode-badge"><i class="fas fa-mobile-screen"></i> UPI Instant</span></td>
-                        <td><span class="lp-badge-success">Settled</span></td>
+                      <tr class="bg-indigo-25 border-b border-indigo-100">
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Transaction ID</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Student / Course</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Category</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Amount</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Method</th>
+                        <th class="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-600">Status</th>
                       </tr>
-                      <tr>
-                        <td><code>TXN-BATCH-842</code></td>
-                        <td><strong>MBA Management Studies</strong> <small>(Sem II Batch)</small></td>
-                        <td>Annual Fees</td>
-                        <td><strong>&#8377;1,20,000</strong></td>
-                        <td><span class="lp-mode-badge"><i class="fas fa-building-columns"></i> Net Banking</span></td>
-                        <td><span class="lp-badge-success">Settled</span></td>
+                    </thead>
+                    <tbody class="divide-y divide-indigo-25" id="heroFinanceTableBody">
+                      <tr class="group hover:bg-indigo-10 transition-colors">
+                        <td class="px-4 py-3"><code class="text-[11px] text-indigo-600">TXN-BATCH-841</code></td>
+                        <td class="px-4 py-3"><strong class="block text-indigo-900 text-sm">B.Tech Computer Science</strong> <small class="text-indigo-500/70">(Sem IV Tuition)</small></td>
+                        <td class="px-4 py-3"><span class="text-[11px] text-indigo-700 font-medium">Tuition Collection</span></td>
+                        <td class="px-4 py-3"><strong class="text-indigo-900 text-sm">₹75,000</strong></td>
+                        <td class="px-4 py-3"><span class="lp-mode-badge inline-flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold"><i class="fas fa-mobile-screen"></i> UPI Instant</span></td>
+                        <td class="px-4 py-3"><span class="lp-badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-check"></i> Settled</span></td>
+                      </tr>
+                      <tr class="group hover:bg-indigo-10 transition-colors">
+                        <td class="px-4 py-3"><code class="text-[11px] text-indigo-600">TXN-BATCH-842</code></td>
+                        <td class="px-4 py-3"><strong class="block text-indigo-900 text-sm">MBA Management Studies</strong> <small class="text-indigo-500/70">(Sem II Batch)</small></td>
+                        <td class="px-4 py-3"><span class="text-[11px] text-indigo-700 font-medium">Annual Fees</span></td>
+                        <td class="px-4 py-3"><strong class="text-indigo-900 text-sm">₹1,20,000</strong></td>
+                        <td class="px-4 py-3"><span class="lp-mode-badge inline-flex items-center gap-1 px-2 py-1 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold"><i class="fas fa-building-columns"></i> Net Banking</span></td>
+                        <td class="px-4 py-3"><span class="lp-badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fas fa-check"></i> Settled</span></td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-              <div class="lp-dash-side-box">
-                <div class="lp-ai-card">
-                  <div class="lp-ai-head">
-                    <div class="lp-ai-title"><strong>Automated Dues Recovery</strong></div>
-                    <span class="lp-ai-tag">Smart Reminders</span>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="lp-ai-card bg-white rounded-2xl border border-indigo-50 shadow-sm p-5">
+                  <div class="lp-ai-head flex items-center justify-between mb-4">
+                    <div class="lp-ai-title flex items-center gap-2">
+                      <span class="lp-ai-spark w-8 h-8 rounded-xl bg-amber-100 text-amber-600 inline-flex items-center justify-center"><i class="fas fa-clock text-xs"></i></span>
+                      <strong class="text-indigo-900 text-sm font-semibold">Automated Dues Recovery</strong>
+                    </div>
+                    <span class="lp-ai-tag px-2 py-1 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">Smart Reminders</span>
                   </div>
-                  <div class="lp-ai-items">
-                    <div class="lp-ai-item warning">
-                      <i class="fas fa-clock"></i>
-                      <div>
-                        <strong>Upcoming Grace Period Expiry</strong>
-                        <span>32 students with pending 2nd installment. Auto-reminder WhatsApp &amp; SMS sent today at 08:00 AM.</span>
+                  <div class="lp-ai-items space-y-3">
+                    <div class="lp-ai-item flex items-start gap-3 p-3 rounded-xl bg-amber-25 border border-amber-100">
+                      <i class="fas fa-clock text-amber-600 w-5 flex-shrink-0 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <strong class="block text-indigo-900 text-sm">Upcoming Grace Period Expiry</strong>
+                        <span class="text-indigo-600/60 text-[11px]">32 students with pending 2nd installment. Auto-reminder WhatsApp &amp; SMS sent today at 08:00 AM.</span>
                       </div>
                     </div>
-                    <div class="lp-ai-item info">
-                      <i class="fas fa-receipt"></i>
-                      <div>
-                        <strong>Auto-Receipt Generator</strong>
-                        <span>All 1,420 payments received yesterday have been issued digital GST compliant 80G tax receipts.</span>
+                    <div class="lp-ai-item flex items-start gap-3 p-3 rounded-xl bg-emerald-25 border border-emerald-100">
+                      <i class="fas fa-receipt text-emerald-600 w-5 flex-shrink-0 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <strong class="block text-indigo-900 text-sm">Auto-Receipt Generator</strong>
+                        <span class="text-indigo-600/60 text-[11px]">All 1,420 payments received yesterday have been issued digital GST compliant 80G tax receipts.</span>
                       </div>
                     </div>
                   </div>
@@ -619,42 +691,49 @@
           </div>
 
           <!-- PANEL 4: AI RISK RADAR -->
-          <div class="lp-dash-panel" id="heroPanel-ai">
-            <div class="lp-dash-grid">
-              <div class="lp-dash-stream-box">
-                <div class="lp-box-header">
+          <div class="lp-dash-panel" id="heroPanel-ai" style="display:none">
+            <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6 p-0">
+              <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
+                <div class="lp-box-header flex items-center justify-between px-6 py-4 border-b border-indigo-25/50">
                   <div>
-                    <span class="lp-box-title"><i class="fas fa-brain text-cyan"></i> Campus Predictive Intelligence Model</span>
-                    <span class="lp-box-subtitle">Deep learning models tracking student retention, academic performance risk, and exam scheduling</span>
+                    <span class="lp-box-title flex items-center gap-2 text-lg font-semibold text-indigo-900"><i class="fas fa-brain text-cyan-600"></i> Campus Predictive Intelligence Model</span>
+                    <span class="lp-box-subtitle text-sm text-indigo-600/60 mt-0.5 block">Deep learning models tracking student retention, academic performance risk, and exam scheduling</span>
                   </div>
-                  <span class="lp-status-pill purple"><i class="fas fa-microchip"></i> Model v4.2 Active</span>
+                  <span class="lp-status-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[10px] font-bold"><i class="fas fa-microchip"></i> Model v4.2 Active</span>
                 </div>
-                <div class="lp-ai-radar-grid">
-                  <div class="lp-radar-metric">
-                    <i class="fas fa-user-shield text-blue"></i>
-                    <strong>Dropout Risk Prediction</strong>
-                    <p>Identifies multi-factor risks (attendance drops + test score declines + fee delays) 60 days before semester exams.</p>
-                    <span class="badge-success">96.4% Early Prediction Accuracy</span>
+                <div class="lp-ai-radar-grid grid grid-cols-1 sm:grid-cols-2 gap-4 p-6">
+                  <div class="lp-radar-metric rounded-xl border border-indigo-50 bg-white p-5 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between mb-4">
+                      <i class="fas fa-user-shield text-blue-600 text-lg"></i>
+                      <span class="badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">96.4% Accuracy</span>
+                    </div>
+                    <strong class="block text-indigo-900 text-sm font-semibold mb-2">Dropout Risk Prediction</strong>
+                    <p class="text-indigo-600/70 text-xs leading-relaxed mb-4">Identifies multi-factor risks (attendance drops + test score declines + fee delays) 60 days before semester exams.</p>
                   </div>
-                  <div class="lp-radar-metric">
-                    <i class="fas fa-diagram-project text-teal"></i>
-                    <strong>Conflict-Free Exam Timetabler</strong>
-                    <p>Genetic algorithm schedules 480 examination courses, 140 invigilators, and 36 exam halls with zero overlap.</p>
-                    <span class="badge-success">100% Conflict Free</span>
+                  <div class="lp-radar-metric rounded-xl border border-indigo-50 bg-white p-5 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between mb-4">
+                      <i class="fas fa-diagram-project text-teal-600 text-lg"></i>
+                      <span class="badge-success inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">100% Conflict Free</span>
+                    </div>
+                    <strong class="block text-indigo-900 text-sm font-semibold mb-2">Conflict-Free Exam Timetabler</strong>
+                    <p class="text-indigo-600/70 text-xs leading-relaxed mb-4">Genetic algorithm schedules 480 examination courses, 140 invigilators, and 36 exam halls with zero overlap.</p>
                   </div>
                 </div>
               </div>
-              <div class="lp-dash-side-box">
-                <div class="lp-ai-card">
-                  <div class="lp-ai-head">
-                    <div class="lp-ai-title"><strong>Live AI Recommendations</strong></div>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="lp-ai-card bg-white rounded-2xl border border-indigo-50 shadow-sm p-5">
+                  <div class="lp-ai-head flex items-center justify-between mb-4">
+                    <div class="lp-ai-title flex items-center gap-2">
+                      <span class="lp-ai-spark w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 inline-flex items-center justify-center"><i class="fas fa-robot text-xs"></i></span>
+                      <strong class="text-indigo-900 text-sm font-semibold">Live AI Recommendations</strong>
+                    </div>
                   </div>
-                  <div class="lp-ai-items">
-                    <div class="lp-ai-item info">
-                      <i class="fas fa-robot"></i>
-                      <div>
-                        <strong>Remedial Class Suggestion</strong>
-                        <span>AI flagged 24 students needing extra support in Signal Processing before midterm evaluation.</span>
+                  <div class="lp-ai-items space-y-3">
+                    <div class="lp-ai-item flex items-start gap-3 p-3 rounded-xl bg-indigo-25 border border-indigo-100">
+                      <i class="fas fa-robot text-indigo-600 w-5 flex-shrink-0 mt-0.5"></i>
+                      <div class="min-w-0">
+                        <strong class="block text-indigo-900 text-sm">Remedial Class Suggestion</strong>
+                        <span class="text-indigo-600/60 text-[11px]">AI flagged 24 students needing extra support in Signal Processing before midterm evaluation.</span>
                       </div>
                     </div>
                   </div>
@@ -665,141 +744,180 @@
         </div>
 
         <!-- Dashboard Bottom Bar / Security Stamp -->
-        <div class="lp-dash-footer-bar">
-          <div class="lp-dash-foot-left">
-            <span><i class="fas fa-lock text-green"></i> ISO 27001 &bull; SOC2 Type II Certified Campus Cloud</span>
-            <span><i class="fas fa-bolt text-amber"></i> Real-time WebSocket Telemetry &bull; 99.99% Uptime</span>
+        <div class="lp-dash-footer-bar px-6 py-4 border-t border-indigo-25/50 bg-indigo-25">
+          <div class="lp-dash-foot-left flex flex-wrap gap-4">
+            <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600"><i class="fas fa-lock"></i> ISO 27001 &bull; SOC2 Type II Certified</span>
+            <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600"><i class="fas fa-bolt"></i> Real-time WebSocket Telemetry &bull; 99.99% Uptime</span>
           </div>
           <div class="lp-dash-foot-right">
-            <a href="./pages/college-admin/dashboard.html" class="lp-dash-explore-link">Open Full Live College Admin Demo <i class="fas fa-arrow-right"></i></a>
+            <a href="./pages/college-admin/dashboard.html" class="lp-dash-explore-link inline-flex items-center gap-2 text-[11px] font-bold text-indigo-700 hover:text-indigo-900 transition-all">Open Full Live College Admin Demo <i class="fas fa-arrow-right text-xs"></i></a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ TRUST BAR ═══════════════ -->
-    <section class="lp-trust-bar" data-reveal>
-      <div class="lp-container">
-        <div class="lp-trust-grid">
-          <div class="lp-trust-item"><i class="fas fa-university"></i> Autonomous Colleges</div>
-          <div class="lp-trust-item"><i class="fas fa-building-columns"></i> Universities</div>
-          <div class="lp-trust-item"><i class="fas fa-school"></i> School Groups</div>
-          <div class="lp-trust-item"><i class="fas fa-laptop-file"></i> Training Centers</div>
-          <div class="lp-trust-item"><i class="fas fa-network-wired"></i> Multi-Campus Trusts</div>
+    <section class="py-10 border-b border-border/50 bg-white dark:bg-ink dark:text-ink/60" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="flex justify-center flex-wrap gap-10 lg:gap-16">
+          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-university text-ink/40"></i> Autonomous Colleges</div>
+          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-building-columns text-ink/40"></i> Universities</div>
+          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-school text-ink/40"></i> School Groups</div>
+          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-laptop-file text-ink/40"></i> Training Centers</div>
+          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-network-wired text-ink/40"></i> Multi-Campus Trusts</div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ STATS ═══════════════ -->
-    <section class="lp-stats" data-reveal>
-      <div class="lp-container">
-        <div class="lp-stats-grid">
-          <article class="lp-stat-card" data-tilt>
-            <span class="lp-stat-label">Operational Scope</span>
-            <strong class="lp-stat-value"><span data-count="20">0</span>+ modules</strong>
-            <p>Academics, finance, HR, logistics, portals, communication, and analytics.</p>
+    <section class="py-16 lg:py-24" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Operational Scope</span>
+            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="20">0</span>+ modules</strong>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Academics, finance, HR, logistics, portals, communication, and analytics.</p>
           </article>
-          <article class="lp-stat-card" data-tilt>
-            <span class="lp-stat-label">Role Workspaces</span>
-            <strong class="lp-stat-value"><span data-count="5">0</span> portals</strong>
-            <p>Super Admin, College Admin, Faculty, Student, and Parent dashboards.</p>
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Role Workspaces</span>
+            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="5">0</span> portals</strong>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Super Admin, College Admin, Faculty, Student, and Parent dashboards.</p>
           </article>
-          <article class="lp-stat-card" data-tilt>
-            <span class="lp-stat-label">Automation Layer</span>
-            <strong class="lp-stat-value">Real-time</strong>
-            <p>Live data sync, attendance tracking, message alerts, and action queues.</p>
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Automation Layer</span>
+            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white">Real-time</strong>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Live data sync, attendance tracking, message alerts, and action queues.</p>
           </article>
-          <article class="lp-stat-card" data-tilt>
-            <span class="lp-stat-label">Deployment Fit</span>
-            <strong class="lp-stat-value">Single to network</strong>
-            <p>Scaled for a single college or a multi-campus university group.</p>
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Deployment Fit</span>
+            <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white">Single to network</strong>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Scaled for a single college or a multi-campus university group.</p>
           </article>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ FEATURES ═══════════════ -->
-    <section class="lp-section" id="features" data-reveal>
-      <div class="lp-container">
-        <div class="lp-section-header">
-          <span class="lp-kicker" data-cms="sections.features.kicker">Core capabilities</span>
-          <h2 data-cms="sections.features.title">Built for the daily demands of running a real institution.</h2>
-          <p data-cms="sections.features.description">Vishva ERP is designed around operational outcomes: fewer manual registers, faster decisions, better student visibility, and cleaner governance.</p>
+    <section class="py-16 lg:py-24" id="features" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.features.kicker">Core capabilities</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.features.title">Built for the daily demands of running a real institution.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.features.description">Vishva ERP is designed around operational outcomes: fewer manual registers, faster decisions, better student visibility, and cleaner governance.</p>
         </div>
-        <div class="lp-features-grid" data-cms-list="sections.features.items" data-cms-render="featureCard">
-          <article class="lp-feature-card lp-feature-highlight" data-tilt>
-            <div class="lp-feature-num">01</div>
-            <h3>Academic delivery without timetable chaos</h3>
-            <p>Plan weekly slots, track faculty load, detect room clashes, connect classes to attendance, and keep students informed through live portals.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 lg:gap-8" data-cms-list="sections.features.items" data-cms-render="featureCard">
+          <article class="col-span-2 p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="flex items-center gap-4 mb-6">
+              <span class="text-6xl font-black text-indigo-100">01</span>
+            </div>
+            <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">Academic delivery without timetable chaos</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Plan weekly slots, track faculty load, detect room clashes, connect classes to attendance, and keep students informed through live portals.</p>
           </article>
-          <article class="lp-feature-card" data-tilt>
-            <div class="lp-feature-icon"><i class="fas fa-user-check"></i></div>
-            <h3>Auditable attendance</h3>
-            <p>Combine manual faculty marking with consent-based smart classroom presence, source badges, and eligibility forecasts.</p>
+          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0"><i class="fas fa-user-check"></i></div>
+            <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">Auditable attendance</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Combine manual faculty marking with consent-based smart classroom presence, source badges, and eligibility forecasts.</p>
           </article>
-          <article class="lp-feature-card" data-tilt>
-            <div class="lp-feature-icon"><i class="fas fa-indian-rupee-sign"></i></div>
-            <h3>Real collection picture</h3>
-            <p>Track fee heads, dues, partial payments, receipts, pending amounts, and collection risk in one place.</p>
+          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 text-xl mb-4 shrink-0"><i class="fas fa-indian-rupee-sign"></i></div>
+            <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">Real collection picture</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Track fee heads, dues, partial payments, receipts, pending amounts, and collection risk in one place.</p>
           </article>
-          <article class="lp-feature-card" data-tilt>
-            <div class="lp-feature-icon"><i class="fas fa-brain"></i></div>
-            <h3>AI turns data into action</h3>
-            <p>Use AI Tutor, notes, exam generation, insight summaries, and risk queues to reduce bottlenecks.</p>
+          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 text-xl mb-4 shrink-0"><i class="fas fa-brain"></i></div>
+            <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">AI turns data into action</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Use AI Tutor, notes, exam generation, insight summaries, and risk queues to reduce bottlenecks.</p>
           </article>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ PLATFORM ═══════════════ -->
-    <section class="lp-section lp-section-alt" id="platform" data-reveal>
-      <div class="lp-container">
-        <div class="lp-section-header">
-          <span class="lp-kicker" data-cms="sections.platform.kicker">Executive operations</span>
-          <h2 data-cms="sections.platform.title">One command center for every campus decision.</h2>
-          <p data-cms="sections.platform.description">Replace scattered spreadsheets with a live operating layer for academics, revenue, compliance, and student success.</p>
+    <section class="py-16 lg:py-24 bg-surface/30 dark:bg-surface/10" id="platform" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.platform.kicker">Executive operations</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.platform.title">One command center for every campus decision.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.platform.description">Replace scattered spreadsheets with a live operating layer for academics, revenue, compliance, and student success.</p>
         </div>
-        <div class="lp-platform-layout">
-          <div class="lp-platform-ops" data-cms-list="sections.platform.ops" data-cms-render="opsRow">
-            <div class="lp-op-row" data-tilt>
-              <i class="fas fa-route" style="color:#0EA5E9"></i>
-              <div><strong>Admission-to-alumni lifecycle</strong><span>Applications, enrollment, sections, certificates, and alumni records.</span></div>
-            </div>
-            <div class="lp-op-row" data-tilt>
-              <i class="fas fa-shield-halved" style="color:#10B981"></i>
-              <div><strong>Role and tenant isolation</strong><span>Separate Super Admin, College Admin, Faculty, Student, and Parent experiences.</span></div>
-            </div>
-            <div class="lp-op-row" data-tilt>
-              <i class="fas fa-chart-simple" style="color:#F59E0B"></i>
-              <div><strong>Predictive action queues</strong><span>Surface attendance shortages, fee risk, assignment backlog, and leave load.</span></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <div class="lg:col-span-5 flex flex-col gap-4 lg:gap-6">
+            <div data-cms-list="sections.platform.ops" data-cms-render="opsRow">
+              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+                <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-route text-cyan-500 text-xl"></i></div>
+                <i class="fas fa-route text-cyan-500 text-lg mb-3 block"></i>
+                <strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">Admission-to-alumni lifecycle</strong>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Applications, enrollment, sections, certificates, and alumni records.</span>
+              </div>
+              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+                <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-shield-halved text-emerald-500 text-xl"></i></div>
+                <i class="fas fa-shield-halved text-emerald-500 text-lg mb-3 block"></i>
+                <strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">Role and tenant isolation</strong>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Separate Super Admin, College Admin, Faculty, Student, and Parent experiences.</span>
+              </div>
+              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+                <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-chart-simple text-amber-500 text-xl"></i></div>
+                <i class="fas fa-chart-simple text-amber-500 text-lg mb-3 block"></i>
+                <strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">Predictive action queues</strong>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Surface attendance shortages, fee risk, assignment backlog, and leave load.</span>
+              </div>
             </div>
           </div>
-          <div class="lp-preview" data-tilt>
-            <div class="lp-preview-bar">
-              <div class="lp-preview-dots"><span></span><span></span><span></span></div>
-              <strong>Institution Command Center</strong>
-              <em>Academic Year 2026-27</em>
-            </div>
-            <div class="lp-preview-body">
-              <div class="lp-preview-side">
-                <div class="lp-preview-tab active"></div>
-                <div class="lp-preview-tab"></div>
-                <div class="lp-preview-tab"></div>
-                <div class="lp-preview-tab"></div>
+          <div class="lg:col-span-7 relative" data-tilt>
+            <div class="relative rounded-3xl bg-white border border-border shadow-2xl overflow-hidden dark:bg-surface/50 dark:border-border/50">
+              <div class="lp-preview-bar flex items-center gap-3 px-4 py-3 bg-indigo-50 border-b border-indigo-100">
+                <div class="lp-preview-dots flex gap-2">
+                  <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                </div>
+                <strong class="ml-auto text-sm font-bold text-ink">Institution Command Center</strong>
+                <em class="text-[11px] text-indigo-600 font-medium">Academic Year 2026-27</em>
               </div>
-              <div class="lp-preview-main">
-                <div class="lp-preview-kpis">
-                  <div><span>Total Learners</span><strong><span data-count="18420">0</span></strong></div>
-                  <div><span>Faculty Load</span><strong><span data-count="84">0</span>%</strong></div>
-                  <div><span>Collection</span><strong><span data-count="91">0</span>%</strong></div>
+              <div class="lp-preview-body grid grid-cols-[48px_1fr] min-h-[320px]">
+                <div class="lp-preview-side flex flex-col gap-1 p-3 bg-indigo-50 border-r border-indigo-100">
+                  <div class="lp-preview-tab h-9 rounded-lg bg-indigo-100"></div>
+                  <div class="lp-preview-tab h-9 rounded-lg bg-indigo-100"></div>
+                  <div class="lp-preview-tab h-9 rounded-lg bg-indigo-100"></div>
+                  <div class="lp-preview-tab h-9 rounded-lg bg-indigo-100"></div>
                 </div>
-                <div class="lp-preview-bars">
-                  <span style="height:52%"></span><span style="height:76%"></span><span style="height:45%"></span><span style="height:88%"></span><span style="height:66%"></span><span style="height:92%"></span>
-                </div>
-                <div class="lp-preview-list">
-                  <div><strong>AI Risk Watch</strong><span><span data-count="12">0</span> urgent</span></div>
-                  <div><strong>Live Classes</strong><span><span data-count="37">0</span> running</span></div>
-                  <div><strong>Parent Replies</strong><span><span data-count="142">0</span> pending</span></div>
+                <div class="lp-preview-main p-6">
+                  <div class="lp-preview-kpis grid grid-cols-3 gap-3 mb-6">
+                    <div class="p-3 rounded-xl bg-indigo-50">
+                      <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Total Learners</span>
+                      <strong class="block text-2xl font-black text-indigo-900"><span data-count="18420">0</span></strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-50">
+                      <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Faculty Load</span>
+                      <strong class="block text-2xl font-black text-indigo-900"><span data-count="84">0</span>%</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-50">
+                      <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Collection</span>
+                      <strong class="block text-2xl font-black text-indigo-900"><span data-count="91">0</span>%</strong>
+                    </div>
+                  </div>
+                  <div class="lp-preview-bars flex items-end gap-2 h-[80px] mb-4">
+                    <span class="flex-1 bg-gradient-to-t from-indigo-500 to-purple-600 rounded-t-sm min-h-[12px]" style="height:52%"></span>
+                    <span class="flex-1 bg-gradient-to-t from-indigo-500 to-purple-600 rounded-t-sm min-h-[12px]" style="height:76%"></span>
+                    <span class="flex-1 bg-gradient-to-t from-indigo-500 to-purple-600 rounded-t-sm min-h-[12px]" style="height:45%"></span>
+                    <span class="flex-1 bg-gradient-to-t from-indigo-500 to-purple-600 rounded-t-sm min-h-[12px]" style="height:88%"></span>
+                    <span class="flex-1 bg-gradient-to-t from-indigo-500 to-purple-600 rounded-t-sm min-h-[12px]" style="height:66%"></span>
+                    <span class="flex-1 bg-gradient-to-t from-indigo-500 to-purple-600 rounded-t-sm min-h-[12px]" style="height:92%"></span>
+                  </div>
+                  <div class="lp-preview-list flex flex-col gap-2">
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-indigo-50">
+                      <strong class="text-sm font-bold text-indigo-900">AI Risk Watch</strong>
+                      <span class="text-[11px] font-bold text-indigo-700"><span data-count="12">0</span> urgent</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-indigo-50">
+                      <strong class="text-sm font-bold text-indigo-900">Live Classes</strong>
+                      <span class="text-[11px] font-bold text-indigo-700"><span data-count="37">0</span> running</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-indigo-50">
+                      <strong class="text-sm font-bold text-indigo-900">Parent Replies</strong>
+                      <span class="text-[11px] font-bold text-indigo-700"><span data-count="142">0</span> pending</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -809,166 +927,303 @@
     </section>
 
     <!-- ═══════════════ ACADEMIC ENGINE ═══════════════ -->
-    <section class="lp-engine" data-reveal>
-      <div class="lp-container">
-        <div class="lp-engine-grid" data-cms-list="sections.engine.cards" data-cms-render="engineCard">
-          <article class="lp-engine-card" data-tilt>
-            <div class="lp-engine-icon"><i class="fas fa-calendar-week"></i></div>
-            <strong>Dynamic Timetable Engine</strong>
-            <p>Live weekly grids, next-class signals, room movement, faculty workload, and day-wise academic flow.</p>
+    <section class="py-16 lg:py-24" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8" data-cms-list="sections.engine.cards" data-cms-render="engineCard">
+          <article class="group relative p-8 rounded-3xl bg-ink/90 border border-white/10 shadow-xl text-white hover:border-indigo-500/40 hover:-translate-y-2 transition-all" data-tilt>
+            <div class="w-14 h-14 rounded-3xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 text-2xl mb-5 shrink-0 group-hover:bg-indigo-500 group-hover:text-white transition-colors"><i class="fas fa-calendar-week"></i></div>
+            <strong class="block text-lg font-black mb-3">Dynamic Timetable Engine</strong>
+            <p class="text-sm leading-relaxed text-ink/40 mb-0">Live weekly grids, next-class signals, room movement, faculty workload, and day-wise academic flow.</p>
           </article>
-          <article class="lp-engine-card" data-tilt>
-            <div class="lp-engine-icon"><i class="fas fa-location-crosshairs"></i></div>
-            <strong>Consent-Based Smart Attendance</strong>
-            <p>Classroom geofences, teacher presence, live student heartbeat, source badges, and manual override.</p>
+          <article class="group relative p-8 rounded-3xl bg-ink/90 border border-white/10 shadow-xl text-white hover:border-purple-500/40 hover:-translate-y-2 transition-all" data-tilt>
+            <div class="w-14 h-14 rounded-3xl bg-purple-500/20 flex items-center justify-center text-purple-400 text-2xl mb-5 shrink-0 group-hover:bg-purple-500 group-hover:text-white transition-colors"><i class="fas fa-location-crosshairs"></i></div>
+            <strong class="block text-lg font-black mb-3">Consent-Based Smart Attendance</strong>
+            <p class="text-sm leading-relaxed text-ink/40 mb-0">Classroom geofences, teacher presence, live student heartbeat, source badges, and manual override.</p>
           </article>
-          <article class="lp-engine-card" data-tilt>
-            <div class="lp-engine-icon"><i class="fas fa-brain"></i></div>
-            <strong>Real-Time AI Academic Layer</strong>
-            <p>AI Tutor, notes, exam support, risk summaries, and action queues connected to ERP operations.</p>
+          <article class="group relative p-8 rounded-3xl bg-ink/90 border border-white/10 shadow-xl text-white hover:border-pink-500/40 hover:-translate-y-2 transition-all" data-tilt>
+            <div class="w-14 h-14 rounded-3xl bg-pink-500/20 flex items-center justify-center text-pink-400 text-2xl mb-5 shrink-0 group-hover:bg-pink-500 group-hover:text-white transition-colors"><i class="fas fa-brain"></i></div>
+            <strong class="block text-lg font-black mb-3">Real-Time AI Academic Layer</strong>
+            <p class="text-sm leading-relaxed text-ink/40 mb-0">AI Tutor, notes, exam support, risk summaries, and action queues connected to ERP operations.</p>
           </article>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ MODULES ═══════════════ -->
-    <section class="lp-section lp-section-alt" id="modules" data-reveal>
-      <div class="lp-container">
-        <div class="lp-section-header">
-          <span class="lp-kicker" data-cms="sections.modules.kicker">ERP modules</span>
-          <h2 data-cms="sections.modules.title">Everything a real institution runs every day.</h2>
-          <p data-cms="sections.modules.description">Core modules designed for repeated operational use, not brochure screens. Each area connects to the same data.</p>
+    <section class="py-16 lg:py-24 bg-surface/30 dark:bg-surface/10" id="modules" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.modules.kicker">ERP modules</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.modules.title">Everything a real institution runs every day.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.modules.description">Core modules designed for repeated operational use, not brochure screens. Each area connects to the same data.</p>
         </div>
-        <div class="lp-modules-grid" data-cms-list="sections.modules.items" data-cms-render="moduleCard">
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#EEF2FF,#E0E7FF);color:#4F46E5"><i class="fas fa-user-plus"></i></div><h3>Admissions & Enrollment</h3><p>Lead capture, application review, document checks, seat allocation, and parent accounts.</p></article>
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#F0F9FF,#E0F2FE);color:#0284C7"><i class="fas fa-calendar-check"></i></div><h3>Attendance & Timetable</h3><p>Batch-wise schedules, shortage alerts, smart location, faculty workload, and live class links.</p></article>
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5);color:#059669"><i class="fas fa-file-signature"></i></div><h3>Exams & Results</h3><p>Subject plans, marks entry, grading, CGPA, bulk uploads, and parent/student views.</p></article>
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);color:#D97706"><i class="fas fa-file-invoice-dollar"></i></div><h3>Fees & Finance</h3><p>Fee heads, dues, receipts, partial payments, reminders, collection charts, and risk lists.</p></article>
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#FFF1F2,#FFE4E6);color:#E11D48"><i class="fas fa-people-roof"></i></div><h3>HR, Leave & Payroll</h3><p>Staff profiles, leave approvals, department capacity, HR alerts, and payroll-ready records.</p></article>
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#ECFEFF,#CFFAFE);color:#0891B2"><i class="fas fa-bus"></i></div><h3>Hostel & Transport</h3><p>Rooms, routes, vehicles, allocations, capacity tracking, and transport communication.</p></article>
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#F5F3FF,#EDE9FE);color:#7C3AED"><i class="fas fa-comments"></i></div><h3>Communications</h3><p>Notices, broadcasts, real-time messages, parent alerts, and audit trails.</p></article>
-          <article class="lp-module" data-tilt><div class="lp-module-icon" style="background:linear-gradient(135deg,#FDF4FF,#FAE8FF);color:#C026D3"><i class="fas fa-brain"></i></div><h3>AI Tools Hub</h3><p>Exam generation, notes, doubt solving, insight summaries, and admin automation.</p></article>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8" data-cms-list="sections.modules.items" data-cms-render="moduleCard">
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-user-plus"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Admissions & Enrollment</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Lead capture, application review, document checks, seat allocation, and parent accounts.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-calendar-check"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Attendance & Timetable</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Batch-wise schedules, shortage alerts, smart location, faculty workload, and live class links.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-signature"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Exams & Results</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Subject plans, marks entry, grading, CGPA, bulk uploads, and parent/student views.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-invoice-dollar"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Fees & Finance</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Fee heads, dues, receipts, partial payments, reminders, collection charts, and risk lists.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-people-roof"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">HR, Leave & Payroll</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Staff profiles, leave approvals, department capacity, HR alerts, and payroll-ready records.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-cyan-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bus"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Hostel & Transport</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Rooms, routes, vehicles, allocations, capacity tracking, and transport communication.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-comments"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Communications</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Notices, broadcasts, real-time messages, parent alerts, and audit trails.</p>
+          </article>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-purple-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-brain"></i></div>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">AI Tools Hub</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Exam generation, notes, doubt solving, insight summaries, and admin automation.</p>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ OPERATIONS FLOW ═══════════════ -->
-    <section class="lp-section" data-reveal>
-      <div class="lp-container">
-        <div class="lp-section-header">
-          <span class="lp-kicker" data-cms="sections.flow.kicker">Connected operations</span>
-          <h2 data-cms="sections.flow.title">Every department works from the same record.</h2>
-          <p data-cms="sections.flow.description">Admissions become student records, timetable slots become attendance sessions, results become parent visibility, and fees become finance dashboards.</p>
+    <section class="py-16 lg:py-24" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.flow.kicker">Connected operations</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.flow.title">Every department works from the same record.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.flow.description">Admissions become student records, timetable slots become attendance sessions, results become parent visibility, and fees become finance dashboards.</p>
         </div>
-        <div class="lp-flow" data-cms-list="sections.flow.nodes" data-cms-render="flowNodes">
-          <div class="lp-flow-node lp-flow-active" data-tilt><i class="fas fa-user-plus"></i><strong>Admissions</strong><span>Applications to enrollment</span></div>
-          <div class="lp-flow-arrow"><i class="fas fa-arrow-right"></i></div>
-          <div class="lp-flow-node" data-tilt><i class="fas fa-calendar-week"></i><strong>Academics</strong><span>Courses, timetable, classes</span></div>
-          <div class="lp-flow-arrow"><i class="fas fa-arrow-right"></i></div>
-          <div class="lp-flow-node" data-tilt><i class="fas fa-user-check"></i><strong>Attendance</strong><span>Manual and smart signals</span></div>
-          <div class="lp-flow-arrow"><i class="fas fa-arrow-right"></i></div>
-          <div class="lp-flow-node" data-tilt><i class="fas fa-file-invoice-dollar"></i><strong>Finance</strong><span>Dues, receipts, collections</span></div>
-          <div class="lp-flow-arrow"><i class="fas fa-arrow-right"></i></div>
-          <div class="lp-flow-node" data-tilt><i class="fas fa-chart-simple"></i><strong>Analytics</strong><span>Risk, readiness, decisions</span></div>
+        <div class="flex items-center justify-center gap-4 lg:gap-6 flex-wrap" data-cms-list="sections.flow.nodes" data-cms-render="flowNodes">
+          <div class="flex flex-col items-center gap-3 px-7 py-6 rounded-2xl bg-indigo-50 border border-indigo-100 shadow-sm min-w-[150px] text-center" data-tilt>
+            <i class="fas fa-user-plus text-2xl text-indigo-600"></i>
+            <strong class="text-sm font-black text-indigo-900 dark:text-white">Admissions</strong>
+            <span class="text-[10px] font-medium text-indigo-600/70">Applications to enrollment</span>
+          </div>
+          <div class="w-6 h-6 flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold shrink-0"><i class="fas fa-arrow-right"></i></div>
+          <div class="flex flex-col items-center gap-3 px-7 py-6 rounded-2xl bg-white border border-border shadow-sm min-w-[150px] text-center" data-tilt>
+            <i class="fas fa-calendar-week text-2xl text-indigo-600"></i>
+            <strong class="text-sm font-black text-ink dark:text-white">Academics</strong>
+            <span class="text-[10px] font-medium text-ink/60">Courses, timetable, classes</span>
+          </div>
+          <div class="w-6 h-6 flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold shrink-0"><i class="fas fa-arrow-right"></i></div>
+          <div class="flex flex-col items-center gap-3 px-7 py-6 rounded-2xl bg-white border border-border shadow-sm min-w-[150px] text-center" data-tilt>
+            <i class="fas fa-user-check text-2xl text-emerald-600"></i>
+            <strong class="text-sm font-black text-ink dark:text-white">Attendance</strong>
+            <span class="text-[10px] font-medium text-ink/60">Manual and smart signals</span>
+          </div>
+          <div class="w-6 h-6 flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold shrink-0"><i class="fas fa-arrow-right"></i></div>
+          <div class="flex flex-col items-center gap-3 px-7 py-6 rounded-2xl bg-white border border-border shadow-sm min-w-[150px] text-center" data-tilt>
+            <i class="fas fa-file-invoice-dollar text-2xl text-amber-600"></i>
+            <strong class="text-sm font-black text-ink dark:text-white">Finance</strong>
+            <span class="text-[10px] font-medium text-ink/60">Dues, receipts, collections</span>
+          </div>
+          <div class="w-6 h-6 flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold shrink-0"><i class="fas fa-arrow-right"></i></div>
+          <div class="flex flex-col items-center gap-3 px-7 py-6 rounded-2xl bg-white border border-border shadow-sm min-w-[150px] text-center" data-tilt>
+            <i class="fas fa-chart-simple text-2xl text-purple-600"></i>
+            <strong class="text-sm font-black text-ink dark:text-white">Analytics</strong>
+            <span class="text-[10px] font-medium text-ink/60">Risk, readiness, decisions</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ ROLE PORTALS ═══════════════ -->
-    <section class="lp-section lp-section-alt" id="roles" data-reveal>
-      <div class="lp-container">
-        <div class="lp-section-header">
-          <span class="lp-kicker" data-cms="sections.roles.kicker">Role portals</span>
-          <h2 data-cms="sections.roles.title">Different users, one connected source of truth.</h2>
-          <p data-cms="sections.roles.description">Every stakeholder gets the workspace they need while administrators keep centralized governance.</p>
+    <section class="py-16 lg:py-24 bg-surface/30 dark:bg-surface/10" id="roles" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.roles.kicker">Role portals</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.roles.title">Different users, one connected source of truth.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.roles.description">Every stakeholder gets the workspace they need while administrators keep centralized governance.</p>
         </div>
-        <div class="lp-roles-grid" data-cms-list="sections.roles.items" data-cms-render="roleCard">
-          <a href="./pages/super-admin/dashboard.html" class="lp-role lp-role-super" data-tilt><span><i class="fas fa-satellite-dish"></i></span><h3>Super Admin</h3><p>Tenant control, system health, plan management, broadcast tools, and audit logs.</p></a>
-          <a href="./pages/college-admin/dashboard.html" class="lp-role lp-role-college" data-tilt><span><i class="fas fa-university"></i></span><h3>College Admin</h3><p>Run admissions, faculty, students, fees, logistics, notices, courses, and HR.</p></a>
-          <a href="./pages/faculty/dashboard.html" class="lp-role lp-role-faculty" data-tilt><span><i class="fas fa-chalkboard-user"></i></span><h3>Faculty</h3><p>Attendance, grading, live classes, assignments, leave, timetable, and AI support.</p></a>
-          <a href="./pages/student/dashboard.html" class="lp-role lp-role-student" data-tilt><span><i class="fas fa-user-graduate"></i></span><h3>Student</h3><p>Courses, attendance, assignments, fees, live classes, library, results, and AI tutor.</p></a>
-          <a href="./pages/parent/dashboard.html" class="lp-role lp-role-parent" data-tilt><span><i class="fas fa-users"></i></span><h3>Parent</h3><p>Ward profile, attendance, results, fee status, notices, and mentor messages.</p></a>
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-8" data-cms-list="sections.roles.items" data-cms-render="roleCard">
+          <a href="./pages/super-admin/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-satellite-dish"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Super Admin</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Tenant control, system health, plan management, broadcast tools, and audit logs.</p>
+          </a>
+          <a href="./pages/college-admin/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-amber-50 flex items-center justify-center text-amber-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-university"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">College Admin</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Run admissions, faculty, students, fees, logistics, courses, and HR.</p>
+          </a>
+          <a href="./pages/faculty/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-chalkboard-user"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Faculty</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Attendance, grading, live classes, assignments, leave, timetable, and AI support.</p>
+          </a>
+          <a href="./pages/student/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-blue-50 flex items-center justify-center text-blue-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-user-graduate"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Student</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Courses, attendance, assignments, fees, live classes, library, results, and AI tutor.</p>
+          </a>
+          <a href="./pages/parent/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <span class="w-14 h-14 rounded-3xl bg-rose-50 flex items-center justify-center text-rose-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-users"></i></span>
+            <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Parent</h3>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Ward profile, attendance, results, fee status, notices, and mentor messages.</p>
+          </a>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ AI & ANALYTICS ═══════════════ -->
-    <section class="lp-section" id="ai" data-reveal>
-      <div class="lp-container">
-        <div class="lp-ai-layout">
-          <div>
-            <span class="lp-kicker" data-cms="sections.ai.kicker">AI and analytics</span>
-            <h2 data-cms="sections.ai.title">Turn campus data into early action.</h2>
-            <p data-cms="sections.ai.description">Vishva ERP combines live operational data with AI-assisted workflows so administrators see what needs attention before it becomes a problem.</p>
-            <div class="lp-insights" data-cms-list="sections.ai.insights" data-cms-render="insightRow">
-              <div><i class="fas fa-triangle-exclamation"></i><span>Attendance shortage prediction before exam eligibility deadlines.</span></div>
-              <div><i class="fas fa-money-check-dollar"></i><span>Fee collection prioritization by amount, due date, and student risk.</span></div>
-              <div><i class="fas fa-wand-magic-sparkles"></i><span>AI-generated exam papers, notes, summaries, and student doubt support.</span></div>
-              <div><i class="fas fa-chart-line"></i><span>Executive reporting across colleges, departments, roles, plans, and revenue.</span></div>
+    <section class="py-16 lg:py-24" id="ai" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div class="lg:col-span-5">
+            <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.ai.kicker">AI and analytics</span>
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-6 dark:text-white" data-cms="sections.ai.title">Turn campus data into early action.</h2>
+            <p class="text-lg leading-relaxed text-ink/60 dark:text-ink/40 mb-8" data-cms="sections.ai.description">Vishva ERP combines live operational data with AI-assisted workflows so administrators see what needs attention before it becomes a problem.</p>
+            <div class="space-y-4" data-cms-list="sections.ai.insights" data-cms-render="insightRow">
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
+                <i class="fas fa-triangle-exclamation text-indigo-500 w-5 text-sm shrink-0"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Attendance shortage prediction before exam eligibility deadlines.</span>
+              </div>
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
+                <i class="fas fa-money-check-dollar text-indigo-500 w-5 text-sm shrink-0"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Fee collection prioritization by amount, due date, and student risk.</span>
+              </div>
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
+                <i class="fas fa-wand-magic-sparkles text-indigo-500 w-5 text-sm shrink-0"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">AI-generated exam papers, notes, summaries, and student doubt support.</span>
+              </div>
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
+                <i class="fas fa-chart-line text-indigo-500 w-5 text-sm shrink-0"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Executive reporting across colleges, departments, roles, plans, and revenue.</span>
+              </div>
             </div>
           </div>
-          <div class="lp-ai-panel" data-tilt>
-            <div class="lp-ai-header"><i class="fas fa-brain"></i><div><strong>AI Action Queue</strong><span>Generated from live ERP signals</span></div></div>
-            <div class="lp-ai-task lp-ai-high"><strong><span data-count="42">0</span> students below 75% attendance</strong><span>Notify mentors and parents today.</span></div>
-            <div class="lp-ai-task lp-ai-medium"><strong>INR 8.2L due in next 7 days</strong><span>Send fee reminders to high-value pending accounts.</span></div>
-            <div class="lp-ai-task lp-ai-low"><strong><span data-count="3">0</span> departments need timetable balancing</strong><span>Faculty workload exceeds target threshold.</span></div>
+          <div class="lg:col-span-7 relative" data-tilt>
+            <div class="relative rounded-3xl bg-ink border border-white/10 shadow-2xl overflow-hidden">
+              <div class=" flex items-center gap-3 px-6 py-4 border-b border-white/10">
+                <i class="fas fa-brain text-purple-400 text-lg"></i>
+                <div>
+                  <strong class="block text-white font-bold text-sm">AI Action Queue</strong>
+                  <span class="text-[11px] text-white/60">Generated from live ERP signals</span>
+                </div>
+              </div>
+              <div class=" relative pl-6 py-5 border-b border-white/5 ">
+                <div class="absolute left-0 top-5 w-0.5 h-full bg-red-500/30"></div>
+                <strong class="block text-white font-bold text-sm mb-1"><span data-count="42">0</span> students below 75% attendance</strong>
+                <span class="text-[11px] text-white/60 leading-relaxed">Notify mentors and parents today.</span>
+              </div>
+              <div class=" relative pl-6 py-5 border-b border-white/5 ">
+                <div class="absolute left-0 top-5 w-0.5 h-full bg-amber-500/30"></div>
+                <strong class="block text-white font-bold text-sm mb-1">INR 8.2L due in next 7 days</strong>
+                <span class="text-[11px] text-white/60 leading-relaxed">Send fee reminders to high-value pending accounts.</span>
+              </div>
+              <div class=" relative pl-6 py-5 ">
+                <div class="absolute left-0 top-5 w-0.5 h-full bg-emerald-500/30"></div>
+                <strong class="block text-white font-bold text-sm mb-1"><span data-count="3">0</span> departments need timetable balancing</strong>
+                <span class="text-[11px] text-white/60 leading-relaxed">Faculty workload exceeds target threshold.</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ INSTALL APP ═══════════════ -->
-    <section class="lp-install" data-reveal>
-      <div class="lp-container">
-        <div class="lp-install-layout">
-          <div>
-            <span class="lp-kicker lp-kicker-light" data-cms="sections.install.kicker">Multi-Platform Access</span>
-            <h2 data-cms="sections.install.title">Your campus platform, everywhere.</h2>
-            <p data-cms="sections.install.description">Built mobile-first. Whether you are a student checking attendance or an administrator approving leaves, the experience is fast, native, and always in sync.</p>
-            <div class="lp-install-features" data-cms-list="sections.install.items" data-cms-render="installFeature">
-              <div><div class="lp-install-icon"><i class="fas fa-bolt"></i></div><div><strong>Instant Updates</strong><span>One codebase means app and web always have the latest features.</span></div></div>
-              <div><div class="lp-install-icon"><i class="fas fa-bell"></i></div><div><strong>Role-Based Notifications</strong><span>Native alerts for fee dues, exam results, and academic notices.</span></div></div>
-              <div><div class="lp-install-icon"><i class="fas fa-shield-halved"></i></div><div><strong>Secure &amp; Private</strong><span>End-to-end encryption with role-based access controls.</span></div></div>
+    <section class="py-16 lg:py-24" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div class="lg:col-span-5">
+            <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.install.kicker">Multi-Platform Access</span>
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-6 dark:text-white" data-cms="sections.install.title">Your campus platform, everywhere.</h2>
+            <p class="text-lg leading-relaxed text-ink/60 dark:text-ink/40 mb-8" data-cms="sections.install.description">Built mobile-first. Whether you are a student checking attendance or an administrator approving leaves, the experience is fast, native, and always in sync.</p>
+            <div class="space-y-4" data-cms-list="sections.install.items" data-cms-render="installFeature">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-surface/50 dark:border-border/50">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0"><i class="fas fa-bolt"></i></div>
+                <div>
+                  <strong class="block text-sm font-black text-ink dark:text-white">Instant Updates</strong>
+                  <span class="text-xs leading-relaxed text-ink/60 dark:text-ink/40">One codebase means app and web always have the latest features.</span>
+                </div>
+              </div>
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-surface/50 dark:border-border/50">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0"><i class="fas fa-bell"></i></div>
+                <div>
+                  <strong class="block text-sm font-black text-ink dark:text-white">Role-Based Notifications</strong>
+                  <span class="text-xs leading-relaxed text-ink/60 dark:text-ink/40">Native alerts for fee dues, exam results, and academic notices.</span>
+                </div>
+              </div>
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-surface/50 dark:border-border/50">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0"><i class="fas fa-shield-halved"></i></div>
+                <div>
+                  <strong class="block text-sm font-black text-ink dark:text-white">Secure &amp; Private</strong>
+                  <span class="text-xs leading-relaxed text-ink/60 dark:text-ink/40">End-to-end encryption with role-based access controls.</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="lp-install-card" data-tilt>
-            <div class="lp-install-detected">
-              <div class="lp-install-platform-icon"><i id="platform-icon" class="fas fa-mobile-screen"></i></div>
-              <div><span>Detected Platform</span><strong id="platform-name">Android Device</strong></div>
-              <span class="lp-install-badge">Active</span>
-            </div>
-            <div class="lp-install-option lp-install-pwa" id="install-pwa-card">
-              <div class="lp-install-option-info">
-                <div class="lp-install-option-icon"><i class="fas fa-cloud-arrow-down"></i></div>
-                <div><strong>Instant Install (PWA)</strong><span>Best for browser-based native experience.</span></div>
+          <div class="lg:col-span-7 relative" data-tilt>
+            <div class="relative rounded-3xl bg-ink border border-white/10 shadow-2xl overflow-hidden p-8">
+              <div class=" flex items-center gap-3 pb-6 mb-6 border-b border-white/10">
+                <div class=" w-11 h-11 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 text-lg shrink-0"><i id="platform-icon" class="fas fa-mobile-screen"></i></div>
+                <div>
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-400">Detected Platform</span>
+                  <strong id="platform-name" class="block text-white font-bold">Android Device</strong>
+                </div>
+                <span class="ml-auto px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">Active</span>
               </div>
-              <button class="lp-install-btn" data-install-app>Install Now</button>
-            </div>
-            <div class="lp-install-option lp-install-apk" id="download-apk-card">
-              <div class="lp-install-option-info">
-                <div class="lp-install-option-icon apk-pulse"><i class="fab fa-android"></i></div>
-                <div><strong>Android APK</strong><span>Full native shell for power users.</span></div>
+              <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-white/10 bg-white/5 mb-3" id="install-pwa-card">
+                <div class="-info flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0"><i class="fas fa-cloud-arrow-down"></i></div>
+                  <div>
+                    <strong class="block text-white font-bold text-sm">Instant Install (PWA)</strong>
+                    <span class="text-[11px] text-white/60">Best for browser-based native experience.</span>
+                  </div>
+                </div>
+                <button class=" px-5 py-2 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold text-sm hover:shadow-lg hover:shadow-indigo-300/40 hover:-translate-y-0.5 transition-all" data-install-app>Install Now</button>
               </div>
-              <a href="https://github.com/Shivam852131/Vishva-ERP-App/releases/latest" target="_blank" rel="noopener noreferrer" class="lp-install-btn lp-install-btn-glow" id="apkDownloadBtn">
-                <span class="apk-btn-text"><i class="fas fa-download"></i> Download APK</span>
-                <span class="apk-btn-progress" style="display:none"><span class="apk-progress-spinner"></span> Downloading...</span>
-                <span class="apk-btn-done" style="display:none"><i class="fas fa-check-circle"></i> Downloaded</span>
-              </a>
-            </div>
-            <div id="ios-instructions" class="lp-install-ios hidden">
-              <i class="fas fa-circle-info"></i>
-              <p><strong>iOS:</strong> Tap Share in Safari, then "Add to Home Screen" to install.</p>
-            </div>
-            <div class="lp-install-version">
-              <span id="apkVersionLabel"><i class="fas fa-code-branch"></i> v4.0.2</span>
-              <span id="apkSizeLabel"><i class="fas fa-file"></i> ~111 MB</span>
-              <span id="apkUpdatedLabel"><i class="fas fa-clock"></i> Updated Dec 2026</span>
-            </div>
-            <div class="lp-install-platforms">
-              <i class="fab fa-apple"></i>
-              <i class="fab fa-android"></i>
-              <i class="fab fa-chrome"></i>
-              <i class="fas fa-shield-halved"></i>
+              <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-white/10 bg-white/5 mb-3" id="download-apk-card">
+                <div class="-info flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 apk-pulse"><i class="fab fa-android"></i></div>
+                  <div>
+                    <strong class="block text-white font-bold text-sm">Android APK</strong>
+                    <span class="text-[11px] text-white/60">Full native shell for power users.</span>
+                  </div>
+                </div>
+                <a href="https://github.com/Shivam852131/Vishva-ERP-App/releases/latest" target="_blank" rel="noopener noreferrer" class=" -glow px-5 py-2 rounded-xl text-white font-bold text-sm" id="apkDownloadBtn">
+                  <span class="apk-btn-text inline-flex items-center gap-2"><i class="fas fa-download"></i> Download APK</span>
+                  <span class="apk-btn-progress inline-flex items-center gap-2" style="display:none"><span class="apk-progress-spinner"></span> Downloading...</span>
+                  <span class="apk-btn-done inline-flex items-center gap-2" style="display:none"><i class="fas fa-check-circle"></i> Downloaded</span>
+                </a>
+              </div>
+              <div id="ios-instructions" class=" hidden flex items-start gap-2 p-4 rounded-2xl bg-indigo-500/10 mb-4">
+                <i class="fas fa-circle-info text-indigo-400 shrink-0"></i>
+                <p class="text-xs leading-relaxed text-indigo-300 mb-0"><strong class="text-white">iOS:</strong> Tap Share in Safari, then "Add to Home Screen" to install.</p>
+              </div>
+              <div class=" flex gap-6 justify-center pt-4 border-t border-white/10 text-[10px] text-white/50 font-semibold">
+                <span id="apkVersionLabel" class="flex items-center gap-1.5"><i class="fas fa-code-branch"></i> v4.0.2</span>
+                <span id="apkSizeLabel" class="flex items-center gap-1.5"><i class="fas fa-file"></i> ~111 MB</span>
+                <span id="apkUpdatedLabel" class="flex items-center gap-1.5"><i class="fas fa-clock"></i> Updated Dec 2026</span>
+              </div>
+              <div class=" flex justify-center gap-6 pt-4 text-2xl text-white/20">
+                <i class="fab fa-apple"></i>
+                <i class="fab fa-android"></i>
+                <i class="fab fa-chrome"></i>
+                <i class="fas fa-shield-halved"></i>
+              </div>
             </div>
           </div>
         </div>
@@ -976,118 +1231,195 @@
     </section>
 
     <!-- ═══════════════ IMPLEMENTATION ═══════════════ -->
-    <section class="lp-section" data-reveal>
-      <div class="lp-container">
-        <div class="lp-section-header">
-          <span class="lp-kicker" data-cms="sections.implementation.kicker">Implementation path</span>
-          <h2 data-cms="sections.implementation.title">Move from setup to daily operations quickly.</h2>
-          <p data-cms="sections.implementation.description">Start with the core ERP and expand into intelligence, automation, and campus-wide communication.</p>
+    <section class="py-16 lg:py-24 bg-surface/30 dark:bg-surface/10" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.implementation.kicker">Implementation path</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.implementation.title">Move from setup to daily operations quickly.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.implementation.description">Start with the core ERP and expand into intelligence, automation, and campus-wide communication.</p>
         </div>
-        <div class="lp-steps" data-cms-list="sections.implementation.steps" data-cms-render="stepCard">
-          <div class="lp-step" data-tilt><div class="lp-step-num">01</div><strong>Create tenant</strong><em>Institution, admins, plan, departments</em></div>
-          <div class="lp-step" data-tilt><div class="lp-step-num">02</div><strong>Load master data</strong><em>Students, faculty, courses, batches</em></div>
-          <div class="lp-step" data-tilt><div class="lp-step-num">03</div><strong>Run operations</strong><em>Attendance, fees, notices, exams</em></div>
-          <div class="lp-step" data-tilt><div class="lp-step-num">04</div><strong>Connect users</strong><em>Student, faculty, parent portals</em></div>
-          <div class="lp-step" data-tilt><div class="lp-step-num">05</div><strong>Optimize with AI</strong><em>Insights, reports, recommendations</em></div>
+        <div class="flex gap-4 lg:gap-6 justify-center flex-wrap" data-cms-list="sections.implementation.steps" data-cms-render="stepCard">
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">01</div>
+            <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Create tenant</strong>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Institution, admins, plan, departments</em>
+          </div>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">02</div>
+            <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Load master data</strong>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Students, faculty, courses, batches</em>
+          </div>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">03</div>
+            <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Run operations</strong>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Attendance, fees, notices, exams</em>
+          </div>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">04</div>
+            <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Connect users</strong>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Student, faculty, parent portals</em>
+          </div>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">05</div>
+            <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Optimize with AI</strong>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Insights, reports, recommendations</em>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ SECURITY ═══════════════ -->
-    <section class="lp-section lp-section-alt" id="security" data-reveal>
-      <div class="lp-container">
-        <div class="lp-security-layout">
-          <div>
-            <span class="lp-kicker" data-cms="sections.security.kicker">Security and governance</span>
-            <h2 data-cms="sections.security.title">Designed for institutional control, privacy, and auditability.</h2>
-            <p data-cms="sections.security.description">Vishva ERP keeps sensitive academic, financial, and attendance data inside role-aware workflows. Smart attendance is consent-based.</p>
-            <div class="lp-security-list" data-cms-list="sections.security.points" data-cms-render="securityPoint">
-              <div><i class="fas fa-user-shield"></i><span>Scoped access for Super Admin, College Admin, Faculty, Student, and Parent users.</span></div>
-              <div><i class="fas fa-clock-rotate-left"></i><span>Full audit trail for attendance, fees, exams, notices, leaves, and communication.</span></div>
-              <div><i class="fas fa-location-crosshairs"></i><span>Privacy-first smart attendance with student consent and classroom geofence signals.</span></div>
-              <div><i class="fas fa-database"></i><span>Tenant-aware data model for institutions, departments, users, and role portals.</span></div>
+    <section class="py-16 lg:py-24" id="security" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div class="lg:col-span-5">
+            <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.security.kicker">Security and governance</span>
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-6 dark:text-white" data-cms="sections.security.title">Designed for institutional control, privacy, and auditability.</h2>
+            <p class="text-lg leading-relaxed text-ink/60 dark:text-ink/40 mb-8" data-cms="sections.security.description">Vishva ERP keeps sensitive academic, financial, and attendance data inside role-aware workflows. Smart attendance is consent-based.</p>
+            <div class="space-y-4" data-cms-list="sections.security.points" data-cms-render="securityPoint">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <i class="fas fa-user-shield text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Scoped access for Super Admin, College Admin, Faculty, Student, and Parent users.</span>
+              </div>
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <i class="fas fa-clock-rotate-left text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Full audit trail for attendance, fees, exams, notices, leaves, and communication.</span>
+              </div>
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <i class="fas fa-location-crosshairs text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Privacy-first smart attendance with student consent and classroom geofence signals.</span>
+              </div>
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+                <i class="fas fa-database text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Tenant-aware data model for institutions, departments, users, and role portals.</span>
+              </div>
             </div>
           </div>
-          <div class="lp-security-card" data-tilt>
-            <div class="lp-security-score"><span>Governance Readiness</span><strong>Enterprise</strong></div>
-            <div class="lp-security-row"><span>Role-based access</span><strong>Enabled</strong></div>
-            <div class="lp-security-row"><span>Smart attendance consent</span><strong>Required</strong></div>
-            <div class="lp-security-row"><span>Action auditability</span><strong>Live</strong></div>
-            <div class="lp-security-row"><span>Multi-campus separation</span><strong>Ready</strong></div>
+          <div class="lg:col-span-7 relative" data-tilt>
+            <div class="relative rounded-3xl bg-white border border-border shadow-2xl overflow-hidden dark:bg-surface/50 dark:border-border/50">
+              <div class="flex flex-col items-center p-8 bg-gradient-to-br from-indigo-600 to-purple-600 text-white">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-100 mb-2">Governance Readiness</span>
+                <strong class="block text-2xl font-black">Enterprise</strong>
+              </div>
+              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-border/50">
+                <span class="text-sm text-ink/60 dark:text-ink/40">Role-based access</span>
+                <strong class="text-sm font-bold text-emerald-600">Enabled</strong>
+              </div>
+              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-border/50">
+                <span class="text-sm text-ink/60 dark:text-ink/40">Smart attendance consent</span>
+                <strong class="text-sm font-bold text-emerald-600">Required</strong>
+              </div>
+              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-border/50">
+                <span class="text-sm text-ink/60 dark:text-ink/40">Action auditability</span>
+                <strong class="text-sm font-bold text-emerald-600">Live</strong>
+              </div>
+              <div class="flex justify-between items-center px-6 py-4 dark:border-border/50">
+                <span class="text-sm text-ink/60 dark:text-ink/40">Multi-campus separation</span>
+                <strong class="text-sm font-bold text-emerald-600">Ready</strong>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ PRICING ═══════════════ -->
-    <section class="lp-section" id="pricing" data-reveal>
-      <div class="lp-container">
-        <div class="lp-section-header">
-          <span class="lp-kicker" data-cms="pricing.kicker">Deployment models</span>
-          <h2 data-cms="pricing.title">Fit for single colleges and university networks.</h2>
-          <p data-cms="pricing.description">Use the same platform for a focused campus rollout or a larger multi-institution command layer.</p>
+    <section class="py-16 lg:py-24 bg-surface/30 dark:bg-surface/10" id="pricing" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="pricing.kicker">Deployment models</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="pricing.title">Fit for single colleges and university networks.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="pricing.description">Use the same platform for a focused campus rollout or a larger multi-institution command layer.</p>
         </div>
-        <div class="lp-plans-grid" data-cms-list="pricing.plans" data-cms-render="planCard">
-          <article class="lp-plan" data-tilt>
-            <h3>College ERP</h3>
-            <p>For single colleges and autonomous institutions modernizing daily administration.</p>
-            <strong>Core campus suite</strong>
-            <a href="./pages/register.html" class="lp-plan-btn">Start Setup</a>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch" data-cms-list="pricing.plans" data-cms-render="planCard">
+          <article class="group relative p-8 sm:p-10 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 text-center" data-tilt>
+            <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-plan="name">College ERP</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-4" data-cms-plan="desc">For single colleges and autonomous institutions modernizing daily administration.</p>
+            <strong class="block text-sm font-bold text-indigo-600 mb-6 dark:text-indigo-400">Core campus suite</strong>
+            <a href="./pages/register.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-border bg-white text-ink font-bold text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-surface/50 dark:border-border/50 dark:text-white">Start Setup</a>
           </article>
-          <article class="lp-plan lp-plan-featured" data-tilt>
-            <div class="lp-plan-badge">Recommended</div>
-            <h3>University Network</h3>
-            <p>For multi-campus groups needing central oversight with isolated institutional workspaces.</p>
-            <strong>Advanced analytics and governance</strong>
-            <a href="./pages/register.html" class="lp-plan-btn lp-plan-btn-primary">Deploy Network</a>
+          <article class="group relative p-8 sm:p-10 rounded-3xl bg-indigo-50 border-2 border-indigo-200 shadow-xl hover:border-indigo-300 hover:-translate-y-2 hover:shadow-2xl transition-all text-center" data-tilt>
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-[10px] font-bold tracking-wider uppercase">Recommended</div>
+            <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-plan="name">University Network</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-4" data-cms-plan="desc">For multi-campus groups needing central oversight with isolated institutional workspaces.</p>
+            <strong class="block text-sm font-bold text-indigo-600 mb-6 dark:text-indigo-400">Advanced analytics and governance</strong>
+            <a href="./pages/register.html" class="lp-plan-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-lg shadow-indigo-300/40 hover:shadow-indigo-300/60 hover:-translate-y-0.5 transition-all">Deploy Network</a>
           </article>
-          <article class="lp-plan" data-tilt>
-            <h3>School & Training</h3>
-            <p>For schools, coaching, vocational academies, and training organizations with role portals.</p>
-            <strong>Flexible academic operations</strong>
-            <a href="./pages/register.html" class="lp-plan-btn">Get Started</a>
+          <article class="group relative p-8 sm:p-10 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 text-center" data-tilt>
+            <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-plan="name">School & Training</h3>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-4" data-cms-plan="desc">For schools, coaching, vocational academies, and training organizations with role portals.</p>
+            <strong class="block text-sm font-bold text-indigo-600 mb-6 dark:text-indigo-400">Flexible academic operations</strong>
+            <a href="./pages/register.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-border bg-white text-ink font-bold text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-surface/50 dark:border-border/50 dark:text-white">Get Started</a>
           </article>
         </div>
       </div>
     </section>
 
     <!-- ═══════════════ CTA ═══════════════ -->
-    <section class="lp-cta" data-reveal>
-      <div class="lp-cta-glow"></div>
-      <div class="lp-container lp-cta-inner">
-        <span class="lp-kicker lp-kicker-light" data-cms="cta.kicker">Ready to modernize your campus?</span>
-        <h2 data-cms="cta.title">Bring admissions, academics, attendance, finance, HR, and analytics into one intelligent platform.</h2>
-        <div class="lp-cta-actions">
-          <a href="./pages/register.html" class="lp-btn-hero-primary"><span data-cms="cta.primaryCtaLabel">Register Institution</span> <i class="fas fa-arrow-right"></i></a>
-          <a href="./pages/login.html" class="lp-btn-hero-secondary"><span data-cms="cta.secondaryCtaLabel">Sign In</span> <i class="fas fa-right-to-bracket"></i></a>
+    <section class="py-20 lg:py-32 relative overflow-hidden" data-reveal>
+      <div class="absolute inset-0 -z-10">
+        <div class="w-[500px] h-[500px] rounded-full bg-indigo-500/20 blur-[120px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+      </div>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24 relative z-10 text-center">
+        <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-400 mb-3 block" data-cms="cta.kicker">Ready to modernize your campus?</span>
+        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-white tracking-tight mb-8" data-cms="cta.title">Bring admissions, academics, attendance, finance, HR, and analytics into one intelligent platform.</h2>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-10">
+          <a href="./pages/register.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-display font-bold text-lg shadow-2xl shadow-indigo-300/40 hover:shadow-indigo-300/60 hover:-translate-y-1 hover:scale-[1.02] transition-all" data-cms-href="cta.primaryCtaHref">
+            <span data-cms="cta.primaryCtaLabel">Register Institution</span> <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="./pages/login.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-5 rounded-3xl bg-white/10 border border-white/20 text-white font-display font-bold text-lg hover:bg-white/20 hover:-translate-y-0.5 transition-all backdrop-blur-sm" data-cms-href="cta.secondaryCtaHref">
+            <span data-cms="cta.secondaryCtaLabel">Sign In</span> <i class="fas fa-right-to-bracket"></i>
+          </a>
         </div>
-        <div class="lp-cta-proof" data-cms-list="cta.proof" data-cms-render="proof">
-          <span><i class="fas fa-check"></i> Free to start</span>
-          <span><i class="fas fa-check"></i> No credit card required</span>
-          <span><i class="fas fa-check"></i> Setup in minutes</span>
+        <div class="flex flex-wrap items-center justify-center gap-6 lg:gap-10 text-sm font-medium text-white/60" data-cms-list="cta.proof" data-cms-render="proof">
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-400"></i> Free to start</span>
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-400"></i> No credit card required</span>
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-400"></i> Setup in minutes</span>
         </div>
       </div>
     </section>
   </main>
 
   <!-- ═══════════════ FOOTER ═══════════════ -->
-  <footer class="lp-footer">
-    <div class="lp-container">
-      <div class="lp-footer-grid" data-cms-list="footer.columns" data-cms-render="footerCol">
-        <div class="lp-footer-brand">
-          <a href="#top" class="lp-nav-brand"><span class="lp-brand-icon"><img src="icons/logo.png" alt="VishvaERP"></span><span data-cms-brand="branding.siteName" class="lp-brand-text">Vishva <strong>ERP</strong></span></a>
-          <p data-cms="footer.description">Enterprise academic management platform for colleges, universities, school groups, and training institutions.</p>
-          <div class="lp-footer-social">
-            <a href="#" data-cms-href="footer.twitter" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-            <a href="#" data-cms-href="footer.linkedin" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            <a href="#" data-cms-href="footer.github" aria-label="GitHub"><i class="fab fa-github"></i></a>
+  <footer class="py-12 lg:py-20 border-t border-border bg-white dark:bg-ink">
+    <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12 pb-8 lg:pb-12" data-cms-list="footer.columns" data-cms-render="footerCol">
+        <div class="lg:col-span-2">
+          <a href="#top" class="flex items-center gap-2.5 mb-4" aria-label="Vishva ERP home">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-200/50 border border-white/60">
+              <img src="icons/logo.png" alt="VishvaERP" class="w-5 h-5 rounded-lg object-cover">
+            </span>
+            <span data-cms-brand="branding.siteName" class="text-xl font-display font-bold tracking-tight">Vishva <span class="text-indigo-600 dark:text-indigo-400">ERP</span></span>
+          </a>
+          <p data-cms="footer.description" class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-6">Enterprise academic management platform for colleges, universities, school groups, and training institutions.</p>
+          <div class="flex gap-3">
+            <a href="#" data-cms-href="footer.twitter" aria-label="Twitter" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-surface/50 dark:border-border/50 dark:text-ink/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-twitter"></i></a>
+            <a href="#" data-cms-href="footer.linkedin" aria-label="LinkedIn" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-surface/50 dark:border-border/50 dark:text-ink/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" data-cms-href="footer.github" aria-label="GitHub" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-surface/50 dark:border-border/50 dark:text-ink/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-github"></i></a>
           </div>
         </div>
-        <div class="lp-footer-col"><strong>Platform</strong><a href="#features">Features</a><a href="#platform">Command Center</a><a href="#modules">Modules</a><a href="#security">Security</a></div>
-        <div class="lp-footer-col"><strong>Portals</strong><a href="./pages/college-admin/dashboard.html">College Admin</a><a href="./pages/faculty/dashboard.html">Faculty</a><a href="./pages/student/dashboard.html">Student</a><a href="./pages/parent/dashboard.html">Parent</a></div>
-        <div class="lp-footer-col"><strong>Get Started</strong><a href="./pages/register.html">Register Institution</a><a href="./pages/login.html">Sign In</a><a href="#pricing">Pricing</a></div>
+        <div class="flex flex-col gap-2">
+          <strong class="block text-sm font-bold text-ink mb-3 dark:text-white">Platform</strong>
+          <a href="#features" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Features</a>
+          <a href="#platform" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Command Center</a>
+          <a href="#modules" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Modules</a>
+          <a href="#security" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Security</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <strong class="block text-sm font-bold text-ink mb-3 dark:text-white">Portals</strong>
+          <a href="./pages/college-admin/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">College Admin</a>
+          <a href="./pages/faculty/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Faculty</a>
+          <a href="./pages/student/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Student</a>
+          <a href="./pages/parent/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Parent</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <strong class="block text-sm font-bold text-ink mb-3 dark:text-white">Get Started</strong>
+          <a href="./pages/register.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Register Institution</a>
+          <a href="./pages/login.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Sign In</a>
+          <a href="#pricing" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Pricing</a>
+        </div>
       </div>
-      <div class="lp-footer-bottom">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4 pt-8 border-t border-border/50 text-xs text-ink/50 dark:text-ink/30">
         <span data-cms="footer.copyright">&copy; 2026 Vishva ERP. All rights reserved.</span>
         <span data-cms="footer.tagline">Enterprise academic management platform.</span>
       </div>
