@@ -81,6 +81,44 @@
     ]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How long does it take to set up our institution?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Most single colleges are live within a few days. You create your tenant, load students, faculty, courses and batches, then enable the modules you need. Multi-campus networks usually roll out campus by campus with a shared governance layer." }
+      },
+      {
+        "@type": "Question",
+        "name": "How is our academic and financial data protected?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Data is isolated per institution with role-based access for Super Admin, College Admin, Faculty, Student and Parent roles. Sensitive actions are covered by a full audit trail, and smart attendance is consent-based with classroom geofence signals." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can we migrate from spreadsheets or a legacy ERP?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Student, faculty, course, batch and fee-head masters can be imported in bulk, and historical results can be loaded alongside. Most teams start with academics and attendance, then move fees and HR once the first term is running smoothly." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work for multi-campus universities and school groups?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Absolutely. A Super Admin oversees the network while each campus keeps its own isolated workspace for admissions, attendance, fees and communication. Central leadership still gets cross-college analytics and governance reporting." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is there a mobile app for students and parents?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Vishva ERP installs as a PWA from any browser in seconds, and a full Android APK is available for download. The same account works across web and mobile, so attendance, results and fee status are always in sync." }
+      },
+      {
+        "@type": "Question",
+        "name": "What does it cost to get started?",
+        "acceptedAnswer": { "@type": "Answer", "text": "You can register your institution and explore the platform for free with no credit card. Deployment models cover single colleges, university networks and school or training groups, pick the fit during registration and scale later." }
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -133,13 +171,13 @@
         <a href="#pricing" class="lp-nav-link text-sm font-semibold transition-colors">Pricing</a>
       </div>
       <div class="lp-nav-actions flex items-center gap-4">
-        <button onclick="openCommandPalette()" class="lp-icon-btn p-2.5 rounded-xl bg-surface border border-border hover:bg-indigo-50 hover:text-indigo-600 transition-all" aria-label="Search">
+        <button onclick="openCommandPalette()" class="lp-icon-btn p-2.5 rounded-xl bg-surface border border-border text-ink hover:bg-indigo-50 hover:text-indigo-600 transition-all" aria-label="Search">
           <i class="fas fa-search text-lg"></i>
         </button>
-        <button id="theme-toggle" class="lp-icon-btn p-2.5 rounded-xl bg-surface border border-border hover:bg-indigo-50 hover:text-indigo-600 transition-all" aria-label="Toggle theme">
+        <button id="theme-toggle" class="lp-icon-btn p-2.5 rounded-xl bg-surface border border-border text-ink hover:bg-indigo-50 hover:text-indigo-600 transition-all" aria-label="Toggle theme">
           <i class="fas fa-moon text-lg"></i>
         </button>
-        <a href="./pages/login.html" class="lp-btn-ghost hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-surface border border-border font-medium text-sm hover:bg-indigo-50 hover:text-indigo-600 transition-all">Sign In</a>
+        <a href="./pages/login.html" class="lp-btn-ghost hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-surface border border-border text-ink font-medium text-sm hover:bg-indigo-50 hover:text-indigo-600 transition-all">Sign In</a>
         <a href="./pages/register.html" class="lp-btn-primary px-6 py-2.5 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-semibold text-sm shadow-lg shadow-indigo-200/60 hover:shadow-indigo-200/80 hover:-translate-y-1 hover:scale-[1.02] transition-all">Get Started</a>
       </div>
       <button class="lp-mobile-toggle md:hidden p-2.5 rounded-xl bg-surface border border-border text-ink hover:bg-indigo-50 transition-all" id="mobileDrawerBtn" aria-label="Menu">
@@ -157,7 +195,7 @@
           <span class="lp-brand-icon inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/60">
             <img src="icons/logo.png" alt="VishvaERP" class="w-4 h-4 rounded-lg object-cover">
           </span>
-          <span data-cms-brand="branding.siteName" class="lp-brand-text text-xl font-display font-bold tracking-tight">Vishva <span class="text-indigo-600">ERP</span></span>
+          <span data-cms-brand="branding.siteName" class="text-xl font-display font-bold tracking-tight text-ink">Vishva <span class="text-indigo-600">ERP</span></span>
         </a>
         <button class="lp-drawer-close p-2 rounded-lg bg-surface hover:bg-indigo-50 transition-colors" id="closeDrawer" aria-label="Close">
           <i class="fas fa-times text-lg text-ink"></i>
@@ -180,18 +218,19 @@
   <!-- ═══════════════ COMMAND PALETTE ═══════════════ -->
   <div class="command-palette-backdrop" id="commandPalette" onclick="if(event.target===this)closeCommandPalette()">
     <div class="command-palette fixed inset-0 z-[60] flex items-start justify-center p-4 pt-20">
-      <div class="bg-white rounded-2xl border border-border shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div class="cp-search-wrap px-6 py-4 border-b border-border">
-          <i class="fas fa-search text-ink/40 mr-3"></i>
-          <input type="text" class="cp-input w-full border-none outline-none text-ink text-sm placeholder-ink/40" placeholder="Search features, modules, AI..." id="cpInput">
+      <div class="bg-white rounded-2xl border border-border shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 dark:bg-[#0F172A] dark:border-white/10">
+        <div class="cp-search-wrap px-6 py-4 border-b border-border dark:border-white/10">
+          <i class="fas fa-search text-ink/40 dark:text-white/40 mr-3"></i>
+          <input type="text" class="cp-input w-full border-none outline-none text-ink text-sm placeholder-ink/40 dark:text-white dark:placeholder-white/40" placeholder="Search features, modules, AI..." id="cpInput">
         </div>
         <div class="cp-results max-h-64 overflow-y-auto p-2" id="cpResults">
-          <div class="cp-label px-4 py-2 text-xs font-bold text-ink/40 uppercase tracking-wider">Explore</div>
-          <a href="#features" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-star w-5 text-indigo-500"></i> Features</a>
-          <a href="#modules" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-layer-group w-5 text-indigo-500"></i> ERP Modules</a>
-          <a href="#platform" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-gauge-high w-5 text-indigo-500"></i> Command Center</a>
-          <a href="#security" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-shield-halved w-5 text-indigo-500"></i> Security</a>
-          <a href="./pages/login.html" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i class="fas fa-right-to-bracket w-5 text-indigo-500"></i> Sign In</a>
+          <div class="cp-label px-4 py-2 text-xs font-bold text-ink/40 dark:text-white/40 uppercase tracking-wider">Explore</div>
+          <a href="#features" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-indigo-300"><i class="fas fa-star w-5 text-indigo-500"></i> Features</a>
+          <a href="#modules" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-indigo-300"><i class="fas fa-layer-group w-5 text-indigo-500"></i> ERP Modules</a>
+          <a href="#platform" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-indigo-300"><i class="fas fa-gauge-high w-5 text-indigo-500"></i> Command Center</a>
+          <a href="#security" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-indigo-300"><i class="fas fa-shield-halved w-5 text-indigo-500"></i> Security</a>
+          <a href="#faq" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-indigo-300"><i class="fas fa-circle-question w-5 text-indigo-500"></i> FAQ</a>
+          <a href="./pages/login.html" class="cp-item flex items-center gap-3 px-4 py-3 rounded-xl text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 transition-all dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-indigo-300"><i class="fas fa-right-to-bracket w-5 text-indigo-500"></i> Sign In</a>
         </div>
       </div>
     </div>
@@ -200,7 +239,7 @@
   <main id="top">
 
     <!-- ═══════════════ HERO ═══════════════ -->
-    <section class="lp-hero relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-32 bg-gradient-to-b from-surface via-indigo-50/20 to-surface">
+    <section class="lp-hero relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-32 bg-gradient-to-b from-surface via-indigo-50/20 to-surface dark:from-[#0B1120] dark:via-indigo-500/[0.08] dark:to-[#020617]">
       <div class="lp-hero-bg absolute inset-0 pointer-events-none overflow-hidden">
         <div class="lp-orb lp-orb-1 absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-indigo-500/10 via-purple-500/10 to-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
         <div class="lp-orb lp-orb-2 absolute top-10 left-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-2xl"></div>
@@ -208,39 +247,46 @@
         <canvas id="heroCanvas" class="absolute inset-0 w-full h-full opacity-40"></canvas>
       </div>
       <div class="lp-hero-content relative z-10 max-w-7xl mx-auto px-6 text-center">
-        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 shadow-sm text-indigo-700 text-xs font-semibold mb-8 animate-fade-in-down" data-reveal>
+        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 shadow-sm text-indigo-700 text-xs font-semibold mb-8 animate-fade-in-down dark:bg-indigo-500/10 dark:border-indigo-500/25 dark:text-indigo-300" data-reveal style="transition-delay:0ms">
           <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
           <span data-cms="hero.badge">Campus-grade operating system for modern institutions</span>
         </div>
-        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-black tracking-tight text-ink max-w-5xl mx-auto leading-[1.1] mb-6" data-reveal data-cms="hero.title" data-cms-accent="hero.titleAccent">
-          Run your entire campus from <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">one intelligent platform.</span>
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-black tracking-tight text-ink max-w-5xl mx-auto leading-[1.1] mb-6 dark:text-white" data-reveal style="transition-delay:80ms" data-cms="hero.title" data-cms-accent="hero.titleAccent">
+          Run your entire campus from <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent lp-gradient-text">one intelligent platform.</span>
         </h1>
-        <p class="text-lg sm:text-xl text-ink/70 max-w-3xl mx-auto leading-relaxed mb-10 font-normal" data-reveal data-cms="hero.description">
+        <p class="text-lg sm:text-xl text-ink/70 max-w-3xl mx-auto leading-relaxed mb-10 font-normal dark:text-white/70" data-reveal style="transition-delay:160ms" data-cms="hero.description">
           Vishva ERP unifies admissions, timetable planning, smart attendance, examinations, fee management, HR, logistics, and analytics into a single connected system.
         </p>
-        <div class="flex flex-wrap items-center justify-center gap-6 mb-12 text-sm font-semibold text-ink/70" data-reveal data-cms-list="hero.tags" data-cms-render="heroTags">
-          <span class="flex items-center gap-2"><i class="fas fa-check-circle text-indigo-600"></i> Multi-campus ready</span>
-          <span class="flex items-center gap-2"><i class="fas fa-shield-halved text-indigo-600"></i> Role-based controls</span>
-          <span class="flex items-center gap-2"><i class="fas fa-bolt text-indigo-600"></i> Real-time workflows</span>
-          <span class="flex items-center gap-2"><i class="fas fa-robot text-indigo-600"></i> AI-powered</span>
+        <div class="flex flex-wrap items-center justify-center gap-6 mb-12 text-sm font-semibold text-ink/70 dark:text-white/70" data-reveal style="transition-delay:240ms" data-cms-list="hero.tags" data-cms-render="heroTags">
+          <span class="flex items-center gap-2"><i class="fas fa-check-circle text-indigo-600 dark:text-indigo-400"></i> Multi-campus ready</span>
+          <span class="flex items-center gap-2"><i class="fas fa-shield-halved text-indigo-600 dark:text-indigo-400"></i> Role-based controls</span>
+          <span class="flex items-center gap-2"><i class="fas fa-bolt text-indigo-600 dark:text-indigo-400"></i> Real-time workflows</span>
+          <span class="flex items-center gap-2"><i class="fas fa-robot text-indigo-600 dark:text-indigo-400"></i> AI-powered</span>
         </div>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" data-reveal>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" data-reveal style="transition-delay:320ms">
           <a href="./pages/register.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-display font-bold text-base shadow-xl shadow-indigo-300/40 hover:shadow-indigo-300/60 hover:-translate-y-1 hover:scale-[1.02] transition-all" data-cms-href="hero.primaryCtaHref">
             <span data-cms="hero.primaryCtaLabel">Register Institution</span> <i class="fas fa-arrow-right"></i>
           </a>
-          <a href="./pages/login.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white border border-border text-ink font-display font-bold text-base shadow-sm hover:bg-indigo-50/50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all" data-cms-href="hero.secondaryCtaHref">
-            <span data-cms="hero.secondaryCtaLabel">Sign In</span> <i class="fas fa-right-to-bracket text-indigo-600"></i>
+          <a href="./pages/login.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white border border-border text-ink font-display font-bold text-base shadow-sm hover:bg-indigo-50/50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-white/10 dark:border-white/15 dark:text-white dark:hover:bg-white/15" data-cms-href="hero.secondaryCtaHref">
+            <span data-cms="hero.secondaryCtaLabel">Sign In</span> <i class="fas fa-right-to-bracket text-indigo-600 dark:text-indigo-400"></i>
           </a>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-8 text-xs sm:text-sm font-medium text-ink/60" data-reveal data-cms-list="hero.proof" data-cms-render="proof">
-          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600"></i> Free to start</span>
-          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600"></i> No credit card required</span>
-          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600"></i> Setup in minutes</span>
+        <div class="flex flex-wrap items-center justify-center gap-8 text-xs sm:text-sm font-medium text-ink/60 dark:text-white/60" data-reveal style="transition-delay:400ms" data-cms-list="hero.proof" data-cms-render="proof">
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600 dark:text-emerald-400"></i> Free to start</span>
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600 dark:text-emerald-400"></i> No credit card required</span>
+          <span class="flex items-center gap-2"><i class="fas fa-check text-emerald-600 dark:text-emerald-400"></i> Setup in minutes</span>
         </div>
       </div>
 
       <!-- ═══════════════ REAL ERP DASHBOARD PREVIEW ═══════════════ -->
-      <div class="lp-dashboard-showcase mx-auto max-w-6xl lg:max-w-7xl relative z-10 mt-20 rounded-3xl bg-white border border-border shadow-2xl shadow-indigo-50/40 overflow-hidden" data-reveal>
+      <div class="relative mx-auto max-w-6xl lg:max-w-7xl mt-20" data-reveal style="transition-delay:520ms">
+        <div class="hidden lg:flex absolute -left-3 top-16 z-20 items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-ink/90 backdrop-blur border border-white/10 text-white text-xs font-bold shadow-xl lp-float">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Real-time campus telemetry
+        </div>
+        <div class="hidden lg:flex absolute -right-3 bottom-28 z-20 items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white border border-indigo-100 text-indigo-700 text-xs font-bold shadow-xl lp-float" style="animation-delay:1.5s">
+          <i class="fas fa-wand-magic-sparkles"></i> AI insights, live
+        </div>
+        <div class="lp-dashboard-showcase relative z-10 rounded-3xl bg-white border border-border shadow-2xl shadow-indigo-50/40 overflow-hidden">
         <div class="lp-dash-window-bar flex items-center justify-between px-6 py-3 bg-indigo-50 border-b border-indigo-100">
           <div class="lp-dash-window-controls flex gap-2">
             <span class="lp-dot-close w-3 h-3 rounded-full bg-red-500"></span>
@@ -264,16 +310,16 @@
         <!-- Dashboard Navigation & Perspective Tabs -->
         <div class="lp-dash-subnav border-b border-indigo-50 px-6 py-4 bg-indigo-25">
           <div class="lp-dash-tabs flex gap-2 overflow-x-auto pb-2 no-scrollbar" role="tablist">
-            <button class="lp-dash-tab active" id="tabBtn-overview" onclick="switchHeroDashboardTab('overview')" type="button">
+            <button class="lp-dash-tab active" id="tabBtn-overview" onclick="switchHeroDashboardTab('overview')" type="button" role="tab" aria-selected="true" aria-controls="heroPanel-overview">
               <i class="fas fa-chart-pie"></i> Campus Overview
             </button>
-            <button class="lp-dash-tab" id="tabBtn-attendance" onclick="switchHeroDashboardTab('attendance')" type="button">
+            <button class="lp-dash-tab" id="tabBtn-attendance" onclick="switchHeroDashboardTab('attendance')" type="button" role="tab" aria-selected="false" aria-controls="heroPanel-attendance">
               <i class="fas fa-camera"></i> Smart Attendance &amp; FaceID
             </button>
-            <button class="lp-dash-tab" id="tabBtn-finance" onclick="switchHeroDashboardTab('finance')" type="button">
+            <button class="lp-dash-tab" id="tabBtn-finance" onclick="switchHeroDashboardTab('finance')" type="button" role="tab" aria-selected="false" aria-controls="heroPanel-finance">
               <i class="fas fa-coins"></i> Fees &amp; Finance Engine
             </button>
-            <button class="lp-dash-tab" id="tabBtn-ai" onclick="switchHeroDashboardTab('ai')" type="button">
+            <button class="lp-dash-tab" id="tabBtn-ai" onclick="switchHeroDashboardTab('ai')" type="button" role="tab" aria-selected="false" aria-controls="heroPanel-ai">
               <i class="fas fa-brain"></i> AI Risk Radar
             </button>
           </div>
@@ -346,7 +392,7 @@
         <!-- Tab Panels Container -->
         <div class="lp-dash-panels p-6">
           <!-- PANEL 1: CAMPUS OVERVIEW -->
-          <div class="lp-dash-panel active" id="heroPanel-overview">
+          <div class="lp-dash-panel active" id="heroPanel-overview" role="tabpanel" aria-labelledby="tabBtn-overview">
             <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6">
               <!-- Left Column: Live Biometric Attendance Stream -->
               <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
@@ -500,7 +546,7 @@
           </div>
 
           <!-- PANEL 2: SMART ATTENDANCE & FACEID -->
-          <div class="lp-dash-panel" id="heroPanel-attendance" style="display:none">
+          <div class="lp-dash-panel" id="heroPanel-attendance" role="tabpanel" aria-labelledby="tabBtn-attendance">
             <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6 p-0">
               <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
                 <div class="lp-box-header flex items-center justify-between px-6 py-4 border-b border-indigo-25/50">
@@ -585,7 +631,7 @@
           </div>
 
           <!-- PANEL 3: FEES & FINANCE ENGINE -->
-          <div class="lp-dash-panel" id="heroPanel-finance" style="display:none">
+          <div class="lp-dash-panel" id="heroPanel-finance" role="tabpanel" aria-labelledby="tabBtn-finance">
             <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6 p-0">
               <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
                 <div class="lp-box-header flex items-center justify-between px-6 py-4 border-b border-indigo-25/50">
@@ -691,7 +737,7 @@
           </div>
 
           <!-- PANEL 4: AI RISK RADAR -->
-          <div class="lp-dash-panel" id="heroPanel-ai" style="display:none">
+          <div class="lp-dash-panel" id="heroPanel-ai" role="tabpanel" aria-labelledby="tabBtn-ai">
             <div class="lp-dash-grid grid-cols-1 lg:grid-cols-12 gap-6 p-0">
               <div class="lp-dash-stream-box lg:col-span-7 bg-white rounded-2xl border border-indigo-50 shadow-sm overflow-hidden">
                 <div class="lp-box-header flex items-center justify-between px-6 py-4 border-b border-indigo-25/50">
@@ -753,18 +799,28 @@
             <a href="./pages/college-admin/dashboard.html" class="lp-dash-explore-link inline-flex items-center gap-2 text-[11px] font-bold text-indigo-700 hover:text-indigo-900 transition-all">Open Full Live College Admin Demo <i class="fas fa-arrow-right text-xs"></i></a>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
-    <!-- ═══════════════ TRUST BAR ═══════════════ -->
-    <section class="py-10 border-b border-border/50 bg-white dark:bg-ink dark:text-ink/60" data-reveal>
-      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
-        <div class="flex justify-center flex-wrap gap-10 lg:gap-16">
-          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-university text-ink/40"></i> Autonomous Colleges</div>
-          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-building-columns text-ink/40"></i> Universities</div>
-          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-school text-ink/40"></i> School Groups</div>
-          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-laptop-file text-ink/40"></i> Training Centers</div>
-          <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-ink/50"><i class="fas fa-network-wired text-ink/40"></i> Multi-Campus Trusts</div>
+    <!-- ═══════════════ TRUST BAR (INFINITE MARQUEE) ═══════════════ -->
+    <section class="py-10 border-b border-border/50 bg-white dark:bg-ink dark:text-white/70 overflow-hidden" data-reveal aria-label="Institution types served">
+      <div class="lp-marquee">
+        <div class="lp-marquee-track">
+          <div class="lp-marquee-group">
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-university text-ink/40 dark:text-white/40"></i> Autonomous Colleges</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-building-columns text-ink/40 dark:text-white/40"></i> Universities</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-school text-ink/40 dark:text-white/40"></i> School Groups</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-laptop-file text-ink/40 dark:text-white/40"></i> Training Centers</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-network-wired text-ink/40 dark:text-white/40"></i> Multi-Campus Trusts</div>
+          </div>
+          <div class="lp-marquee-group" aria-hidden="true">
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-university text-ink/40 dark:text-white/40"></i> Autonomous Colleges</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-building-columns text-ink/40 dark:text-white/40"></i> Universities</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-school text-ink/40 dark:text-white/40"></i> School Groups</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-laptop-file text-ink/40 dark:text-white/40"></i> Training Centers</div>
+            <div class="flex items-center gap-2.5 text-ink/60 font-semibold text-sm whitespace-nowrap dark:text-white/60"><i class="fas fa-network-wired text-ink/40 dark:text-white/40"></i> Multi-Campus Trusts</div>
+          </div>
         </div>
       </div>
     </section>
@@ -772,26 +828,26 @@
     <!-- ═══════════════ STATS ═══════════════ -->
     <section class="py-16 lg:py-24" data-reveal>
       <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 stagger">
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Operational Scope</span>
             <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="20">0</span>+ modules</strong>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Academics, finance, HR, logistics, portals, communication, and analytics.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Academics, finance, HR, logistics, portals, communication, and analytics.</p>
           </article>
-          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Role Workspaces</span>
             <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white"><span data-count="5">0</span> portals</strong>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Super Admin, College Admin, Faculty, Student, and Parent dashboards.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Super Admin, College Admin, Faculty, Student, and Parent dashboards.</p>
           </article>
-          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Automation Layer</span>
             <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white">Real-time</strong>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Live data sync, attendance tracking, message alerts, and action queues.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Live data sync, attendance tracking, message alerts, and action queues.</p>
           </article>
-          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="p-6 sm:p-8 rounded-2xl bg-white border border-border shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-2.5 dark:text-indigo-400">Deployment Fit</span>
             <strong class="block text-3xl font-black text-ink mb-1.5 dark:text-white">Single to network</strong>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Scaled for a single college or a multi-campus university group.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Scaled for a single college or a multi-campus university group.</p>
           </article>
         </div>
       </div>
@@ -803,30 +859,30 @@
         <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
           <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.features.kicker">Core capabilities</span>
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.features.title">Built for the daily demands of running a real institution.</h2>
-          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.features.description">Vishva ERP is designed around operational outcomes: fewer manual registers, faster decisions, better student visibility, and cleaner governance.</p>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.features.description">Vishva ERP is designed around operational outcomes: fewer manual registers, faster decisions, better student visibility, and cleaner governance.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 lg:gap-8" data-cms-list="sections.features.items" data-cms-render="featureCard">
-          <article class="col-span-2 p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 lg:gap-8 stagger" data-cms-list="sections.features.items" data-cms-render="featureCard">
+          <article class="col-span-2 p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="flex items-center gap-4 mb-6">
               <span class="text-6xl font-black text-indigo-100">01</span>
             </div>
             <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">Academic delivery without timetable chaos</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Plan weekly slots, track faculty load, detect room clashes, connect classes to attendance, and keep students informed through live portals.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms-feature="desc">Plan weekly slots, track faculty load, detect room clashes, connect classes to attendance, and keep students informed through live portals.</p>
           </article>
-          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0"><i class="fas fa-user-check"></i></div>
             <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">Auditable attendance</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Combine manual faculty marking with consent-based smart classroom presence, source badges, and eligibility forecasts.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms-feature="desc">Combine manual faculty marking with consent-based smart classroom presence, source badges, and eligibility forecasts.</p>
           </article>
-          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 text-xl mb-4 shrink-0"><i class="fas fa-indian-rupee-sign"></i></div>
             <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">Real collection picture</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Track fee heads, dues, partial payments, receipts, pending amounts, and collection risk in one place.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms-feature="desc">Track fee heads, dues, partial payments, receipts, pending amounts, and collection risk in one place.</p>
           </article>
-          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="p-8 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 text-xl mb-4 shrink-0"><i class="fas fa-brain"></i></div>
             <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-feature="title">AI turns data into action</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms-feature="desc">Use AI Tutor, notes, exam generation, insight summaries, and risk queues to reduce bottlenecks.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms-feature="desc">Use AI Tutor, notes, exam generation, insight summaries, and risk queues to reduce bottlenecks.</p>
           </article>
         </div>
       </div>
@@ -838,33 +894,33 @@
         <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
           <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.platform.kicker">Executive operations</span>
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.platform.title">One command center for every campus decision.</h2>
-          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.platform.description">Replace scattered spreadsheets with a live operating layer for academics, revenue, compliance, and student success.</p>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.platform.description">Replace scattered spreadsheets with a live operating layer for academics, revenue, compliance, and student success.</p>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div class="lg:col-span-5 flex flex-col gap-4 lg:gap-6">
-            <div data-cms-list="sections.platform.ops" data-cms-render="opsRow">
-              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+            <div class="stagger" data-cms-list="sections.platform.ops" data-cms-render="opsRow">
+              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
                 <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-route text-cyan-500 text-xl"></i></div>
                 <i class="fas fa-route text-cyan-500 text-lg mb-3 block"></i>
                 <strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">Admission-to-alumni lifecycle</strong>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Applications, enrollment, sections, certificates, and alumni records.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Applications, enrollment, sections, certificates, and alumni records.</span>
               </div>
-              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
                 <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-shield-halved text-emerald-500 text-xl"></i></div>
                 <i class="fas fa-shield-halved text-emerald-500 text-lg mb-3 block"></i>
                 <strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">Role and tenant isolation</strong>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Separate Super Admin, College Admin, Faculty, Student, and Parent experiences.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Separate Super Admin, College Admin, Faculty, Student, and Parent experiences.</span>
               </div>
-              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+              <div class="group relative p-6 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:shadow-lg transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
                 <div class="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-20 transition-opacity"><i class="fas fa-chart-simple text-amber-500 text-xl"></i></div>
                 <i class="fas fa-chart-simple text-amber-500 text-lg mb-3 block"></i>
                 <strong class="block text-lg font-black text-ink mb-1.5 dark:text-white">Predictive action queues</strong>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Surface attendance shortages, fee risk, assignment backlog, and leave load.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Surface attendance shortages, fee risk, assignment backlog, and leave load.</span>
               </div>
             </div>
           </div>
           <div class="lg:col-span-7 relative" data-tilt>
-            <div class="relative rounded-3xl bg-white border border-border shadow-2xl overflow-hidden dark:bg-surface/50 dark:border-border/50">
+            <div class="relative rounded-3xl bg-white border border-border shadow-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
               <div class="lp-preview-bar flex items-center gap-3 px-4 py-3 bg-indigo-50 border-b border-indigo-100">
                 <div class="lp-preview-dots flex gap-2">
                   <span class="w-2 h-2 rounded-full bg-red-500"></span>
@@ -929,21 +985,21 @@
     <!-- ═══════════════ ACADEMIC ENGINE ═══════════════ -->
     <section class="py-16 lg:py-24" data-reveal>
       <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8" data-cms-list="sections.engine.cards" data-cms-render="engineCard">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 stagger" data-cms-list="sections.engine.cards" data-cms-render="engineCard">
           <article class="group relative p-8 rounded-3xl bg-ink/90 border border-white/10 shadow-xl text-white hover:border-indigo-500/40 hover:-translate-y-2 transition-all" data-tilt>
             <div class="w-14 h-14 rounded-3xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 text-2xl mb-5 shrink-0 group-hover:bg-indigo-500 group-hover:text-white transition-colors"><i class="fas fa-calendar-week"></i></div>
             <strong class="block text-lg font-black mb-3">Dynamic Timetable Engine</strong>
-            <p class="text-sm leading-relaxed text-ink/40 mb-0">Live weekly grids, next-class signals, room movement, faculty workload, and day-wise academic flow.</p>
+            <p class="text-sm leading-relaxed text-white/60 mb-0">Live weekly grids, next-class signals, room movement, faculty workload, and day-wise academic flow.</p>
           </article>
           <article class="group relative p-8 rounded-3xl bg-ink/90 border border-white/10 shadow-xl text-white hover:border-purple-500/40 hover:-translate-y-2 transition-all" data-tilt>
             <div class="w-14 h-14 rounded-3xl bg-purple-500/20 flex items-center justify-center text-purple-400 text-2xl mb-5 shrink-0 group-hover:bg-purple-500 group-hover:text-white transition-colors"><i class="fas fa-location-crosshairs"></i></div>
             <strong class="block text-lg font-black mb-3">Consent-Based Smart Attendance</strong>
-            <p class="text-sm leading-relaxed text-ink/40 mb-0">Classroom geofences, teacher presence, live student heartbeat, source badges, and manual override.</p>
+            <p class="text-sm leading-relaxed text-white/60 mb-0">Classroom geofences, teacher presence, live student heartbeat, source badges, and manual override.</p>
           </article>
           <article class="group relative p-8 rounded-3xl bg-ink/90 border border-white/10 shadow-xl text-white hover:border-pink-500/40 hover:-translate-y-2 transition-all" data-tilt>
             <div class="w-14 h-14 rounded-3xl bg-pink-500/20 flex items-center justify-center text-pink-400 text-2xl mb-5 shrink-0 group-hover:bg-pink-500 group-hover:text-white transition-colors"><i class="fas fa-brain"></i></div>
             <strong class="block text-lg font-black mb-3">Real-Time AI Academic Layer</strong>
-            <p class="text-sm leading-relaxed text-ink/40 mb-0">AI Tutor, notes, exam support, risk summaries, and action queues connected to ERP operations.</p>
+            <p class="text-sm leading-relaxed text-white/60 mb-0">AI Tutor, notes, exam support, risk summaries, and action queues connected to ERP operations.</p>
           </article>
         </div>
       </div>
@@ -955,48 +1011,48 @@
         <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
           <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.modules.kicker">ERP modules</span>
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.modules.title">Everything a real institution runs every day.</h2>
-          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.modules.description">Core modules designed for repeated operational use, not brochure screens. Each area connects to the same data.</p>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.modules.description">Core modules designed for repeated operational use, not brochure screens. Each area connects to the same data.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8" data-cms-list="sections.modules.items" data-cms-render="moduleCard">
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 stagger" data-cms-list="sections.modules.items" data-cms-render="moduleCard">
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-user-plus"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Admissions & Enrollment</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Lead capture, application review, document checks, seat allocation, and parent accounts.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Lead capture, application review, document checks, seat allocation, and parent accounts.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-calendar-check"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Attendance & Timetable</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Batch-wise schedules, shortage alerts, smart location, faculty workload, and live class links.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Batch-wise schedules, shortage alerts, smart location, faculty workload, and live class links.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-signature"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Exams & Results</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Subject plans, marks entry, grading, CGPA, bulk uploads, and parent/student views.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Subject plans, marks entry, grading, CGPA, bulk uploads, and parent/student views.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-file-invoice-dollar"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Fees & Finance</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Fee heads, dues, receipts, partial payments, reminders, collection charts, and risk lists.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Fee heads, dues, receipts, partial payments, reminders, collection charts, and risk lists.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-people-roof"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">HR, Leave & Payroll</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Staff profiles, leave approvals, department capacity, HR alerts, and payroll-ready records.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Staff profiles, leave approvals, department capacity, HR alerts, and payroll-ready records.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-cyan-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-cyan-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-bus"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Hostel & Transport</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Rooms, routes, vehicles, allocations, capacity tracking, and transport communication.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Rooms, routes, vehicles, allocations, capacity tracking, and transport communication.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-comments"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Communications</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Notices, broadcasts, real-time messages, parent alerts, and audit trails.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Notices, broadcasts, real-time messages, parent alerts, and audit trails.</p>
           </article>
-          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-purple-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <article class="group relative p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-purple-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 text-xl mb-4 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-brain"></i></div>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">AI Tools Hub</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-0">Exam generation, notes, doubt solving, insight summaries, and admin automation.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Exam generation, notes, doubt solving, insight summaries, and admin automation.</p>
           </article>
         </div>
       </div>
@@ -1008,9 +1064,9 @@
         <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
           <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.flow.kicker">Connected operations</span>
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.flow.title">Every department works from the same record.</h2>
-          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.flow.description">Admissions become student records, timetable slots become attendance sessions, results become parent visibility, and fees become finance dashboards.</p>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.flow.description">Admissions become student records, timetable slots become attendance sessions, results become parent visibility, and fees become finance dashboards.</p>
         </div>
-        <div class="flex items-center justify-center gap-4 lg:gap-6 flex-wrap" data-cms-list="sections.flow.nodes" data-cms-render="flowNodes">
+        <div class="flex items-center justify-center gap-4 lg:gap-6 flex-wrap stagger" data-cms-list="sections.flow.nodes" data-cms-render="flowNodes">
           <div class="flex flex-col items-center gap-3 px-7 py-6 rounded-2xl bg-indigo-50 border border-indigo-100 shadow-sm min-w-[150px] text-center" data-tilt>
             <i class="fas fa-user-plus text-2xl text-indigo-600"></i>
             <strong class="text-sm font-black text-indigo-900 dark:text-white">Admissions</strong>
@@ -1050,33 +1106,33 @@
         <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
           <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.roles.kicker">Role portals</span>
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.roles.title">Different users, one connected source of truth.</h2>
-          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.roles.description">Every stakeholder gets the workspace they need while administrators keep centralized governance.</p>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.roles.description">Every stakeholder gets the workspace they need while administrators keep centralized governance.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-8" data-cms-list="sections.roles.items" data-cms-render="roleCard">
-          <a href="./pages/super-admin/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-8 stagger" data-cms-list="sections.roles.items" data-cms-render="roleCard">
+          <a href="./pages/super-admin/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="w-14 h-14 rounded-3xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-satellite-dish"></i></span>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Super Admin</h3>
-            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Tenant control, system health, plan management, broadcast tools, and audit logs.</p>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Tenant control, system health, plan management, broadcast tools, and audit logs.</p>
           </a>
-          <a href="./pages/college-admin/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <a href="./pages/college-admin/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-amber-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="w-14 h-14 rounded-3xl bg-amber-50 flex items-center justify-center text-amber-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-university"></i></span>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">College Admin</h3>
-            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Run admissions, faculty, students, fees, logistics, courses, and HR.</p>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Run admissions, faculty, students, fees, logistics, courses, and HR.</p>
           </a>
-          <a href="./pages/faculty/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <a href="./pages/faculty/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-emerald-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="w-14 h-14 rounded-3xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-chalkboard-user"></i></span>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Faculty</h3>
-            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Attendance, grading, live classes, assignments, leave, timetable, and AI support.</p>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Attendance, grading, live classes, assignments, leave, timetable, and AI support.</p>
           </a>
-          <a href="./pages/student/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <a href="./pages/student/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-blue-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="w-14 h-14 rounded-3xl bg-blue-50 flex items-center justify-center text-blue-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-user-graduate"></i></span>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Student</h3>
-            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Courses, attendance, assignments, fees, live classes, library, results, and AI tutor.</p>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Courses, attendance, assignments, fees, live classes, library, results, and AI tutor.</p>
           </a>
-          <a href="./pages/parent/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-surface/50 dark:border-border/50" data-tilt>
+          <a href="./pages/parent/dashboard.html" class="group flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-rose-200 hover:-translate-y-3 hover:shadow-2xl transition-all dark:bg-white/[0.04] dark:border-white/10" data-tilt>
             <span class="w-14 h-14 rounded-3xl bg-rose-50 flex items-center justify-center text-rose-600 text-2xl mb-3 shrink-0 group-hover:scale-110 transition-transform"><i class="fas fa-users"></i></span>
             <h3 class="text-lg font-black text-ink mb-2 dark:text-white">Parent</h3>
-            <p class="text-xs leading-relaxed text-ink/60 dark:text-ink/40 text-center mb-0">Ward profile, attendance, results, fee status, notices, and mentor messages.</p>
+            <p class="text-xs leading-relaxed text-ink/60 dark:text-white/60 text-center mb-0">Ward profile, attendance, results, fee status, notices, and mentor messages.</p>
           </a>
         </div>
       </div>
@@ -1089,27 +1145,27 @@
           <div class="lg:col-span-5">
             <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.ai.kicker">AI and analytics</span>
             <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-6 dark:text-white" data-cms="sections.ai.title">Turn campus data into early action.</h2>
-            <p class="text-lg leading-relaxed text-ink/60 dark:text-ink/40 mb-8" data-cms="sections.ai.description">Vishva ERP combines live operational data with AI-assisted workflows so administrators see what needs attention before it becomes a problem.</p>
-            <div class="space-y-4" data-cms-list="sections.ai.insights" data-cms-render="insightRow">
-              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+            <p class="text-lg leading-relaxed text-ink/60 dark:text-white/60 mb-8" data-cms="sections.ai.description">Vishva ERP combines live operational data with AI-assisted workflows so administrators see what needs attention before it becomes a problem.</p>
+            <div class="space-y-4 stagger" data-cms-list="sections.ai.insights" data-cms-render="insightRow">
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
                 <i class="fas fa-triangle-exclamation text-indigo-500 w-5 text-sm shrink-0"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Attendance shortage prediction before exam eligibility deadlines.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Attendance shortage prediction before exam eligibility deadlines.</span>
               </div>
-              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
                 <i class="fas fa-money-check-dollar text-indigo-500 w-5 text-sm shrink-0"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Fee collection prioritization by amount, due date, and student risk.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Fee collection prioritization by amount, due date, and student risk.</span>
               </div>
-              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
                 <i class="fas fa-wand-magic-sparkles text-indigo-500 w-5 text-sm shrink-0"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">AI-generated exam papers, notes, summaries, and student doubt support.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">AI-generated exam papers, notes, summaries, and student doubt support.</span>
               </div>
-              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group relative pl-6 py-3 rounded-xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <div class="absolute left-0 top-3 w-1 h-1 rounded-full bg-indigo-500 group-hover:bg-indigo-400"></div>
                 <i class="fas fa-chart-line text-indigo-500 w-5 text-sm shrink-0"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Executive reporting across colleges, departments, roles, plans, and revenue.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Executive reporting across colleges, departments, roles, plans, and revenue.</span>
               </div>
             </div>
           </div>
@@ -1150,27 +1206,27 @@
           <div class="lg:col-span-5">
             <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.install.kicker">Multi-Platform Access</span>
             <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-6 dark:text-white" data-cms="sections.install.title">Your campus platform, everywhere.</h2>
-            <p class="text-lg leading-relaxed text-ink/60 dark:text-ink/40 mb-8" data-cms="sections.install.description">Built mobile-first. Whether you are a student checking attendance or an administrator approving leaves, the experience is fast, native, and always in sync.</p>
-            <div class="space-y-4" data-cms-list="sections.install.items" data-cms-render="installFeature">
-              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-surface/50 dark:border-border/50">
+            <p class="text-lg leading-relaxed text-ink/60 dark:text-white/60 mb-8" data-cms="sections.install.description">Built mobile-first. Whether you are a student checking attendance or an administrator approving leaves, the experience is fast, native, and always in sync.</p>
+            <div class="space-y-4 stagger" data-cms-list="sections.install.items" data-cms-render="installFeature">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0"><i class="fas fa-bolt"></i></div>
                 <div>
                   <strong class="block text-sm font-black text-ink dark:text-white">Instant Updates</strong>
-                  <span class="text-xs leading-relaxed text-ink/60 dark:text-ink/40">One codebase means app and web always have the latest features.</span>
+                  <span class="text-xs leading-relaxed text-ink/60 dark:text-white/60">One codebase means app and web always have the latest features.</span>
                 </div>
               </div>
-              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0"><i class="fas fa-bell"></i></div>
                 <div>
                   <strong class="block text-sm font-black text-ink dark:text-white">Role-Based Notifications</strong>
-                  <span class="text-xs leading-relaxed text-ink/60 dark:text-ink/40">Native alerts for fee dues, exam results, and academic notices.</span>
+                  <span class="text-xs leading-relaxed text-ink/60 dark:text-white/60">Native alerts for fee dues, exam results, and academic notices.</span>
                 </div>
               </div>
-              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-1 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0"><i class="fas fa-shield-halved"></i></div>
                 <div>
                   <strong class="block text-sm font-black text-ink dark:text-white">Secure &amp; Private</strong>
-                  <span class="text-xs leading-relaxed text-ink/60 dark:text-ink/40">End-to-end encryption with role-based access controls.</span>
+                  <span class="text-xs leading-relaxed text-ink/60 dark:text-white/60">End-to-end encryption with role-based access controls.</span>
                 </div>
               </div>
             </div>
@@ -1186,7 +1242,7 @@
                 <span class="ml-auto px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">Active</span>
               </div>
               <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-white/10 bg-white/5 mb-3" id="install-pwa-card">
-                <div class="-info flex items-center gap-3">
+                <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0"><i class="fas fa-cloud-arrow-down"></i></div>
                   <div>
                     <strong class="block text-white font-bold text-sm">Instant Install (PWA)</strong>
@@ -1196,20 +1252,20 @@
                 <button class=" px-5 py-2 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold text-sm hover:shadow-lg hover:shadow-indigo-300/40 hover:-translate-y-0.5 transition-all" data-install-app>Install Now</button>
               </div>
               <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-white/10 bg-white/5 mb-3" id="download-apk-card">
-                <div class="-info flex items-center gap-3">
+                <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 apk-pulse"><i class="fab fa-android"></i></div>
                   <div>
                     <strong class="block text-white font-bold text-sm">Android APK</strong>
                     <span class="text-[11px] text-white/60">Full native shell for power users.</span>
                   </div>
                 </div>
-                <a href="https://github.com/Shivam852131/Vishva-ERP-App/releases/latest" target="_blank" rel="noopener noreferrer" class=" -glow px-5 py-2 rounded-xl text-white font-bold text-sm" id="apkDownloadBtn">
+                <a href="https://github.com/Shivam852131/Vishva-ERP-App/releases/latest" target="_blank" rel="noopener noreferrer" class="px-5 py-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:-translate-y-0.5 transition-all" id="apkDownloadBtn">
                   <span class="apk-btn-text inline-flex items-center gap-2"><i class="fas fa-download"></i> Download APK</span>
                   <span class="apk-btn-progress inline-flex items-center gap-2" style="display:none"><span class="apk-progress-spinner"></span> Downloading...</span>
                   <span class="apk-btn-done inline-flex items-center gap-2" style="display:none"><i class="fas fa-check-circle"></i> Downloaded</span>
                 </a>
               </div>
-              <div id="ios-instructions" class=" hidden flex items-start gap-2 p-4 rounded-2xl bg-indigo-500/10 mb-4">
+              <div id="ios-instructions" class="hidden items-start gap-2 p-4 rounded-2xl bg-indigo-500/10 mb-4">
                 <i class="fas fa-circle-info text-indigo-400 shrink-0"></i>
                 <p class="text-xs leading-relaxed text-indigo-300 mb-0"><strong class="text-white">iOS:</strong> Tap Share in Safari, then "Add to Home Screen" to install.</p>
               </div>
@@ -1236,33 +1292,33 @@
         <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
           <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.implementation.kicker">Implementation path</span>
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.implementation.title">Move from setup to daily operations quickly.</h2>
-          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="sections.implementation.description">Start with the core ERP and expand into intelligence, automation, and campus-wide communication.</p>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.implementation.description">Start with the core ERP and expand into intelligence, automation, and campus-wide communication.</p>
         </div>
-        <div class="flex gap-4 lg:gap-6 justify-center flex-wrap" data-cms-list="sections.implementation.steps" data-cms-render="stepCard">
-          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+        <div class="flex gap-4 lg:gap-6 justify-center flex-wrap stagger" data-cms-list="sections.implementation.steps" data-cms-render="stepCard">
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 min-w-[180px]" data-tilt>
             <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">01</div>
             <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Create tenant</strong>
-            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Institution, admins, plan, departments</em>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-white/60 text-center">Institution, admins, plan, departments</em>
           </div>
-          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 min-w-[180px]" data-tilt>
             <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">02</div>
             <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Load master data</strong>
-            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Students, faculty, courses, batches</em>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-white/60 text-center">Students, faculty, courses, batches</em>
           </div>
-          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 min-w-[180px]" data-tilt>
             <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">03</div>
             <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Run operations</strong>
-            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Attendance, fees, notices, exams</em>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-white/60 text-center">Attendance, fees, notices, exams</em>
           </div>
-          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 min-w-[180px]" data-tilt>
             <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">04</div>
             <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Connect users</strong>
-            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Student, faculty, parent portals</em>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-white/60 text-center">Student, faculty, parent portals</em>
           </div>
-          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 min-w-[180px]" data-tilt>
+          <div class="flex flex-col items-center p-7 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 min-w-[180px]" data-tilt>
             <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 text-xl mb-4 shrink-0">05</div>
             <strong class="block text-sm font-black text-ink mb-1 dark:text-white">Optimize with AI</strong>
-            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-ink/40 text-center">Insights, reports, recommendations</em>
+            <em class="text-[11px] leading-relaxed text-ink/60 dark:text-white/60 text-center">Insights, reports, recommendations</em>
           </div>
         </div>
       </div>
@@ -1275,46 +1331,46 @@
           <div class="lg:col-span-5">
             <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.security.kicker">Security and governance</span>
             <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-6 dark:text-white" data-cms="sections.security.title">Designed for institutional control, privacy, and auditability.</h2>
-            <p class="text-lg leading-relaxed text-ink/60 dark:text-ink/40 mb-8" data-cms="sections.security.description">Vishva ERP keeps sensitive academic, financial, and attendance data inside role-aware workflows. Smart attendance is consent-based.</p>
-            <div class="space-y-4" data-cms-list="sections.security.points" data-cms-render="securityPoint">
-              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+            <p class="text-lg leading-relaxed text-ink/60 dark:text-white/60 mb-8" data-cms="sections.security.description">Vishva ERP keeps sensitive academic, financial, and attendance data inside role-aware workflows. Smart attendance is consent-based.</p>
+            <div class="space-y-4 stagger" data-cms-list="sections.security.points" data-cms-render="securityPoint">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <i class="fas fa-user-shield text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Scoped access for Super Admin, College Admin, Faculty, Student, and Parent users.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Scoped access for Super Admin, College Admin, Faculty, Student, and Parent users.</span>
               </div>
-              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <i class="fas fa-clock-rotate-left text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Full audit trail for attendance, fees, exams, notices, leaves, and communication.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Full audit trail for attendance, fees, exams, notices, leaves, and communication.</span>
               </div>
-              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <i class="fas fa-location-crosshairs text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Privacy-first smart attendance with student consent and classroom geofence signals.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Privacy-first smart attendance with student consent and classroom geofence signals.</span>
               </div>
-              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-surface/50 dark:border-border/50">
+              <div class="group flex items-start gap-3 p-4 rounded-2xl bg-white border border-border shadow-sm hover:border-indigo-200 transition-all dark:bg-white/[0.04] dark:border-white/10">
                 <i class="fas fa-database text-indigo-500 w-5 text-sm shrink-0 mt-0.5"></i>
-                <span class="text-sm leading-relaxed text-ink/60 dark:text-ink/40">Tenant-aware data model for institutions, departments, users, and role portals.</span>
+                <span class="text-sm leading-relaxed text-ink/60 dark:text-white/60">Tenant-aware data model for institutions, departments, users, and role portals.</span>
               </div>
             </div>
           </div>
           <div class="lg:col-span-7 relative" data-tilt>
-            <div class="relative rounded-3xl bg-white border border-border shadow-2xl overflow-hidden dark:bg-surface/50 dark:border-border/50">
+            <div class="relative rounded-3xl bg-white border border-border shadow-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
               <div class="flex flex-col items-center p-8 bg-gradient-to-br from-indigo-600 to-purple-600 text-white">
                 <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-100 mb-2">Governance Readiness</span>
                 <strong class="block text-2xl font-black">Enterprise</strong>
               </div>
-              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-border/50">
-                <span class="text-sm text-ink/60 dark:text-ink/40">Role-based access</span>
+              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-white/10">
+                <span class="text-sm text-ink/60 dark:text-white/60">Role-based access</span>
                 <strong class="text-sm font-bold text-emerald-600">Enabled</strong>
               </div>
-              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-border/50">
-                <span class="text-sm text-ink/60 dark:text-ink/40">Smart attendance consent</span>
+              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-white/10">
+                <span class="text-sm text-ink/60 dark:text-white/60">Smart attendance consent</span>
                 <strong class="text-sm font-bold text-emerald-600">Required</strong>
               </div>
-              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-border/50">
-                <span class="text-sm text-ink/60 dark:text-ink/40">Action auditability</span>
+              <div class="flex justify-between items-center px-6 py-4 border-b border-border/50 dark:border-white/10">
+                <span class="text-sm text-ink/60 dark:text-white/60">Action auditability</span>
                 <strong class="text-sm font-bold text-emerald-600">Live</strong>
               </div>
-              <div class="flex justify-between items-center px-6 py-4 dark:border-border/50">
-                <span class="text-sm text-ink/60 dark:text-ink/40">Multi-campus separation</span>
+              <div class="flex justify-between items-center px-6 py-4 dark:border-white/10">
+                <span class="text-sm text-ink/60 dark:text-white/60">Multi-campus separation</span>
                 <strong class="text-sm font-bold text-emerald-600">Ready</strong>
               </div>
             </div>
@@ -1329,34 +1385,162 @@
         <div class="text-center max-w-2xl mx-auto mb-16 lg:mb-20">
           <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="pricing.kicker">Deployment models</span>
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="pricing.title">Fit for single colleges and university networks.</h2>
-          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-ink/40 mb-0" data-cms="pricing.description">Use the same platform for a focused campus rollout or a larger multi-institution command layer.</p>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="pricing.description">Use the same platform for a focused campus rollout or a larger multi-institution command layer.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch" data-cms-list="pricing.plans" data-cms-render="planCard">
-          <article class="group relative p-8 sm:p-10 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 text-center" data-tilt>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch stagger" data-cms-list="pricing.plans" data-cms-render="planCard">
+          <article class="group relative p-8 sm:p-10 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 text-center" data-tilt>
             <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-plan="name">College ERP</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-4" data-cms-plan="desc">For single colleges and autonomous institutions modernizing daily administration.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-4" data-cms-plan="desc">For single colleges and autonomous institutions modernizing daily administration.</p>
             <strong class="block text-sm font-bold text-indigo-600 mb-6 dark:text-indigo-400">Core campus suite</strong>
-            <a href="./pages/register.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-border bg-white text-ink font-bold text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-surface/50 dark:border-border/50 dark:text-white">Start Setup</a>
+            <a href="./pages/register.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-border bg-white text-ink font-bold text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-white/[0.04] dark:border-white/10 dark:text-white">Start Setup</a>
           </article>
           <article class="group relative p-8 sm:p-10 rounded-3xl bg-indigo-50 border-2 border-indigo-200 shadow-xl hover:border-indigo-300 hover:-translate-y-2 hover:shadow-2xl transition-all text-center" data-tilt>
-            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-[10px] font-bold tracking-wider uppercase">Recommended</div>
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-[10px] font-bold tracking-wider uppercase lp-badge-shine">Recommended</div>
             <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-plan="name">University Network</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-4" data-cms-plan="desc">For multi-campus groups needing central oversight with isolated institutional workspaces.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-4" data-cms-plan="desc">For multi-campus groups needing central oversight with isolated institutional workspaces.</p>
             <strong class="block text-sm font-bold text-indigo-600 mb-6 dark:text-indigo-400">Advanced analytics and governance</strong>
             <a href="./pages/register.html" class="lp-plan-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-lg shadow-indigo-300/40 hover:shadow-indigo-300/60 hover:-translate-y-0.5 transition-all">Deploy Network</a>
           </article>
-          <article class="group relative p-8 sm:p-10 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-surface/50 dark:border-border/50 text-center" data-tilt>
+          <article class="group relative p-8 sm:p-10 rounded-3xl bg-white border border-border shadow-sm hover:border-indigo-200 hover:-translate-y-2 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10 text-center" data-tilt>
             <h3 class="text-xl font-black text-ink mb-3 dark:text-white" data-cms-plan="name">School & Training</h3>
-            <p class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-4" data-cms-plan="desc">For schools, coaching, vocational academies, and training organizations with role portals.</p>
+            <p class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-4" data-cms-plan="desc">For schools, coaching, vocational academies, and training organizations with role portals.</p>
             <strong class="block text-sm font-bold text-indigo-600 mb-6 dark:text-indigo-400">Flexible academic operations</strong>
-            <a href="./pages/register.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-border bg-white text-ink font-bold text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-surface/50 dark:border-border/50 dark:text-white">Get Started</a>
+            <a href="./pages/register.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border border-border bg-white text-ink font-bold text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:-translate-y-0.5 transition-all dark:bg-white/[0.04] dark:border-white/10 dark:text-white">Get Started</a>
           </article>
         </div>
       </div>
     </section>
 
+    <!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+    <section class="py-16 lg:py-24" id="testimonials" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-14 lg:mb-16">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="sections.testimonials.kicker">Campus stories</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="sections.testimonials.title">Trusted by institutions that run on clarity.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="sections.testimonials.description">Registrars, deans, and administrators use Vishva ERP to replace scattered registers with one connected source of truth.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 stagger">
+          <figure class="flex flex-col p-7 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10">
+            <div class="flex gap-1 text-amber-400 text-sm mb-4" aria-label="5 out of 5 stars">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <blockquote class="text-sm leading-relaxed text-ink/70 dark:text-white/60 flex-1 mb-0">&ldquo;Timetable clashes, attendance registers, and fee ledgers used to live in three different notebooks. Now the whole campus works from one screen, and I can see problems before the phone calls start.&rdquo;</blockquote>
+            <figcaption class="flex items-center gap-3 mt-6 pt-5 border-t border-border/60 dark:border-white/10">
+              <span class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white inline-flex items-center justify-center font-bold text-xs shrink-0">RV</span>
+              <span>
+                <strong class="block text-sm font-bold text-ink dark:text-white">R. Venkatesan</strong>
+                <span class="text-xs text-ink/50 dark:text-white/50">Registrar &middot; Engineering College</span>
+              </span>
+            </figcaption>
+          </figure>
+          <figure class="flex flex-col p-7 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10">
+            <div class="flex gap-1 text-amber-400 text-sm mb-4" aria-label="5 out of 5 stars">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <blockquote class="text-sm leading-relaxed text-ink/70 dark:text-white/60 flex-1 mb-0">&ldquo;The attendance risk radar flagged 40 students before exam eligibility week. We reached out early, fixed the gaps, and nobody lost a semester over a preventable shortage.&rdquo;</blockquote>
+            <figcaption class="flex items-center gap-3 mt-6 pt-5 border-t border-border/60 dark:border-white/10">
+              <span class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white inline-flex items-center justify-center font-bold text-xs shrink-0">SM</span>
+              <span>
+                <strong class="block text-sm font-bold text-ink dark:text-white">Dr. S. Mehta</strong>
+                <span class="text-xs text-ink/50 dark:text-white/50">Dean of Academics &middot; University</span>
+              </span>
+            </figcaption>
+          </figure>
+          <figure class="flex flex-col p-7 rounded-3xl bg-white border border-border shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all dark:bg-white/[0.04] dark:border-white/10">
+            <div class="flex gap-1 text-amber-400 text-sm mb-4" aria-label="5 out of 5 stars">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <blockquote class="text-sm leading-relaxed text-ink/70 dark:text-white/60 flex-1 mb-0">&ldquo;Parents finally have one place for attendance, fees, and results. Fee reminders go out automatically, and our collection cycle closes four days earlier than last year.&rdquo;</blockquote>
+            <figcaption class="flex items-center gap-3 mt-6 pt-5 border-t border-border/60 dark:border-white/10">
+              <span class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white inline-flex items-center justify-center font-bold text-xs shrink-0">AK</span>
+              <span>
+                <strong class="block text-sm font-bold text-ink dark:text-white">A. Krishnan</strong>
+                <span class="text-xs text-ink/50 dark:text-white/50">College Administrator &middot; Campus Group</span>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="flex justify-center mt-12">
+          <div class="inline-flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-7 py-4 rounded-2xl bg-indigo-50 border border-indigo-100 dark:bg-indigo-500/10 dark:border-indigo-500/25">
+            <span class="flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-indigo-300"><i class="fas fa-star text-amber-400"></i> 4.9/5 average rating</span>
+            <span class="hidden sm:block w-px h-4 bg-indigo-200 dark:bg-indigo-500/30"></span>
+            <span class="text-sm font-semibold text-indigo-600/80 dark:text-indigo-300/80"><span data-count="2400">0</span>+ campus users</span>
+            <span class="hidden sm:block w-px h-4 bg-indigo-200 dark:bg-indigo-500/30"></span>
+            <span class="text-sm font-semibold text-indigo-600/80 dark:text-indigo-300/80">99.99% platform uptime</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FAQ ═══════════════ -->
+    <section class="py-16 lg:py-24 bg-surface/30 dark:bg-surface/10" id="faq" data-reveal>
+      <div class="max-w-[1200px] mx-auto px-6 sm:px-24">
+        <div class="text-center max-w-2xl mx-auto mb-12 lg:mb-16">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-3 block dark:text-indigo-400" data-cms="faq.kicker">Answers</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-ink tracking-tight mb-4 dark:text-white" data-cms="faq.title">Frequently asked questions.</h2>
+          <p class="text-lg sm:text-xl leading-relaxed text-ink/60 dark:text-white/60 mb-0" data-cms="faq.description">Everything administrators ask before moving their campus onto Vishva ERP.</p>
+        </div>
+        <div class="max-w-3xl mx-auto flex flex-col gap-3 stagger" id="faqList">
+          <div class="faq-item bg-white border border-border rounded-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left group" type="button" aria-expanded="false" aria-controls="faq-a-1" id="faq-q-1">
+              <span class="font-bold text-sm text-ink dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">How long does it take to set up our institution?</span>
+              <i class="fas fa-chevron-down text-indigo-500 text-sm shrink-0 transition-transform duration-300"></i>
+            </button>
+            <div class="faq-a" id="faq-a-1" role="region" aria-labelledby="faq-q-1">
+              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Most single colleges are live within a few days. You create your tenant, load students, faculty, courses and batches, then enable the modules you need. Multi-campus networks usually roll out campus by campus with a shared governance layer.</p></div>
+            </div>
+          </div>
+          <div class="faq-item bg-white border border-border rounded-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left group" type="button" aria-expanded="false" aria-controls="faq-a-2" id="faq-q-2">
+              <span class="font-bold text-sm text-ink dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">How is our academic and financial data protected?</span>
+              <i class="fas fa-chevron-down text-indigo-500 text-sm shrink-0 transition-transform duration-300"></i>
+            </button>
+            <div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2">
+              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Data is isolated per institution with role-based access for Super Admin, College Admin, Faculty, Student and Parent roles. Sensitive actions are covered by a full audit trail, and smart attendance is consent-based with classroom geofence signals.</p></div>
+            </div>
+          </div>
+          <div class="faq-item bg-white border border-border rounded-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left group" type="button" aria-expanded="false" aria-controls="faq-a-3" id="faq-q-3">
+              <span class="font-bold text-sm text-ink dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">Can we migrate from spreadsheets or a legacy ERP?</span>
+              <i class="fas fa-chevron-down text-indigo-500 text-sm shrink-0 transition-transform duration-300"></i>
+            </button>
+            <div class="faq-a" id="faq-a-3" role="region" aria-labelledby="faq-q-3">
+              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Yes. Student, faculty, course, batch and fee-head masters can be imported in bulk, and historical results can be loaded alongside. Most teams start with academics and attendance, then move fees and HR once the first term is running smoothly.</p></div>
+            </div>
+          </div>
+          <div class="faq-item bg-white border border-border rounded-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left group" type="button" aria-expanded="false" aria-controls="faq-a-4" id="faq-q-4">
+              <span class="font-bold text-sm text-ink dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">Does it work for multi-campus universities and school groups?</span>
+              <i class="fas fa-chevron-down text-indigo-500 text-sm shrink-0 transition-transform duration-300"></i>
+            </button>
+            <div class="faq-a" id="faq-a-4" role="region" aria-labelledby="faq-q-4">
+              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Absolutely. A Super Admin oversees the network while each campus keeps its own isolated workspace for admissions, attendance, fees and communication. Central leadership still gets cross-college analytics and governance reporting.</p></div>
+            </div>
+          </div>
+          <div class="faq-item bg-white border border-border rounded-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left group" type="button" aria-expanded="false" aria-controls="faq-a-5" id="faq-q-5">
+              <span class="font-bold text-sm text-ink dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">Is there a mobile app for students and parents?</span>
+              <i class="fas fa-chevron-down text-indigo-500 text-sm shrink-0 transition-transform duration-300"></i>
+            </button>
+            <div class="faq-a" id="faq-a-5" role="region" aria-labelledby="faq-q-5">
+              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">Yes. Vishva ERP installs as a PWA from any browser in seconds, and a full Android APK is available for download. The same account works across web and mobile, so attendance, results and fee status are always in sync.</p></div>
+            </div>
+          </div>
+          <div class="faq-item bg-white border border-border rounded-2xl overflow-hidden dark:bg-white/[0.04] dark:border-white/10">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left group" type="button" aria-expanded="false" aria-controls="faq-a-6" id="faq-q-6">
+              <span class="font-bold text-sm text-ink dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">What does it cost to get started?</span>
+              <i class="fas fa-chevron-down text-indigo-500 text-sm shrink-0 transition-transform duration-300"></i>
+            </button>
+            <div class="faq-a" id="faq-a-6" role="region" aria-labelledby="faq-q-6">
+              <div><p class="px-6 pb-5 text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-0">You can register your institution and explore the platform for free with no credit card. Deployment models cover single colleges, university networks and school or training groups &mdash; pick the fit during registration and scale later.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ═══════════════ CTA ═══════════════ -->
-    <section class="py-20 lg:py-32 relative overflow-hidden" data-reveal>
+    <section class="py-20 lg:py-32 relative overflow-hidden text-center bg-[linear-gradient(135deg,#0F172A_0%,#1E1B4B_55%,#312E81_100%)]" data-reveal>
       <div class="absolute inset-0 -z-10">
         <div class="w-[500px] h-[500px] rounded-full bg-indigo-500/20 blur-[120px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
       </div>
@@ -1391,35 +1575,36 @@
             </span>
             <span data-cms-brand="branding.siteName" class="text-xl font-display font-bold tracking-tight">Vishva <span class="text-indigo-600 dark:text-indigo-400">ERP</span></span>
           </a>
-          <p data-cms="footer.description" class="text-sm leading-relaxed text-ink/60 dark:text-ink/40 mb-6">Enterprise academic management platform for colleges, universities, school groups, and training institutions.</p>
+          <p data-cms="footer.description" class="text-sm leading-relaxed text-ink/60 dark:text-white/60 mb-6">Enterprise academic management platform for colleges, universities, school groups, and training institutions.</p>
           <div class="flex gap-3">
-            <a href="#" data-cms-href="footer.twitter" aria-label="Twitter" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-surface/50 dark:border-border/50 dark:text-ink/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-twitter"></i></a>
-            <a href="#" data-cms-href="footer.linkedin" aria-label="LinkedIn" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-surface/50 dark:border-border/50 dark:text-ink/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-linkedin-in"></i></a>
-            <a href="#" data-cms-href="footer.github" aria-label="GitHub" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-surface/50 dark:border-border/50 dark:text-ink/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-github"></i></a>
+            <a href="#" data-cms-href="footer.twitter" aria-label="Twitter" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-white/[0.04] dark:border-white/10 dark:text-white/60 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-twitter"></i></a>
+            <a href="#" data-cms-href="footer.linkedin" aria-label="LinkedIn" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-white/[0.04] dark:border-white/10 dark:text-white/60 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" data-cms-href="footer.github" aria-label="GitHub" class="w-9 h-9 rounded-xl bg-white/50 border border-border/60 flex items-center justify-center text-ink/60 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-white/[0.04] dark:border-white/10 dark:text-white/60 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-all"><i class="fab fa-github"></i></a>
           </div>
         </div>
         <div class="flex flex-col gap-2">
           <strong class="block text-sm font-bold text-ink mb-3 dark:text-white">Platform</strong>
-          <a href="#features" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Features</a>
-          <a href="#platform" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Command Center</a>
-          <a href="#modules" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Modules</a>
-          <a href="#security" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Security</a>
+          <a href="#features" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Features</a>
+          <a href="#platform" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Command Center</a>
+          <a href="#modules" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Modules</a>
+          <a href="#security" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Security</a>
+          <a href="#faq" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">FAQ</a>
         </div>
         <div class="flex flex-col gap-2">
           <strong class="block text-sm font-bold text-ink mb-3 dark:text-white">Portals</strong>
-          <a href="./pages/college-admin/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">College Admin</a>
-          <a href="./pages/faculty/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Faculty</a>
-          <a href="./pages/student/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Student</a>
-          <a href="./pages/parent/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Parent</a>
+          <a href="./pages/college-admin/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">College Admin</a>
+          <a href="./pages/faculty/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Faculty</a>
+          <a href="./pages/student/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Student</a>
+          <a href="./pages/parent/dashboard.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Parent</a>
         </div>
         <div class="flex flex-col gap-2">
           <strong class="block text-sm font-bold text-ink mb-3 dark:text-white">Get Started</strong>
-          <a href="./pages/register.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Register Institution</a>
-          <a href="./pages/login.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Sign In</a>
-          <a href="#pricing" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-ink/40 dark:hover:text-indigo-400 transition-colors px-0 py-1">Pricing</a>
+          <a href="./pages/register.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Register Institution</a>
+          <a href="./pages/login.html" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Sign In</a>
+          <a href="#pricing" class="block text-sm text-ink/60 hover:text-indigo-600 dark:text-white/60 dark:hover:text-indigo-400 transition-colors px-0 py-1">Pricing</a>
         </div>
       </div>
-      <div class="flex flex-col lg:flex-row items-center justify-between gap-4 pt-8 border-t border-border/50 text-xs text-ink/50 dark:text-ink/30">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4 pt-8 border-t border-border/50 text-xs text-ink/50 dark:text-white/40">
         <span data-cms="footer.copyright">&copy; 2026 Vishva ERP. All rights reserved.</span>
         <span data-cms="footer.tagline">Enterprise academic management platform.</span>
       </div>
@@ -1538,14 +1723,52 @@
     }
   })();
 
+  /* ─── FAQ ACCORDION ─── */
+  (function initFaqAccordion() {
+    var items = document.querySelectorAll('.faq-item');
+    if (!items.length) return;
+    items.forEach(function (item) {
+      var btn = item.querySelector('.faq-q');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var isOpen = item.classList.contains('open');
+        items.forEach(function (other) {
+          other.classList.remove('open');
+          var ob = other.querySelector('.faq-q');
+          if (ob) ob.setAttribute('aria-expanded', 'false');
+          var oi = other.querySelector('.faq-q i');
+          if (oi) oi.style.transform = '';
+        });
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+          var icon = btn.querySelector('i');
+          if (icon) icon.style.transform = 'rotate(180deg)';
+        }
+      });
+    });
+  })();
+
+  /* ─── iOS INSTALL HINT ─── */
+  (function showIosInstructionsIfNeeded() {
+    var box = document.getElementById('ios-instructions');
+    if (!box) return;
+    var ua = navigator.userAgent || '';
+    var isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIos) {
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+    }
+  })();
+
   function switchHeroDashboardTab(tabName) {
     var tabs = document.querySelectorAll('.lp-dash-tab');
     var panels = document.querySelectorAll('.lp-dash-panel');
-    tabs.forEach(function(tab) { tab.classList.remove('active'); });
+    tabs.forEach(function(tab) { tab.classList.remove('active'); tab.setAttribute('aria-selected', 'false'); });
     panels.forEach(function(panel) { panel.classList.remove('active'); });
     var activeTab = document.getElementById('tabBtn-' + tabName);
     var activePanel = document.getElementById('heroPanel-' + tabName);
-    if (activeTab) activeTab.classList.add('active');
+    if (activeTab) { activeTab.classList.add('active'); activeTab.setAttribute('aria-selected', 'true'); }
     if (activePanel) activePanel.classList.add('active');
   }
   window.switchHeroDashboardTab = switchHeroDashboardTab;
@@ -1588,6 +1811,7 @@
       var learnersMeta = document.getElementById('kpiLearnersMeta');
       if (learnersVal && typeof data.counts.totalStudents === 'number') {
         learnersVal.textContent = data.counts.totalStudents.toLocaleString();
+        learnersVal.removeAttribute('data-count');
       }
       if (learnersMeta && data.departments) {
         learnersMeta.textContent = 'Across ' + data.departments.length + ' departments in database';
@@ -1597,6 +1821,7 @@
       if (attendanceVal && data.attendance) {
         var attRate = data.attendance.rate || 0;
         attendanceVal.textContent = attRate + '%';
+        attendanceVal.removeAttribute('data-count');
         var attFill = document.querySelector('.lp-kpi-bar-fill');
         if (attFill) attFill.style.width = Math.min(Math.max(attRate, 10), 100) + '%';
       }
@@ -1610,6 +1835,7 @@
       var facultyVal = document.getElementById('kpiFacultyVal');
       if (facultyVal && typeof data.counts.totalFaculty === 'number') {
         facultyVal.textContent = data.counts.totalFaculty.toLocaleString();
+        facultyVal.removeAttribute('data-count');
       }
 
       // 3. Panel 1: AI Radar System Alerts (UI & UX Showcase)

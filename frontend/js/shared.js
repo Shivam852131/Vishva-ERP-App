@@ -1892,15 +1892,57 @@ function initLandingCanvas() {
 function initScrollReveal() {
   const els = document.querySelectorAll('[data-reveal]');
   if (!els.length) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const staggerGroups = (container) => {
+    if (reduceMotion) return;
+    container.querySelectorAll('.stagger').forEach((group) => {
+      const kids = group.children;
+      if (!kids.length) return;
+      for (let i = 0; i < kids.length; i++) {
+        const child = kids[i];
+        child.style.opacity = '0';
+        child.style.transform = 'translateY(18px)';
+        child.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
+        child.style.transitionDelay = (i * 80) + 'ms';
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        for (const child of kids) {
+          child.style.opacity = '1';
+          child.style.transform = 'translateY(0)';
+        }
+        setTimeout(() => {
+          for (const child of kids) {
+            child.style.opacity = '';
+            child.style.transform = '';
+            child.style.transition = '';
+            child.style.transitionDelay = '';
+          }
+        }, kids.length * 80 + 700);
+      }));
+    });
+  };
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('revealed');
+        staggerGroups(entry.target);
         obs.unobserve(entry.target);
       }
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
   els.forEach(el => obs.observe(el));
+}
+
+/* ─── CURSOR SPOTLIGHT GLOW ON TILT CARDS ─── */
+function initCardSpotlight() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('mousemove', (e) => {
+    const card = e.target.closest && e.target.closest('[data-tilt]');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+  }, { passive: true });
 }
 
 /* ─── ANIMATED COUNTERS LANDING ─── */
@@ -1911,11 +1953,14 @@ function initLandingCounters() {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const el = entry.target;
-        const target = parseInt(el.dataset.count);
+        const raw = el.dataset.count;
+        const target = parseInt(raw, 10);
+        if (raw === undefined || isNaN(target)) { obs.unobserve(el); return; }
         const suffix = el.dataset.suffix || '';
         const duration = 1500;
         const start = performance.now();
         function step(now) {
+          if (el.dataset.count === undefined) { obs.unobserve(el); return; }
           const p = Math.min((now - start) / duration, 1);
           const eased = 1 - Math.pow(1 - p, 3);
           el.textContent = Math.round(target * eased).toLocaleString() + suffix;
@@ -2136,6 +2181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
     initLandingCounters();
     initTiltCards();
+    initCardSpotlight();
     initModuleShimmer();
     initLandingThemeToggle();
     initLandingNavScroll();

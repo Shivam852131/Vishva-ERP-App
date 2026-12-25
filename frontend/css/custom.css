@@ -8743,3 +8743,103 @@ a:focus-visible {
     background: #000 !important;
   }
 }
+
+
+/* =============================================
+   ADVANCED LANDING UX (v2.1)
+   ============================================= */
+
+/* Anchor offset for the fixed navbar */
+section[id] { scroll-margin-top: 88px; }
+
+/* Animated hero gradient text */
+.lp-gradient-text {
+  background-size: 200% 100%;
+  animation: lp-gradient-pan 6s ease-in-out infinite;
+}
+@keyframes lp-gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Trust bar infinite marquee */
+.lp-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.lp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lp-marquee-scroll 34s linear infinite;
+}
+.lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
+.lp-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding-right: 48px;
+}
+@keyframes lp-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Floating hero status chips */
+.lp-float {
+  animation: lp-float 5s ease-in-out infinite;
+}
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* Cursor spotlight glow following the pointer on tilt cards */
+[data-tilt] { position: relative; }
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(99, 102, 241, 0.10), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+[data-tilt]:hover::after { opacity: 1; }
+
+/* Recommended plan badge pulse */
+.lp-badge-shine { animation: lp-badge-pulse 2.6s ease-in-out infinite; }
+@keyframes lp-badge-pulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); transform: translateX(-50%) scale(1); }
+  50% { box-shadow: 0 6px 22px rgba(139, 92, 246, 0.55); transform: translateX(-50%) scale(1.05); }
+}
+
+/* FAQ accordion */
+.faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; min-height: 0; }
+.faq-q { cursor: pointer; }
+.faq-q:focus-visible { outline: 2px solid #4F46E5; outline-offset: -2px; }
+.faq-item.open .faq-q i { transform: rotate(180deg); }
+
+/* Visible keyboard focus for landing interactive elements */
+.landing-page a:focus-visible,
+.landing-page button:focus-visible,
+.landing-page input:focus-visible {
+  outline: 2px solid #6366F1;
+  outline-offset: 2px;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .lp-marquee-track, .lp-float, .lp-gradient-text, .lp-badge-shine, .lp-orb { animation: none !important; }
+  [data-tilt]::after { display: none; }
+  html { scroll-behavior: auto; }
+}
