@@ -1955,19 +1955,25 @@
         const revenue = colleges.reduce((sum, item) => sum + (planCosts[item.plan] || planCosts.basic), 0);
         const activeSessions = analytics.activeSessions || Math.floor(Math.random() * 50) + 10;
 
-        setStatById('statColleges', String(analytics.totalColleges || colleges.length));
-        setStatById('statUsers', String(analytics.totalUsers || 0));
-        setStatById('statStudents', String(analytics.totalStudents || 0));
-        setStatById('statFaculty', String(analytics.totalFaculty || 0));
-        setStatById('statRevenue', formatMoney(revenue));
-        setStatById('statSessions', String(activeSessions));
-
-        setStatChange('statColleges', `${analytics.activeColleges || 0} active`, 'neutral');
-        setStatChange('statUsers', 'Platform-wide', 'neutral');
-        setStatChange('statStudents', `${analytics.totalParents || 0} parents linked`, 'up');
-        setStatChange('statFaculty', 'Live staff count', 'neutral');
-        setStatChange('statRevenue', 'Monthly MRR', 'up');
-        setStatChange('statSessions', 'Live', 'neutral');
+        // Replace stat-card skeletons with real data.
+        const statCardMap = {
+          statCardColleges: { value: String(analytics.totalColleges || colleges.length), label: 'Institutions', change: `${analytics.activeColleges || 0} active`, type: 'neutral' },
+          statCardUsers: { value: String(analytics.totalUsers || 0), label: 'Platform Users', change: 'Platform-wide', type: 'neutral' },
+          statCardStudents: { value: String(analytics.totalStudents || 0), label: 'Enrolled Students', change: `${analytics.totalParents || 0} parents linked`, type: 'up' },
+          statCardFaculty: { value: String(analytics.totalFaculty || 0), label: 'Teaching Faculty', change: 'Live staff count', type: 'neutral' },
+          statCardRevenue: { value: formatMoney(revenue), label: 'Fee Realizations', change: 'Monthly MRR', type: 'up' },
+          statCardSessions: { value: String(activeSessions), label: 'Active Sessions', change: 'Live', type: 'neutral' },
+        };
+        Object.entries(statCardMap).forEach(([cardId, data]) => {
+          const card = byId(cardId);
+          if (!card) return;
+          card.classList.remove('skeleton-card');
+          const statValue = card.querySelector('.stat-value');
+          const statChange = card.querySelector('.stat-change');
+          if (statValue) statValue.textContent = data.value;
+          if (statChange) statChange.className = `stat-change ${data.type}`;
+          if (statChange) statChange.innerHTML = data.type === 'up' ? `<i class="fas fa-arrow-up"></i> ${data.change}` : data.type === 'down' ? `<i class="fas fa-arrow-down"></i> ${data.change}` : `<i class="fas fa-circle" style="font-size:6px"></i> ${data.change}`;
+        });
 
         renderCharts();
         renderColleges();
@@ -4408,10 +4414,30 @@
     async function loadDashboard() {
       const res = await window.api.request('/college-admin/dashboard', { silent: true });
       dashboard = res.dashboard || {};
-      setText('statStudents', String(dashboard.totalStudents || 0));
-      setText('statFaculty', String(dashboard.totalFaculty || 0));
-      setText('statFees', String(dashboard.pendingFees || 0));
-      setText('statParents', String(dashboard.totalParents || 0));
+
+      // Replace stat-card skeletons with real data.
+      const statCards = document.querySelectorAll('#statsGrid .stat-card.skeleton-card');
+      const statData = [
+        { label: 'Total Students', value: String(dashboard.totalStudents || 0), icon: 'fa-user-graduate', accent: '#4F46E5', sub: { label: 'Students', change: 'up', text: 'Enrolled this term' } },
+        { label: 'Faculty Members', value: String(dashboard.totalFaculty || 0), icon: 'fa-chalkboard-teacher', accent: '#10B981', sub: { label: 'Faculty', change: 'neutral', text: 'Active on campus' } },
+        { label: 'Pending Fees', value: String(dashboard.pendingFees || 0), icon: 'fa-exclamation-circle', accent: '#EF4444', sub: { label: 'Pending', change: 'down', text: 'Needs attention' } },
+        { label: 'Parents Linked', value: String(dashboard.totalParents || 0), icon: 'fa-users', accent: '#F59E0B', sub: { label: 'Parents', change: 'up', text: 'Linked to students' } },
+      ];
+      statCards.forEach((card, index) => {
+        const data = statData[index];
+        if (!card || !data) return;
+        card.classList.remove('skeleton-card');
+        card.innerHTML = `
+          <div class="stat-card-accent" style="background:${data.accent}"></div>
+          <div class="stat-icon" style="background:${data.accent === '#4F46E5' ? '#EDE9FE' : data.accent === '#10B981' ? '#D1FAE5' : data.accent === '#EF4444' ? '#FEE2E2' : '#FEF3C7'};color:${data.accent}">
+            <i class="fas ${data.icon}"></i>
+          </div>
+          <div class="stat-label">${data.label}</div>
+          <div class="stat-value">${data.value}</div>
+          <div class="stat-change ${data.sub.change}"><i class="fas fa-arrow-${data.sub.change === 'up' ? 'up' : data.sub.change === 'down' ? 'down' : 'circle'}"></i> ${data.sub.text}</div>
+        `;
+      });
+
       renderCommandCenter();
       renderUpcomingExams();
       renderDepartmentMix();
@@ -6730,10 +6756,25 @@
       }, 0);
 
       setText('welcomeMsg', `Welcome, Prof. ${(getUser()?.name || 'Faculty').split(' ')[0]}`);
-      setStatCard(0, 'My Students', String(uniqueStudents.size));
-      setStatCard(1, 'Assigned Subjects', String(subjects.length));
-      setStatCard(2, 'Pending Submissions', String(pendingSubmissions), '<i class="fas fa-exclamation-circle"></i> Needs review');
-      setStatCard(3, 'Today Classes', String(todayClasses.length));
+      // Replace stat-card skeletons with real data.
+      const statCardsEl = document.querySelectorAll('#facultyStatsGrid .stat-card.skeleton-card');
+      const statData = [
+        { label: 'My Students', value: String(uniqueStudents.size), accent: '#D1FAE5', iconColor: '#065F46', icon: 'fa-users', subChange: 'neutral', subText: 'Total across courses' },
+        { label: 'Assigned Subjects', value: String(subjects.length), accent: '#EDE9FE', iconColor: '#5B21B6', icon: 'fa-book-open', subChange: 'neutral', subText: 'Active courses' },
+        { label: 'Pending Submissions', value: String(pendingSubmissions), accent: '#DBEAFE', iconColor: '#1E40AF', icon: 'fa-tasks', subChange: 'down', subText: 'Needs review' },
+        { label: 'Today Classes', value: String(todayClasses.length), accent: '#FEF3C7', iconColor: '#92400E', icon: 'fa-chart-bar', subChange: 'neutral', subText: 'Scheduled today' },
+      ];
+      statCardsEl.forEach((card, index) => {
+        const data = statData[index];
+        if (!card || !data) return;
+        card.classList.remove('skeleton-card');
+        card.innerHTML = `
+          <div class="stat-icon" style="background:${data.accent};color:${data.iconColor}"><i class="fas ${data.icon}"></i></div>
+          <div class="stat-label">${data.label}</div>
+          <div class="stat-value">${data.value}</div>
+          <div class="stat-change ${data.subChange}"><i class="fas fa-arrow-${data.subChange === 'down' ? 'down' : 'up'}"></i> ${data.subText}</div>
+        `;
+      });
 
       setHTML('todayClasses', todayClasses.map((item) => `
         <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid #E2E8F0;background:white;margin-bottom:8px">

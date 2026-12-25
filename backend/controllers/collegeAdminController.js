@@ -1,4 +1,5 @@
 const asyncHandler = require('../middleware/asyncHandler');
+const { wrap } = require('../services/cacheService');
 const User = require('../models/User');
 const College = require('../models/College');
 const Attendance = require('../models/Attendance');
@@ -25,7 +26,8 @@ const parseSemester = (value) => {
   };
 
 // @desc    Get college dashboard analytics (Advanced with Chart Data)
-const getCollegeDashboard = asyncHandler(async (req, res) => {
+// Build college-admin dashboard data (cacheable; separated from response).
+async function buildCollegeDashboard(req) {
     const collegeId = req.user.collegeId;
     const now = new Date();
     const next30Days = new Date(now);
@@ -215,7 +217,7 @@ const getCollegeDashboard = asyncHandler(async (req, res) => {
       { label: 'Notice governance', value: recentNotices.length, score: recentNotices.length ? 90 : 35, detail: 'active notices' },
     ];
 
-    res.json({
+    return {
       success: true,
       dashboard: { 
         totalStudents, totalFaculty, totalParents, pendingFees, recentNotices, 
@@ -286,7 +288,15 @@ const getCollegeDashboard = asyncHandler(async (req, res) => {
         readiness,
         priorityQueue,
       },
-    });
+    };
+  }
+
+  // Route handler with caching (short TTL since dashboard is refreshed on every
+  // socket data-change event).
+  const getCollegeDashboard = asyncHandler(async (req, res) => {
+    const key = `dashboard:college-admin:${req.user.collegeId}:${req.user._id}`;
+    const data = await wrap(key, 20, () => buildCollegeDashboard(req));
+    res.json({ success: true, dashboard: data });
   });
 
 // @desc    Get all students

@@ -3,6 +3,7 @@ const { protect } = require('../middleware/auth');
 const { authorize, sameCollege } = require('../middleware/rbac');
 const { requireSubscription } = require('../middleware/subscription');
 const College = require('../models/College');
+const { wrap } = require('../services/cacheService');
 const {
   getCollegeDashboard,
   getStudents,

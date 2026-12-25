@@ -2255,16 +2255,25 @@
       setHTML('parentLiveStatusMeta', '<i class="fas fa-clock"></i> Waiting for the next scheduled session');
     }
 
-    const statValues = document.querySelectorAll('.stats-grid .stat-value');
-    const statChanges = document.querySelectorAll('.stats-grid .stat-change');
-    if (statValues[0]) statValues[0].textContent = resultsRes.cgpa === 'N/A' ? 'N/A' : resultsRes.cgpa;
-    if (statValues[1]) statValues[1].textContent = `${overallAttendance}%`;
-    if (statValues[2]) statValues[2].textContent = formatMoney(outstanding);
-    if (statValues[3]) statValues[3].textContent = `${assignmentCompletion}%`;
-    if (statChanges[0]) statChanges[0].innerHTML = `<i class="fas fa-chart-line"></i> ${metrics.length ? `${metrics.length} semesters tracked` : 'Waiting for results'}`;
-    if (statChanges[1]) statChanges[1].innerHTML = `<i class="fas fa-check-circle"></i> ${attendanceSummary.length || 0} subjects monitored`;
-    if (statChanges[2]) statChanges[2].innerHTML = pendingFees[0] ? `<i class="fas fa-clock"></i> Next due ${formatDate(pendingFees[0].dueDate)}` : '<i class="fas fa-check-circle"></i> No outstanding fees';
-    if (statChanges[3]) statChanges[3].innerHTML = `<i class="fas fa-tasks"></i> ${assignments.filter((item) => item.submission).length}/${assignments.length} submitted`;
+    // Replace parent stat-card skeletons with real data.
+    const parentStatCards = document.querySelectorAll('#parentStatsGrid .stat-card.skeleton-card');
+    const parentStatData = [
+      { label: 'CGPA', value: resultsRes.cgpa === 'N/A' ? 'N/A' : String(resultsRes.cgpa || '—'), iconColor: '#059669', icon: 'fa-chart-line', subIcon: 'fa-chart-line', subText: metrics.length ? `${metrics.length} semesters tracked` : 'Waiting for results' },
+      { label: 'Attendance', value: `${overallAttendance}%`, iconColor: '#0284C7', icon: 'fa-calendar-check', subIcon: 'fa-check-circle', subText: `${attendanceSummary.length || 0} subjects monitored` },
+      { label: 'Fee Pending', value: formatMoney(outstanding), iconColor: '#EF4444', icon: 'fa-rupee-sign', subIcon: pendingFees[0] ? 'fa-clock' : 'fa-check-circle', subText: pendingFees[0] ? `Next due ${formatDate(pendingFees[0].dueDate)}` : 'No outstanding fees' },
+      { label: 'Assignment Completion', value: `${assignmentCompletion}%`, iconColor: '#6D28D9', icon: 'fa-brain', subIcon: 'fa-tasks', subText: `${assignments.filter((item) => item.submission).length}/${assignments.length} submitted` },
+    ];
+    parentStatCards.forEach((card, index) => {
+      const data = parentStatData[index];
+      if (!card || !data) return;
+      card.classList.remove('skeleton-card');
+      card.innerHTML = `
+        <div class="stat-icon" style="background:${data.iconColor === '#059669' ? '#D1FAE5' : data.iconColor === '#0284C7' ? '#DBEAFE' : data.iconColor === '#EF4444' ? '#FEE2E2' : '#EDE9FE'};color:${data.iconColor}"><i class="fas ${data.icon}"></i></div>
+        <div class="stat-label">${data.label}</div>
+        <div class="stat-value">${data.value}</div>
+        <div class="stat-change up"><i class="fas ${data.subIcon}"></i> ${data.subText}</div>
+      `;
+    });
 
     if (window.Chart) {
       const canvas = replaceCanvas('perfChart');

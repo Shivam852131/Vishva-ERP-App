@@ -70,20 +70,22 @@
         </div>
       </div>
 
-      <!-- STATS -->
-      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
-        <div class="stat-card"><div class="stat-icon" style="background:#D1FAE5;color:#065F46"><i class="fas fa-users"></i></div><div class="stat-label">My Students</div><div class="stat-value" data-counter="245">245</div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:#EDE9FE;color:#5B21B6"><i class="fas fa-book-open"></i></div><div class="stat-label">Active Courses</div><div class="stat-value" data-counter="4">4</div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:#DBEAFE;color:#1E40AF"><i class="fas fa-tasks"></i></div><div class="stat-label">Pending Grades</div><div class="stat-value" data-counter="28">28</div><div class="stat-change down"><i class="fas fa-exclamation-circle"></i> Need attention</div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7;color:#92400E"><i class="fas fa-chart-bar"></i></div><div class="stat-label">Avg Attendance</div><div class="stat-value"><span data-counter="82" data-suffix="%">82%</span></div></div>
+      <!-- STATS (skeleton placeholders replaced by live-pages) -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)" id="facultyStatsGrid">
+        <div class="stat-card skeleton-card"><div class="skeleton-text skeleton-title"></div><div class="skeleton-text"></div><div class="skeleton-text"></div></div>
+        <div class="stat-card skeleton-card"><div class="skeleton-text skeleton-title"></div><div class="skeleton-text"></div><div class="skeleton-text"></div></div>
+        <div class="stat-card skeleton-card"><div class="skeleton-text skeleton-title"></div><div class="skeleton-text"></div><div class="skeleton-text"></div></div>
+        <div class="stat-card skeleton-card"><div class="skeleton-text skeleton-title"></div><div class="skeleton-text"></div><div class="skeleton-text"></div></div>
       </div>
 
       <div class="grid col-2 mb-6">
         <!-- TODAY'S CLASSES -->
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-clock" style="color:#059669;margin-right:8px"></i>Today's Schedule</div></div>
-          <div class="card-body" style="padding:12px">
-            <div id="todayClasses"></div>
+          <div class="card-body" style="padding:12px;display:flex;flex-direction:column;gap:8px" id="todayClassesBody">
+            <div class="skeleton-row"><div class="skeleton-avatar"></div><div class="skeleton-text"></div><div class="skeleton-text" style="width:40%"></div></div>
+            <div class="skeleton-row"><div class="skeleton-avatar"></div><div class="skeleton-text"></div><div class="skeleton-text" style="width:40%"></div></div>
+            <div class="skeleton-row"><div class="skeleton-avatar"></div><div class="skeleton-text"></div><div class="skeleton-text" style="width:40%"></div></div>
           </div>
         </div>
 
@@ -101,7 +103,11 @@
           <div class="table-wrap">
             <table class="erp-table">
               <thead><tr><th>Title</th><th>Course</th><th>Due Date</th><th>Submitted</th><th>Actions</th></tr></thead>
-              <tbody id="assignmentsBody"></tbody>
+              <tbody id="assignmentsBody">
+                <tr class="skeleton-row"><td class="skeleton-text" style="height:16px;width:30%"></td><td class="skeleton-text" style="height:16px;width:25%"></td><td class="skeleton-text" style="height:16px;width:15%"></td><td class="skeleton-text" style="height:16px;width:15%"></td><td class="skeleton-btn"></td></tr>
+                <tr class="skeleton-row"><td class="skeleton-text" style="height:16px;width:30%"></td><td class="skeleton-text" style="height:16px;width:25%"></td><td class="skeleton-text" style="height:16px;width:15%"></td><td class="skeleton-text" style="height:16px;width:15%"></td><td class="skeleton-btn"></td></tr>
+                <tr class="skeleton-row"><td class="skeleton-text" style="height:16px;width:30%"></td><td class="skeleton-text" style="height:16px;width:25%"></td><td class="skeleton-text" style="height:16px;width:15%"></td><td class="skeleton-text" style="height:16px;width:15%"></td><td class="skeleton-btn"></td></tr>
+              </tbody>
             </table>
           </div>
         </div>

@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const asyncHandler = require('../middleware/asyncHandler');
 const { protect } = require('../middleware/auth');
 const { authorize, requireCollegeAccess, collegeFilter, isSuperAdmin, canonicalRole } = require('../middleware/rbac');
+const { wrap } = require('../services/cacheService');
 const Attendance = require('../models/Attendance');
 const Course = require('../models/Course');
 const College = require('../models/College');
@@ -208,20 +209,32 @@ async function buildAdminDashboard(req) {
 const dashboardRouter = express.Router();
 dashboardRouter.use(protect, requireCollegeAccess);
 
+// Short TTL for dashboard data — it changes frequently but is read on every
+// page load and on every socket refresh, so caching reduces DB pressure.
+const DASHBOARD_TTL_SECONDS = 20;
+
 dashboardRouter.get('/student', authorize('student'), asyncHandler(async (req, res) => {
-  res.json(await buildStudentDashboard(req.user._id, req));
+  const key = `dashboard:student:${req.user.collegeId}:${req.user._id}`;
+  const data = await wrap(key, DASHBOARD_TTL_SECONDS, () => buildStudentDashboard(req.user._id, req));
+  res.json(data);
 }));
 
 dashboardRouter.get('/faculty', authorize('faculty'), asyncHandler(async (req, res) => {
-  res.json(await buildFacultyDashboard(req.user._id, req));
+  const key = `dashboard:faculty:${req.user.collegeId}:${req.user._id}`;
+  const data = await wrap(key, DASHBOARD_TTL_SECONDS, () => buildFacultyDashboard(req.user._id, req));
+  res.json(data);
 }));
 
 dashboardRouter.get('/parent', authorize('parent'), asyncHandler(async (req, res) => {
-  res.json(await buildParentDashboard(req.user, req));
+  const key = `dashboard:parent:${req.user.collegeId}:${req.user._id}`;
+  const data = await wrap(key, DASHBOARD_TTL_SECONDS, () => buildParentDashboard(req.user, req));
+  res.json(data);
 }));
 
 dashboardRouter.get('/admin', authorize('college_admin', 'super_admin'), asyncHandler(async (req, res) => {
-  res.json(await buildAdminDashboard(req));
+  const key = `dashboard:admin:${req.user.collegeId || 'global'}:${req.user._id}`;
+  const data = await wrap(key, DASHBOARD_TTL_SECONDS, () => buildAdminDashboard(req));
+  res.json(data);
 }));
 
 dashboardRouter.get('/specialist', authorize('accountant', 'librarian', 'warden', 'transport', 'college_admin', 'super_admin'), asyncHandler(async (req, res) => {

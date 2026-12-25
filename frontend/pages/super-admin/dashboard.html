@@ -304,7 +304,7 @@
       <!-- 6 TELEMETRY KPI CARDS (Preserving #statColleges, #statUsers, #statStudents, #statFaculty, #statRevenue, #statSessions) -->
       <div class="dash-stats-grid" id="statsGrid">
         <!-- Card 1: Total Colleges -->
-        <div class="stat-card">
+        <div class="stat-card skeleton-card" id="statCardColleges">
           <div class="stat-card-accent" style="background:#4F46E5"></div>
           <div>
             <div class="stat-header">
@@ -313,13 +313,14 @@
                 <i class="fas fa-university"></i>
               </div>
             </div>
-            <div class="stat-value" id="statColleges" data-counter="0">—</div>
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text"></div>
           </div>
           <div class="stat-change neutral"><i class="fas fa-circle" style="font-size:6px"></i> Loading...</div>
         </div>
 
         <!-- Card 2: Total Users -->
-        <div class="stat-card">
+        <div class="stat-card skeleton-card" id="statCardUsers">
           <div class="stat-card-accent" style="background:#10B981"></div>
           <div>
             <div class="stat-header">
@@ -328,13 +329,14 @@
                 <i class="fas fa-users"></i>
               </div>
             </div>
-            <div class="stat-value" id="statUsers" data-counter="0">—</div>
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text"></div>
           </div>
           <div class="stat-change up"><i class="fas fa-arrow-up"></i> Loading...</div>
         </div>
 
         <!-- Card 3: Total Students -->
-        <div class="stat-card">
+        <div class="stat-card skeleton-card" id="statCardStudents">
           <div class="stat-card-accent" style="background:#0EA5E9"></div>
           <div>
             <div class="stat-header">
@@ -343,13 +345,14 @@
                 <i class="fas fa-user-graduate"></i>
               </div>
             </div>
-            <div class="stat-value" id="statStudents" data-counter="0">—</div>
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text"></div>
           </div>
           <div class="stat-change up"><i class="fas fa-arrow-up"></i> Loading...</div>
         </div>
 
         <!-- Card 4: Total Faculty -->
-        <div class="stat-card">
+        <div class="stat-card skeleton-card" id="statCardFaculty">
           <div class="stat-card-accent" style="background:#F59E0B"></div>
           <div>
             <div class="stat-header">
@@ -358,13 +361,14 @@
                 <i class="fas fa-chalkboard-teacher"></i>
               </div>
             </div>
-            <div class="stat-value" id="statFaculty" data-counter="0">—</div>
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text"></div>
           </div>
           <div class="stat-change neutral"><i class="fas fa-circle" style="font-size:6px"></i> Loading...</div>
         </div>
 
         <!-- Card 5: Revenue -->
-        <div class="stat-card">
+        <div class="stat-card skeleton-card" id="statCardRevenue">
           <div class="stat-card-accent" style="background:#8B5CF6"></div>
           <div>
             <div class="stat-header">
@@ -373,13 +377,14 @@
                 <i class="fas fa-rupee-sign"></i>
               </div>
             </div>
-            <div class="stat-value" id="statRevenue" data-counter="0">—</div>
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text"></div>
           </div>
           <div class="stat-change up"><i class="fas fa-arrow-up"></i> Loading...</div>
         </div>
 
         <!-- Card 6: Active Sessions -->
-        <div class="stat-card">
+        <div class="stat-card skeleton-card" id="statCardSessions">
           <div class="stat-card-accent" style="background:#EC4899"></div>
           <div>
             <div class="stat-header">
@@ -388,7 +393,8 @@
                 <i class="fas fa-signal"></i>
               </div>
             </div>
-            <div class="stat-value" id="statSessions" data-counter="0">—</div>
+            <div class="skeleton-text skeleton-title"></div>
+            <div class="skeleton-text"></div>
           </div>
           <div class="stat-change neutral"><i class="fas fa-circle" style="font-size:6px"></i> Live</div>
         </div>
