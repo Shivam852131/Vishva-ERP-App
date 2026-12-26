@@ -135,7 +135,7 @@ jobs:
           echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VishvaERP-${{ steps.version.outputs.version }}-APK
           # AGP writes flavored APKs to apk/<flavor>/<buildType>/ (production/release).
@@ -146,7 +146,7 @@ jobs:
           retention-days: 30
 
       - name: Upload AAB
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VishvaERP-${{ steps.version.outputs.version }}-AAB
           path: frontend/android/app/build/outputs/bundle/**/*.aab

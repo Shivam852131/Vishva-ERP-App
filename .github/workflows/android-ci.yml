@@ -66,7 +66,7 @@ jobs:
         run: ./gradlew :app:assembleDebug --no-daemon
 
       - name: Upload APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VishvaERP-debug-${{ github.run_number }}
           # AGP writes flavored APKs to apk/<flavor>/<buildType>/.
