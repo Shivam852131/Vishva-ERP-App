@@ -1025,12 +1025,13 @@
     const pendingFees = (feesRes.fees || []).filter((item) => item.status !== 'paid').sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
     const metrics = buildSemesterMetrics(groupResultsBySemester(resultsRes.results || []));
     const todayClasses = (timetableRes.timetable || []).filter((item) => item.dayOfWeek === getCurrentWeekday()).sort((a, b) => a.startTime.localeCompare(b.startTime));
-    const profile = profileRes.profile || {};
-    const student = profile.student || me;
-    setText('welcomeMsg', `What's up, ${me.name?.split(' ')[0] || 'Student'}!`);
-    setText('sidebar-user-name', me.name || 'Student');
+    const safeMe = me || window.api.getUser() || {};
+    const profile = profileRes?.profile || {};
+    const student = profile.student || safeMe;
+    setText('welcomeMsg', `What's up, ${safeMe.name?.split(' ')[0] || 'Student'}!`);
+    setText('sidebar-user-name', safeMe.name || 'Student');
     const sidebarRole = document.querySelector('.sidebar-user-role');
-    if (sidebarRole) sidebarRole.textContent = `${me.department || 'Student'}${me.semester ? ` • Sem ${me.semester}` : ''}`;
+    if (sidebarRole) sidebarRole.textContent = `${safeMe.department || 'Student'}${safeMe.semester ? ` • Sem ${safeMe.semester}` : ''}`;
     const statValues = document.querySelectorAll('.stats-grid .stat-value');
     if (statValues[0]) statValues[0].textContent = `${overallAttendance}%`;
     if (statValues[1]) statValues[1].textContent = resultsRes.cgpa || 'N/A';

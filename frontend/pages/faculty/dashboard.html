@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
 </head>
 <body>
 <div class="erp-layout">
@@ -46,12 +47,14 @@
         <div class="topbar-breadcrumb">Faculty / <span>Dashboard</span></div>
       </div>
       <div class="topbar-right">
-        <div class="topbar-search"><i class="fas fa-search"></i><input type="text" placeholder="Search students..."></div>
+        <span class="role-pill-chip"><i class="fas fa-chalkboard-user"></i> Faculty</span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+        <div class="topbar-search" onclick="openCommandPalette()" style="cursor:pointer"><i class="fas fa-search"></i><input type="text" placeholder="Search classes..." readonly style="cursor:pointer"></div>
         <div style="position:relative">
-          <button class="topbar-btn" id="notif-btn"><i class="fas fa-bell"></i><span class="topbar-badge">1</span></button>
+          <button class="topbar-btn" id="notif-btn"><i class="fas fa-bell"></i><span class="topbar-badge">0</span></button>
           <div class="notif-panel" id="notif-panel">
             <div style="padding:14px 16px;border-bottom:1px solid #F1F5F9;font-weight:700;font-size:14px">Notifications</div>
-            <div class="notif-item unread"><div class="notif-dot"></div><div><div style="font-size:13px;font-weight:600">Leave Approved</div><div style="font-size:12px;color:#64748B">Your April 10–11 leave has been approved</div></div></div>
+            <div style="padding:14px 16px;color:#64748B;font-size:13px">Loading live notifications...</div>
           </div>
         </div>
         <div class="topbar-avatar" id="topbar-avatar">F</div>

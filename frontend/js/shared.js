@@ -638,6 +638,19 @@ function initSidebar() {
   };
 
   const activeUserRole = normalizeWebsiteRole(api.getUser()?.role);
+  if (activeUserRole) {
+    document.body.setAttribute('data-role-theme', activeUserRole);
+    const roleLabelEl = sidebar.querySelector('.sidebar-user-role');
+    if (roleLabelEl && ROLE_DISPLAY_LABELS[activeUserRole] && ['accountant', 'librarian', 'warden', 'transport', 'collegeAdmin', 'superadmin', 'faculty', 'parent'].includes(activeUserRole)) {
+      roleLabelEl.textContent = ROLE_DISPLAY_LABELS[activeUserRole];
+    }
+    const breadcrumbEl = document.querySelector('.topbar-breadcrumb');
+    if (breadcrumbEl && ['accountant', 'librarian', 'warden', 'transport'].includes(activeUserRole)) {
+      const span = breadcrumbEl.querySelector('span');
+      const section = span ? span.textContent.trim() : 'Workspace';
+      breadcrumbEl.innerHTML = `${ROLE_DISPLAY_LABELS[activeUserRole]} / <span>${escapeHTML(section)}</span>`;
+    }
+  }
   const isSpecialistStaff = ['accountant', 'librarian', 'warden', 'transport'].includes(activeUserRole);
   if (isSpecialistStaff && currentPath.toLowerCase().includes('/pages/college-admin/')) {
     const nav = sidebar.querySelector('.sidebar-nav');
@@ -672,7 +685,7 @@ function initSidebar() {
         ],
       };
       const existingPaths = new Set(Array.from(nav.querySelectorAll('.nav-link')).map((l) => normalizeLocalPath(l.getAttribute('href'))));
-      const anchor = nav.querySelector('a[href$="profile.html"]');
+      const anchor = nav.querySelector('a[href="profile.html"], a[href$="/profile.html"]');
       (specialistExtraLinks[activeUserRole] || []).forEach(([href, icon, label]) => {
         const norm = normalizeLocalPath(href);
         if (!norm || existingPaths.has(norm)) return;
@@ -691,7 +704,7 @@ function initSidebar() {
     const hasSubLink = Array.from(navContainer.querySelectorAll('.nav-link'))
       .some((l) => normalizeLocalPath(l.getAttribute('href')) === '/pages/college-admin/subscription.html');
     if (!hasSubLink) {
-      const anchor = navContainer.querySelector('a[href$="profile.html"]');
+      const anchor = navContainer.querySelector('a[href="profile.html"], a[href$="/profile.html"]');
       const subLink = document.createElement('a');
       subLink.className = 'nav-link';
       subLink.href = '/pages/college-admin/subscription.html';

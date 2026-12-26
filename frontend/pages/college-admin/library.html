@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
   <style>
     .lib-hero {
       background: linear-gradient(135deg, #4338CA 0%, #6366F1 50%, #8B5CF6 100%);
@@ -153,7 +154,7 @@
       <a data-cms="nav.inventory" href="inventory.html" class="nav-link"><i class="nav-link-icon fas fa-boxes"></i> Inventory</a>
       <a data-cms="nav.placement" href="placement.html" class="nav-link"><i class="nav-link-icon fas fa-briefcase"></i> Placement</a>
       <a data-cms="nav.alumni" href="alumni.html" class="nav-link"><i class="nav-link-icon fas fa-users"></i> Alumni</a>
-      <a data-cms="nav.visitors" href="visitors.html" class="nav-link"><i class="nav-link-icon fas fa-id-card-visitor"></i> Visitors</a>
+      <a data-cms="nav.visitors" href="visitors.html" class="nav-link"><i class="nav-link-icon fas fa-id-badge"></i> Visitors</a>
       <div class="nav-section-label">Facilities</div>
       <a data-cms="nav.logistics-amp-hostel" href="logistics.html" class="nav-link"><i class="nav-link-icon fas fa-bus"></i> Logistics &amp; Hostel</a>
       <a data-cms="nav.library" href="library.html" class="nav-link active"><i class="nav-link-icon fas fa-book"></i> Library</a>
@@ -175,6 +176,8 @@
         <div class="topbar-breadcrumb">College Admin / <span>Library &amp; Circulation</span></div>
       </div>
       <div class="topbar-right">
+        <span class="role-pill-chip"><i class="fas fa-book-reader"></i> Library Desk</span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
         <button class="btn btn-secondary btn-sm" onclick="exportCatalog()"><i class="fas fa-file-csv text-emerald-600"></i> Export CSV</button>
         <div class="topbar-avatar" id="topbar-avatar">A</div>
       </div>

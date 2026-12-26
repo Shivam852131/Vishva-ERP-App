@@ -142,12 +142,17 @@
           req('/fees/reports/settlement', { silent: true }).catch(() => ({})),
         ]);
         const s = setRes.report || setRes.settlement || setRes || {};
+        // /fees/reports/settlement returns { gross, refunded, net, payments } in paise
+        const grossPaise = Number(s.gross ?? s.grossAmount ?? s.totalCollected ?? 0);
+        const refundedPaise = Number(s.refunded ?? s.refundedAmount ?? s.totalRefunded ?? 0);
+        const netPaise = Number(s.net ?? s.netAmount ?? s.netSettlement ?? (grossPaise - refundedPaise));
+        const txCount = s.payments ?? s.transactionCount ?? s.totalPayments ?? (recRes.receipts || []).length;
         sumBox.innerHTML = `
-          <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);gap:12px">
-            <div class="stat-card" style="padding:12px"><div class="stat-label">Gateway Gross</div><div class="stat-value" style="font-size:18px">${fmtMoney((s.grossAmount || s.totalCollected || 0) / 100)}</div></div>
-            <div class="stat-card" style="padding:12px"><div class="stat-label">Transactions</div><div class="stat-value" style="font-size:18px">${s.transactionCount || s.totalPayments || (recRes.receipts || []).length}</div></div>
-            <div class="stat-card" style="padding:12px"><div class="stat-label">Refunded</div><div class="stat-value" style="font-size:18px;color:#DC2626">${fmtMoney((s.refundedAmount || s.totalRefunded || 0) / 100)}</div></div>
-            <div class="stat-card" style="padding:12px"><div class="stat-label">Net Settlement</div><div class="stat-value" style="font-size:18px;color:#059669">${fmtMoney((s.netAmount || s.netSettlement || 0) / 100)}</div></div>
+          <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+            <div class="stat-card" style="padding:14px"><div class="stat-label">Gateway Gross</div><div class="stat-value" style="font-size:18px">${fmtMoney(grossPaise / 100)}</div></div>
+            <div class="stat-card" style="padding:14px"><div class="stat-label">Transactions</div><div class="stat-value" style="font-size:18px">${txCount}</div></div>
+            <div class="stat-card" style="padding:14px"><div class="stat-label">Refunded</div><div class="stat-value" style="font-size:18px;color:#DC2626">${fmtMoney(refundedPaise / 100)}</div></div>
+            <div class="stat-card" style="padding:14px"><div class="stat-label">Net Settlement</div><div class="stat-value" style="font-size:18px;color:#059669">${fmtMoney(netPaise / 100)}</div></div>
           </div>`;
         const rows = recRes.receipts || recRes.items || [];
         tbody.innerHTML = rows.map((r) => `
@@ -284,8 +289,8 @@
       heroSub.insertAdjacentHTML('afterend', '<span style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.2);font-size:11px;font-weight:700"><i class="fas fa-book-medical mr-1"></i>Librarian Operations Desk</span>');
     }
 
-    // Add Fines Collected + Pending Fines stat cards cleanly
-    statRow.style.gridTemplateColumns = 'repeat(auto-fit, minmax(180px, 1fr))';
+    // Add Fines Collected + Pending Fines stat cards cleanly (3x2 balanced grid on desktop)
+    statRow.style.gridTemplateColumns = 'repeat(auto-fit, minmax(300px, 1fr))';
     statRow.insertAdjacentHTML('beforeend', `
       <div class="stat-card"><div class="stat-icon bg-emerald-50 text-emerald-700"><i class="fas fa-indian-rupee-sign"></i></div><div><div class="stat-number" id="statFineCollected">-</div><div class="stat-label">Fines Collected</div></div></div>
       <div class="stat-card"><div class="stat-icon bg-amber-50 text-amber-700"><i class="fas fa-hand-holding-dollar"></i></div><div><div class="stat-number" id="statFinePending">-</div><div class="stat-label">Pending Fines</div></div></div>
@@ -317,7 +322,7 @@
     const heroActions = document.querySelector('.lib-hero div[style*="gap:8px"]');
     if (heroActions) {
       heroActions.insertAdjacentHTML('afterbegin', `
-        <button class="btn" style="background:rgba(255,255,255,0.18);color:white;border:1px solid rgba(255,255,255,0.25)" onclick="window.libScanOverdue()"><i class="fas fa-radar"></i> Scan Overdues</button>
+        <button class="btn" style="background:rgba(255,255,255,0.18);color:white;border:1px solid rgba(255,255,255,0.25)" onclick="window.libScanOverdue()"><i class="fas fa-rotate"></i> Scan Overdues</button>
         <button class="btn" style="background:rgba(255,255,255,0.18);color:white;border:1px solid rgba(255,255,255,0.25)" onclick="window.libSendReminders()"><i class="fas fa-bell"></i> Remind Overdue</button>
         <button class="btn" style="background:rgba(255,255,255,0.18);color:white;border:1px solid rgba(255,255,255,0.25)" onclick="window.openBulkBookModal()"><i class="fas fa-file-import"></i> Bulk Import</button>
         <button class="btn" style="background:rgba(255,255,255,0.18);color:white;border:1px solid rgba(255,255,255,0.25)" onclick="window.api.openProtectedDownload('/api/library/export?type=circulation')"><i class="fas fa-file-csv"></i> Circulation CSV</button>
@@ -435,33 +440,41 @@
     };
 
     window.fulfillHold = async (id) => {
-      await req(`/library/fulfill-reservation/${id}`, { method: 'POST', body: JSON.stringify({}) });
-      toast('Reservation fulfilled and issued', 'success');
-      syncFineStats();
-      window.loadReservesAndFines();
+      try {
+        await req(`/library/fulfill-reservation/${id}`, { method: 'POST', body: JSON.stringify({}) });
+        toast('Reservation fulfilled and issued', 'success');
+        syncFineStats();
+        window.loadReservesAndFines();
+      } catch (e) { toast(e.message || 'Failed to fulfill reservation', 'error'); }
     };
 
     window.cancelHold = async (id) => {
-      await req(`/library/cancel-reservation/${id}`, { method: 'POST', body: JSON.stringify({}) });
-      toast('Reservation cancelled', 'info');
-      syncFineStats();
-      window.loadReservesAndFines();
+      try {
+        await req(`/library/cancel-reservation/${id}`, { method: 'POST', body: JSON.stringify({}) });
+        toast('Reservation cancelled', 'info');
+        syncFineStats();
+        window.loadReservesAndFines();
+      } catch (e) { toast(e.message || 'Failed to cancel reservation', 'error'); }
     };
 
     window.collectOrWaiveFine = async (id, waive) => {
-      await req(`/library/pay-fine/${id}`, { method: 'POST', body: JSON.stringify({ waive }) });
-      toast(waive ? 'Fine waived' : 'Fine collected', 'success');
-      syncFineStats();
-      window.loadReservesAndFines();
+      try {
+        await req(`/library/pay-fine/${id}`, { method: 'POST', body: JSON.stringify({ waive }) });
+        toast(waive ? 'Fine waived' : 'Fine collected', 'success');
+        syncFineStats();
+        window.loadReservesAndFines();
+      } catch (e) { toast(e.message || 'Failed to update fine', 'error'); }
     };
 
     window.markLostBook = async (id) => {
       const cost = window.prompt('Replacement charge (INR):', '500');
       if (cost === null) return;
-      await req(`/library/lost/${id}`, { method: 'POST', body: JSON.stringify({ replacementCost: Number(cost) || 500 }) });
-      toast('Loan marked as lost and inventory adjusted', 'warning');
-      syncFineStats();
-      window.loadReservesAndFines();
+      try {
+        await req(`/library/lost/${id}`, { method: 'POST', body: JSON.stringify({ replacementCost: Number(cost) || 500 }) });
+        toast('Loan marked as lost and inventory adjusted', 'warning');
+        syncFineStats();
+        window.loadReservesAndFines();
+      } catch (e) { toast(e.message || 'Failed to mark book as lost', 'error'); }
     };
 
     window.openBulkBookModal = () => {
@@ -563,9 +576,11 @@
     }
 
     window.reviewHostelApp = async (id, status) => {
-      await req(`/hostel/applications/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
-      toast(`Application marked ${status}`, 'success');
-      loadHostelApps();
+      try {
+        await req(`/hostel/applications/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+        toast(`Application marked ${status}`, 'success');
+        loadHostelApps();
+      } catch (e) { toast(e.message || 'Failed to update application', 'error'); }
     };
 
     async function loadOutpasses() {
@@ -601,15 +616,19 @@
     };
 
     window.reviewOutpass = async (id, status) => {
-      await req(`/hostel/outpass/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
-      toast(`Outpass ${status}`, 'success');
-      loadOutpasses();
+      try {
+        await req(`/hostel/outpass/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+        toast(`Outpass ${status}`, 'success');
+        loadOutpasses();
+      } catch (e) { toast(e.message || 'Failed to update outpass', 'error'); }
     };
 
     window.approveMobileGate = async (passId, status) => {
-      await req('/gatepass/approve', { method: 'POST', body: JSON.stringify({ passId, status }) });
-      toast(`Gate pass ${status}`, 'success');
-      loadOutpasses();
+      try {
+        await req('/gatepass/approve', { method: 'POST', body: JSON.stringify({ passId, status }) });
+        toast(`Gate pass ${status}`, 'success');
+        loadOutpasses();
+      } catch (e) { toast(e.message || 'Failed to update gate pass', 'error'); }
     };
 
     async function loadMessEditor() {
@@ -634,8 +653,10 @@
         const time = document.getElementById(`messTime_${k}`)?.value.trim() || '';
         schedule[k] = { label, time, items, icon };
       });
-      await req('/hostel/mess-menu', { method: 'PUT', body: JSON.stringify({ schedule }) });
-      toast('Mess menu saved live for residents!', 'success');
+      try {
+        await req('/hostel/mess-menu', { method: 'PUT', body: JSON.stringify({ schedule }) });
+        toast('Mess menu saved live for residents!', 'success');
+      } catch (e) { toast(e.message || 'Failed to save mess menu', 'error'); }
     };
 
     async function loadRollCallUI() {
@@ -678,8 +699,10 @@
         status: tr.querySelector('.rc-status-select')?.value || 'present',
       }));
       if (!records.length) return toast('No residents to mark', 'warning');
-      const res = await req('/hostel/roll-call', { method: 'POST', body: JSON.stringify({ hostelId, date, records }) });
-      toast(res.message || 'Roll call saved', 'success');
+      try {
+        const res = await req('/hostel/roll-call', { method: 'POST', body: JSON.stringify({ hostelId, date, records }) });
+        toast(res.message || 'Roll call saved', 'success');
+      } catch (e) { toast(e.message || 'Failed to save roll call', 'error'); }
     };
 
     window.openDeallocateModal = () => {
@@ -697,10 +720,12 @@
       const rollNo = document.getElementById('deallocRollInput')?.value.trim();
       const roomId = document.getElementById('deallocRoomInput')?.value.trim();
       if (!rollNo && !roomId) return toast('Enter student roll number or room ID', 'warning');
-      await req('/hostel/deallocate', { method: 'POST', body: JSON.stringify({ rollNo: rollNo || undefined, roomId: roomId || undefined }) });
-      window.closeModal('deallocateHostelModal');
-      toast('Student deallocated from hostel bed', 'success');
-      if (window.loadHostels) window.loadHostels();
+      try {
+        await req('/hostel/deallocate', { method: 'POST', body: JSON.stringify({ rollNo: rollNo || undefined, roomId: roomId || undefined }) });
+        window.closeModal('deallocateHostelModal');
+        toast('Student deallocated from hostel bed', 'success');
+        if (window.loadHostels) window.loadHostels();
+      } catch (e) { toast(e.message || 'Failed to deallocate student', 'error'); }
     };
 
     window.openMaintenanceModal = () => {
@@ -721,10 +746,12 @@
       const issue = document.getElementById('maintIssueInput')?.value.trim();
       const status = document.getElementById('maintStatusSelect')?.value;
       if (!roomId || !issue) return toast('Room and issue description required', 'warning');
-      await req(`/hostel/rooms/${roomId}/maintenance`, { method: 'POST', body: JSON.stringify({ issue, status }) });
-      window.closeModal('roomMaintModal');
-      toast('Room maintenance status updated', 'success');
-      if (window.loadHostels) window.loadHostels();
+      try {
+        await req(`/hostel/rooms/${roomId}/maintenance`, { method: 'POST', body: JSON.stringify({ issue, status }) });
+        window.closeModal('roomMaintModal');
+        toast('Room maintenance status updated', 'success');
+        if (window.loadHostels) window.loadHostels();
+      } catch (e) { toast(e.message || 'Failed to save maintenance log', 'error'); }
     };
   }
 
@@ -830,17 +857,21 @@
     };
 
     window.toggleBusPass = async (routeId, passId, status) => {
-      await req(`/transport/${routeId}/passes/${passId}`, { method: 'PATCH', body: JSON.stringify({ status }) });
-      toast(`Pass updated to ${status}`, 'success');
-      if (window.loadRoutes) await window.loadRoutes();
-      loadPassesAndEnrollUI();
+      try {
+        await req(`/transport/${routeId}/passes/${passId}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+        toast(`Pass updated to ${status}`, 'success');
+        if (window.loadRoutes) await window.loadRoutes();
+        loadPassesAndEnrollUI();
+      } catch (e) { toast(e.message || 'Failed to update bus pass', 'error'); }
     };
 
     window.renewBusPass = async (routeId, passId) => {
-      await req(`/transport/${routeId}/passes/${passId}`, { method: 'PATCH', body: JSON.stringify({ extendDays: 180 }) });
-      toast('Pass extended by 180 days', 'success');
-      if (window.loadRoutes) await window.loadRoutes();
-      loadPassesAndEnrollUI();
+      try {
+        await req(`/transport/${routeId}/passes/${passId}`, { method: 'PATCH', body: JSON.stringify({ extendDays: 180 }) });
+        toast('Pass extended by 180 days', 'success');
+        if (window.loadRoutes) await window.loadRoutes();
+        loadPassesAndEnrollUI();
+      } catch (e) { toast(e.message || 'Failed to renew bus pass', 'error'); }
     };
 
     window.openAssignCommuterModal = async () => {
@@ -865,11 +896,13 @@
       const stopName = document.getElementById('enrStopInput')?.value.trim();
       const generateFee = Boolean(document.getElementById('enrGenFee')?.checked);
       if (!routeId || !studentId) return toast('Route and student required', 'warning');
-      const res = await req(`/transport/${routeId}/enroll`, { method: 'POST', body: JSON.stringify({ studentId, stopName, generateFee }) });
-      window.closeModal('assignCommuterModal');
-      toast(res.message || 'Commuter enrolled & pass issued', 'success');
-      if (window.loadRoutes) await window.loadRoutes();
-      if (passesPane.style.display !== 'none') loadPassesAndEnrollUI();
+      try {
+        const res = await req(`/transport/${routeId}/enroll`, { method: 'POST', body: JSON.stringify({ studentId, stopName, generateFee }) });
+        window.closeModal('assignCommuterModal');
+        toast(res.message || 'Commuter enrolled & pass issued', 'success');
+        if (window.loadRoutes) await window.loadRoutes();
+        if (passesPane.style.display !== 'none') loadPassesAndEnrollUI();
+      } catch (e) { toast(e.message || 'Failed to enroll commuter', 'error'); }
     };
 
     window.openTransportBroadcastModal = () => {
@@ -888,9 +921,11 @@
       const routeId = document.getElementById('bcRouteSelect')?.value;
       const message = document.getElementById('bcMsgInput')?.value.trim();
       if (!routeId || !message) return toast('Select route and enter message', 'warning');
-      const res = await req(`/transport/routes/${routeId}/broadcast`, { method: 'POST', body: JSON.stringify({ message }) });
-      window.closeModal('transportBroadcastModal');
-      toast(res.message || 'Delay alert sent', 'success');
+      try {
+        const res = await req(`/transport/routes/${routeId}/broadcast`, { method: 'POST', body: JSON.stringify({ message }) });
+        window.closeModal('transportBroadcastModal');
+        toast(res.message || 'Delay alert sent', 'success');
+      } catch (e) { toast(e.message || 'Failed to broadcast alert', 'error'); }
     };
 
     async function loadTransportLogsUI() {
@@ -933,10 +968,12 @@
         cost: Number(document.getElementById('tLogCostInput')?.value || 0),
       };
       if (!routeId || !payload.title) return toast('Route and title required', 'warning');
-      await req(`/transport/${routeId}/logs`, { method: 'POST', body: JSON.stringify(payload) });
-      window.closeModal('addTLogModal');
-      toast('Fleet log recorded', 'success');
-      loadTransportLogsUI();
+      try {
+        await req(`/transport/${routeId}/logs`, { method: 'POST', body: JSON.stringify(payload) });
+        window.closeModal('addTLogModal');
+        toast('Fleet log recorded', 'success');
+        loadTransportLogsUI();
+      } catch (e) { toast(e.message || 'Failed to record fleet log', 'error'); }
     };
   }
 

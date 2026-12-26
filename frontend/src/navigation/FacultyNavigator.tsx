@@ -37,7 +37,7 @@ export default function FacultyTabNavigator() {
   const tabOptions = getResponsiveTabOptions(insets);
 
   return (
-    <Tabs.Navigator screenOptions={tabOptions}>
+    <Tabs.Navigator screenOptions={{ ...tabOptions, tabBarActiveTintColor: '#0D9488' }}>
       <Tabs.Screen name="/(faculty)/dashboard" component={FacultyDashboardScreen} options={{ title: 'Home', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Home} color={color} size={size} focused={focused} /> }} />
       <Tabs.Screen name="/(faculty)/classes" component={FacultyClassesScreen} options={{ title: 'Classes', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Users} color={color} size={size} focused={focused} /> }} />
       <Tabs.Screen name="/(faculty)/assignments" component={FacultyAssignmentsScreen} options={{ title: 'Tasks', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={ClipboardList} color={color} size={size} focused={focused} /> }} />

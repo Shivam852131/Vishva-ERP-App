@@ -37,7 +37,7 @@ export default function StudentTabNavigator() {
   const tabOptions = getResponsiveTabOptions(insets);
 
   return (
-    <Tabs.Navigator screenOptions={tabOptions}>
+    <Tabs.Navigator screenOptions={{ ...tabOptions, tabBarActiveTintColor: '#7C3AED' }}>
       <Tabs.Screen
         name="/(student)/dashboard"
         component={StudentDashboardScreen}

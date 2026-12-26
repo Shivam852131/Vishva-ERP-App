@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
 </head>
 <body>
 <div class="erp-layout">
@@ -36,7 +37,7 @@
       <a data-cms="nav.sustainability" href="sustainability.html" class="nav-link"><i class="nav-link-icon fas fa-leaf"></i> Sustainability</a>
       <a data-cms="nav.ai-intelligence" href="ai-intelligence.html" class="nav-link"><i class="nav-link-icon fas fa-brain"></i> AI Intelligence</a>
       <div class="nav-section-label">Campus Life</div>
-      <a data-cms="nav.visitors" href="visitors.html" class="nav-link"><i class="nav-link-icon fas fa-id-card-visitor"></i> Visitors</a>
+      <a data-cms="nav.visitors" href="visitors.html" class="nav-link"><i class="nav-link-icon fas fa-id-badge"></i> Visitors</a>
       <div class="nav-section-label">Facilities</div>
       <a data-cms="nav.logistics-hostel" href="logistics.html" class="nav-link"><i class="nav-link-icon fas fa-bus"></i> Logistics & Hostel</a>
       <a data-cms="nav.library" href="library.html" class="nav-link"><i class="nav-link-icon fas fa-book"></i> Library</a>
@@ -55,27 +56,33 @@
         <div class="topbar-breadcrumb">College Admin / <span>Fee Management</span></div>
       </div>
       <div class="topbar-right">
-        <button class="btn btn-secondary" onclick="window.api.openProtectedDownload('/api/fees/export').catch(function(e){ showToast(e.message || 'Export failed', 'error'); })"><i class="fas fa-file-csv"></i> Export CSV</button>
-        <button class="btn btn-secondary" id="sendReminderBtn"><i class="fas fa-bell"></i> Send Reminders</button>
-        <button class="btn btn-primary" onclick="openModal('assignFeeFromFeesModal');loadFeesAssignData()"><i class="fas fa-user-plus"></i> Assign Fee</button>
-        <button class="btn btn-primary" onclick="openModal('collectOnlineModal')"><i class="fas fa-credit-card"></i> Collect Online</button>
-        <button class="btn btn-secondary" onclick="openModal('recordFeeModal')"><i class="fas fa-plus"></i> Record Payment</button>
-        <button class="btn btn-secondary" onclick="applyLateFees()"><i class="fas fa-clock"></i> Apply Late Fees</button>
+        <span class="role-pill-chip"><i class="fas fa-file-invoice-dollar"></i> Finance Desk</span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
         <div class="topbar-avatar" id="topbar-avatar">A</div>
       </div>
     </header>
 
     <div class="erp-content">
-      <div class="page-header">
-        <h1 data-cms="college-admin.fees.h1.1" class="page-title">💰 Fee Management</h1>
-        <p class="page-subtitle">Track fee collection, payments, and outstanding dues.</p>
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px">
+        <div>
+          <h1 data-cms="college-admin.fees.h1.1" class="page-title"><i class="fas fa-file-invoice-dollar" style="color:var(--erp-role-accent);margin-right:10px"></i>Fee Management</h1>
+          <p class="page-subtitle">Track fee collection, gateway settlements, receipts, refunds, and student ledgers.</p>
+        </div>
+        <div class="erp-action-bar" style="margin-bottom:0">
+          <button class="btn btn-secondary btn-sm" onclick="window.api.openProtectedDownload('/api/fees/export').catch(function(e){ showToast(e.message || 'Export failed', 'error'); })"><i class="fas fa-file-csv"></i> Export CSV</button>
+          <button class="btn btn-secondary btn-sm" id="sendReminderBtn"><i class="fas fa-bell"></i> Send Reminders</button>
+          <button class="btn btn-secondary btn-sm" onclick="applyLateFees()"><i class="fas fa-clock"></i> Apply Late Fees</button>
+          <button class="btn btn-secondary btn-sm" onclick="openModal('recordFeeModal')"><i class="fas fa-plus"></i> Record Payment</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('assignFeeFromFeesModal');loadFeesAssignData()"><i class="fas fa-user-plus"></i> Assign Fee</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('collectOnlineModal')"><i class="fas fa-credit-card"></i> Collect Online</button>
+        </div>
       </div>
 
-      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
-        <div class="stat-card"><div class="stat-icon" style="background:#D1FAE5;color:#065F46"><i class="fas fa-check-circle"></i></div><div class="stat-label">Total Collected</div><div class="stat-value">₹<span data-counter="4250000">42.5L</span></div><div class="stat-change up"><i class="fas fa-arrow-up"></i> +12% this month</div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7;color:#92400E"><i class="fas fa-hourglass-half"></i></div><div class="stat-label">Pending</div><div class="stat-value">₹<span data-counter="850000">8.5L</span></div><div class="stat-change down"><i class="fas fa-exclamation-circle"></i> 32 students</div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:#FEE2E2;color:#991B1B"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-label">Overdue</div><div class="stat-value">₹<span data-counter="320000">3.2L</span></div><div class="stat-change down"><i class="fas fa-arrow-down"></i> 8 students</div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:#DBEAFE;color:#1E40AF"><i class="fas fa-percentage"></i></div><div class="stat-label">Collection Rate</div><div class="stat-value"><span data-counter="83" data-suffix="%">83%</span></div><div class="stat-change up"><i class="fas fa-arrow-up"></i> Good progress</div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:#D1FAE5;color:#065F46"><i class="fas fa-check-circle"></i></div><div class="stat-label">Total Collected</div><div class="stat-value">—</div><div class="stat-change neutral"><i class="fas fa-circle" style="font-size:6px"></i> Loading live ledger...</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7;color:#92400E"><i class="fas fa-hourglass-half"></i></div><div class="stat-label">Pending</div><div class="stat-value">—</div><div class="stat-change neutral"><i class="fas fa-circle" style="font-size:6px"></i> Loading dues...</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:#FEE2E2;color:#991B1B"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-label">Overdue</div><div class="stat-value">—</div><div class="stat-change neutral"><i class="fas fa-circle" style="font-size:6px"></i> Loading overdue...</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:#DBEAFE;color:#1E40AF"><i class="fas fa-percentage"></i></div><div class="stat-label">Collection Rate</div><div class="stat-value">—</div><div class="stat-change neutral"><i class="fas fa-circle" style="font-size:6px"></i> Computing...</div></div>
       </div>
 
       <!-- Chart + Summary -->

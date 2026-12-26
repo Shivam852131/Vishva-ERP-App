@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
 </head>
 <body>
 <div class="erp-layout">
@@ -63,7 +64,9 @@
         <div class="topbar-breadcrumb">Student / <span>Dashboard</span></div>
       </div>
       <div class="topbar-right">
-        <div class="topbar-search" onclick="openCommandPalette()" style="cursor:pointer; margin-right: 10px;">
+        <span class="role-pill-chip"><i class="fas fa-user-graduate"></i> Student</span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+        <div class="topbar-search" onclick="openCommandPalette()" style="cursor:pointer; margin-right: 4px;">
           <i class="fas fa-search"></i>
           <span style="font-size:13px;color:var(--text-muted)">Search...</span>
         </div>

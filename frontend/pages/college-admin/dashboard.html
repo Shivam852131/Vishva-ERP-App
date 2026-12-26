@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
 </head>
 <body>
 <div class="erp-layout">
@@ -36,7 +37,7 @@
       <a data-cms="nav.inventory" href="inventory.html" class="nav-link"><i class="nav-link-icon fas fa-boxes"></i> Inventory</a>
       <a data-cms="nav.placement" href="placement.html" class="nav-link"><i class="nav-link-icon fas fa-briefcase"></i> Placement</a>
       <a data-cms="nav.alumni" href="alumni.html" class="nav-link"><i class="nav-link-icon fas fa-users"></i> Alumni</a>
-      <a data-cms="nav.visitors" href="visitors.html" class="nav-link"><i class="nav-link-icon fas fa-id-card-visitor"></i> Visitors</a>
+      <a data-cms="nav.visitors" href="visitors.html" class="nav-link"><i class="nav-link-icon fas fa-id-badge"></i> Visitors</a>
       <div class="nav-section-label">Smart Campus</div>
       <a data-cms="nav.iot-dashboard" href="iot-dashboard.html" class="nav-link"><i class="nav-link-icon fas fa-microchip"></i> IoT Dashboard</a>
       <a data-cms="nav.sustainability" href="sustainability.html" class="nav-link"><i class="nav-link-icon fas fa-leaf"></i> Sustainability</a>
@@ -60,13 +61,14 @@
         <div class="topbar-breadcrumb">College Admin / <span>Dashboard</span></div>
       </div>
       <div class="topbar-right">
-        <div class="topbar-search"><i class="fas fa-search"></i><input type="text" placeholder="Search students, faculty..."></div>
+        <span class="role-pill-chip"><i class="fas fa-university"></i> College Admin</span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+        <div class="topbar-search" onclick="openCommandPalette()" style="cursor:pointer"><i class="fas fa-search"></i><input type="text" placeholder="Search campus..." readonly style="cursor:pointer"></div>
         <div style="position:relative">
-          <button class="topbar-btn" id="notif-btn"><i class="fas fa-bell"></i><span class="topbar-badge">2</span></button>
+          <button class="topbar-btn" id="notif-btn"><i class="fas fa-bell"></i><span class="topbar-badge">0</span></button>
           <div class="notif-panel" id="notif-panel">
             <div style="padding:14px 16px;border-bottom:1px solid #F1F5F9;font-weight:700;font-size:14px">Notifications</div>
-            <div class="notif-item unread"><div class="notif-dot"></div><div><div style="font-size:13px;font-weight:600">Fee Deadline Alert</div><div style="font-size:12px;color:#64748B">32 students have pending fees</div></div></div>
-            <div class="notif-item unread"><div class="notif-dot"></div><div><div style="font-size:13px;font-weight:600">Leave Request</div><div style="font-size:12px;color:#64748B">Prof. Sharma applied for 3-day leave</div></div></div>
+            <div style="padding:14px 16px;color:#64748B;font-size:13px">Loading live notifications...</div>
           </div>
         </div>
         <div class="topbar-avatar" id="topbar-avatar">A</div>

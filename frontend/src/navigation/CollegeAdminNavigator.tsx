@@ -64,7 +64,7 @@ export default function CollegeAdminTabNavigator() {
   };
 
   return (
-    <Tabs.Navigator screenOptions={tabOptions}>
+    <Tabs.Navigator screenOptions={{ ...tabOptions, tabBarActiveTintColor: '#E11D48' }}>
       <Tabs.Screen
         name="/(college_admin)/dashboard"
         component={CollegeAdminDashboardScreen}

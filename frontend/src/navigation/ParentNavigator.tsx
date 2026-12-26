@@ -36,7 +36,7 @@ export default function ParentTabNavigator() {
   const tabOptions = getResponsiveTabOptions(insets);
 
   return (
-    <Tabs.Navigator screenOptions={tabOptions}>
+    <Tabs.Navigator screenOptions={{ ...tabOptions, tabBarActiveTintColor: '#4F46E5' }}>
       <Tabs.Screen name="/(parent)/dashboard" component={ParentDashboardScreen} options={{ title: 'Home', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Home} color={color} size={size} focused={focused} /> }} />
       <Tabs.Screen name="/(parent)/attendance" component={ParentAttendanceScreen} options={{ title: 'Attendance', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={ClipboardList} color={color} size={size} focused={focused} /> }} />
       <Tabs.Screen name="/(parent)/fees" component={ParentFeesScreen} options={{ title: 'Fees', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Wallet} color={color} size={size} focused={focused} /> }} />

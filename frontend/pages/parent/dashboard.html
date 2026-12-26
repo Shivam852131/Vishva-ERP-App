@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
   <style>
     .glass-panel {
       background: rgba(255, 255, 255, 0.4);
@@ -62,6 +63,8 @@
         <div class="topbar-breadcrumb">Parent Portal / <span>Dashboard</span></div>
       </div>
       <div class="topbar-right">
+        <span class="role-pill-chip"><i class="fas fa-users"></i> Parent</span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
         <div style="position:relative">
           <button class="topbar-btn" id="notif-btn"><i class="fas fa-bell"></i><span class="topbar-badge">0</span></button>
           <div class="notif-panel" id="notif-panel">
@@ -93,7 +96,7 @@
           <div style="font-size:24px;font-weight:800;color:#92400E" id="childName">Student</div>
           <div style="font-size:14px;color:#B45309;font-weight:500;margin-top:2px" id="childMeta">Roll No: — • Course — • Semester —</div>
           <div style="font-size:13px;color:#D97706;margin-top:6px;display:flex;align-items:center;gap:6px">
-            <i class="fas fa-university"></i> IIT Bombay • <span id="collegeNameDisplay">College Name</span>
+            <i class="fas fa-university"></i> <span id="collegeNameDisplay">Loading institution...</span>
           </div>
         </div>
 

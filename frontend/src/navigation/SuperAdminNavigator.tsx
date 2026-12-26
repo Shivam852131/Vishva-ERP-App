@@ -37,7 +37,7 @@ export default function SuperAdminTabNavigator() {
   const tabOptions = getResponsiveTabOptions(insets);
 
   return (
-    <Tabs.Navigator screenOptions={tabOptions}>
+    <Tabs.Navigator screenOptions={{ ...tabOptions, tabBarActiveTintColor: '#65A30D' }}>
       <Tabs.Screen name="/(super_admin)/dashboard" component={SuperAdminDashboardScreen} options={{ title: 'Overview', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Home} color={color} size={size} focused={focused} /> }} />
       <Tabs.Screen name="/(super_admin)/colleges" component={SuperAdminCollegesScreen} options={{ title: 'Colleges', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Building2} color={color} size={size} focused={focused} /> }} />
       <Tabs.Screen name="/(super_admin)/users" component={SuperAdminUsersScreen} options={{ title: 'Users', tabBarIcon: ({ color, size, focused }) => <TabIcon Icon={Users} color={color} size={size} focused={focused} /> }} />

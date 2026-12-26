@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
   <style>
     :root {
       --dash-primary: #4F46E5;
@@ -252,6 +253,8 @@
         <div class="topbar-breadcrumb">Super Admin / <span>Platform Command Center</span></div>
       </div>
       <div class="topbar-right">
+        <span class="role-pill-chip"><i class="fas fa-satellite-dish"></i> Super Admin</span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
         <div class="topbar-search" onclick="if(window.openCommandPalette) window.openCommandPalette()" style="cursor:pointer">
           <i class="fas fa-search"></i>
           <span style="font-size:13px;color:var(--text-muted)">Command Palette (Ctrl+K)</span>

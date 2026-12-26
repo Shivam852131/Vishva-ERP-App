@@ -45,11 +45,12 @@ echo        usage: build.bat [apk ^| aab ^| all ^| clean] [--no-clean]
 exit /b 2
 :args_done
 
-REM ---- environment (single copy of what all the old scripts duplicated) ----
-set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot"
-set "ANDROID_HOME=C:\Users\shiva\AppData\Local\Android\Sdk"
+REM ---- environment (respect existing env vars, fall back to user defaults) -
+if not defined JAVA_HOME if exist "%LOCALAPPDATA%\Programs\jdk-17\bin\java.exe" set "JAVA_HOME=%LOCALAPPDATA%\Programs\jdk-17"
+if not defined JAVA_HOME if exist "C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot\bin\java.exe" set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot"
+if not defined ANDROID_HOME if exist "%LOCALAPPDATA%\Android\Sdk" set "ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk"
 set ANDROID_PREFS_ROOT=
-set "ANDROID_USER_HOME=C:\Users\shiva\.android"
+if not defined ANDROID_USER_HOME set "ANDROID_USER_HOME=%USERPROFILE%\.android"
 set "PATH=%JAVA_HOME%\bin;%PATH%"
 
 REM ---- VISHVA_* path pairing: two on Z:, two on the real drive -------------
@@ -159,10 +160,39 @@ if errorlevel 1 (
   exit /b 1
 )
 
+REM ---- Y: mapping (Android SDK path with spaces makes CMake shorten --------
+REM      clang++.exe to CLANG_~1.EXE; combined with NDK -no-canonical-prefixes
+REM      that breaks C++ driver detection and drops -lc++ when linking .so) --
+set "SDK_MAPPED=0"
+set "LOCAL_PROPS_SWAPPED=0"
+if defined ANDROID_HOME if "%ANDROID_HOME:~-1%"=="\" set "ANDROID_HOME=%ANDROID_HOME:~0,-1%"
+if defined ANDROID_HOME if not "%ANDROID_HOME%"=="%ANDROID_HOME: =%" (
+  subst Y: /D >nul 2>&1
+  subst Y: "%ANDROID_HOME%"
+  if not errorlevel 1 (
+    set "SDK_MAPPED=1"
+    set "ANDROID_HOME=Y:\"
+    set "ANDROID_SDK_ROOT=Y:\"
+    if exist "%REAL%\android\local.properties" (
+      copy /y "%REAL%\android\local.properties" "%REAL%\android\local.properties.vishva-bak" >nul
+      set "LOCAL_PROPS_SWAPPED=1"
+    ) else (
+      set "LOCAL_PROPS_SWAPPED=2"
+    )
+    >"%REAL%\android\local.properties" echo sdk.dir=Y\:\\
+  )
+)
+
 call Z:\android\gradlew.bat %TASKS% --no-daemon
 set "GRADLE_EXIT=%ERRORLEVEL%"
 
 cd /d "%REAL%"
+if "%LOCAL_PROPS_SWAPPED%"=="1" (
+  move /y "%REAL%\android\local.properties.vishva-bak" "%REAL%\android\local.properties" >nul
+) else if "%LOCAL_PROPS_SWAPPED%"=="2" (
+  del /q "%REAL%\android\local.properties" >nul 2>&1
+)
+if "%SDK_MAPPED%"=="1" subst Y: /D >nul 2>&1
 subst Z: /D >nul 2>&1
 
 if not "%GRADLE_EXIT%"=="0" (

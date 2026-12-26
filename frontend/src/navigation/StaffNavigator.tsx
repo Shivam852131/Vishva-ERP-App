@@ -61,17 +61,17 @@ export default function StaffTabNavigator() {
   const role = user?.role;
   const workspaceMeta =
     role === 'accountant'
-      ? { title: 'Payments', Icon: CreditCard, Component: CollegeAdminPaymentsScreen }
+      ? { title: 'Payments', Icon: CreditCard, Component: CollegeAdminPaymentsScreen, accent: '#DB2777' }
       : role === 'librarian'
-        ? { title: 'Library', Icon: Library, Component: LibraryScreen }
+        ? { title: 'Library', Icon: Library, Component: LibraryScreen, accent: '#059669' }
         : role === 'transport'
-          ? { title: 'Transport', Icon: Bus, Component: TransportScreen }
-          : { title: 'Hostel', Icon: Home, Component: HostelScreen };
+          ? { title: 'Transport', Icon: Bus, Component: TransportScreen, accent: '#0284C7' }
+          : { title: 'Hostel', Icon: Home, Component: HostelScreen, accent: '#D97706' };
 
   const WorkspaceComponent = workspaceMeta.Component;
 
   return (
-    <Tabs.Navigator screenOptions={tabOptions}>
+    <Tabs.Navigator screenOptions={{ ...tabOptions, tabBarActiveTintColor: workspaceMeta.accent }}>
       <Tabs.Screen
         name="/(staff)/dashboard"
         component={WorkspaceComponent}

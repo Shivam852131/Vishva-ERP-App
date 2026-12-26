@@ -45,6 +45,8 @@ export default function StaffOperationsTab() {
 
   // Shared inputs across role workflows
   const [lookupInput, setLookupInput] = useState('');
+  const [queueFilter, setQueueFilter] = useState('');
+  const [selectedRouteId, setSelectedRouteId] = useState<string>('');
   const [logTitle, setLogTitle] = useState('');
   const [logType, setLogType] = useState<'trip' | 'fuel' | 'maintenance' | 'delay'>('trip');
   const [logCost, setLogCost] = useState('');
@@ -62,13 +64,25 @@ export default function StaffOperationsTab() {
 
   const libQueue = useMemo(() => {
     const raw = Array.isArray(libIssues?.records) ? libIssues.records : Array.isArray(libIssues) ? libIssues : [];
-    return raw.filter((r: any) => r.status === 'reserved' || r.status === 'overdue' || Number(r.fine || 0) > 0);
-  }, [libIssues]);
+    const q = queueFilter.trim().toLowerCase();
+    return raw.filter((r: any) => {
+      const matchStatus = r.status === 'reserved' || r.status === 'overdue' || Number(r.fine || 0) > 0;
+      if (!matchStatus) return false;
+      if (!q) return true;
+      return `${r.bookId?.title || ''} ${r.userId?.name || ''} ${r.status || ''}`.toLowerCase().includes(q);
+    });
+  }, [libIssues, queueFilter]);
 
   const appQueue = useMemo(() => {
     const raw = Array.isArray(hostelApps?.applications) ? hostelApps.applications : Array.isArray(hostelApps) ? hostelApps : [];
-    return raw.filter((a: any) => a.status === 'pending' || a.status === 'waitlisted');
-  }, [hostelApps]);
+    const q = queueFilter.trim().toLowerCase();
+    return raw.filter((a: any) => {
+      const matchStatus = a.status === 'pending' || a.status === 'waitlisted';
+      if (!matchStatus) return false;
+      if (!q) return true;
+      return `${a.studentId?.name || ''} ${a.hostelId?.name || ''} ${a.requestedRoomType || ''}`.toLowerCase().includes(q);
+    });
+  }, [hostelApps, queueFilter]);
 
   const routeList = useMemo(() => {
     return Array.isArray(fleetRoutes?.routes) ? fleetRoutes.routes : Array.isArray(fleetRoutes) ? fleetRoutes : [];
@@ -165,8 +179,50 @@ export default function StaffOperationsTab() {
     }
   };
 
+  const accentByRole: Record<string, string> = {
+    accountant: '#DB2777',
+    librarian: '#059669',
+    warden: '#D97706',
+    transport: '#0284C7',
+  };
+  const roleAccent = accentByRole[role] || theme.colors.brand;
+
+  const handleFulfillHold = async (id: string) => {
+    try {
+      await runMutate(`/library/fulfill-reservation/${id}`, { method: 'POST', body: JSON.stringify({}) });
+      Alert.alert('Fulfilled', 'Reservation issued to borrower.');
+      refreshLib();
+      refresh();
+    } catch (e: any) {
+      Alert.alert('Failed', e?.message || 'Could not fulfill reservation');
+    }
+  };
+
+  const handleCollectFine = async (id: string, amount: number) => {
+    try {
+      await runMutate(`/library/pay-fine/${id}`, { method: 'POST', body: JSON.stringify({}) });
+      Alert.alert('Fine Collected', `Recorded fine payment of ₹${amount}.`);
+      refreshLib();
+      refresh();
+    } catch (e: any) {
+      Alert.alert('Failed', e?.message || 'Could not collect fine');
+    }
+  };
+
+  const handleApproveHostelApp = async (id: string) => {
+    try {
+      await runMutate(`/hostel/applications/${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+      Alert.alert('Approved', 'Hostel admission application approved.');
+      refreshApps();
+      refresh();
+    } catch (e: any) {
+      Alert.alert('Failed', e?.message || 'Could not approve application');
+    }
+  };
+
   const handleAddTransportLog = async () => {
-    const rid = routeList[0]?._id || routeList[0]?.id;
+    const activeRoute = routeList.find((r: any) => String(r._id || r.id) === selectedRouteId) || routeList[0];
+    const rid = activeRoute?._id || activeRoute?.id;
     if (!rid) return Alert.alert('No Route', 'Create a transport route before adding logs.');
     if (!logTitle.trim()) return Alert.alert('Missing Summary', 'Enter trip/service log title.');
     try {
@@ -177,7 +233,7 @@ export default function StaffOperationsTab() {
       setLogTitle('');
       setLogCost('');
       refreshLogs();
-      Alert.alert('Saved', 'Fleet log entry recorded.');
+      Alert.alert('Saved', `Fleet log recorded for ${activeRoute?.busNumber || activeRoute?.routeName || 'route'}.`);
     } catch (e: any) {
       Alert.alert('Failed', e?.message || 'Could not save log');
     }
@@ -209,7 +265,10 @@ export default function StaffOperationsTab() {
                 <Card style={styles.card}>
                   <Text style={styles.cardTitle}>Settlement Summary</Text>
                   <Text style={styles.metaText}>
-                    Gross Gateway: ₹{Number((settlement?.grossAmount || settlement?.totalCollected || 0) / 100).toLocaleString()} · Net Settlement: ₹{Number((settlement?.netAmount || settlement?.netSettlement || 0) / 100).toLocaleString()}
+                    Gross Gateway: ₹{Number((settlement?.gross ?? settlement?.grossAmount ?? settlement?.totalCollected ?? 0) / 100).toLocaleString('en-IN')} · Refunded: ₹{Number((settlement?.refunded ?? settlement?.refundedAmount ?? settlement?.totalRefunded ?? 0) / 100).toLocaleString('en-IN')} · Net Settlement: ₹{Number((settlement?.net ?? settlement?.netAmount ?? settlement?.netSettlement ?? 0) / 100).toLocaleString('en-IN')}
+                  </Text>
+                  <Text style={[styles.metaText, { marginTop: 4 }]}>
+                    Verified Gateway Payments: {settlement?.payments ?? settlement?.transactionCount ?? 0}
                   </Text>
                   <View style={styles.btnRow}>
                     <Pressable style={styles.primaryBtn} onPress={handleBulkRemind} disabled={mutating} accessibilityLabel="Remind overdue accounts" accessibilityRole="button">
@@ -274,7 +333,14 @@ export default function StaffOperationsTab() {
 
                 <Card style={styles.card}>
                   <Text style={styles.cardTitle}>Hold Queue &amp; Pending Fines ({libQueue.length})</Text>
-                  {libQueue.slice(0, 8).map((r: any) => (
+                  <TextInput
+                    style={[styles.input, { marginBottom: 10 }]}
+                    value={queueFilter}
+                    onChangeText={setQueueFilter}
+                    placeholder="Filter by book, borrower, or status..."
+                    placeholderTextColor={theme.colors.muted}
+                  />
+                  {libQueue.slice(0, 12).map((r: any) => (
                     <View key={r._id} style={styles.listRow}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.rowTitle}>{r.bookId?.title || 'Book'}</Text>
@@ -282,27 +348,29 @@ export default function StaffOperationsTab() {
                       </View>
                       {r.status === 'reserved' && (
                         <Pressable
-                          style={styles.chipBtn}
-                          onPress={() => runMutate(`/library/fulfill-reservation/${r._id}`, { method: 'POST', body: JSON.stringify({}) }).then(() => { refreshLib(); refresh(); })}
+                          style={[styles.chipBtn, { backgroundColor: `${roleAccent}18` }]}
+                          onPress={() => handleFulfillHold(r._id)}
+                          disabled={mutating}
                           accessibilityLabel="Fulfill book reservation"
                           accessibilityRole="button"
                         >
-                          <Text style={styles.chipTxt}>Fulfill</Text>
+                          <Text style={[styles.chipTxt, { color: roleAccent }]}>Fulfill</Text>
                         </Pressable>
                       )}
                       {Number(r.fine || 0) > 0 && !r.finePaid && (
                         <Pressable
-                          style={styles.chipBtn}
-                          onPress={() => runMutate(`/library/pay-fine/${r._id}`, { method: 'POST', body: JSON.stringify({}) }).then(() => { refreshLib(); refresh(); })}
+                          style={[styles.chipBtn, { backgroundColor: `${roleAccent}18` }]}
+                          onPress={() => handleCollectFine(r._id, Number(r.fine || 0))}
+                          disabled={mutating}
                           accessibilityLabel="Mark fine paid"
                           accessibilityRole="button"
                         >
-                          <Text style={styles.chipTxt}>Collect ₹{r.fine}</Text>
+                          <Text style={[styles.chipTxt, { color: roleAccent }]}>Collect ₹{r.fine}</Text>
                         </Pressable>
                       )}
                     </View>
                   ))}
-                  {!libQueue.length && <Text style={styles.metaText}>No pending holds or fines right now.</Text>}
+                  {!libQueue.length && <Text style={styles.metaText}>No pending holds or fines match your view.</Text>}
                 </Card>
               </>
             )}
@@ -348,19 +416,27 @@ export default function StaffOperationsTab() {
 
                 <Card style={styles.card}>
                   <Text style={styles.cardTitle}>Hostel Admission Queue ({appQueue.length})</Text>
-                  {appQueue.slice(0, 6).map((a: any) => (
+                  <TextInput
+                    style={[styles.input, { marginBottom: 10 }]}
+                    value={queueFilter}
+                    onChangeText={setQueueFilter}
+                    placeholder="Filter by applicant, block, or room type..."
+                    placeholderTextColor={theme.colors.muted}
+                  />
+                  {appQueue.slice(0, 10).map((a: any) => (
                     <View key={a._id} style={styles.listRow}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.rowTitle}>{a.studentId?.name || 'Applicant'}</Text>
                         <Text style={styles.metaText}>{a.hostelId?.name || 'Block'} · {a.requestedRoomType || 'double'}</Text>
                       </View>
                       <Pressable
-                        style={styles.chipBtn}
-                        onPress={() => runMutate(`/hostel/applications/${a._id}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) }).then(() => { refreshApps(); refresh(); })}
+                        style={[styles.chipBtn, { backgroundColor: `${roleAccent}18` }]}
+                        onPress={() => handleApproveHostelApp(a._id)}
+                        disabled={mutating}
                         accessibilityLabel="Approve hostel application"
                         accessibilityRole="button"
                       >
-                        <Text style={styles.chipTxt}>Approve</Text>
+                        <Text style={[styles.chipTxt, { color: roleAccent }]}>Approve</Text>
                       </Pressable>
                     </View>
                   ))}
@@ -396,6 +472,29 @@ export default function StaffOperationsTab() {
 
                 <Card style={styles.card}>
                   <Text style={styles.cardTitle}>Quick Trip / Maintenance Log</Text>
+                  {routeList.length > 0 && (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
+                      <View style={{ flexDirection: 'row', gap: 6 }}>
+                        {routeList.map((r: any, idx: number) => {
+                          const rid = String(r._id || r.id);
+                          const isSelected = selectedRouteId ? selectedRouteId === rid : idx === 0;
+                          return (
+                            <Pressable
+                              key={rid}
+                              style={[styles.chipBtn, isSelected && { backgroundColor: roleAccent }]}
+                              onPress={() => setSelectedRouteId(rid)}
+                              accessibilityLabel={`Select route ${r.busNumber || r.routeName}`}
+                              accessibilityRole="button"
+                            >
+                              <Text style={[styles.chipTxt, isSelected && { color: theme.colors.white }]}>
+                                {r.busNumber || r.routeName}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </ScrollView>
+                  )}
                   <View style={styles.btnRow}>
                     {(['trip', 'fuel', 'maintenance', 'delay'] as const).map((t) => (
                       <Pressable

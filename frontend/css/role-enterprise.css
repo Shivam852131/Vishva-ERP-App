@@ -1,0 +1,251 @@
+/* ==========================================================================
+   VISHVA ERP — UNIFIED ENTERPRISE ROLE WORKSPACE THEME (v3.0)
+   Covers all 9 roles: superadmin, collegeAdmin, accountant, librarian,
+   warden, transport, faculty, student, parent.
+   Load AFTER custom.css on portal dashboard pages for crisp enterprise polish
+   without breaking any legacy utility or layout contract.
+   ========================================================================== */
+
+:root {
+  --erp-role-accent: #4F46E5;
+  --erp-role-accent-soft: rgba(79, 70, 229, 0.10);
+  --erp-role-accent-border: rgba(79, 70, 229, 0.24);
+  --erp-surface: #FFFFFF;
+  --erp-bg: #F4F6FA;
+  --erp-border: #E2E8F0;
+  --erp-ink: #0F172A;
+  --erp-muted: #64748B;
+}
+
+/* Role-specific restrained accent tokens matching the 9-role legend */
+body[data-role-theme="superadmin"]   { --erp-role-accent: #65A30D; --erp-role-accent-soft: rgba(101, 163, 13, 0.12); --erp-role-accent-border: rgba(101, 163, 13, 0.30); }
+body[data-role-theme="collegeAdmin"] { --erp-role-accent: #E11D48; --erp-role-accent-soft: rgba(225, 29, 72, 0.10);  --erp-role-accent-border: rgba(225, 29, 72, 0.26); }
+body[data-role-theme="accountant"]   { --erp-role-accent: #DB2777; --erp-role-accent-soft: rgba(219, 39, 119, 0.10); --erp-role-accent-border: rgba(219, 39, 119, 0.26); }
+body[data-role-theme="librarian"]    { --erp-role-accent: #059669; --erp-role-accent-soft: rgba(5, 150, 105, 0.10);  --erp-role-accent-border: rgba(5, 150, 105, 0.26); }
+body[data-role-theme="warden"]       { --erp-role-accent: #D97706; --erp-role-accent-soft: rgba(217, 119, 6, 0.11);  --erp-role-accent-border: rgba(217, 119, 6, 0.28); }
+body[data-role-theme="transport"]    { --erp-role-accent: #0284C7; --erp-role-accent-soft: rgba(2, 132, 199, 0.10);  --erp-role-accent-border: rgba(2, 132, 199, 0.26); }
+body[data-role-theme="faculty"]      { --erp-role-accent: #0D9488; --erp-role-accent-soft: rgba(13, 148, 136, 0.10); --erp-role-accent-border: rgba(13, 148, 136, 0.26); }
+body[data-role-theme="student"]      { --erp-role-accent: #7C3AED; --erp-role-accent-soft: rgba(124, 58, 237, 0.10); --erp-role-accent-border: rgba(124, 58, 237, 0.26); }
+body[data-role-theme="parent"]       { --erp-role-accent: #4F46E5; --erp-role-accent-soft: rgba(79, 70, 229, 0.10);  --erp-role-accent-border: rgba(79, 70, 229, 0.26); }
+
+body.dark-mode,
+html.dark body {
+  --erp-surface: #0F172A;
+  --erp-bg: #020617;
+  --erp-border: rgba(148, 163, 184, 0.16);
+  --erp-ink: #F8FAFC;
+  --erp-muted: #94A3B8;
+  background: var(--erp-bg);
+  color: var(--erp-ink);
+}
+
+/* ── Refined Canvas & Typography ─────────────────────────────────────── */
+body {
+  background: var(--erp-bg);
+  color: var(--erp-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.stat-value,
+.stat-number,
+.erp-table td,
+.table-modern td,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Sidebar Polish ──────────────────────────────────────────────────── */
+.erp-sidebar {
+  background: #0B1120;
+  border-right: 1px solid rgba(148, 163, 184, 0.10);
+}
+.erp-sidebar .nav-link.active {
+  background: var(--erp-role-accent-soft);
+  color: #FFFFFF;
+}
+.erp-sidebar .nav-link.active::before {
+  background: var(--erp-role-accent);
+  width: 3px;
+}
+.erp-sidebar .nav-link.active .nav-link-icon {
+  color: var(--erp-role-accent);
+}
+.erp-sidebar .sidebar-user-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #CBD5E1;
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.erp-sidebar .sidebar-user-role::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--erp-role-accent);
+  flex-shrink: 0;
+}
+
+/* ── Topbar Polish ───────────────────────────────────────────────────── */
+.erp-topbar {
+  background: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid var(--erp-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  gap: 12px;
+}
+body.dark-mode .erp-topbar {
+  background: rgba(11, 17, 32, 0.88);
+  border-bottom-color: var(--erp-border);
+}
+.topbar-right {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topbar-right::-webkit-scrollbar { display: none; }
+.topbar-right .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.role-pill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: var(--erp-role-accent-soft);
+  border: 1px solid var(--erp-role-accent-border);
+  color: var(--erp-role-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Content Header & Responsive Grids ───────────────────────────────── */
+.erp-content {
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+}
+.page-header {
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--erp-border);
+}
+.page-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  color: var(--erp-ink);
+}
+.page-subtitle {
+  color: var(--erp-muted);
+}
+
+/* Override rigid inline repeat(4,1fr) so KPI cards never crush on mobile/tablet */
+.stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)) !important;
+  gap: 16px !important;
+}
+.stat-card {
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--erp-role-accent-border);
+  box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.10);
+}
+body.dark-mode .stat-card,
+body.dark-mode .card,
+body.dark-mode .data-card {
+  background: var(--erp-surface);
+  border-color: var(--erp-border);
+  color: var(--erp-ink);
+}
+body.dark-mode .stat-value,
+body.dark-mode .stat-number,
+body.dark-mode .card-title {
+  color: var(--erp-ink) !important;
+}
+body.dark-mode .table-modern th,
+body.dark-mode .erp-table th {
+  background: #0B1120;
+  color: #CBD5E1;
+  border-color: var(--erp-border);
+}
+body.dark-mode .table-modern td,
+body.dark-mode .erp-table td {
+  color: #E2E8F0;
+  border-color: rgba(148, 163, 184, 0.10);
+}
+body.dark-mode .table-modern tr:hover td,
+body.dark-mode .erp-table tr:hover td {
+  background: rgba(148, 163, 184, 0.05);
+}
+body.dark-mode .tabs-nav {
+  background: #0B1120;
+  border: 1px solid var(--erp-border);
+}
+body.dark-mode .tab-item { color: #94A3B8; }
+body.dark-mode .tab-item.active { background: #1E293B; color: #FFFFFF; }
+body.dark-mode .form-control {
+  background: #0B1120;
+  border-color: var(--erp-border);
+  color: #F8FAFC;
+}
+body.dark-mode .modal {
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid var(--erp-border);
+}
+body.dark-mode .modal-header,
+body.dark-mode .modal-footer {
+  border-color: var(--erp-border);
+}
+body.dark-mode .modal-title { color: #F8FAFC; }
+
+/* ── Specialist Action Toolbar ───────────────────────────────────────── */
+.erp-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* ── Cards & Tables ──────────────────────────────────────────────────── */
+.card,
+.data-card {
+  border-radius: 16px;
+  border: 1px solid var(--erp-border);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Responsive Breakpoints ──────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .grid.col-2,
+  .grid.col-3 {
+    grid-template-columns: 1fr !important;
+  }
+  .grid.col-3 > .card[style*="span 2"] {
+    grid-column: span 1 !important;
+  }
+}
+@media (max-width: 640px) {
+  .erp-content { padding: 16px; }
+  .erp-topbar { padding: 0 14px; }
+  .page-title { font-size: 20px; }
+  .role-pill-chip { display: none; }
+}
