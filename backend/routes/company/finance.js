@@ -13,6 +13,7 @@ const {
   round2,
   toSafeNum,
   tenantMatch,
+  applySearchFilter,
   requireTenantForWrite,
   assertTenantDoc,
   nextDocNumber,
@@ -55,7 +56,7 @@ router.get('/accounts', authorize(...FINANCE_ROLES), async (req, res) => {
     }
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ code: rx }, { name: rx }, { subType: rx }];
+      if (rx) applySearchFilter(filter, [{ code: rx }, { name: rx }, { subType: rx }]);
     }
     const accounts = await CoaAccount.find(filter).sort({ code: 1 }).lean();
     res.json({ success: true, accounts });
@@ -122,7 +123,7 @@ router.get('/journals', authorize(...FINANCE_ROLES), async (req, res) => {
     if (req.query.referenceType) filter.referenceType = String(req.query.referenceType);
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ entryNumber: rx }, { memo: rx }];
+      if (rx) applySearchFilter(filter, [{ entryNumber: rx }, { memo: rx }]);
     }
     const entries = await JournalEntry.find(filter).sort({ date: -1, createdAt: -1 }).limit(200).lean();
     res.json({ success: true, entries });

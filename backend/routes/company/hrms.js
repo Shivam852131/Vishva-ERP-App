@@ -15,6 +15,7 @@ const {
   round2,
   toSafeNum,
   tenantMatch,
+  applySearchFilter,
   requireTenantForWrite,
   assertTenantDoc,
   nextDocNumber,
@@ -104,7 +105,7 @@ router.get('/employees', authorize(...HR_ROLES), async (req, res) => {
     if (req.query.status) filter.status = String(req.query.status);
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ employeeCode: rx }, { name: rx }, { email: rx }, { departmentName: rx }, { designation: rx }];
+      if (rx) applySearchFilter(filter, [{ employeeCode: rx }, { name: rx }, { email: rx }, { departmentName: rx }, { designation: rx }]);
     }
     const employees = await EmployeeRecord.find(filter).sort({ createdAt: -1 }).limit(300).lean();
     res.json({ success: true, employees });

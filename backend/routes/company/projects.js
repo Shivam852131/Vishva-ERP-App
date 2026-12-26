@@ -11,6 +11,7 @@ const {
   round2,
   toSafeNum,
   tenantMatch,
+  applySearchFilter,
   requireTenantForWrite,
   assertTenantDoc,
   nextDocNumber,
@@ -41,7 +42,7 @@ router.get('/projects', authorize(...STAFF_ROLES), async (req, res) => {
     if (req.query.status) filter.status = String(req.query.status);
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ code: rx }, { name: rx }, { customerName: rx }];
+      if (rx) applySearchFilter(filter, [{ code: rx }, { name: rx }, { customerName: rx }]);
     }
     const projects = await CompanyProject.find(filter).sort({ createdAt: -1 }).limit(200).lean();
     res.json({ success: true, projects });

@@ -250,6 +250,141 @@ async function run() {
     }
   });
 
+  console.log('\n[7/7] Checking Multi-Company SaaS Isolation & Subscription Gating...');
+  const { sameCollege, collegeFilter } = require('../backend/middleware/rbac');
+  const Subscription = require('../backend/models/Subscription');
+  const College = require('../backend/models/College');
+
+  test('applySearchFilter preserves collegeId $or scoping via $and', () => {
+    const companyA = '507f1f77bcf86cd799439011';
+    const baseFilter = service.tenantMatch({ user: { role: 'collegeAdmin', collegeId: companyA }, collegeId: companyA });
+    const combined = service.applySearchFilter({ ...baseFilter }, [{ name: /acme/i }, { code: /acme/i }]);
+    assert.ok(Array.isArray(combined.$and) && combined.$and.length === 2, 'Expected $and with tenant and search $or clauses');
+    const serialized = JSON.stringify(combined.$and[0]);
+    assert.ok(serialized.includes(companyA), 'Tenant collegeId clause must be preserved');
+  });
+
+  test('Zero filter.$or overwrites exist in backend/routes/company/*.js', () => {
+    const routeDir = path.join(__dirname, '..', 'backend', 'routes', 'company');
+    for (const file of fs.readdirSync(routeDir).filter((f) => f.endsWith('.js'))) {
+      const src = fs.readFileSync(path.join(routeDir, file), 'utf8');
+      assert.ok(!/filter\.\$or\s*=/.test(src), `Unsafe filter.$or overwrite found in ${file}`);
+    }
+  });
+
+  test('sameCollege rejects cross-company query/body collegeId and collegeFilter fails closed', () => {
+    const companyA = '507f1f77bcf86cd799439011';
+    const companyB = '507f1f77bcf86cd799439022';
+    let status = 200;
+    let nextCalled = false;
+    sameCollege(
+      { user: { role: 'accountant', collegeId: companyA }, params: {}, body: {}, query: { collegeId: companyB } },
+      { status(code) { status = code; return { json() {} }; } },
+      () => { nextCalled = true; }
+    );
+    assert.strictEqual(status, 403);
+    assert.strictEqual(nextCalled, false);
+
+    const failClosed = collegeFilter({ user: { role: 'collegeAdmin', collegeId: null } });
+    assert.deepStrictEqual(failClosed, { _id: null });
+  });
+
+  test('Every unique index in CompanyErp models is scoped by collegeId first', () => {
+    const models = require('../backend/models/CompanyErp');
+    let checked = 0;
+    for (const [name, Model] of Object.entries(models)) {
+      if (!Model || typeof Model.schema?.indexes !== 'function') continue;
+      for (const [fields, opts] of Model.schema.indexes()) {
+        if (opts && opts.unique) {
+          const firstKey = Object.keys(fields)[0];
+          assert.strictEqual(firstKey, 'collegeId', `${name} unique index must start with collegeId (got ${firstKey})`);
+          checked += 1;
+        }
+      }
+    }
+    assert.ok(checked >= 18, `Expected at least 18 tenant-scoped unique indexes, checked ${checked}`);
+  });
+
+  await asyncTest('Company ERP blocks expired company for ALL tenant roles while allowing active company and superadmin', async () => {
+    const companyA = '507f1f77bcf86cd799439011';
+    const companyB = '507f1f77bcf86cd799439022';
+    const origSubFindOne = Subscription.findOne;
+    const origCollegeFindById = College.findById;
+    const jwt = require('jsonwebtoken');
+    const origSecret = process.env.JWT_SECRET;
+    process.env.JWT_SECRET = 'test-secret-key-for-multi-company-erp-check-12345';
+    const User = require('../backend/models/User');
+    const origUserFindById = User.findById;
+
+    const usersById = {
+      '607f1f77bcf86cd799439001': { _id: '607f1f77bcf86cd799439001', role: 'collegeAdmin', collegeId: companyA, isActive: true, tokenVersion: 0 },
+      '607f1f77bcf86cd799439002': { _id: '607f1f77bcf86cd799439002', role: 'accountant', collegeId: companyB, isActive: true, tokenVersion: 0 },
+      '607f1f77bcf86cd799439003': { _id: '607f1f77bcf86cd799439003', role: 'faculty', collegeId: companyB, isActive: true, tokenVersion: 0 },
+      '607f1f77bcf86cd799439004': { _id: '607f1f77bcf86cd799439004', role: 'superadmin', collegeId: null, isActive: true, tokenVersion: 0 },
+    };
+
+    try {
+      User.findById = (id) => ({ select() { return Promise.resolve(usersById[String(id)] || null); } });
+      Subscription.findOne = (q) => Promise.resolve(String(q.collegeId) === companyA ? { status: 'active', endDate: new Date(Date.now() + 86400000) } : null);
+      College.findById = () => ({ select() { return { lean: async () => ({ planExpiry: new Date(Date.now() - 86400000) }) }; } });
+
+      // Active company A passes subscription gate (hits 403? No, hits downstream CoA stub or 500? Use lightweight route mount -> check NOT 403!)
+      const sign = (id, role, cid) => jwt.sign({ id, sub: id, role, collegeId: cid, tokenVersion: 0 }, process.env.JWT_SECRET, { expiresIn: '5m' });
+
+      const expAcct = await request(app)
+        .get('/api/v1/company/finance/accounts')
+        .set('Authorization', `Bearer ${sign('607f1f77bcf86cd799439002', 'accountant', companyB)}`);
+      assert.strictEqual(expAcct.status, 403);
+      assert.strictEqual(expAcct.body.code, 'SUBSCRIPTION_REQUIRED');
+
+      const expFac = await request(app)
+        .get('/api/v1/company/finance/expenses')
+        .set('Authorization', `Bearer ${sign('607f1f77bcf86cd799439003', 'faculty', companyB)}`);
+      assert.strictEqual(expFac.status, 403);
+      assert.strictEqual(expFac.body.code, 'SUBSCRIPTION_REQUIRED');
+
+      // Cross-company spoofing attempt by Company A admin targeting Company B returns 403 college mismatch
+      const spoof = await request(app)
+        .get(`/api/v1/company/finance/accounts?collegeId=${companyB}`)
+        .set('Authorization', `Bearer ${sign('607f1f77bcf86cd799439001', 'collegeAdmin', companyA)}`);
+      assert.strictEqual(spoof.status, 403);
+      assert.ok(String(spoof.body.message || '').toLowerCase().includes('mismatch'));
+
+      // Active Company A ?search=cash MUST pass subscription gate and keep collegeId inside $and
+      const { CoaAccount } = require('../backend/models/CompanyErp');
+      const origCoaFind = CoaAccount.find;
+      let capturedQuery = null;
+      try {
+        CoaAccount.find = (q) => {
+          capturedQuery = q;
+          return { sort() { return { lean: async () => [] }; } };
+        };
+        const activeSearch = await request(app)
+          .get('/api/v1/company/finance/accounts?search=cash')
+          .set('Authorization', `Bearer ${sign('607f1f77bcf86cd799439001', 'collegeAdmin', companyA)}`);
+        assert.strictEqual(activeSearch.status, 200);
+        assert.ok(Array.isArray(capturedQuery?.$and) && capturedQuery.$and.length === 2, 'Search must wrap tenant and regex $or in $and');
+        assert.ok(JSON.stringify(capturedQuery.$and[0]).includes(companyA), 'Active search query must remain scoped to Company A');
+
+        // Superadmin can inspect Company B even when Company B subscription is expired
+        capturedQuery = null;
+        const superView = await request(app)
+          .get(`/api/v1/company/finance/accounts?collegeId=${companyB}`)
+          .set('Authorization', `Bearer ${sign('607f1f77bcf86cd799439004', 'superadmin', null)}`);
+        assert.strictEqual(superView.status, 200);
+        assert.ok(JSON.stringify(capturedQuery).includes(companyB), 'Superadmin query must scope to selected Company B');
+      } finally {
+        CoaAccount.find = origCoaFind;
+      }
+    } finally {
+      Subscription.findOne = origSubFindOne;
+      College.findById = origCollegeFindById;
+      User.findById = origUserFindById;
+      if (origSecret === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = origSecret;
+    }
+  });
+
   console.log(`\nSUMMARY: ${passed}/${total} passed.\n`);
   if (passed !== total) process.exit(1);
 }

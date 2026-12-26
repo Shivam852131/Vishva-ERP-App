@@ -11,6 +11,7 @@ const {
   round2,
   toSafeNum,
   tenantMatch,
+  applySearchFilter,
   requireTenantForWrite,
   assertTenantDoc,
   applyStockMovement,
@@ -63,7 +64,7 @@ router.get('/skus', authorize(...WH_ROLES), async (req, res) => {
     const filter = { ...tenantMatch(req) };
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ skuCode: rx }, { name: rx }, { barcode: rx }, { category: rx }];
+      if (rx) applySearchFilter(filter, [{ skuCode: rx }, { name: rx }, { barcode: rx }, { category: rx }]);
     }
     const [skus, balances] = await Promise.all([
       InventorySku.find(filter).sort({ skuCode: 1 }).limit(300).lean(),

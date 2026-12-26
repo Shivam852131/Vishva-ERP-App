@@ -25,6 +25,21 @@ const toSafeNum = (value, { min = 0, max = 1e12, fallback = 0 } = {}) => {
 const tenantMatch = (req) => collegeFilter(req);
 
 /**
+ * Compose regex/search `$or` clauses WITHOUT ever overwriting `collegeFilter`'s `$or` tenant guard.
+ */
+const applySearchFilter = (filter, searchClauses) => {
+  if (!Array.isArray(searchClauses) || searchClauses.length === 0) return filter;
+  if (filter.$or) {
+    const existingOr = filter.$or;
+    delete filter.$or;
+    filter.$and = [...(filter.$and || []), { $or: existingOr }, { $or: searchClauses }];
+    return filter;
+  }
+  filter.$or = searchClauses;
+  return filter;
+};
+
+/**
  * Resolve required collegeId ObjectId for write operations.
  */
 const requireTenantForWrite = (req) => {
@@ -652,6 +667,7 @@ module.exports = {
   round2,
   toSafeNum,
   tenantMatch,
+  applySearchFilter,
   requireTenantForWrite,
   assertTenantDoc,
   nextDocNumber,

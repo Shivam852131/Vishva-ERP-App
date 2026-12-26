@@ -6,6 +6,7 @@ const {
   round2,
   toSafeNum,
   tenantMatch,
+  applySearchFilter,
   requireTenantForWrite,
   assertTenantDoc,
   nextDocNumber,
@@ -33,7 +34,7 @@ router.get('/leads', authorize(...CRM_ROLES), async (req, res) => {
     }
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ title: rx }, { company: rx }, { contactName: rx }, { email: rx }];
+      if (rx) applySearchFilter(filter, [{ title: rx }, { company: rx }, { contactName: rx }, { email: rx }]);
     }
     const leads = await CrmLead.find(filter).sort({ updatedAt: -1 }).limit(200).lean();
     res.json({ success: true, leads });
@@ -137,7 +138,7 @@ router.get('/customers', authorize(...CRM_ROLES), async (req, res) => {
     const filter = { ...tenantMatch(req) };
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ code: rx }, { name: rx }, { company: rx }, { email: rx }, { gstin: rx }];
+      if (rx) applySearchFilter(filter, [{ code: rx }, { name: rx }, { company: rx }, { email: rx }, { gstin: rx }]);
     }
     const customers = await Customer.find(filter).sort({ createdAt: -1 }).limit(200).lean();
     res.json({ success: true, customers });
@@ -183,7 +184,7 @@ router.get('/documents', authorize(...CRM_ROLES), async (req, res) => {
     if (req.query.status) filter.status = String(req.query.status);
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ docNumber: rx }, { customerName: rx }];
+      if (rx) applySearchFilter(filter, [{ docNumber: rx }, { customerName: rx }]);
     }
     const documents = await SalesDocument.find(filter).sort({ issueDate: -1, createdAt: -1 }).limit(200).lean();
     res.json({ success: true, documents });

@@ -14,6 +14,7 @@ const {
   round2,
   toSafeNum,
   tenantMatch,
+  applySearchFilter,
   requireTenantForWrite,
   assertTenantDoc,
   nextDocNumber,
@@ -40,7 +41,7 @@ router.get('/vendors', authorize(...PROC_ROLES), async (req, res) => {
     const filter = { ...tenantMatch(req) };
     if (req.query.search) {
       const rx = regexFilter(req.query.search);
-      if (rx) filter.$or = [{ code: rx }, { name: rx }, { category: rx }, { gstin: rx }];
+      if (rx) applySearchFilter(filter, [{ code: rx }, { name: rx }, { category: rx }, { gstin: rx }]);
     }
     const vendors = await Vendor.find(filter).sort({ createdAt: -1 }).limit(200).lean();
     res.json({ success: true, vendors });

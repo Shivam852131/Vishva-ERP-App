@@ -1,7 +1,8 @@
 const express = require('express');
 const { protect } = require('../../middleware/auth');
-const { authorize, sameCollege } = require('../../middleware/rbac');
-const { requireSubscription } = require('../../middleware/subscription');
+const { authorize, sameCollege, isSuperAdmin } = require('../../middleware/rbac');
+const Subscription = require('../../models/Subscription');
+const College = require('../../models/College');
 const {
   CoaAccount,
   CompanyExpense,
@@ -20,7 +21,53 @@ const {
 const { round2, tenantMatch, computeFinancialStatements } = require('../../services/companyErpService');
 
 const router = express.Router();
-router.use(protect, sameCollege, requireSubscription);
+
+// Multi-company SaaS subscription gate: applies to ALL non-superadmin roles
+// in Company ERP (admin, accountant, and staff) so expired tenants cannot keep
+// transacting through non-admin accounts.
+const requireCompanySubscription = async (req, res, next) => {
+  if (!req.user || isSuperAdmin(req.user)) return next();
+  const tenantId = req.collegeId || req.user.collegeId;
+  if (!tenantId) {
+    return res.status(403).json({
+      success: false,
+      message: 'Active company workspace required',
+      code: 'SUBSCRIPTION_REQUIRED',
+      subscriptionRequired: true,
+    });
+  }
+  try {
+    const subscription = await Subscription.findOne({
+      collegeId: tenantId,
+      status: 'active',
+      endDate: { $gt: new Date() },
+    });
+    if (subscription) {
+      req.subscription = subscription;
+      return next();
+    }
+    const college = await College.findById(tenantId).select('planExpiry').lean();
+    if (college?.planExpiry && college.planExpiry > new Date()) {
+      req.subscription = {
+        status: 'active',
+        collegeId: tenantId,
+        endDate: college.planExpiry,
+        source: 'college-plan-expiry',
+      };
+      return next();
+    }
+    return res.status(403).json({
+      success: false,
+      message: 'Active subscription required',
+      code: 'SUBSCRIPTION_REQUIRED',
+      subscriptionRequired: true,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Subscription check failed' });
+  }
+};
+
+router.use(protect, sameCollege, requireCompanySubscription);
 
 const EXEC_ROLES = ['collegeAdmin', 'superadmin', 'accountant'];
 
