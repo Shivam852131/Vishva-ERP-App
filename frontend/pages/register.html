@@ -75,6 +75,22 @@
       backdrop-filter: blur(10px); transition: all 0.3s;
     }
     .theme-toggle:hover { background: rgba(255,255,255,0.2); transform: rotate(20deg); }
+    body.light-mode {
+      background: #F1F5F9;
+    }
+    body.light-mode::before {
+      background: radial-gradient(ellipse at 30% 50%, rgba(79,70,229,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 20%, rgba(16,185,129,0.06) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 80%, rgba(139,92,246,0.05) 0%, transparent 50%);
+    }
+    body.light-mode .step-dot {
+      background: rgba(15,23,42,0.06);
+      border-color: rgba(15,23,42,0.12);
+      color: #475569;
+    }
+    body.light-mode .step-line { background: rgba(15,23,42,0.12); }
+    body.light-mode .step-dot.active .step-label { color: #4F46E5; }
+    body.light-mode .login-link a { color: #475569; }
     body.light-mode .theme-toggle { background: rgba(15,23,42,0.05); border-color: rgba(15,23,42,0.1); color: #475569; }
 
     .register-container {
@@ -194,11 +210,16 @@
     .role-card p {
       font-size: 11px; color: #64748B; line-height: 1.4;
     }
-    .role-card.superadmin i { color: #5B21B6; }
     .role-card.collegeAdmin i { color: #4F46E5; }
-    .role-card.faculty i { color: #059669; }
     .role-card.student i { color: #0284C7; }
-    .role-card.parent i { color: #DB2777; }
+    .role-invite-note {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;
+      padding: 12px 14px; margin-top: 16px;
+      font-size: 12px; line-height: 1.5; color: #475569;
+    }
+    .role-invite-note i { color: #4F46E5; font-size: 14px; margin-top: 2px; flex-shrink: 0; }
+    .role-invite-note strong { color: #0F172A; }
 
     /* Form */
     .form-group { margin-bottom: 18px; position: relative; }
@@ -398,6 +419,7 @@
       animation: slideInRight 0.3s ease;
     }
     .toast.success { border-color: #10B981; }
+    .toast.warning { border-color: #F59E0B; }
     .toast.error { border-color: #EF4444; }
 
     @media(max-width:580px) {
@@ -513,26 +535,20 @@
         <h3 class="step-title">Select Your Role</h3>
         <p class="step-subtitle">Choose how you'll use VishvaERP</p>
         <div class="role-cards">
-          <div class="role-card collegeAdmin" onclick="selectRole(this, 'collegeAdmin')">
+          <div class="role-card collegeAdmin" role="button" tabindex="0" onclick="selectRole(this, 'collegeAdmin')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRole(this,'collegeAdmin')}">
             <i class="fas fa-university"></i>
             <h4>College Admin</h4>
-            <p>Manage your entire institution — students, faculty, fees, and more.</p>
+            <p>Create your institution workspace and manage students, faculty, fees, and ERP modules.</p>
           </div>
-          <div class="role-card faculty" onclick="selectRole(this, 'faculty')">
-            <i class="fas fa-chalkboard-teacher"></i>
-            <h4>Faculty</h4>
-            <p>Manage classes, attendance, assignments, and student grades.</p>
-          </div>
-          <div class="role-card student" onclick="selectRole(this, 'student')">
+          <div class="role-card student" role="button" tabindex="0" onclick="selectRole(this, 'student')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRole(this,'student')}">
             <i class="fas fa-user-graduate"></i>
             <h4>Student</h4>
-            <p>Access courses, assignments, results, and campus services.</p>
+            <p>Access courses, attendance, assignments, exams, results, and campus services.</p>
           </div>
-          <div class="role-card parent" onclick="selectRole(this, 'parent')">
-            <i class="fas fa-users"></i>
-            <h4>Parent</h4>
-            <p>Monitor your child's academic progress and fee status.</p>
-          </div>
+        </div>
+        <div class="role-invite-note" role="note">
+          <i class="fas fa-user-shield"></i>
+          <div><strong>Faculty, Parent, Accountant, Librarian, Warden &amp; Transport</strong> accounts are created directly by your College Administrator. Already provisioned? <a href="login.html" style="color:#4F46E5;font-weight:700;text-decoration:none">Sign in here</a>.</div>
         </div>
         <button class="btn-next" onclick="goToStep(2)" id="step1Btn" disabled>
           Continue <i class="fas fa-arrow-right"></i>
@@ -795,10 +811,12 @@
   }
 
   /* ========== STEP NAVIGATION ========== */
+  const SELF_REGISTER_ROLES = new Set(['collegeAdmin', 'student']);
+
   function goToStep(step) {
     if (step === 2 && !selectedRole) { showToast('Please select a role first.', 'error'); return; }
-    if (step === 2 && (selectedRole === 'faculty' || selectedRole === 'superadmin')) {
-      showToast('Faculty and Super Admin accounts must be provisioned by institution administrators.', 'error');
+    if (step === 2 && !SELF_REGISTER_ROLES.has(selectedRole)) {
+      showToast('This role must be provisioned by your College Administrator.', 'error');
       return;
     }
 
@@ -830,8 +848,8 @@
 
   /* ========== ROLE SELECTION ========== */
   function selectRole(card, role) {
-    if (role === 'faculty') {
-      showToast('Faculty accounts are created directly by your College Administrator. Please contact your institution.', 'warning');
+    if (!SELF_REGISTER_ROLES.has(role)) {
+      showToast('Faculty, Parent, and staff accounts are created directly by your College Administrator.', 'warning');
       return;
     }
     document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
