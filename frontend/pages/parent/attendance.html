@@ -351,7 +351,7 @@ async function loadSummary() {
               </div>
               ${s.classesNeeded > 0
                 ? `<div style="background:#FEE2E2;border-radius:8px;padding:8px 10px;font-size:12px;color:#991B1B"><i class="fas fa-triangle-exclamation"></i> Needs <strong>${s.classesNeeded}</strong> more classes</div>`
-                : `<div style="background:#D1FAE5;border-radius:8px;padding:8px 10px;font-size:12px;color:#065F46"><i class="fas fa-shield-check"></i> Safe to miss <strong>${s.canStillMiss}</strong> more</div>`}
+                : `<div style="background:#D1FAE5;border-radius:8px;padding:8px 10px;font-size:12px;color:#065F46"><i class="fas fa-shield-halved"></i> Safe to miss <strong>${s.canStillMiss}</strong> more</div>`}
             </div>`;
         }).join('');
 

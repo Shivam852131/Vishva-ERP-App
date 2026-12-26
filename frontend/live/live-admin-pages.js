@@ -5712,12 +5712,13 @@
       byId('aCollected').textContent = fmtCurrency(a.collectedAmount);
       byId('aPending').textContent = fmtCurrency(a.pendingAmount);
       byId('aOverdue').textContent = fmtCurrency(a.overdueAmount);
-      byId('aCollectionRate').textContent = a.collectionRate + '%';
+      byId('aCollectionRate').textContent = (a.collectionRate ?? 0) + '%';
       byId('aLateFees').textContent = fmtCurrency(a.totalLateFees);
 
-      const months = Object.keys(a.byMonth).sort();
-      const collectedData = months.map((m) => a.byMonth[m].collected || 0);
-      const pendingData = months.map((m) => a.byMonth[m].pending || 0);
+      const byMonth = a.byMonth && typeof a.byMonth === 'object' ? a.byMonth : {};
+      const months = Object.keys(byMonth).sort();
+      const collectedData = months.map((m) => byMonth[m]?.collected || 0);
+      const pendingData = months.map((m) => byMonth[m]?.pending || 0);
       const monthLabels = months.map((m) => {
         const [y, mo] = m.split('-');
         return new Date(y, mo - 1).toLocaleString('en', { month: 'short', year: '2-digit' });
@@ -5739,8 +5740,9 @@
         },
       });
 
-      const typeLabels = Object.keys(a.byType);
-      const typeData = typeLabels.map((t) => a.byType[t]);
+      const byType = a.byType && typeof a.byType === 'object' ? a.byType : {};
+      const typeLabels = Object.keys(byType);
+      const typeData = typeLabels.map((t) => byType[t]);
       const typeColors = ['#4F46E5', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#0EA5E9', '#EC4899'];
 
       charts.feeType = new Chart(byId('feeTypeChart'), {
@@ -5755,8 +5757,9 @@
         },
       });
 
-      const deptLabels = Object.keys(a.byDepartment);
-      const deptData = deptLabels.map((d) => a.byDepartment[d]);
+      const byDept = a.byDepartment && typeof a.byDepartment === 'object' ? a.byDepartment : {};
+      const deptLabels = Object.keys(byDept);
+      const deptData = deptLabels.map((d) => byDept[d]);
 
       charts.dept = new Chart(byId('deptChart'), {
         type: 'bar',
@@ -5797,16 +5800,16 @@
       if (statusTbody) {
         statusTbody.innerHTML = statusRows.map((r) => `<tr>
           <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.color};margin-right:8px"></span>${r.label}</td>
-          <td>${r.count}</td>
+          <td>${r.count ?? 0}</td>
           <td>${fmtCurrency(r.amount)}</td>
-          <td>${Math.round((r.count / total) * 100)}%</td>
+          <td>${Math.round(((r.count || 0) / total) * 100)}%</td>
         </tr>`).join('');
       }
 
       const discountRows = [
         { label: 'Total Discounts', value: fmtCurrency(a.totalDiscounts) },
         { label: 'Total Late Fees', value: fmtCurrency(a.totalLateFees) },
-        { label: 'Net Collections', value: fmtCurrency(a.collectedAmount - a.totalLateFees + a.totalDiscounts) },
+        { label: 'Net Collections', value: fmtCurrency((a.collectedAmount || 0) - (a.totalLateFees || 0) + (a.totalDiscounts || 0)) },
       ];
       const discTbody = byId('discountTableBody');
       if (discTbody) {

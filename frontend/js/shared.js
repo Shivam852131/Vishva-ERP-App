@@ -332,6 +332,15 @@ function getPageGuardRoles(path = window.location.pathname) {
     if (/\/pages\/college-admin\/(fees|fee-structures|fee-analytics)\.html$/.test(normalizedPath)) {
       return ['collegeAdmin', 'accountant'];
     }
+    if (/\/pages\/college-admin\/(company-erp|crm-sales)\.html$/.test(normalizedPath)) {
+      return ['superadmin', 'collegeAdmin', 'accountant'];
+    }
+    if (/\/pages\/college-admin\/(finance-erp|procurement|payroll-hr|projects)\.html$/.test(normalizedPath)) {
+      return ['superadmin', 'collegeAdmin', 'accountant', 'faculty', 'warden', 'librarian', 'transport'];
+    }
+    if (/\/pages\/college-admin\/warehouse\.html$/.test(normalizedPath)) {
+      return ['superadmin', 'collegeAdmin', 'accountant', 'warden', 'librarian', 'transport'];
+    }
     if (/\/pages\/college-admin\/library\.html$/.test(normalizedPath)) {
       return ['collegeAdmin', 'librarian'];
     }

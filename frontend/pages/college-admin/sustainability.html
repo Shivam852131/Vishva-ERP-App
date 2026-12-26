@@ -336,7 +336,7 @@
         window.api.request('/energy/goals'),
       ]);
       dashboard = dashRes || {};
-      goals = goalsRes.goals || goalsRes || [];
+      goals = Array.isArray(goalsRes?.goals) ? goalsRes.goals : (Array.isArray(goalsRes) ? goalsRes : []);
     } catch (e) {
       dashboard = generateDemoDashboard();
       goals = generateDemoGoals();

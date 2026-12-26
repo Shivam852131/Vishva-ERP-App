@@ -1017,7 +1017,7 @@
       window.api.request('/academics/timetable', { silent: true }),
     ]);
 
-    const attendanceSummary = attendanceRes.summary || [];
+    const attendanceSummary = Array.isArray(attendanceRes?.summary) ? attendanceRes.summary : [];
     const overallAttendance = attendanceSummary.length
       ? Math.round(attendanceSummary.reduce((sum, item) => sum + Number(item.percentage || 0), 0) / attendanceSummary.length)
       : 0;
@@ -1508,7 +1508,7 @@
       window.api.request('/attendance/summary', { silent: true }),
     ]);
     const subjects = subjectsRes.subjects || [];
-    const attendanceMap = new Map((attendanceRes.summary || []).map((item) => [String(item.subject?._id), Number(item.percentage || 0)]));
+    const attendanceMap = new Map((Array.isArray(attendanceRes?.summary) ? attendanceRes.summary : []).map((item) => [String(item.subject?._id), Number(item.percentage || 0)]));
     const searchInput = document.querySelector('.search-bar input');
 
     function render() {
@@ -2222,7 +2222,7 @@
     if (!child) return;
 
     const results = resultsRes.results || [];
-    const attendanceSummary = attendanceRes.summary || [];
+    const attendanceSummary = Array.isArray(attendanceRes?.summary) ? attendanceRes.summary : [];
     const fees = feeRes.fees || [];
     const notices = noticesRes.notices || [];
     const assignments = assignmentRes.assignments || [];
