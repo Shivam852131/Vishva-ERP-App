@@ -22,13 +22,20 @@ jobs:
       JWT_REFRESH_SECRET: ci-test-refresh-secret-0123456789abcdef
       MASTER_ENCRYPTION_KEY: ci-test-master-key-0123456789abcdef0123
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (no persisted credentials)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Security audit (prod deps, critical advisory check)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=critical
       - run: npm test
+      - run: node tests/company_erp.test.js
       - run: node tests/wave0_security.test.js
       - run: node tests/waves1_2_integration.test.js
       - run: node tests/waves3_4_integration.test.js
