@@ -59,6 +59,7 @@ export default function Profile() {
     if (role === 'faculty') {
       return [
         { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Digital ID Card', to: '/id-card' },
+        { icon: <FileText size={18} color={theme.colors.brand} />, label: 'Expenses, Payslips & Time', to: '/company-erp' },
         { icon: <Calendar size={18} color={theme.colors.brand} />, label: 'Take Attendance', to: '/start-session' },
         { icon: <BookOpen size={18} color={theme.colors.brand} />, label: 'Live Classes', to: '/live-classes' },
         { icon: <Award size={18} color={theme.colors.brand} />, label: 'AI Exam Generator', to: '/(faculty)/exam-generator' },
@@ -71,6 +72,7 @@ export default function Profile() {
     }
     if (role === 'college_admin') {
       return [
+        { icon: <Award size={18} color={theme.colors.brand} />, label: 'Company ERP Suite', to: '/company-erp' },
         { icon: <Award size={18} color={theme.colors.brand} />, label: 'Fee Payments & Invoices', to: '/(college_admin)/payments' },
         { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Campus Subscription', to: '/(college_admin)/subscription' },
         { icon: <Home size={18} color={theme.colors.brand} />, label: 'Hostel Administration', to: '/(college_admin)/hostel-admin' },
@@ -84,6 +86,7 @@ export default function Profile() {
     }
     if (role === 'super_admin') {
       return [
+        { icon: <Home size={18} color={theme.colors.brand} />, label: 'Company ERP Suite', to: '/company-erp' },
         { icon: <Home size={18} color={theme.colors.brand} />, label: 'Institutions & Colleges', to: '/(super_admin)/colleges' },
         { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Subscriptions & Owner Pay', to: '/(super_admin)/subscriptions' },
         { icon: <Users size={18} color={theme.colors.brand} />, label: 'Platform Users', to: '/(super_admin)/users' },
@@ -104,6 +107,7 @@ export default function Profile() {
               : { icon: <Bus size={18} color={theme.colors.brand} />, label: 'Transport & Fleet', to: '/transport' };
       return [
         domainLink,
+        { icon: <Award size={18} color={theme.colors.brand} />, label: role === 'accountant' ? 'Company ERP Suite' : 'Expenses, PRs & Payslips', to: '/company-erp' },
         { icon: <Award size={18} color={theme.colors.brand} />, label: 'Operations Analytics', to: '/analytics' },
         { icon: <IdCard size={18} color={theme.colors.brand} />, label: 'Digital ID Card', to: '/id-card' },
         { icon: <FileText size={18} color={theme.colors.brand} />, label: 'Leave Requests', to: '/leave-management' },

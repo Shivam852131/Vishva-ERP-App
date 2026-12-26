@@ -165,6 +165,17 @@ export default function SuperAdminDashboard() {
                 <ChevronRight size={16} color={theme.colors.muted} />
               </Pressable>
               <Pressable
+                testID="goto-company-erp"
+                onPress={() => router.push('/company-erp' as any)}
+                style={styles.linkRow}
+                accessibilityRole="button"
+                accessibilityLabel="Open Company ERP suite"
+              >
+                <Building2 size={16} color="#65A30D" />
+                <Text style={[styles.linkTxt, { flex: 1 }]}>Company ERP Suite</Text>
+                <ChevronRight size={16} color={theme.colors.muted} />
+              </Pressable>
+              <Pressable
                 testID="goto-payment-gateways"
                 onPress={() => router.push('/(super_admin)/payment-gateway' as any)}
                 style={styles.linkRow}

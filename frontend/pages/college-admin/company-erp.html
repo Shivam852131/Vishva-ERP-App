@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Company ERP Command Center | VishvaERP</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
+</head>
+<body>
+<div class="erp-layout">
+  <aside class="erp-sidebar theme-college" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="erp-main">
+    <header class="erp-topbar">
+      <div class="topbar-left">
+        <button class="topbar-hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+        <div class="topbar-breadcrumb" id="companyBreadcrumb">Company ERP / <span>Command Center</span></div>
+      </div>
+      <div class="topbar-right">
+        <span class="role-pill-chip" id="companyRolePill"></span>
+        <button class="topbar-btn" id="theme-toggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+        <div class="topbar-avatar" id="topbar-avatar">A</div>
+      </div>
+    </header>
+    <div class="erp-content page-enter">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <h1 class="page-title"><i class="fas fa-building"></i> Company ERP Command Center</h1>
+          <p class="page-subtitle">Unified Finance, Double-Entry GL, CRM, Procurement, Payroll, Multi-Warehouse & Projects</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary" id="seedCoaBtn"><i class="fas fa-wand-magic-sparkles"></i> Initialize GST Ledger</button>
+          <a href="crm-sales.html" class="btn btn-primary"><i class="fas fa-file-invoice"></i> New Invoice</a>
+        </div>
+      </div>
+
+      <div class="company-kpi-grid" id="kpiGrid">
+        <div class="company-kpi"><div class="company-kpi-label">Invoiced Revenue <i class="fas fa-arrow-trend-up" style="color:#059669"></i></div><div class="company-kpi-value" id="kpiRevenue">—</div><div class="company-kpi-sub" id="kpiCollected">Collected: —</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Net Profit / Loss <i class="fas fa-scale-balanced" style="color:#4F46E5"></i></div><div class="company-kpi-value" id="kpiProfit">—</div><div class="company-kpi-sub" id="kpiLedgerState">GL: —</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Receivables (AR) <i class="fas fa-hand-holding-dollar" style="color:#0284C7"></i></div><div class="company-kpi-value" id="kpiAR">—</div><div class="company-kpi-sub">Open customer invoices</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Payables (AP) <i class="fas fa-money-bill-transfer" style="color:#E11D48"></i></div><div class="company-kpi-value" id="kpiAP">—</div><div class="company-kpi-sub">Open vendor bills</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Cash & Bank <i class="fas fa-landmark" style="color:#0D9488"></i></div><div class="company-kpi-value" id="kpiCash">—</div><div class="company-kpi-sub">Across active accounts</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">CRM Pipeline <i class="fas fa-filter-circle-dollar" style="color:#7C3AED"></i></div><div class="company-kpi-value" id="kpiPipeline">—</div><div class="company-kpi-sub" id="kpiWeighted">Weighted: —</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Active Workforce <i class="fas fa-users-gear" style="color:#DB2777"></i></div><div class="company-kpi-value" id="kpiEmployees">—</div><div class="company-kpi-sub" id="kpiPayroll">Last Payroll: —</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Inventory Valuation <i class="fas fa-boxes-stacked" style="color:#D97706"></i></div><div class="company-kpi-value" id="kpiInventory">—</div><div class="company-kpi-sub" id="kpiLowStock">Low stock: —</div></div>
+      </div>
+
+      <div class="company-grid-2">
+        <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-chart-column" style="color:#4F46E5;margin-right:8px"></i>6-Month Revenue vs Expenses</div></div><div class="card-body"><div style="height:240px"><canvas id="cashflowChart"></canvas></div></div></div>
+        <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-funnel-dollar" style="color:#7C3AED;margin-right:8px"></i>CRM Pipeline by Stage</div></div><div class="card-body"><div style="height:240px"><canvas id="pipelineChart"></canvas></div></div></div>
+      </div>
+
+      <div class="company-grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-bolt" style="color:#D97706;margin-right:8px"></i>Executive Action Queue</div></div>
+          <div class="card-body" id="actionQueue"><div class="text-muted">Loading cross-module alerts...</div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title"><i class="fas fa-chart-pie" style="color:#059669;margin-right:8px"></i>Expenses by Category</div></div><div class="card-body"><div style="height:220px"><canvas id="expenseChart"></canvas></div></div></div>
+      </div>
+
+      <h3 style="font-size:15px;font-weight:800;margin:24px 0 12px">Enterprise Modules</h3>
+      <div class="company-kpi-grid" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr))">
+        <a href="finance-erp.html" class="company-module-card"><i class="fas fa-scale-balanced" style="font-size:22px;color:#4F46E5"></i><strong>Finance & Double-Entry GL</strong><span class="company-kpi-sub">CoA, Journal Entries, Trial Balance, P&L, Balance Sheet, GST, Expenses & Bank Recon</span></a>
+        <a href="crm-sales.html" class="company-module-card"><i class="fas fa-handshake" style="font-size:22px;color:#7C3AED"></i><strong>CRM, Sales & Invoicing</strong><span class="company-kpi-sub">Leads, Pipeline, Customers, Quotes → SO → GST Tax Invoices & Payments</span></a>
+        <a href="procurement.html" class="company-module-card"><i class="fas fa-cart-shopping" style="font-size:22px;color:#E11D48"></i><strong>Procurement & AP</strong><span class="company-kpi-sub">Vendors, Purchase Requisitions, POs, GRN Stock Receiving & Vendor Bills</span></a>
+        <a href="payroll-hr.html" class="company-module-card"><i class="fas fa-money-check-dollar" style="font-size:22px;color:#DB2777"></i><strong>HRMS, Payroll & ATS</strong><span class="company-kpi-sub">Departments, Employees, Salary Structures, PF/ESI/TDS Payroll Runs & Hiring</span></a>
+        <a href="warehouse.html" class="company-module-card"><i class="fas fa-warehouse" style="font-size:22px;color:#D97706"></i><strong>Multi-Warehouse Inventory</strong><span class="company-kpi-sub">Warehouses, SKUs, Valuation, Low-Stock Alerts & Atomic Transfers</span></a>
+        <a href="projects.html" class="company-module-card"><i class="fas fa-diagram-project" style="font-size:22px;color:#0284C7"></i><strong>Projects, Tasks & Timesheets</strong><span class="company-kpi-sub">Project Budgets, Kanban Tasks, Progress Rollups & Billable Hours</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../../js/shared.js"></script>
+<script src="../../live/company-erp-shared.js"></script>
+<script>
+  let cashChart, pipeChart, expChart;
+  const { esc, fmtINR, api: erpApi, initShell } = window.CompanyERP;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.requireAuth(['superadmin', 'collegeAdmin', 'accountant']);
+    if (!user) return;
+    initShell('overview', 'Command Center');
+    document.getElementById('seedCoaBtn').addEventListener('click', async () => {
+      try {
+        const res = await erpApi('/finance/setup-standard', { method: 'POST' });
+        window.showToast(`Ledger ready: ${res.createdAccounts} accounts & ${res.createdTaxes} GST slabs initialized.`, 'success');
+        loadOverview();
+      } catch (e) { window.showToast(e.message || 'Setup failed', 'error'); }
+    });
+    loadOverview();
+  });
+
+  async function loadOverview() {
+    try {
+      const data = await erpApi('/overview');
+      const k = data.kpis || {};
+      document.getElementById('kpiRevenue').textContent = fmtINR(k.invoicedRevenue);
+      document.getElementById('kpiCollected').textContent = `Collected: ${fmtINR(k.collectedRevenue)}`;
+      document.getElementById('kpiProfit').textContent = fmtINR(k.netProfit);
+      document.getElementById('kpiLedgerState').textContent = k.coaConfigured
+        ? `${data.postedJournals} journals · ${data.trialBalanceBalanced ? 'Balanced' : 'Check TB'}`
+        : 'Seed CoA to enable auto-GL';
+      document.getElementById('kpiAR').textContent = fmtINR(k.accountsReceivable);
+      document.getElementById('kpiAP').textContent = fmtINR(k.accountsPayable);
+      document.getElementById('kpiCash').textContent = fmtINR(k.cashAndBank);
+      document.getElementById('kpiPipeline').textContent = fmtINR(k.pipelineValue);
+      document.getElementById('kpiWeighted').textContent = `Weighted: ${fmtINR(k.weightedPipeline)}`;
+      document.getElementById('kpiEmployees').textContent = String(k.employeesCount || 0);
+      document.getElementById('kpiPayroll').textContent = `Last run: ${fmtINR(k.latestPayrollNet)}`;
+      document.getElementById('kpiInventory').textContent = fmtINR(k.inventoryValue);
+      document.getElementById('kpiLowStock').textContent = `${k.lowStockCount || 0} low-stock SKU(s) · ${k.activeProjects || 0} projects`;
+
+      const aq = document.getElementById('actionQueue');
+      if (!data.actions || !data.actions.length) {
+        aq.innerHTML = '<div style="padding:18px;text-align:center;color:var(--erp-muted)"><i class="fas fa-circle-check" style="color:#059669;margin-right:6px"></i>All clear — no urgent cross-module actions.</div>';
+      } else {
+        aq.innerHTML = data.actions.map((a) => `
+          <a href="${esc(a.href)}" class="company-action-item ${esc(a.severity)}">
+            <div><strong style="display:block;font-size:13px">${esc(a.title)}</strong><span style="font-size:12px;color:var(--erp-muted)">${esc(a.detail)}</span></div>
+            <i class="fas fa-chevron-right" style="color:var(--erp-muted)"></i>
+          </a>`).join('');
+      }
+
+      const months = data.charts?.monthlyCashflow || [];
+      if (cashChart) cashChart.destroy();
+      cashChart = new Chart(document.getElementById('cashflowChart'), {
+        type: 'bar',
+        data: {
+          labels: months.map((m) => m.label),
+          datasets: [
+            { label: 'Revenue', data: months.map((m) => m.revenue), backgroundColor: '#4F46E5', borderRadius: 6 },
+            { label: 'Expenses & Bills', data: months.map((m) => m.expense), backgroundColor: '#E11D48', borderRadius: 6 },
+          ],
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
+      });
+
+      const stages = data.charts?.pipelineByStage || {};
+      if (pipeChart) pipeChart.destroy();
+      pipeChart = new Chart(document.getElementById('pipelineChart'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(stages).map((s) => s.toUpperCase()),
+          datasets: [{ label: 'Leads', data: Object.values(stages), backgroundColor: ['#0284C7', '#4F46E5', '#7C3AED', '#D97706', '#DB2777', '#059669', '#94A3B8'], borderRadius: 6 }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } },
+      });
+
+      const cats = data.charts?.expenseByCategory || {};
+      const catKeys = Object.keys(cats);
+      if (expChart) expChart.destroy();
+      expChart = new Chart(document.getElementById('expenseChart'), {
+        type: 'doughnut',
+        data: {
+          labels: catKeys.length ? catKeys : ['No expenses yet'],
+          datasets: [{ data: catKeys.length ? Object.values(cats) : [1], backgroundColor: ['#4F46E5', '#E11D48', '#059669', '#D97706', '#0284C7', '#7C3AED', '#0D9488'] }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
+      });
+    } catch (e) {
+      document.getElementById('actionQueue').innerHTML = `<div style="color:#E11D48">${esc(e.message || 'Failed to load overview')}</div>`;
+    }
+  }
+</script>
+</body>
+</html>

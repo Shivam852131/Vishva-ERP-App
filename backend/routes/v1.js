@@ -87,4 +87,7 @@ router.use('/twilio/whatsapp', require('./commsAndGoogle').whatsappRouter);
 router.use('/exam-prep', require('./aiPrepCareer').examPrepRouter);
 router.use('/skills', require('./aiPrepCareer').skillsRouter);
 
+// Enterprise Company ERP Suite (Finance/GL, CRM/Sales, Procurement, HRMS/Payroll, Warehouse, Projects)
+router.use('/company', require('./company'));
+
 module.exports = router;

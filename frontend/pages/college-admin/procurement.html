@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Procurement &amp; AP | VishvaERP</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
+</head>
+<body>
+<div class="erp-layout">
+  <aside class="erp-sidebar theme-college" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="erp-main">
+    <header class="erp-topbar">
+      <div class="topbar-left"><button class="topbar-hamburger" id="hamburger"><i class="fas fa-bars"></i></button><div class="topbar-breadcrumb" id="companyBreadcrumb"></div></div>
+      <div class="topbar-right"><span class="role-pill-chip" id="companyRolePill"></span><button class="topbar-btn" id="theme-toggle"><i class="fas fa-moon"></i></button><div class="topbar-avatar" id="topbar-avatar">A</div></div>
+    </header>
+    <div class="erp-content page-enter">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h1 class="page-title"><i class="fas fa-cart-shopping"></i> Procurement &amp; Accounts Payable</h1><p class="page-subtitle">Vendors, Purchase Requisitions, POs, GRN Receiving (auto-stock) &amp; Vendor Bills</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="CompanyERP.downloadCsv('/procurement/bills/export','vendor-bills.csv')"><i class="fas fa-download"></i> Export Bills</button>
+          <button class="btn btn-secondary" onclick="openModal('prModal')"><i class="fas fa-clipboard-list"></i> Raise PR</button>
+          <button class="btn btn-primary" onclick="openPoModal()"><i class="fas fa-plus"></i> New PO</button>
+        </div>
+      </div>
+
+      <div class="erp-tabs">
+        <button class="active" data-tab="pos">Purchase Orders</button>
+        <button data-tab="prs">Requisitions (PR)</button>
+        <button data-tab="grns">Goods Receipts (GRN)</button>
+        <button data-tab="bills">Vendor Bills (AP)</button>
+        <button data-tab="vendors">Vendors</button>
+      </div>
+
+      <section data-tab-panel="pos"><div class="card"><div class="card-header"><div class="card-title">Purchase Orders</div><button class="btn btn-sm btn-primary" onclick="openPoModal()">+ New PO</button></div><div class="card-body company-table-wrap" id="posTable"></div></div></section>
+      <section data-tab-panel="prs" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Purchase Requisitions</div><button class="btn btn-sm btn-primary" onclick="openModal('prModal')">+ Raise PR</button></div><div class="card-body company-table-wrap" id="prsTable"></div></div></section>
+      <section data-tab-panel="grns" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Goods Receipt Notes (GRN)</div></div><div class="card-body company-table-wrap" id="grnsTable"></div></div></section>
+      <section data-tab-panel="bills" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Vendor Bills (Accounts Payable)</div><button class="btn btn-sm btn-primary" onclick="openBillModal()">+ New Bill</button></div><div class="card-body company-table-wrap" id="billsTable"></div></div></section>
+      <section data-tab-panel="vendors" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Approved Vendor Directory</div><button class="btn btn-sm btn-primary" onclick="openModal('vendorModal')">+ Add Vendor</button></div><div class="card-body company-table-wrap" id="vendorsTable"></div></div></section>
+    </div>
+  </div>
+</div>
+
+<!-- Vendor Modal -->
+<div class="modal-overlay" id="vendorModal"><div class="modal" style="max-width:500px">
+  <div class="modal-header"><h3 class="modal-title">Add Vendor</h3><button class="modal-close" onclick="closeModal('vendorModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Vendor Name *</label><input class="form-control" id="vName"></div>
+      <div class="form-group"><label class="form-label">Category</label><input class="form-control" id="vCat" value="IT & Hardware"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Contact Person</label><input class="form-control" id="vContact"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="vPhone"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="vEmail"></div>
+      <div class="form-group"><label class="form-label">GSTIN</label><input class="form-control" id="vGstin"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Bank Name</label><input class="form-control" id="vBank"></div>
+      <div class="form-group"><label class="form-label">Account Last 4</label><input class="form-control" id="vLast4" maxlength="4"></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('vendorModal')">Cancel</button><button class="btn btn-primary" onclick="saveVendor()">Save Vendor</button></div>
+</div></div>
+
+<!-- PR Modal -->
+<div class="modal-overlay" id="prModal"><div class="modal" style="max-width:720px">
+  <div class="modal-header"><h3 class="modal-title">Raise Purchase Requisition</h3><button class="modal-close" onclick="closeModal('prModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Department</label><input class="form-control" id="prDept" value="Operations"></div>
+      <div class="form-group"><label class="form-label">Urgency</label><select class="form-control" id="prUrgency"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Reason / Justification</label><input class="form-control" id="prReason" placeholder="e.g. Q1 lab hardware replenishment"></div>
+    <div id="prLines"></div>
+    <button type="button" class="btn btn-sm btn-secondary" onclick="prEditor.addRow()">+ Add Line</button>
+    <div id="prPreview" style="margin-top:10px;padding:10px;border-radius:8px;background:var(--erp-bg);font-size:12.5px"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('prModal')">Cancel</button><button class="btn btn-primary" onclick="savePr()">Submit PR</button></div>
+</div></div>
+
+<!-- PO Modal -->
+<div class="modal-overlay" id="poModal"><div class="modal" style="max-width:720px">
+  <div class="modal-header"><h3 class="modal-title">Create Purchase Order</h3><button class="modal-close" onclick="closeModal('poModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Vendor *</label><select class="form-control" id="poVendor"></select></div>
+      <div class="form-group"><label class="form-label">GST Mode</label><select class="form-control" id="poTaxMode"><option value="intrastate">Intrastate</option><option value="interstate">Interstate</option></select></div>
+    </div>
+    <div id="poLines"></div>
+    <button type="button" class="btn btn-sm btn-secondary" onclick="poEditor.addRow()">+ Add Line</button>
+    <div id="poPreview" style="margin-top:10px;padding:10px;border-radius:8px;background:var(--erp-bg);font-size:12.5px"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('poModal')">Cancel</button><button class="btn btn-primary" onclick="savePo()">Create PO</button></div>
+</div></div>
+
+<!-- Vendor Bill Modal -->
+<div class="modal-overlay" id="billModal"><div class="modal" style="max-width:720px">
+  <div class="modal-header"><h3 class="modal-title">Enter Vendor Bill</h3><button class="modal-close" onclick="closeModal('billModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Vendor *</label><select class="form-control" id="bVendor"></select></div>
+      <div class="form-group"><label class="form-label">Vendor Inv #</label><input class="form-control" id="bInvNo"></div>
+      <div class="form-group"><label class="form-label">GST Mode</label><select class="form-control" id="bTaxMode"><option value="intrastate">Intrastate</option><option value="interstate">Interstate</option></select></div>
+    </div>
+    <div id="billLines"></div>
+    <button type="button" class="btn btn-sm btn-secondary" onclick="billEditor.addRow()">+ Add Line</button>
+    <div id="billPreview" style="margin-top:10px;padding:10px;border-radius:8px;background:var(--erp-bg);font-size:12.5px"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('billModal')">Cancel</button><button class="btn btn-primary" onclick="saveBill()">Save Bill</button></div>
+</div></div>
+
+<!-- Bill Payment Modal -->
+<div class="modal-overlay" id="billPayModal"><div class="modal" style="max-width:420px">
+  <div class="modal-header"><h3 class="modal-title">Pay Vendor Bill</h3><button class="modal-close" onclick="closeModal('billPayModal')">&times;</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="bpBillId">
+    <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-control" type="number" step="0.01" id="bpAmt"></div>
+    <div class="form-group"><label class="form-label">Mode</label><select class="form-control" id="bpMode"><option value="bank">Bank Transfer</option><option value="upi">UPI</option><option value="cheque">Cheque</option><option value="cash">Cash</option></select></div>
+    <div class="form-group"><label class="form-label">UTR / Reference</label><input class="form-control" id="bpRef"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('billPayModal')">Cancel</button><button class="btn btn-primary" onclick="payBill()">Record Payment</button></div>
+</div></div>
+
+<script src="../../js/shared.js"></script>
+<script src="../../live/company-erp-shared.js"></script>
+<script>
+  const { esc, fmtINR, fmtDate, badge, api: erpApi, initShell, initTabs, createLineEditor } = window.CompanyERP;
+  let vendorsCache = [];
+  let isProc = false;
+  let isAdmin = false;
+  let prEditor, poEditor, billEditor;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.requireAuth(['superadmin', 'collegeAdmin', 'accountant', 'faculty', 'warden', 'librarian', 'transport']);
+    if (!user) return;
+    isProc = ['superadmin', 'super_admin', 'collegeAdmin', 'college_admin', 'accountant'].includes(user.role);
+    isAdmin = ['superadmin', 'super_admin', 'collegeAdmin', 'college_admin'].includes(user.role);
+    initShell('procurement', 'Procurement & AP');
+    initTabs();
+    prEditor = createLineEditor('prLines', 'prPreview', null);
+    poEditor = createLineEditor('poLines', 'poPreview', 'poTaxMode');
+    billEditor = createLineEditor('billLines', 'billPreview', 'bTaxMode');
+    if (!isProc) {
+      document.querySelector('[data-tab="prs"]').click();
+      loadPrs();
+      return;
+    }
+    loadAll();
+  });
+
+  async function loadAll() { await Promise.all([loadVendors(), loadPrs(), loadPos(), loadGrns(), loadBills()]); }
+
+  async function loadVendors() {
+    try {
+      const r = await erpApi('/procurement/vendors');
+      vendorsCache = r.vendors || [];
+      const opts = vendorsCache.map((v) => `<option value="${v._id}">${esc(v.name)} (${esc(v.code)})</option>`).join('');
+      poVendor.innerHTML = opts; bVendor.innerHTML = opts;
+      vendorsTable.innerHTML = vendorsCache.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Vendor</th><th>Category</th><th>GSTIN</th><th>Bank</th><th>Rating</th><th>Status</th></tr></thead><tbody>${vendorsCache.map((v) => `<tr><td><strong>${esc(v.code)}</strong></td><td>${esc(v.name)}<div class="company-kpi-sub">${esc(v.contactPerson || v.email || '')}</div></td><td>${esc(v.category)}</td><td>${esc(v.gstin || '—')}</td><td>${esc(v.bankName || '')} ${v.bankLast4 ? `••••${esc(v.bankLast4)}` : '—'}</td><td>${v.rating}/5</td><td>${badge(v.status)}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No vendors yet. Add your first supplier.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadPrs() {
+    try {
+      const r = await erpApi('/procurement/requisitions');
+      const list = r.requisitions || [];
+      prsTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>PR #</th><th>Dept</th><th>Urgency</th><th>Reason</th><th class="company-num">Est. Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((p) => `<tr><td><strong>${esc(p.prNumber)}</strong></td><td>${esc(p.department)}</td><td>${esc(p.urgency)}</td><td>${esc(p.reason || '—')}</td><td class="company-num">${fmtINR(p.estimatedTotal)}</td><td>${badge(p.status)}</td><td>${isAdmin && p.status === 'submitted' ? `<button class="btn btn-sm btn-primary" onclick="setPrStatus('${p._id}','approved')">Approve</button> <button class="btn btn-sm btn-secondary" onclick="setPrStatus('${p._id}','rejected')">Reject</button>` : '—'}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No purchase requisitions yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadPos() {
+    try {
+      const r = await erpApi('/procurement/purchase-orders');
+      const list = r.orders || [];
+      posTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>PO #</th><th>Vendor</th><th>Date</th><th class="company-num">Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((o) => `<tr><td><strong>${esc(o.poNumber)}</strong></td><td>${esc(o.vendorName)}</td><td>${fmtDate(o.orderDate)}</td><td class="company-num">${fmtINR(o.grandTotal)}</td><td>${badge(o.status)}</td><td style="white-space:nowrap">${o.status === 'draft' ? `<button class="btn btn-sm btn-primary" onclick="setPoStatus('${o._id}','approved')">Approve</button>` : (['approved','sent','partially_received'].includes(o.status) ? `<button class="btn btn-sm btn-success" onclick="receiveAllPo('${o._id}')">Receive GRN</button>` : '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No purchase orders yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadGrns() {
+    try {
+      const r = await erpApi('/procurement/grns');
+      const list = r.grns || [];
+      grnsTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>GRN #</th><th>PO #</th><th>Received Date</th><th>Items</th><th>Challan</th></tr></thead><tbody>${list.map((g) => `<tr><td><strong>${esc(g.grnNumber)}</strong></td><td>${esc(g.poNumber)}</td><td>${fmtDate(g.receivedDate)}</td><td>${(g.items || []).map((i) => `${esc(i.description)} (×${i.receivedQty})`).join(', ')}</td><td>${esc(g.challanNo || '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">Receive an approved PO to generate a GRN.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadBills() {
+    try {
+      const r = await erpApi('/procurement/bills');
+      const list = r.bills || [];
+      billsTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Bill #</th><th>Vendor</th><th>Date</th><th class="company-num">Total</th><th class="company-num">Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((b) => `<tr><td><strong>${esc(b.billNumber)}</strong></td><td>${esc(b.vendorName)}</td><td>${fmtDate(b.billDate)}</td><td class="company-num">${fmtINR(b.grandTotal)}</td><td class="company-num">${fmtINR(b.balanceDue)}</td><td>${badge(b.status)}</td><td style="white-space:nowrap">${b.status === 'draft' ? `<button class="btn btn-sm btn-primary" onclick="approveBill('${b._id}')">Approve &amp; GL</button>` : (b.balanceDue > 0.01 ? `<button class="btn btn-sm btn-success" onclick="openBillPay('${b._id}',${b.balanceDue})">Pay</button>` : '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No vendor bills yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  function openPoModal() { if (!vendorsCache.length) { window.showToast('Add a vendor first!', 'warning'); openModal('vendorModal'); return; } poEditor.reset(); openModal('poModal'); }
+  function openBillModal() { if (!vendorsCache.length) { window.showToast('Add a vendor first!', 'warning'); openModal('vendorModal'); return; } billEditor.reset(); openModal('billModal'); }
+  async function saveVendor() { try { await erpApi('/procurement/vendors', { method: 'POST', body: { name: vName.value, category: vCat.value, contactPerson: vContact.value, phone: vPhone.value, email: vEmail.value, gstin: vGstin.value, bankName: vBank.value, bankLast4: vLast4.value } }); closeModal('vendorModal'); window.showToast('Vendor added', 'success'); loadVendors(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function savePr() { try { await erpApi('/procurement/requisitions', { method: 'POST', body: { department: prDept.value, urgency: prUrgency.value, reason: prReason.value, lines: prEditor.getLines() } }); closeModal('prModal'); window.showToast('PR submitted', 'success'); loadPrs(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function setPrStatus(id, status) { try { await erpApi(`/procurement/requisitions/${id}/status`, { method: 'PATCH', body: { status } }); window.showToast(`PR ${status}`, 'success'); loadPrs(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function savePo() { try { await erpApi('/procurement/purchase-orders', { method: 'POST', body: { vendorId: poVendor.value, taxMode: poTaxMode.value, lines: poEditor.getLines() } }); closeModal('poModal'); window.showToast('PO created', 'success'); loadPos(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function setPoStatus(id, status) { try { await erpApi(`/procurement/purchase-orders/${id}/status`, { method: 'PATCH', body: { status } }); window.showToast(`PO ${status}`, 'success'); loadPos(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function receiveAllPo(poId) {
+    try {
+      const r = await erpApi('/procurement/purchase-orders');
+      const po = (r.orders || []).find((o) => o._id === poId);
+      if (!po) return;
+      const items = (po.lines || []).filter((l) => (l.quantity - (l.receivedQuantity || 0)) > 0).map((l) => ({ poLineId: l._id, skuId: l.skuId, description: l.description, receivedQty: l.quantity - (l.receivedQuantity || 0), unitCost: l.unitPrice }));
+      await erpApi('/procurement/grns', { method: 'POST', body: { poId, items, notes: 'Full receipt' } });
+      window.showToast('GRN recorded & PO updated', 'success');
+      loadAll();
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+  async function saveBill() { try { await erpApi('/procurement/bills', { method: 'POST', body: { vendorId: bVendor.value, vendorInvoiceNo: bInvNo.value, taxMode: bTaxMode.value, lines: billEditor.getLines() } }); closeModal('billModal'); window.showToast('Vendor bill saved', 'success'); loadBills(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function approveBill(id) { try { await erpApi(`/procurement/bills/${id}/approve`, { method: 'POST' }); window.showToast('Bill approved & posted to GL', 'success'); loadBills(); } catch (e) { window.showToast(e.message, 'error'); } }
+  function openBillPay(id, bal) { bpBillId.value = id; bpAmt.value = bal; openModal('billPayModal'); }
+  async function payBill() { try { await erpApi(`/procurement/bills/${bpBillId.value}/payments`, { method: 'POST', body: { amount: Number(bpAmt.value), mode: bpMode.value, reference: bpRef.value } }); closeModal('billPayModal'); window.showToast('Bill payment posted', 'success'); loadBills(); } catch (e) { window.showToast(e.message, 'error'); } }
+</script>
+</body>
+</html>

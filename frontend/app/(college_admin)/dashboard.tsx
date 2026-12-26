@@ -176,6 +176,7 @@ export default function AdminDashboard() {
     { icon: <Building size={18} color={theme.colors.white} />, label: 'Academics', color: theme.colors.emerald600, route: '/(college_admin)/academics' },
     { icon: <Activity size={18} color={theme.colors.white} />, label: 'Attendance', color: theme.colors.error, route: '/(college_admin)/attendance' },
     { icon: <CreditCard size={18} color={theme.colors.white} />, label: 'Payments', color: theme.colors.cyan600, route: '/(college_admin)/payments' },
+    { icon: <Building size={18} color={theme.colors.white} />, label: 'Company ERP', color: '#E11D48', route: '/company-erp' },
     { icon: <ShieldCheck size={18} color={theme.colors.white} />, label: 'Subscription', color: theme.colors.violet600, route: '/(college_admin)/subscription' },
     { icon: <BarChart3 size={18} color={theme.colors.white} />, label: 'Reports', color: theme.colors.emerald700, route: '/(college_admin)/reports' },
     { icon: <UserCheck size={18} color={theme.colors.white} />, label: 'Visitors', color: theme.colors.brand, route: '/visitor' },

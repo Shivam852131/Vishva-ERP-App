@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CRM, Sales & Invoicing | VishvaERP</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
+</head>
+<body>
+<div class="erp-layout">
+  <aside class="erp-sidebar theme-college" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="erp-main">
+    <header class="erp-topbar">
+      <div class="topbar-left"><button class="topbar-hamburger" id="hamburger"><i class="fas fa-bars"></i></button><div class="topbar-breadcrumb" id="companyBreadcrumb"></div></div>
+      <div class="topbar-right"><span class="role-pill-chip" id="companyRolePill"></span><button class="topbar-btn" id="theme-toggle"><i class="fas fa-moon"></i></button><div class="topbar-avatar" id="topbar-avatar">A</div></div>
+    </header>
+    <div class="erp-content page-enter">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h1 class="page-title"><i class="fas fa-handshake"></i> CRM, Sales &amp; Tax Invoicing</h1><p class="page-subtitle">Lead Pipeline, Customer Master, Quotes → Sales Orders → GST Invoices &amp; AR Payments</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="CompanyERP.downloadCsv('/crm/documents/export','sales-documents.csv')"><i class="fas fa-download"></i> Export CSV</button>
+          <button class="btn btn-secondary" onclick="openModal('leadModal')"><i class="fas fa-user-plus"></i> New Lead</button>
+          <button class="btn btn-primary" onclick="openDocModal('invoice')"><i class="fas fa-file-invoice"></i> New Invoice</button>
+        </div>
+      </div>
+
+      <div class="erp-tabs">
+        <button class="active" data-tab="leads">Leads Pipeline</button>
+        <button data-tab="customers">Customers</button>
+        <button data-tab="invoices">Tax Invoices</button>
+        <button data-tab="quotes">Quotes &amp; Orders</button>
+      </div>
+
+      <section data-tab-panel="leads"><div class="card"><div class="card-header"><div class="card-title">Sales Pipeline</div><button class="btn btn-sm btn-primary" onclick="openModal('leadModal')">+ Add Lead</button></div><div class="card-body company-table-wrap" id="leadsTable"></div></div></section>
+      <section data-tab-panel="customers" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Customer Directory</div><button class="btn btn-sm btn-primary" onclick="openModal('custModal')">+ Add Customer</button></div><div class="card-body company-table-wrap" id="customersTable"></div></div></section>
+      <section data-tab-panel="invoices" style="display:none"><div class="card"><div class="card-header"><div class="card-title">GST Tax Invoices</div><button class="btn btn-sm btn-primary" onclick="openDocModal('invoice')">+ New Invoice</button></div><div class="card-body company-table-wrap" id="invoicesTable"></div></div></section>
+      <section data-tab-panel="quotes" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Quotations &amp; Sales Orders</div><div style="display:flex;gap:6px"><button class="btn btn-sm btn-secondary" onclick="openDocModal('quotation')">+ Quotation</button><button class="btn btn-sm btn-primary" onclick="openDocModal('sales_order')">+ Sales Order</button></div></div><div class="card-body company-table-wrap" id="quotesTable"></div></div></section>
+    </div>
+  </div>
+</div>
+
+<!-- Lead Modal -->
+<div class="modal-overlay" id="leadModal"><div class="modal" style="max-width:500px">
+  <div class="modal-header"><h3 class="modal-title">New CRM Lead</h3><button class="modal-close" onclick="closeModal('leadModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Opportunity Title *</label><input class="form-control" id="ldTitle" placeholder="e.g. Annual ERP License Deal"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Contact Name *</label><input class="form-control" id="ldContact"></div>
+      <div class="form-group"><label class="form-label">Company</label><input class="form-control" id="ldCompany"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" id="ldEmail"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="ldPhone"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Expected Value (₹)</label><input class="form-control" type="number" id="ldVal" value="0"></div>
+      <div class="form-group"><label class="form-label">Source</label><select class="form-control" id="ldSource"><option value="website">Website</option><option value="referral">Referral</option><option value="campaign">Campaign</option><option value="event">Event</option><option value="partner">Partner</option></select></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('leadModal')">Cancel</button><button class="btn btn-primary" onclick="saveLead()">Save Lead</button></div>
+</div></div>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="custModal"><div class="modal" style="max-width:500px">
+  <div class="modal-header"><h3 class="modal-title">Add Customer</h3><button class="modal-close" onclick="closeModal('custModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Contact Name *</label><input class="form-control" id="cName"></div>
+      <div class="form-group"><label class="form-label">Company</label><input class="form-control" id="cCompany"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="cEmail"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="cPhone"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">GSTIN</label><input class="form-control" id="cGstin" placeholder="27AAAAA0000A1Z5"></div>
+      <div class="form-group"><label class="form-label">Payment Terms (Days)</label><input class="form-control" type="number" id="cTerms" value="30"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Billing Address</label><textarea class="form-control" id="cAddr" rows="2"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('custModal')">Cancel</button><button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button></div>
+</div></div>
+
+<!-- Sales Document Modal -->
+<div class="modal-overlay" id="docModal"><div class="modal" style="max-width:740px">
+  <div class="modal-header"><h3 class="modal-title" id="docModalTitle">New Tax Invoice</h3><button class="modal-close" onclick="closeModal('docModal')">&times;</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="docType" value="invoice">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Customer *</label><select class="form-control" id="docCustomer"></select></div>
+      <div class="form-group"><label class="form-label">GST Tax Mode</label><select class="form-control" id="docTaxMode"><option value="intrastate">Intrastate (CGST + SGST)</option><option value="interstate">Interstate (IGST)</option></select></div>
+    </div>
+    <div style="font-size:11px;color:var(--erp-muted);margin-bottom:6px;display:grid;grid-template-columns:2fr 70px 95px 70px 70px 36px;gap:6px"><span>Description</span><span>Qty</span><span>Rate ₹</span><span>Disc%</span><span>GST%</span><span></span></div>
+    <div id="docLines"></div>
+    <button type="button" class="btn btn-sm btn-secondary" onclick="docEditor.addRow()"><i class="fas fa-plus"></i> Add Line</button>
+    <div id="docTotalsPreview" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--erp-bg);font-size:12.5px"></div>
+    <div class="form-group" style="margin-top:10px"><label class="form-label">Notes</label><input class="form-control" id="docNotes" placeholder="Payment instructions / terms"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('docModal')">Cancel</button><button class="btn btn-primary" onclick="saveDoc()">Create Document</button></div>
+</div></div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="payModal"><div class="modal" style="max-width:420px">
+  <div class="modal-header"><h3 class="modal-title">Record Customer Payment</h3><button class="modal-close" onclick="closeModal('payModal')">&times;</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="payDocId">
+    <div class="form-group"><label class="form-label">Amount (₹) *</label><input class="form-control" type="number" step="0.01" id="payAmt"></div>
+    <div class="form-group"><label class="form-label">Mode</label><select class="form-control" id="payMode"><option value="bank">Bank Transfer</option><option value="upi">UPI</option><option value="card">Card</option><option value="cash">Cash</option><option value="cheque">Cheque</option></select></div>
+    <div class="form-group"><label class="form-label">Reference / UTR</label><input class="form-control" id="payRef"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('payModal')">Cancel</button><button class="btn btn-primary" onclick="savePayment()">Post Receipt</button></div>
+</div></div>
+
+<!-- Printable Invoice Modal -->
+<div class="modal-overlay" id="printModal"><div class="modal" style="max-width:740px">
+  <div class="modal-header"><h3 class="modal-title">Tax Invoice Preview</h3><button class="modal-close" onclick="closeModal('printModal')">&times;</button></div>
+  <div class="modal-body"><div class="print-sheet" id="printBody"></div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('printModal')">Close</button><button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button></div>
+</div></div>
+
+<script src="../../js/shared.js"></script>
+<script src="../../live/company-erp-shared.js"></script>
+<script>
+  const { esc, fmtINR, fmtDate, badge, api: erpApi, initShell, initTabs, createLineEditor } = window.CompanyERP;
+  let customersCache = [];
+  let docsCache = [];
+  let docEditor;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.requireAuth(['superadmin', 'collegeAdmin', 'accountant']);
+    if (!user) return;
+    initShell('crm', 'CRM & Sales');
+    initTabs();
+    docEditor = createLineEditor('docLines', 'docTotalsPreview', 'docTaxMode');
+    loadAll();
+  });
+
+  async function loadAll() { await Promise.all([loadLeads(), loadCustomers(), loadDocs()]); }
+
+  async function loadLeads() {
+    try {
+      const r = await erpApi('/crm/leads');
+      const list = r.leads || [];
+      document.getElementById('leadsTable').innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Opportunity</th><th>Contact</th><th>Source</th><th class="company-num">Value</th><th>Prob.</th><th>Stage</th><th>Actions</th></tr></thead><tbody>${list.map((l) => `<tr><td><strong>${esc(l.title)}</strong><div class="company-kpi-sub">${esc(l.company || '—')}</div></td><td>${esc(l.contactName)}<div class="company-kpi-sub">${esc(l.email || l.phone || '')}</div></td><td>${esc(l.source)}</td><td class="company-num">${fmtINR(l.expectedValue)}</td><td>${l.probabilityPct}%</td><td><select class="form-control" style="width:auto;padding:4px 8px;font-size:12px" onchange="moveStage('${l._id}',this.value)">${['new','contacted','qualified','proposal','negotiation','won','lost'].map((s) => `<option value="${s}" ${l.stage === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td><td>${!l.customerId ? `<button class="btn btn-sm btn-primary" onclick="convertLead('${l._id}')">Convert</button>` : badge('won')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No leads yet. Add your first sales opportunity.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadCustomers() {
+    try {
+      const r = await erpApi('/crm/customers');
+      customersCache = r.customers || [];
+      document.getElementById('docCustomer').innerHTML = customersCache.map((c) => `<option value="${c._id}">${esc(c.company || c.name)} (${esc(c.code)})</option>`).join('');
+      document.getElementById('customersTable').innerHTML = customersCache.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Customer</th><th>GSTIN</th><th>Contact</th><th>Terms</th><th>Status</th></tr></thead><tbody>${customersCache.map((c) => `<tr><td><strong>${esc(c.code)}</strong></td><td>${esc(c.name)}<div class="company-kpi-sub">${esc(c.company || '')}</div></td><td>${esc(c.gstin || '—')}</td><td>${esc(c.email || c.phone || '—')}</td><td>Net ${c.paymentTermsDays}</td><td>${badge(c.status)}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No customers yet. Add one or convert a won lead.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadDocs() {
+    try {
+      const r = await erpApi('/crm/documents');
+      docsCache = r.documents || [];
+      const invs = docsCache.filter((d) => d.docType === 'invoice');
+      const qts = docsCache.filter((d) => d.docType !== 'invoice');
+      document.getElementById('invoicesTable').innerHTML = invs.length
+        ? `<table class="company-table"><thead><tr><th>Invoice #</th><th>Customer</th><th>Issue</th><th>Due</th><th class="company-num">Total</th><th class="company-num">Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>${invs.map((d) => `<tr><td><strong>${esc(d.docNumber)}</strong></td><td>${esc(d.customerName)}</td><td>${fmtDate(d.issueDate)}</td><td>${fmtDate(d.dueDate)}</td><td class="company-num">${fmtINR(d.grandTotal)}</td><td class="company-num">${fmtINR(d.balanceDue)}</td><td>${badge(d.status)}</td><td style="white-space:nowrap"><button class="btn btn-sm btn-secondary" onclick="printDoc('${d._id}')"><i class="fas fa-print"></i></button> ${d.status === 'draft' ? `<button class="btn btn-sm btn-primary" onclick="postInv('${d._id}')">Post</button>` : (d.balanceDue > 0.01 ? `<button class="btn btn-sm btn-success" onclick="openPay('${d._id}',${d.balanceDue})">Receive</button>` : '')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No tax invoices yet.</div>';
+      document.getElementById('quotesTable').innerHTML = qts.length
+        ? `<table class="company-table"><thead><tr><th>Doc #</th><th>Type</th><th>Customer</th><th>Date</th><th class="company-num">Total</th><th>Status</th><th>Convert</th></tr></thead><tbody>${qts.map((d) => `<tr><td><strong>${esc(d.docNumber)}</strong></td><td>${esc(d.docType.replace('_', ' '))}</td><td>${esc(d.customerName)}</td><td>${fmtDate(d.issueDate)}</td><td class="company-num">${fmtINR(d.grandTotal)}</td><td>${badge(d.status)}</td><td style="white-space:nowrap">${d.docType === 'quotation' ? `<button class="btn btn-sm btn-secondary" onclick="convertDoc('${d._id}','sales_order')">→ SO</button> ` : ''}<button class="btn btn-sm btn-primary" onclick="convertDoc('${d._id}','invoice')">→ Invoice</button></td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No quotations or sales orders yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  function openDocModal(type) {
+    if (!customersCache.length) { window.showToast('Create a customer first!', 'warning'); openModal('custModal'); return; }
+    document.getElementById('docType').value = type;
+    document.getElementById('docModalTitle').textContent = type === 'quotation' ? 'New Quotation' : (type === 'sales_order' ? 'New Sales Order' : 'New Tax Invoice');
+    docEditor.reset();
+    openModal('docModal');
+  }
+  async function saveLead() { try { await erpApi('/crm/leads', { method: 'POST', body: { title: ldTitle.value, contactName: ldContact.value, company: ldCompany.value, email: ldEmail.value, phone: ldPhone.value, expectedValue: Number(ldVal.value || 0), source: ldSource.value } }); closeModal('leadModal'); window.showToast('Lead added', 'success'); loadLeads(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function moveStage(id, stage) { try { await erpApi(`/crm/leads/${id}/stage`, { method: 'PATCH', body: { stage } }); window.showToast(`Moved to ${stage}`, 'success'); loadLeads(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function convertLead(id) { try { await erpApi(`/crm/leads/${id}/convert`, { method: 'POST' }); window.showToast('Lead converted to customer!', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveCustomer() { try { await erpApi('/crm/customers', { method: 'POST', body: { name: cName.value, company: cCompany.value, email: cEmail.value, phone: cPhone.value, gstin: cGstin.value, paymentTermsDays: Number(cTerms.value || 30), billingAddress: cAddr.value } }); closeModal('custModal'); window.showToast('Customer created', 'success'); loadCustomers(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveDoc() { try { await erpApi('/crm/documents', { method: 'POST', body: { docType: docType.value, customerId: docCustomer.value, taxMode: docTaxMode.value, lines: docEditor.getLines(), notes: docNotes.value } }); closeModal('docModal'); window.showToast('Document created', 'success'); loadDocs(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function convertDoc(id, targetType) { try { await erpApi(`/crm/documents/${id}/convert`, { method: 'POST', body: { targetType } }); window.showToast(`Converted to ${targetType}`, 'success'); loadDocs(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function postInv(id) { try { await erpApi(`/crm/documents/${id}/post`, { method: 'POST' }); window.showToast('Invoice posted to GL', 'success'); loadDocs(); } catch (e) { window.showToast(e.message, 'error'); } }
+  function openPay(id, bal) { payDocId.value = id; payAmt.value = bal; openModal('payModal'); }
+  async function savePayment() { try { await erpApi(`/crm/documents/${payDocId.value}/payments`, { method: 'POST', body: { amount: Number(payAmt.value), mode: payMode.value, reference: payRef.value } }); closeModal('payModal'); window.showToast('Payment recorded & posted', 'success'); loadDocs(); } catch (e) { window.showToast(e.message, 'error'); } }
+  function printDoc(id) {
+    const d = docsCache.find((x) => x._id === id);
+    if (!d) return;
+    document.getElementById('printBody').innerHTML = `
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:14px">
+        <div><h2 style="font-size:20px;font-weight:800;margin:0">TAX INVOICE</h2><div style="font-size:12px;color:#475569">${esc(d.docNumber)}</div></div>
+        <div style="text-align:right;font-size:12px"><div><strong>Issue:</strong> ${fmtDate(d.issueDate)}</div><div><strong>Due:</strong> ${fmtDate(d.dueDate)}</div><div><strong>Status:</strong> ${esc(d.status.toUpperCase())}</div></div>
+      </div>
+      <div style="margin-bottom:14px;font-size:13px"><strong>Bill To:</strong> ${esc(d.customerName)}</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px"><thead><tr style="background:#f1f5f9"><th style="text-align:left;padding:8px;border:1px solid #cbd5e1">Item</th><th style="padding:8px;border:1px solid #cbd5e1">Qty</th><th style="text-align:right;padding:8px;border:1px solid #cbd5e1">Rate</th><th style="text-align:right;padding:8px;border:1px solid #cbd5e1">Tax</th><th style="text-align:right;padding:8px;border:1px solid #cbd5e1">Total</th></tr></thead><tbody>${(d.lines || []).map((l) => `<tr><td style="padding:8px;border:1px solid #cbd5e1">${esc(l.description)}</td><td style="text-align:center;padding:8px;border:1px solid #cbd5e1">${l.quantity}</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">${fmtINR(l.unitPrice)}</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">${fmtINR(l.taxAmount)}</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">${fmtINR(l.lineTotal)}</td></tr>`).join('')}</tbody></table>
+      <div style="margin-left:auto;max-width:260px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Subtotal</span><span>${fmtINR(d.subtotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Discount</span><span>-${fmtINR(d.discountTotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Tax (${esc(d.taxMode)})</span><span>${fmtINR(d.taxTotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid #0f172a;font-weight:800"><span>Grand Total</span><span>${fmtINR(d.grandTotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Paid</span><span>${fmtINR(d.paidAmount)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;font-weight:700"><span>Balance Due</span><span>${fmtINR(d.balanceDue)}</span></div>
+      </div>`;
+    openModal('printModal');
+  }
+</script>
+</body>
+</html>

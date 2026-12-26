@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HRMS, Payroll &amp; ATS | VishvaERP</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
+</head>
+<body>
+<div class="erp-layout">
+  <aside class="erp-sidebar theme-college" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="erp-main">
+    <header class="erp-topbar">
+      <div class="topbar-left"><button class="topbar-hamburger" id="hamburger"><i class="fas fa-bars"></i></button><div class="topbar-breadcrumb" id="companyBreadcrumb"></div></div>
+      <div class="topbar-right"><span class="role-pill-chip" id="companyRolePill"></span><button class="topbar-btn" id="theme-toggle"><i class="fas fa-moon"></i></button><div class="topbar-avatar" id="topbar-avatar">A</div></div>
+    </header>
+    <div class="erp-content page-enter">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h1 class="page-title"><i class="fas fa-money-check-dollar"></i> HRMS, Payroll &amp; Recruitment</h1><p class="page-subtitle">Employee Master, Salary Structures, PF/ESI/PT/TDS Payroll Runs, Payslips &amp; ATS</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="CompanyERP.downloadCsv('/hrms/payslips/export','payroll-register.csv')"><i class="fas fa-download"></i> Export Register</button>
+          <button class="btn btn-primary" onclick="openModal('runPayrollModal')"><i class="fas fa-calculator"></i> Run Monthly Payroll</button>
+        </div>
+      </div>
+
+      <div class="erp-tabs">
+        <button class="active" data-tab="employees">Employees</button>
+        <button data-tab="payroll">Payroll Runs</button>
+        <button data-tab="payslips">Payslips</button>
+        <button data-tab="departments">Departments &amp; Structures</button>
+        <button data-tab="ats">Recruitment ATS</button>
+      </div>
+
+      <section data-tab-panel="employees"><div class="card"><div class="card-header"><div class="card-title">Employee Master</div><button class="btn btn-sm btn-primary" onclick="openModal('empModal')">+ Add Employee</button></div><div class="card-body company-table-wrap" id="empTable"></div></div></section>
+      <section data-tab-panel="payroll" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Monthly Payroll Runs</div><button class="btn btn-sm btn-primary" onclick="openModal('runPayrollModal')">+ Generate Run</button></div><div class="card-body company-table-wrap" id="runsTable"></div></div></section>
+      <section data-tab-panel="payslips" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Generated Payslips</div></div><div class="card-body company-table-wrap" id="slipsTable"></div></div></section>
+      <section data-tab-panel="departments" style="display:none"><div class="company-grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">Departments &amp; Cost Centers</div><button class="btn btn-sm btn-primary" onclick="openModal('deptModal')">+ Dept</button></div><div class="card-body company-table-wrap" id="deptTable"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Salary Structures</div><button class="btn btn-sm btn-primary" onclick="openModal('structModal')">+ Structure</button></div><div class="card-body company-table-wrap" id="structTable"></div></div>
+      </div></section>
+      <section data-tab-panel="ats" style="display:none"><div class="company-grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">Open Job Requisitions</div><button class="btn btn-sm btn-primary" onclick="openModal('jobModal')">+ Opening</button></div><div class="card-body company-table-wrap" id="jobsTable"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Candidate Pipeline</div><button class="btn btn-sm btn-primary" onclick="openModal('candModal')">+ Applicant</button></div><div class="card-body company-table-wrap" id="candsTable"></div></div>
+      </div></section>
+    </div>
+  </div>
+</div>
+
+<!-- Employee Modal -->
+<div class="modal-overlay" id="empModal"><div class="modal" style="max-width:520px">
+  <div class="modal-header"><h3 class="modal-title">Add Employee</h3><button class="modal-close" onclick="closeModal('empModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Full Name *</label><input class="form-control" id="eName"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="eEmail"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Department</label><input class="form-control" id="eDept" value="Engineering"></div>
+      <div class="form-group"><label class="form-label">Designation</label><input class="form-control" id="eDesig" value="Executive"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Monthly Gross (₹) *</label><input class="form-control" type="number" id="eGross" value="50000"></div>
+      <div class="form-group"><label class="form-label">Type</label><select class="form-control" id="eType"><option value="full_time">Full Time</option><option value="part_time">Part Time</option><option value="contract">Contract</option><option value="intern">Intern</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Bank Name</label><input class="form-control" id="eBank"></div>
+      <div class="form-group"><label class="form-label">Account Last 4</label><input class="form-control" id="eLast4" maxlength="4"></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('empModal')">Cancel</button><button class="btn btn-primary" onclick="saveEmp()">Save Employee</button></div>
+</div></div>
+
+<!-- Payroll Run Modal -->
+<div class="modal-overlay" id="runPayrollModal"><div class="modal" style="max-width:420px">
+  <div class="modal-header"><h3 class="modal-title">Generate Monthly Payroll</h3><button class="modal-close" onclick="closeModal('runPayrollModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Month (1–12)</label><input class="form-control" type="number" min="1" max="12" id="prMonth"></div>
+      <div class="form-group"><label class="form-label">Year</label><input class="form-control" type="number" min="2020" max="2100" id="prYear"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Working Days</label><input class="form-control" type="number" id="prDays" value="30"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('runPayrollModal')">Cancel</button><button class="btn btn-primary" onclick="generatePayroll()">Generate Draft</button></div>
+</div></div>
+
+<!-- Dept / Structure / Job / Applicant Modals -->
+<div class="modal-overlay" id="deptModal"><div class="modal" style="max-width:420px">
+  <div class="modal-header"><h3 class="modal-title">Add Department</h3><button class="modal-close" onclick="closeModal('deptModal')">&times;</button></div>
+  <div class="modal-body"><div class="form-group"><label class="form-label">Code *</label><input class="form-control" id="dCode" placeholder="FIN"></div><div class="form-group"><label class="form-label">Name *</label><input class="form-control" id="dName" placeholder="Finance & Accounts"></div><div class="form-group"><label class="form-label">Annual Budget (₹)</label><input class="form-control" type="number" id="dBudget" value="0"></div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('deptModal')">Cancel</button><button class="btn btn-primary" onclick="saveDept()">Create</button></div>
+</div></div>
+
+<div class="modal-overlay" id="structModal"><div class="modal" style="max-width:440px">
+  <div class="modal-header"><h3 class="modal-title">Add Salary Structure</h3><button class="modal-close" onclick="closeModal('structModal')">&times;</button></div>
+  <div class="modal-body"><div class="form-group"><label class="form-label">Name *</label><input class="form-control" id="sName" value="Standard CTC"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-group"><label class="form-label">Basic %</label><input class="form-control" type="number" id="sBasic" value="50"></div><div class="form-group"><label class="form-label">HRA %</label><input class="form-control" type="number" id="sHra" value="25"></div><div class="form-group"><label class="form-label">PF %</label><input class="form-control" type="number" id="sPf" value="12"></div><div class="form-group"><label class="form-label">TDS %</label><input class="form-control" type="number" id="sTds" value="5"></div></div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('structModal')">Cancel</button><button class="btn btn-primary" onclick="saveStruct()">Create</button></div>
+</div></div>
+
+<div class="modal-overlay" id="jobModal"><div class="modal" style="max-width:440px">
+  <div class="modal-header"><h3 class="modal-title">Post Job Opening</h3><button class="modal-close" onclick="closeModal('jobModal')">&times;</button></div>
+  <div class="modal-body"><div class="form-group"><label class="form-label">Job Title *</label><input class="form-control" id="jTitle"></div><div class="form-group"><label class="form-label">Department</label><input class="form-control" id="jDept"></div><div class="form-group"><label class="form-label">CTC Range</label><input class="form-control" id="jCtc" placeholder="6–10 LPA"></div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('jobModal')">Cancel</button><button class="btn btn-primary" onclick="saveJob()">Publish</button></div>
+</div></div>
+
+<div class="modal-overlay" id="candModal"><div class="modal" style="max-width:440px">
+  <div class="modal-header"><h3 class="modal-title">Add Candidate</h3><button class="modal-close" onclick="closeModal('candModal')">&times;</button></div>
+  <div class="modal-body"><div class="form-group"><label class="form-label">Job Opening *</label><select class="form-control" id="caJob"></select></div><div class="form-group"><label class="form-label">Name *</label><input class="form-control" id="caName"></div><div class="form-group"><label class="form-label">Email *</label><input class="form-control" id="caEmail"></div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('candModal')">Cancel</button><button class="btn btn-primary" onclick="saveCand()">Save</button></div>
+</div></div>
+
+<!-- Printable Payslip -->
+<div class="modal-overlay" id="slipPrintModal"><div class="modal" style="max-width:600px">
+  <div class="modal-header"><h3 class="modal-title">Payslip</h3><button class="modal-close" onclick="closeModal('slipPrintModal')">&times;</button></div>
+  <div class="modal-body"><div class="print-sheet" id="slipPrintBody"></div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('slipPrintModal')">Close</button><button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print</button></div>
+</div></div>
+
+<script src="../../js/shared.js"></script>
+<script src="../../live/company-erp-shared.js"></script>
+<script>
+  const { esc, fmtINR, badge, api: erpApi, initShell, initTabs } = window.CompanyERP;
+  let slipsCache = [];
+  let isHr = false, isAdmin = false;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.requireAuth(['superadmin', 'collegeAdmin', 'accountant', 'faculty', 'warden', 'librarian', 'transport']);
+    if (!user) return;
+    isHr = ['superadmin', 'super_admin', 'collegeAdmin', 'college_admin', 'accountant'].includes(user.role);
+    isAdmin = ['superadmin', 'super_admin', 'collegeAdmin', 'college_admin'].includes(user.role);
+    initShell('hrms', 'HRMS & Payroll');
+    initTabs();
+    const now = new Date(); prMonth.value = now.getMonth() + 1; prYear.value = now.getFullYear();
+    if (!isHr) { document.querySelector('[data-tab="payslips"]').click(); loadPayslips(); return; }
+    loadAll();
+  });
+
+  async function loadAll() { await Promise.all([loadEmps(), loadRuns(), loadPayslips(), loadDepts(), loadAts()]); }
+
+  async function loadEmps() {
+    try {
+      const r = await erpApi('/hrms/employees');
+      const list = r.employees || [];
+      empTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Employee</th><th>Dept / Role</th><th>Type</th><th class="company-num">Monthly Gross</th><th>Bank</th><th>Status</th></tr></thead><tbody>${list.map((e) => `<tr><td><strong>${esc(e.employeeCode)}</strong></td><td>${esc(e.name)}<div class="company-kpi-sub">${esc(e.email || '')}</div></td><td>${esc(e.departmentName)} · ${esc(e.designation)}</td><td>${esc(e.employmentType)}</td><td class="company-num">${fmtINR(e.monthlyGross)}</td><td>${esc(e.bankName || '')} ${e.bankLast4 ? `••••${esc(e.bankLast4)}` : '—'}</td><td>${badge(e.status)}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No employees yet. Add employees to generate payroll.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadRuns() {
+    try {
+      const r = await erpApi('/hrms/payroll-runs');
+      const list = r.runs || [];
+      runsTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Run #</th><th>Period</th><th>Staff</th><th class="company-num">Gross</th><th class="company-num">Deductions</th><th class="company-num">Net Payout</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((x) => `<tr><td><strong>${esc(x.runNumber)}</strong></td><td>${x.month}/${x.year}</td><td>${x.employeeCount}</td><td class="company-num">${fmtINR(x.totalGross)}</td><td class="company-num">${fmtINR(x.totalDeductions)}</td><td class="company-num"><strong>${fmtINR(x.totalNet)}</strong></td><td>${badge(x.status)}</td><td style="white-space:nowrap">${isAdmin && x.status === 'draft' ? `<button class="btn btn-sm btn-primary" onclick="setRun('${x._id}','approved')">Approve</button>` : (isAdmin && x.status === 'approved' ? `<button class="btn btn-sm btn-success" onclick="setRun('${x._id}','paid')">Pay &amp; GL</button>` : '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No payroll runs yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadPayslips() {
+    try {
+      const r = await erpApi('/hrms/payslips');
+      slipsCache = r.payslips || [];
+      slipsTable.innerHTML = slipsCache.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Employee</th><th>Period</th><th class="company-num">Gross</th><th class="company-num">Deductions</th><th class="company-num">Net Pay</th><th>Status</th><th>Slip</th></tr></thead><tbody>${slipsCache.map((s) => `<tr><td>${esc(s.employeeCode)}</td><td><strong>${esc(s.employeeName)}</strong></td><td>${s.month}/${s.year}</td><td class="company-num">${fmtINR(s.grossEarnings)}</td><td class="company-num">${fmtINR(s.totalDeductions)}</td><td class="company-num"><strong>${fmtINR(s.netPay)}</strong></td><td>${badge(s.status)}</td><td><button class="btn btn-sm btn-secondary" onclick="showSlip('${s._id}')"><i class="fas fa-print"></i></button></td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No payslips generated yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadDepts() {
+    try {
+      const [dr, sr] = await Promise.all([erpApi('/hrms/departments'), erpApi('/hrms/salary-structures')]);
+      deptTable.innerHTML = (dr.departments || []).map((d) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--erp-border)"><span><strong>${esc(d.code)}</strong> · ${esc(d.name)}</span><span>${fmtINR(d.annualBudget)}</span></div>`).join('') || '<div style="color:var(--erp-muted)">No departments yet.</div>';
+      structTable.innerHTML = (sr.structures || []).map((s) => `<div style="padding:8px 0;border-bottom:1px solid var(--erp-border)"><strong>${esc(s.name)}</strong><div class="company-kpi-sub">Basic ${s.basicPct}% · HRA ${s.hraPct}% · PF ${s.pfEmployeePct}% · ESI ${s.esiPct}% · TDS ${s.tdsPct}%</div></div>`).join('') || '<div style="color:var(--erp-muted)">Default formula applied until custom structure added.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadAts() {
+    try {
+      const r = await erpApi('/hrms/jobs');
+      const jobs = r.jobs || []; const apps = r.applicants || [];
+      caJob.innerHTML = jobs.map((j) => `<option value="${j._id}">${esc(j.title)}</option>`).join('');
+      jobsTable.innerHTML = jobs.map((j) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--erp-border)"><div><strong>${esc(j.title)}</strong><div class="company-kpi-sub">${esc(j.departmentName)} · ${esc(j.ctcRange || 'TBD')}</div></div>${badge(j.status)}</div>`).join('') || '<div style="color:var(--erp-muted)">No open requisitions.</div>';
+      candsTable.innerHTML = apps.map((a) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--erp-border)"><div><strong>${esc(a.name)}</strong><div class="company-kpi-sub">${esc(a.email)}</div></div><select class="form-control" style="width:auto;padding:4px 8px;font-size:12px" onchange="moveCand('${a._id}',this.value)">${['applied','screening','interview','offered','hired','rejected'].map((st) => `<option value="${st}" ${a.stage === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>`).join('') || '<div style="color:var(--erp-muted)">No applicants yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function saveEmp() { try { await erpApi('/hrms/employees', { method: 'POST', body: { name: eName.value, email: eEmail.value, departmentName: eDept.value, designation: eDesig.value, monthlyGross: Number(eGross.value), employmentType: eType.value, bankName: eBank.value, bankLast4: eLast4.value } }); closeModal('empModal'); window.showToast('Employee added', 'success'); loadEmps(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function generatePayroll() { try { await erpApi('/hrms/payroll-runs/generate', { method: 'POST', body: { month: Number(prMonth.value), year: Number(prYear.value), workingDays: Number(prDays.value) } }); closeModal('runPayrollModal'); window.showToast('Draft payroll generated!', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function setRun(id, status) { try { await erpApi(`/hrms/payroll-runs/${id}/status`, { method: 'PATCH', body: { status } }); window.showToast(`Payroll marked ${status}`, 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveDept() { try { await erpApi('/hrms/departments', { method: 'POST', body: { code: dCode.value, name: dName.value, annualBudget: Number(dBudget.value || 0) } }); closeModal('deptModal'); window.showToast('Department added', 'success'); loadDepts(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveStruct() { try { await erpApi('/hrms/salary-structures', { method: 'POST', body: { name: sName.value, basicPct: Number(sBasic.value), hraPct: Number(sHra.value), pfEmployeePct: Number(sPf.value), tdsPct: Number(sTds.value), isDefault: true } }); closeModal('structModal'); window.showToast('Salary structure saved', 'success'); loadDepts(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveJob() { try { await erpApi('/hrms/jobs', { method: 'POST', body: { title: jTitle.value, departmentName: jDept.value, ctcRange: jCtc.value } }); closeModal('jobModal'); window.showToast('Opening published', 'success'); loadAts(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveCand() { try { await erpApi('/hrms/applicants', { method: 'POST', body: { jobOpeningId: caJob.value, name: caName.value, email: caEmail.value } }); closeModal('candModal'); window.showToast('Candidate added', 'success'); loadAts(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function moveCand(id, stage) { try { await erpApi(`/hrms/applicants/${id}/stage`, { method: 'PATCH', body: { stage } }); window.showToast(`Candidate moved to ${stage}`, 'success'); } catch (e) { window.showToast(e.message, 'error'); } }
+  function showSlip(id) {
+    const s = slipsCache.find((x) => x._id === id);
+    if (!s) return;
+    slipPrintBody.innerHTML = `<div style="border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px"><h2 style="margin:0;font-size:18px">PAYSLIP — ${s.month}/${s.year}</h2><div>${esc(s.employeeName)} (${esc(s.employeeCode)}) · ${esc(s.departmentName)} · ${esc(s.designation)}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px"><div><strong>EARNINGS</strong><div>Basic: ${fmtINR(s.basic)}</div><div>HRA: ${fmtINR(s.hra)}</div><div>Allowances: ${fmtINR(s.allowances)}</div><div>Bonus: ${fmtINR(s.bonus)}</div><div style="font-weight:700;margin-top:6px">Gross: ${fmtINR(s.grossEarnings)}</div></div><div><strong>DEDUCTIONS</strong><div>PF: ${fmtINR(s.pf)}</div><div>ESI: ${fmtINR(s.esi)}</div><div>Prof. Tax: ${fmtINR(s.professionalTax)}</div><div>TDS: ${fmtINR(s.tds)}</div><div>LOP (${s.lopDays}d): ${fmtINR(s.lopDeduction)}</div><div style="font-weight:700;margin-top:6px">Total: ${fmtINR(s.totalDeductions)}</div></div></div><div style="margin-top:16px;padding-top:10px;border-top:2px solid #0f172a;font-size:16px;font-weight:800;display:flex;justify-content:space-between"><span>Net Pay</span><span>${fmtINR(s.netPay)}</span></div>`;
+    openModal('slipPrintModal');
+  }
+</script>
+</body>
+</html>

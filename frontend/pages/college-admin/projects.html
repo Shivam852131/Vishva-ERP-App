@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Projects, Tasks &amp; Timesheets | VishvaERP</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
+</head>
+<body>
+<div class="erp-layout">
+  <aside class="erp-sidebar theme-college" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="erp-main">
+    <header class="erp-topbar">
+      <div class="topbar-left"><button class="topbar-hamburger" id="hamburger"><i class="fas fa-bars"></i></button><div class="topbar-breadcrumb" id="companyBreadcrumb"></div></div>
+      <div class="topbar-right"><span class="role-pill-chip" id="companyRolePill"></span><button class="topbar-btn" id="theme-toggle"><i class="fas fa-moon"></i></button><div class="topbar-avatar" id="topbar-avatar">A</div></div>
+    </header>
+    <div class="erp-content page-enter">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h1 class="page-title"><i class="fas fa-diagram-project"></i> Projects, Tasks &amp; Timesheets</h1><p class="page-subtitle">Budgets vs Actual Cost, Kanban Task Board, Progress Rollups &amp; Billable Time Tracking</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="openModal('tsModal')"><i class="fas fa-clock"></i> Log Hours</button>
+          <button class="btn btn-secondary" onclick="openModal('taskModal')"><i class="fas fa-list-check"></i> New Task</button>
+          <button class="btn btn-primary" onclick="openModal('projModal')"><i class="fas fa-plus"></i> New Project</button>
+        </div>
+      </div>
+
+      <div class="erp-tabs">
+        <button class="active" data-tab="projects">Projects</button>
+        <button data-tab="kanban">Task Kanban</button>
+        <button data-tab="timesheets">Timesheets</button>
+      </div>
+
+      <section data-tab-panel="projects"><div class="card"><div class="card-header"><div class="card-title">Active &amp; Planned Projects</div></div><div class="card-body company-table-wrap" id="projTable"></div></div></section>
+      <section data-tab-panel="kanban" style="display:none"><div class="company-kanban" id="kanbanBoard"></div></section>
+      <section data-tab-panel="timesheets" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Timesheet Approvals &amp; Log</div></div><div class="card-body company-table-wrap" id="tsTable"></div></div></section>
+    </div>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<div class="modal-overlay" id="projModal"><div class="modal" style="max-width:480px">
+  <div class="modal-header"><h3 class="modal-title">New Project</h3><button class="modal-close" onclick="closeModal('projModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Project Name *</label><input class="form-control" id="pName" placeholder="Campus ERP Rollout Phase 2"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-group"><label class="form-label">Budget (₹)</label><input class="form-control" type="number" id="pBudget" value="0"></div><div class="form-group"><label class="form-label">Priority</label><select class="form-control" id="pPrio"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-control" id="pDesc" rows="2"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('projModal')">Cancel</button><button class="btn btn-primary" onclick="saveProj()">Create</button></div>
+</div></div>
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="taskModal"><div class="modal" style="max-width:460px">
+  <div class="modal-header"><h3 class="modal-title">New Task</h3><button class="modal-close" onclick="closeModal('taskModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Project *</label><select class="form-control" id="tProj"></select></div>
+    <div class="form-group"><label class="form-label">Task Title *</label><input class="form-control" id="tTitle"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-group"><label class="form-label">Assignee</label><input class="form-control" id="tAssign"></div><div class="form-group"><label class="form-label">Est. Hours</label><input class="form-control" type="number" id="tHours" value="4"></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancel</button><button class="btn btn-primary" onclick="saveTask()">Create Task</button></div>
+</div></div>
+
+<!-- Timesheet Modal -->
+<div class="modal-overlay" id="tsModal"><div class="modal" style="max-width:440px">
+  <div class="modal-header"><h3 class="modal-title">Log Timesheet Hours</h3><button class="modal-close" onclick="closeModal('tsModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Project *</label><select class="form-control" id="tsProj"></select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-group"><label class="form-label">Hours *</label><input class="form-control" type="number" step="0.25" min="0.25" max="24" id="tsHours" value="2"></div><div class="form-group"><label class="form-label">Hourly Rate (₹)</label><input class="form-control" type="number" id="tsRate" value="1000"></div></div>
+    <div class="form-group"><label class="form-label">Work Summary</label><input class="form-control" id="tsDesc" placeholder="Implemented billing webhook"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('tsModal')">Cancel</button><button class="btn btn-primary" onclick="saveTs()">Submit Hours</button></div>
+</div></div>
+
+<script src="../../js/shared.js"></script>
+<script src="../../live/company-erp-shared.js"></script>
+<script>
+  const { esc, fmtINR, fmtDate, badge, api: erpApi, initShell, initTabs } = window.CompanyERP;
+  let isExec = false;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.requireAuth(['superadmin', 'collegeAdmin', 'accountant', 'faculty', 'warden', 'librarian', 'transport']);
+    if (!user) return;
+    isExec = ['superadmin', 'super_admin', 'collegeAdmin', 'college_admin', 'accountant'].includes(user.role);
+    initShell('projects', 'Projects & Time');
+    initTabs();
+    loadAll();
+  });
+
+  async function loadAll() { await Promise.all([loadProjects(), loadTasks(), loadTimesheets()]); }
+
+  async function loadProjects() {
+    try {
+      const r = await erpApi('/projects/projects');
+      const list = r.projects || [];
+      const opts = list.map((p) => `<option value="${p._id}">${esc(p.code)} — ${esc(p.name)}</option>`).join('');
+      tProj.innerHTML = opts; tsProj.innerHTML = opts;
+      projTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Project</th><th>Manager</th><th class="company-num">Budget</th><th class="company-num">Actual Cost</th><th class="company-num">Hours</th><th>Progress</th><th>Status</th></tr></thead><tbody>${list.map((p) => `<tr><td><strong>${esc(p.code)}</strong></td><td>${esc(p.name)}</td><td>${esc(p.managerName || '—')}</td><td class="company-num">${fmtINR(p.budget)}</td><td class="company-num">${fmtINR(p.actualCost)}</td><td class="company-num">${p.loggedHours || 0}h</td><td><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:6px;border-radius:99px;background:var(--erp-border);overflow:hidden"><div style="height:100%;width:${p.progressPct || 0}%;background:var(--erp-role-accent)"></div></div><span style="font-size:11px">${p.progressPct || 0}%</span></div></td><td>${badge(p.status)}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No projects yet. Create your first project.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadTasks() {
+    try {
+      const r = await erpApi('/projects/tasks');
+      const tasks = r.tasks || [];
+      const cols = [['todo', 'To Do'], ['in_progress', 'In Progress'], ['review', 'In Review'], ['done', 'Done']];
+      kanbanBoard.innerHTML = cols.map(([key, label]) => {
+        const items = tasks.filter((t) => t.status === key);
+        return `<div class="company-kanban-col"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong style="font-size:12.5px">${label}</strong><span class="badge badge-secondary">${items.length}</span></div>${items.map((t) => `<div class="company-kanban-card"><strong style="font-size:13px;display:block;margin-bottom:4px">${esc(t.title)}</strong><div class="company-kpi-sub" style="margin-bottom:8px">${esc(t.assigneeName || 'Unassigned')} · ${t.loggedHours || 0}/${t.estimatedHours || 0}h</div><select class="form-control" style="padding:3px 6px;font-size:11.5px" onchange="moveTask('${t._id}',this.value)">${cols.map(([k, l]) => `<option value="${k}" ${k === t.status ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('') || '<div style="font-size:12px;color:var(--erp-muted)">Empty</div>'}</div>`;
+      }).join('');
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadTimesheets() {
+    try {
+      const r = await erpApi('/projects/timesheets');
+      const list = r.timesheets || [];
+      tsTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Date</th><th>User</th><th>Project</th><th>Work Summary</th><th class="company-num">Hours</th><th class="company-num">Cost</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((t) => `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.userName)}</td><td>${esc(t.projectId?.code || '—')}</td><td>${esc(t.description || '—')}</td><td class="company-num">${t.hours}h</td><td class="company-num">${fmtINR(t.costAmount)}</td><td>${badge(t.status)}</td><td style="white-space:nowrap">${isExec && t.status === 'submitted' ? `<button class="btn btn-sm btn-primary" onclick="setTs('${t._id}','approved')">Approve</button> <button class="btn btn-sm btn-secondary" onclick="setTs('${t._id}','rejected')">Reject</button>` : '—'}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No timesheet entries yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function saveProj() { try { await erpApi('/projects/projects', { method: 'POST', body: { name: pName.value, budget: Number(pBudget.value || 0), priority: pPrio.value, description: pDesc.value } }); closeModal('projModal'); window.showToast('Project created', 'success'); loadProjects(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveTask() { try { await erpApi('/projects/tasks', { method: 'POST', body: { projectId: tProj.value, title: tTitle.value, assigneeName: tAssign.value, estimatedHours: Number(tHours.value || 0) } }); closeModal('taskModal'); window.showToast('Task created', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function moveTask(id, status) { try { await erpApi(`/projects/tasks/${id}/status`, { method: 'PATCH', body: { status } }); window.showToast('Task updated', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveTs() { try { await erpApi('/projects/timesheets', { method: 'POST', body: { projectId: tsProj.value, hours: Number(tsHours.value), hourlyRate: Number(tsRate.value || 0), description: tsDesc.value } }); closeModal('tsModal'); window.showToast('Hours logged', 'success'); loadTimesheets(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function setTs(id, status) { try { await erpApi(`/projects/timesheets/${id}/status`, { method: 'PATCH', body: { status } }); window.showToast(`Timesheet ${status}`, 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+</script>
+</body>
+</html>

@@ -126,6 +126,7 @@ const EditProfileScreen = LS(() => require('./app/edit-profile'));
 const GatePassScreen = LS(() => require('./app/gatepass'));
 const CanteenScreen = LS(() => require('./app/canteen'));
 const AdmissionScreen = LS(() => require('./app/admission'));
+const CompanyErpScreen = LS(() => require('./app/company-erp'));
 // FUNC-009: debug screenshot screen — registered only in dev builds so the
 // route never ships in a release bundle.
 const ScreenshotTestScreen = __DEV__ ? LS(() => require('./app/screenshot-test')) : null;
@@ -267,6 +268,7 @@ export default function App() {
                   <RootStack.Screen name="/gatepass" component={GatePassScreen} />
                   <RootStack.Screen name="/canteen" component={CanteenScreen} />
                   <RootStack.Screen name="/admission" component={AdmissionScreen} />
+                  <RootStack.Screen name="/company-erp" component={CompanyErpScreen} />
                   {ScreenshotTestScreen ? (
                     <RootStack.Screen name="/__screenshots" component={ScreenshotTestScreen} options={{ headerShown: false }} />
                   ) : null}

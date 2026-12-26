@@ -265,6 +265,9 @@ app.use('/api/twilio/whatsapp', require('./routes/commsAndGoogle').whatsappRoute
 app.use('/api/exam-prep', require('./routes/aiPrepCareer').examPrepRouter);
 app.use('/api/skills', require('./routes/aiPrepCareer').skillsRouter);
 
+// Enterprise Company ERP Suite (legacy alias; prefer /api/v1/company)
+app.use('/api/company', require('./routes/company'));
+
 // Fallback for frontend routing (SPA support)
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api')) {

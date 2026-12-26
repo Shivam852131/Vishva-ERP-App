@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Multi-Warehouse Inventory | VishvaERP</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
+</head>
+<body>
+<div class="erp-layout">
+  <aside class="erp-sidebar theme-college" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="erp-main">
+    <header class="erp-topbar">
+      <div class="topbar-left"><button class="topbar-hamburger" id="hamburger"><i class="fas fa-bars"></i></button><div class="topbar-breadcrumb" id="companyBreadcrumb"></div></div>
+      <div class="topbar-right"><span class="role-pill-chip" id="companyRolePill"></span><button class="topbar-btn" id="theme-toggle"><i class="fas fa-moon"></i></button><div class="topbar-avatar" id="topbar-avatar">A</div></div>
+    </header>
+    <div class="erp-content page-enter">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h1 class="page-title"><i class="fas fa-warehouse"></i> Multi-Warehouse Inventory &amp; Ledger</h1><p class="page-subtitle">Warehouses, SKU Catalog, Reorder Alerts, Weighted-Avg Valuation &amp; Atomic Transfers</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="CompanyERP.downloadCsv('/warehouse/skus/export','warehouse-stock.csv')"><i class="fas fa-download"></i> Export CSV</button>
+          <button class="btn btn-secondary" onclick="openModal('transferModal')"><i class="fas fa-right-left"></i> Transfer</button>
+          <button class="btn btn-primary" onclick="openModal('moveModal')"><i class="fas fa-plus"></i> Stock In/Out</button>
+        </div>
+      </div>
+
+      <div class="erp-tabs">
+        <button class="active" data-tab="skus">SKU Catalog &amp; Stock</button>
+        <button data-tab="warehouses">Warehouses</button>
+        <button data-tab="ledger">Movement Ledger</button>
+      </div>
+
+      <section data-tab-panel="skus"><div class="card"><div class="card-header"><div class="card-title">SKU Inventory &amp; Valuation</div><button class="btn btn-sm btn-primary" onclick="openModal('skuModal')">+ Add SKU</button></div><div class="card-body company-table-wrap" id="skusTable"></div></div></section>
+      <section data-tab-panel="warehouses" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Warehouses &amp; Stores</div><button class="btn btn-sm btn-primary" onclick="openModal('whModal')">+ Add Warehouse</button></div><div class="card-body company-table-wrap" id="whTable"></div></div></section>
+      <section data-tab-panel="ledger" style="display:none"><div class="card"><div class="card-header"><div class="card-title">Immutable Stock Movement Ledger</div></div><div class="card-body company-table-wrap" id="ledgerTable"></div></div></section>
+    </div>
+  </div>
+</div>
+
+<!-- Warehouse Modal -->
+<div class="modal-overlay" id="whModal"><div class="modal" style="max-width:440px">
+  <div class="modal-header"><h3 class="modal-title">Add Warehouse</h3><button class="modal-close" onclick="closeModal('whModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><div class="form-group"><label class="form-label">Code *</label><input class="form-control" id="whCode" placeholder="MAIN"></div><div class="form-group"><label class="form-label">Name *</label><input class="form-control" id="whName" placeholder="Central Warehouse"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-group"><label class="form-label">Type</label><select class="form-control" id="whType"><option value="central">Central</option><option value="branch">Branch</option><option value="store">Store</option><option value="lab">Lab</option></select></div><div class="form-group"><label class="form-label">Location</label><input class="form-control" id="whLoc"></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('whModal')">Cancel</button><button class="btn btn-primary" onclick="saveWh()">Save</button></div>
+</div></div>
+
+<!-- SKU Modal -->
+<div class="modal-overlay" id="skuModal"><div class="modal" style="max-width:480px">
+  <div class="modal-header"><h3 class="modal-title">Add Inventory SKU</h3><button class="modal-close" onclick="closeModal('skuModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><div class="form-group"><label class="form-label">SKU Code *</label><input class="form-control" id="skCode" placeholder="SKU-1001"></div><div class="form-group"><label class="form-label">Name *</label><input class="form-control" id="skName" placeholder="Dell Latitude 5440"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-group"><label class="form-label">Category</label><input class="form-control" id="skCat" value="IT Hardware"></div><div class="form-group"><label class="form-label">Unit</label><input class="form-control" id="skUnit" value="pcs"></div><div class="form-group"><label class="form-label">Cost Price (₹)</label><input class="form-control" type="number" id="skCost" value="0"></div><div class="form-group"><label class="form-label">Selling Price (₹)</label><input class="form-control" type="number" id="skPrice" value="0"></div><div class="form-group"><label class="form-label">Reorder Level</label><input class="form-control" type="number" id="skReorder" value="5"></div><div class="form-group"><label class="form-label">GST %</label><input class="form-control" type="number" id="skTax" value="18"></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('skuModal')">Cancel</button><button class="btn btn-primary" onclick="saveSku()">Create SKU</button></div>
+</div></div>
+
+<!-- Movement Modal -->
+<div class="modal-overlay" id="moveModal"><div class="modal" style="max-width:440px">
+  <div class="modal-header"><h3 class="modal-title">Record Stock In / Out</h3><button class="modal-close" onclick="closeModal('moveModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">SKU *</label><select class="form-control" id="mvSku"></select></div>
+    <div class="form-group"><label class="form-label">Warehouse *</label><select class="form-control" id="mvWh"></select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-group"><label class="form-label">Type</label><select class="form-control" id="mvType"><option value="in">Stock In (+)</option><option value="out">Stock Out (-)</option><option value="adjustment">Adjustment (+)</option></select></div><div class="form-group"><label class="form-label">Quantity *</label><input class="form-control" type="number" step="0.01" id="mvQty" value="1"></div></div>
+    <div class="form-group"><label class="form-label">Unit Cost (₹)</label><input class="form-control" type="number" step="0.01" id="mvCost" value="0"></div>
+    <div class="form-group"><label class="form-label">Note</label><input class="form-control" id="mvNote"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('moveModal')">Cancel</button><button class="btn btn-primary" onclick="saveMove()">Record</button></div>
+</div></div>
+
+<!-- Transfer Modal -->
+<div class="modal-overlay" id="transferModal"><div class="modal" style="max-width:440px">
+  <div class="modal-header"><h3 class="modal-title">Inter-Warehouse Transfer</h3><button class="modal-close" onclick="closeModal('transferModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">SKU *</label><select class="form-control" id="trSku"></select></div>
+    <div class="form-group"><label class="form-label">From Warehouse *</label><select class="form-control" id="trFrom"></select></div>
+    <div class="form-group"><label class="form-label">To Warehouse *</label><select class="form-control" id="trTo"></select></div>
+    <div class="form-group"><label class="form-label">Quantity *</label><input class="form-control" type="number" step="0.01" id="trQty" value="1"></div>
+    <div class="form-group"><label class="form-label">Note</label><input class="form-control" id="trNote"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('transferModal')">Cancel</button><button class="btn btn-primary" onclick="saveTransfer()">Transfer</button></div>
+</div></div>
+
+<script src="../../js/shared.js"></script>
+<script src="../../live/company-erp-shared.js"></script>
+<script>
+  const { esc, fmtINR, fmtDate, badge, api: erpApi, initShell, initTabs } = window.CompanyERP;
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.requireAuth(['superadmin', 'collegeAdmin', 'accountant', 'warden', 'librarian', 'transport']);
+    if (!user) return;
+    initShell('warehouse', 'Multi-Warehouse');
+    initTabs();
+    loadAll();
+  });
+
+  async function loadAll() { await Promise.all([loadWh(), loadSkus(), loadLedger()]); }
+
+  async function loadWh() {
+    try {
+      const r = await erpApi('/warehouse/warehouses');
+      const list = r.warehouses || [];
+      const opts = list.map((w) => `<option value="${w._id}">${esc(w.code)} — ${esc(w.name)}</option>`).join('');
+      mvWh.innerHTML = opts; trFrom.innerHTML = opts; trTo.innerHTML = opts;
+      whTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Location</th><th>Status</th></tr></thead><tbody>${list.map((w) => `<tr><td><strong>${esc(w.code)}</strong></td><td>${esc(w.name)}</td><td>${esc(w.type)}</td><td>${esc(w.location || '—')}</td><td>${badge(w.isActive ? 'active' : 'inactive')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">Add a warehouse to start tracking multi-location stock.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadSkus() {
+    try {
+      const r = await erpApi('/warehouse/skus');
+      const list = r.skus || [];
+      const opts = list.map((s) => `<option value="${s._id}">${esc(s.skuCode)} — ${esc(s.name)}</option>`).join('');
+      mvSku.innerHTML = opts; trSku.innerHTML = opts;
+      skusTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>SKU</th><th>Item</th><th>Category</th><th class="company-num">On Hand</th><th class="company-num">Reorder</th><th class="company-num">Valuation</th><th>Alert</th></tr></thead><tbody>${list.map((s) => `<tr><td><strong>${esc(s.skuCode)}</strong></td><td>${esc(s.name)}</td><td>${esc(s.category)}</td><td class="company-num"><strong>${s.totalQty} ${esc(s.unit)}</strong></td><td class="company-num">${s.reorderLevel}</td><td class="company-num">${fmtINR(s.stockValue)}</td><td>${s.lowStock ? badge('overdue') : badge('active')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No SKUs yet. Add your first item.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadLedger() {
+    try {
+      const r = await erpApi('/warehouse/movements');
+      const list = r.movements || [];
+      ledgerTable.innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Date</th><th>SKU</th><th>Warehouse</th><th>Type</th><th class="company-num">Delta</th><th class="company-num">Balance</th><th>Note</th></tr></thead><tbody>${list.map((m) => `<tr><td>${fmtDate(m.createdAt)}</td><td>${esc(m.skuId?.skuCode || '—')}</td><td>${esc(m.warehouseId?.code || '—')}</td><td>${esc(m.type)}</td><td class="company-num" style="color:${m.quantityDelta >= 0 ? '#059669' : '#E11D48'}">${m.quantityDelta > 0 ? '+' : ''}${m.quantityDelta}</td><td class="company-num"><strong>${m.balanceAfter}</strong></td><td>${esc(m.note || '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No stock movements logged yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function saveWh() { try { await erpApi('/warehouse/warehouses', { method: 'POST', body: { code: whCode.value, name: whName.value, type: whType.value, location: whLoc.value } }); closeModal('whModal'); window.showToast('Warehouse added', 'success'); loadWh(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveSku() { try { await erpApi('/warehouse/skus', { method: 'POST', body: { skuCode: skCode.value, name: skName.value, category: skCat.value, unit: skUnit.value, costPrice: Number(skCost.value), sellingPrice: Number(skPrice.value), reorderLevel: Number(skReorder.value), taxRatePct: Number(skTax.value) } }); closeModal('skuModal'); window.showToast('SKU created', 'success'); loadSkus(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveMove() { try { await erpApi('/warehouse/movements', { method: 'POST', body: { skuId: mvSku.value, warehouseId: mvWh.value, type: mvType.value, quantity: Number(mvQty.value), unitCost: Number(mvCost.value), note: mvNote.value } }); closeModal('moveModal'); window.showToast('Movement recorded', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveTransfer() { try { await erpApi('/warehouse/transfers', { method: 'POST', body: { skuId: trSku.value, fromWarehouseId: trFrom.value, toWarehouseId: trTo.value, quantity: Number(trQty.value), note: trNote.value } }); closeModal('transferModal'); window.showToast('Stock transferred!', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+</script>
+</body>
+</html>

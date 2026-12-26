@@ -1794,7 +1794,7 @@ function initGlobalExperience(user) {
     const strip = document.createElement('div');
     strip.className = 'page-command-strip';
     strip.innerHTML = `
-      <div><i class="fas fa-shield-check"></i><span>Role Scope</span><strong>${roleLabel}</strong></div>
+      <div><i class="fas fa-shield-halved"></i><span>Role Scope</span><strong>${roleLabel}</strong></div>
       <div><i class="fas fa-bolt"></i><span>Quick Search</span><strong>Ctrl + K</strong></div>
       <div><i class="fas fa-robot"></i><span>AI Support</span><strong>Ready</strong></div>
       <div><i class="fas fa-clock"></i><span>Last Sync</span><strong>${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</strong></div>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Finance & Double-Entry GL | VishvaERP</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../css/custom.css">
+  <link rel="stylesheet" href="../../css/role-enterprise.css?v=1">
+</head>
+<body>
+<div class="erp-layout">
+  <aside class="erp-sidebar theme-college" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="erp-main">
+    <header class="erp-topbar">
+      <div class="topbar-left"><button class="topbar-hamburger" id="hamburger"><i class="fas fa-bars"></i></button><div class="topbar-breadcrumb" id="companyBreadcrumb"></div></div>
+      <div class="topbar-right"><span class="role-pill-chip" id="companyRolePill"></span><button class="topbar-btn" id="theme-toggle"><i class="fas fa-moon"></i></button><div class="topbar-avatar" id="topbar-avatar">A</div></div>
+    </header>
+    <div class="erp-content page-enter">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div><h1 class="page-title"><i class="fas fa-scale-balanced"></i> Finance & Double-Entry Accounting</h1><p class="page-subtitle">Chart of Accounts, Journals, Trial Balance, P&amp;L, Balance Sheet, GST, Expenses &amp; Bank Reconciliation</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="seedStandard()"><i class="fas fa-wand-magic-sparkles"></i> Seed GST CoA</button>
+          <button class="btn btn-secondary" onclick="CompanyERP.downloadCsv('/finance/statements/export','trial-balance.csv')"><i class="fas fa-download"></i> Export TB</button>
+          <button class="btn btn-primary" onclick="openJournalModal()"><i class="fas fa-plus"></i> New Journal</button>
+        </div>
+      </div>
+
+      <div class="erp-tabs">
+        <button class="active" data-tab="statements">Financial Statements</button>
+        <button data-tab="journals">Journal Entries</button>
+        <button data-tab="coa">Chart of Accounts</button>
+        <button data-tab="expenses">Expense Claims</button>
+        <button data-tab="banking">Bank &amp; Reconciliation</button>
+        <button data-tab="taxes">GST Tax Slabs</button>
+      </div>
+
+      <!-- Statements -->
+      <section data-tab-panel="statements">
+        <div class="company-kpi-grid" id="stmtKpis"></div>
+        <div class="card mb-6"><div class="card-header"><div class="card-title">Trial Balance (Posted Journals Only)</div></div><div class="card-body company-table-wrap" id="tbTable"></div></div>
+        <div class="company-grid-2">
+          <div class="card"><div class="card-header"><div class="card-title">Profit &amp; Loss Statement</div></div><div class="card-body" id="pnlPanel"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Balance Sheet</div></div><div class="card-body" id="bsPanel"></div></div>
+        </div>
+      </section>
+
+      <!-- Journals -->
+      <section data-tab-panel="journals" style="display:none">
+        <div class="card"><div class="card-header"><div class="card-title">General Ledger Journals</div><button class="btn btn-sm btn-primary" onclick="openJournalModal()"><i class="fas fa-plus"></i> New Entry</button></div><div class="card-body company-table-wrap" id="journalsTable"></div></div>
+      </section>
+
+      <!-- CoA -->
+      <section data-tab-panel="coa" style="display:none">
+        <div class="card"><div class="card-header"><div class="card-title">Chart of Accounts</div><button class="btn btn-sm btn-primary" onclick="openModal('coaModal')"><i class="fas fa-plus"></i> Add Account</button></div><div class="card-body company-table-wrap" id="coaTable"></div></div>
+      </section>
+
+      <!-- Expenses -->
+      <section data-tab-panel="expenses" style="display:none">
+        <div class="card"><div class="card-header"><div class="card-title">Expense Claims &amp; Reimbursements</div><button class="btn btn-sm btn-primary" onclick="openModal('expenseModal')"><i class="fas fa-plus"></i> Submit Expense</button></div><div class="card-body company-table-wrap" id="expensesTable"></div></div>
+      </section>
+
+      <!-- Banking -->
+      <section data-tab-panel="banking" style="display:none">
+        <div class="company-grid-2">
+          <div class="card"><div class="card-header"><div class="card-title">Bank &amp; Cash Accounts</div><button class="btn btn-sm btn-primary" onclick="openModal('bankAccModal')"><i class="fas fa-plus"></i> Add Account</button></div><div class="card-body" id="bankAccountsList"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Record Transaction</div></div><div class="card-body">
+            <div class="form-group"><label class="form-label">Bank Account *</label><select class="form-control" id="txnBankId"></select></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="form-group"><label class="form-label">Type</label><select class="form-control" id="txnType"><option value="deposit">Deposit (+)</option><option value="withdrawal">Withdrawal (-)</option></select></div>
+              <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-control" type="number" id="txnAmount" min="0.01" step="0.01"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Description *</label><input class="form-control" id="txnDesc" placeholder="e.g. Client wire transfer"></div>
+            <div class="form-group"><label class="form-label">UTR / Reference</label><input class="form-control" id="txnRef"></div>
+            <button class="btn btn-primary" onclick="recordBankTxn()"><i class="fas fa-plus"></i> Save Entry</button>
+          </div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">Bank Transactions &amp; Reconciliation</div></div><div class="card-body company-table-wrap" id="bankTxnTable"></div></div>
+      </section>
+
+      <!-- Taxes -->
+      <section data-tab-panel="taxes" style="display:none">
+        <div class="card"><div class="card-header"><div class="card-title">GST Tax Slabs</div><button class="btn btn-sm btn-primary" onclick="openModal('taxModal')"><i class="fas fa-plus"></i> Add Tax Rate</button></div><div class="card-body company-table-wrap" id="taxTable"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Journal Modal -->
+<div class="modal-overlay" id="journalModal"><div class="modal" style="max-width:680px">
+  <div class="modal-header"><h3 class="modal-title">New Double-Entry Journal</h3><button class="modal-close" onclick="closeModal('journalModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px">
+      <div class="form-group"><label class="form-label">Date</label><input class="form-control" type="date" id="jeDate"></div>
+      <div class="form-group"><label class="form-label">Memo *</label><input class="form-control" id="jeMemo" placeholder="e.g. Monthly office rent"></div>
+    </div>
+    <div id="jeLines"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <button type="button" class="btn btn-sm btn-secondary" onclick="addJeLine()"><i class="fas fa-plus"></i> Add Line</button>
+      <div id="jeBalancePreview" style="font-size:12.5px;font-weight:700"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px"><input type="checkbox" id="jePostNow" checked> Post immediately to General Ledger</label>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('journalModal')">Cancel</button><button class="btn btn-primary" onclick="saveJournal()">Save Journal</button></div>
+</div></div>
+
+<!-- CoA Modal -->
+<div class="modal-overlay" id="coaModal"><div class="modal" style="max-width:460px">
+  <div class="modal-header"><h3 class="modal-title">Add GL Account</h3><button class="modal-close" onclick="closeModal('coaModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px">
+      <div class="form-group"><label class="form-label">Code *</label><input class="form-control" id="coaCode" placeholder="5700"></div>
+      <div class="form-group"><label class="form-label">Name *</label><input class="form-control" id="coaName" placeholder="Legal & Audit Fees"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Type</label><select class="form-control" id="coaType"><option value="asset">Asset</option><option value="liability">Liability</option><option value="equity">Equity</option><option value="revenue">Revenue</option><option value="expense" selected>Expense</option></select></div>
+      <div class="form-group"><label class="form-label">Sub-Type</label><input class="form-control" id="coaSubType" placeholder="Operating Expense"></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('coaModal')">Cancel</button><button class="btn btn-primary" onclick="saveCoa()">Create</button></div>
+</div></div>
+
+<!-- Expense Modal -->
+<div class="modal-overlay" id="expenseModal"><div class="modal" style="max-width:480px">
+  <div class="modal-header"><h3 class="modal-title">Submit Expense Claim</h3><button class="modal-close" onclick="closeModal('expenseModal')">&times;</button></div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Category</label><select class="form-control" id="expCat"><option>General</option><option>Rent</option><option>Utilities</option><option>IT &amp; Software</option><option>Travel</option><option>Marketing</option></select></div>
+      <div class="form-group"><label class="form-label">Payment Mode</label><select class="form-control" id="expMode"><option value="bank">Bank</option><option value="upi">UPI</option><option value="card">Card</option><option value="cash">Cash</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description *</label><input class="form-control" id="expDesc" placeholder="e.g. Cloud hosting invoice"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Base Amount (₹) *</label><input class="form-control" type="number" id="expAmount" min="0.01" step="0.01"></div>
+      <div class="form-group"><label class="form-label">GST Tax (₹)</label><input class="form-control" type="number" id="expTax" value="0" min="0" step="0.01"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Vendor</label><input class="form-control" id="expVendor"></div>
+      <div class="form-group"><label class="form-label">Receipt Ref</label><input class="form-control" id="expReceipt"></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('expenseModal')">Cancel</button><button class="btn btn-primary" onclick="saveExpense()">Submit</button></div>
+</div></div>
+
+<!-- Bank Account Modal -->
+<div class="modal-overlay" id="bankAccModal"><div class="modal" style="max-width:460px">
+  <div class="modal-header"><h3 class="modal-title">Add Bank / Cash Account</h3><button class="modal-close" onclick="closeModal('bankAccModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Account Label *</label><input class="form-control" id="baName" placeholder="Operating Current A/C"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Bank Name *</label><input class="form-control" id="baBank" placeholder="HDFC Bank"></div>
+      <div class="form-group"><label class="form-label">Account Type</label><select class="form-control" id="baType"><option value="current">Current</option><option value="savings">Savings</option><option value="cash">Petty Cash</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Last 4 Digits</label><input class="form-control" id="baLast4" maxlength="4" placeholder="4821"></div>
+      <div class="form-group"><label class="form-label">Opening Balance (₹)</label><input class="form-control" type="number" id="baOpen" value="0"></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('bankAccModal')">Cancel</button><button class="btn btn-primary" onclick="saveBankAcc()">Save Account</button></div>
+</div></div>
+
+<!-- Tax Modal -->
+<div class="modal-overlay" id="taxModal"><div class="modal" style="max-width:420px">
+  <div class="modal-header"><h3 class="modal-title">Add GST Tax Slab</h3><button class="modal-close" onclick="closeModal('taxModal')">&times;</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Code *</label><input class="form-control" id="txCode" placeholder="GST3"></div>
+    <div class="form-group"><label class="form-label">Name *</label><input class="form-control" id="txName" placeholder="GST 3% (Precious Metals)"></div>
+    <div class="form-group"><label class="form-label">Total Rate % *</label><input class="form-control" type="number" id="txRate" step="0.1" min="0" max="100"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('taxModal')">Cancel</button><button class="btn btn-primary" onclick="saveTax()">Create Slab</button></div>
+</div></div>
+
+<script src="../../js/shared.js"></script>
+<script src="../../live/company-erp-shared.js"></script>
+<script>
+  const { esc, fmtINR, fmtDate, badge, api: erpApi, initShell, initTabs } = window.CompanyERP;
+  let accountsCache = [];
+  let isFinance = false;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = window.requireAuth(['superadmin', 'collegeAdmin', 'accountant', 'faculty', 'warden', 'librarian', 'transport']);
+    if (!user) return;
+    isFinance = ['superadmin', 'super_admin', 'collegeAdmin', 'college_admin', 'accountant'].includes(user.role);
+    initShell('finance', 'Finance & GL');
+    initTabs();
+    document.getElementById('jeDate').value = new Date().toISOString().slice(0, 10);
+    if (!isFinance) {
+      document.querySelector('[data-tab="expenses"]').click();
+      loadExpenses();
+      return;
+    }
+    loadAll();
+  });
+
+  async function loadAll() {
+    await Promise.all([loadAccounts(), loadStatements(), loadJournals(), loadExpenses(), loadBanking(), loadTaxes()]);
+  }
+
+  async function seedStandard() {
+    try {
+      const r = await erpApi('/finance/setup-standard', { method: 'POST' });
+      window.showToast(`Created ${r.createdAccounts} accounts and ${r.createdTaxes} tax slabs.`, 'success');
+      loadAll();
+    } catch (e) { window.showToast(e.message || 'Failed', 'error'); }
+  }
+
+  async function loadAccounts() {
+    try {
+      const r = await erpApi('/finance/accounts');
+      accountsCache = r.accounts || [];
+      document.getElementById('coaTable').innerHTML = accountsCache.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Account Name</th><th>Type</th><th>Sub-Type</th><th>Normal</th><th>Status</th></tr></thead><tbody>${accountsCache.map((a) => `<tr><td><strong>${esc(a.code)}</strong></td><td>${esc(a.name)}</td><td>${esc(a.type)}</td><td>${esc(a.subType || '—')}</td><td>${esc(a.normalBalance)}</td><td>${badge(a.isActive ? 'active' : 'inactive')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No accounts yet. Click <strong>Seed GST CoA</strong> to initialize 21 India GST-ready accounts.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadStatements() {
+    try {
+      const s = await erpApi('/finance/statements');
+      const tb = s.trialBalance; const pl = s.profitAndLoss; const bs = s.balanceSheet;
+      document.getElementById('stmtKpis').innerHTML = `
+        <div class="company-kpi"><div class="company-kpi-label">Posted Journals</div><div class="company-kpi-value">${s.postedEntries}</div><div class="company-kpi-sub">Trial Balance: ${tb.balanced ? '<span style="color:#059669">Balanced</span>' : '<span style="color:#E11D48">Unbalanced</span>'}</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Total Revenue</div><div class="company-kpi-value">${fmtINR(pl.totalRevenue)}</div><div class="company-kpi-sub">Operating + Other</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Total Expenses</div><div class="company-kpi-value">${fmtINR(pl.totalExpenses)}</div><div class="company-kpi-sub">Direct + Operating</div></div>
+        <div class="company-kpi"><div class="company-kpi-label">Net Profit / Loss</div><div class="company-kpi-value" style="color:${pl.netProfit >= 0 ? '#059669' : '#E11D48'}">${fmtINR(pl.netProfit)}</div><div class="company-kpi-sub">Balance Sheet: ${bs.balanced ? 'Balanced' : 'Out of balance'}</div></div>`;
+      document.getElementById('tbTable').innerHTML = tb.rows.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Account</th><th>Type</th><th class="company-num">Debit</th><th class="company-num">Credit</th><th class="company-num">Net</th></tr></thead><tbody>${tb.rows.map((r) => `<tr><td><strong>${esc(r.code)}</strong></td><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td class="company-num">${fmtINR(r.debit)}</td><td class="company-num">${fmtINR(r.credit)}</td><td class="company-num"><strong>${fmtINR(r.balance)}</strong></td></tr>`).join('')}</tbody><tfoot><tr><th colspan="3">TOTAL</th><th class="company-num">${fmtINR(tb.totalDebit)}</th><th class="company-num">${fmtINR(tb.totalCredit)}</th><th></th></tr></tfoot></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">Post a journal entry, invoice, vendor bill, expense, or payroll run to populate statements.</div>';
+      const renderList = (rows) => rows.map((r) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--erp-border)"><span>${esc(r.code)} · ${esc(r.name)}</span><strong class="tabular-nums">${fmtINR(r.balance)}</strong></div>`).join('') || '<div style="color:var(--erp-muted);font-size:12px">—</div>';
+      document.getElementById('pnlPanel').innerHTML = `<strong style="font-size:12px;color:#059669">REVENUE</strong>${renderList(pl.revenue)}<div style="margin-top:14px"><strong style="font-size:12px;color:#E11D48">EXPENSES</strong>${renderList(pl.expenses)}</div><div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:2px solid var(--erp-border)"><strong>Net Profit</strong><strong>${fmtINR(pl.netProfit)}</strong></div>`;
+      document.getElementById('bsPanel').innerHTML = `<strong style="font-size:12px;color:#0284C7">ASSETS</strong>${renderList(bs.assets)}<div style="margin-top:12px"><strong style="font-size:12px;color:#D97706">LIABILITIES</strong>${renderList(bs.liabilities)}</div><div style="margin-top:12px"><strong style="font-size:12px;color:#7C3AED">EQUITY + NET PROFIT</strong>${renderList(bs.equity)}<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Current Period Net Profit</span><strong>${fmtINR(bs.currentPeriodNetProfit)}</strong></div></div><div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:2px solid var(--erp-border)"><strong>Assets: ${fmtINR(bs.totalAssets)}</strong><strong>L+E: ${fmtINR(bs.totalLiabilitiesAndEquity)}</strong></div>`;
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadJournals() {
+    try {
+      const r = await erpApi('/finance/journals');
+      const list = r.entries || [];
+      document.getElementById('journalsTable').innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Entry #</th><th>Date</th><th>Memo</th><th>Source</th><th class="company-num">Debit</th><th class="company-num">Credit</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((j) => `<tr><td><strong>${esc(j.entryNumber)}</strong></td><td>${fmtDate(j.date)}</td><td>${esc(j.memo)}</td><td>${esc(j.referenceType)}</td><td class="company-num">${fmtINR(j.totalDebit)}</td><td class="company-num">${fmtINR(j.totalCredit)}</td><td>${badge(j.status)}</td><td>${j.status === 'draft' ? `<button class="btn btn-sm btn-primary" onclick="postJe('${j._id}')">Post</button>` : (j.status === 'posted' ? `<button class="btn btn-sm btn-secondary" onclick="reverseJe('${j._id}')">Reverse</button>` : '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No journal entries recorded yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadExpenses() {
+    try {
+      const r = await erpApi('/finance/expenses');
+      const list = r.expenses || [];
+      document.getElementById('expensesTable').innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>#</th><th>Date</th><th>Category</th><th>Description</th><th class="company-num">Total</th><th>Mode</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map((e) => `<tr><td><strong>${esc(e.expenseNumber)}</strong></td><td>${fmtDate(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.description)}</td><td class="company-num">${fmtINR(e.totalAmount)}</td><td>${esc(e.paymentMode)}</td><td>${badge(e.status)}</td><td style="white-space:nowrap">${isFinance && e.status === 'submitted' ? `<button class="btn btn-sm btn-primary" onclick="setExpStatus('${e._id}','approved')">Approve</button> <button class="btn btn-sm btn-secondary" onclick="setExpStatus('${e._id}','rejected')">Reject</button>` : (isFinance && e.status === 'approved' ? `<button class="btn btn-sm btn-success" onclick="setExpStatus('${e._id}','paid')">Mark Paid</button>` : '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:20px;text-align:center;color:var(--erp-muted)">No expense claims yet.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadBanking() {
+    try {
+      const [ar, tr] = await Promise.all([erpApi('/finance/bank-accounts'), erpApi('/finance/bank-transactions')]);
+      const accs = ar.accounts || []; const txns = tr.transactions || [];
+      document.getElementById('bankAccountsList').innerHTML = accs.length
+        ? accs.map((a) => `<div style="display:flex;justify-content:space-between;padding:12px;border:1px solid var(--erp-border);border-radius:10px;margin-bottom:8px"><div><strong>${esc(a.name)}</strong><div class="company-kpi-sub">${esc(a.bankName)} ${a.accountLast4 ? `••••${esc(a.accountLast4)}` : ''} · ${esc(a.accountType)}</div></div><strong style="font-size:16px" class="tabular-nums">${fmtINR(a.currentBalance)}</strong></div>`).join('')
+        : '<div style="color:var(--erp-muted)">Add a bank or petty cash account to track balances and reconcile.</div>';
+      document.getElementById('txnBankId').innerHTML = accs.map((a) => `<option value="${a._id}">${esc(a.name)} (${fmtINR(a.currentBalance)})</option>`).join('');
+      document.getElementById('bankTxnTable').innerHTML = txns.length
+        ? `<table class="company-table"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Ref</th><th class="company-num">Amount</th><th>Reconciled</th></tr></thead><tbody>${txns.map((t) => `<tr><td>${fmtDate(t.date)}</td><td>${badge(t.type === 'deposit' ? 'received' : 'overdue')} ${esc(t.type)}</td><td>${esc(t.description)}</td><td>${esc(t.reference || '—')}</td><td class="company-num">${fmtINR(t.amount)}</td><td>${t.reconciled ? badge('paid') : `<button class="btn btn-sm btn-secondary" onclick="reconcileTxn('${t._id}')">Reconcile</button>`}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="color:var(--erp-muted);text-align:center;padding:16px">No bank transactions logged.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  async function loadTaxes() {
+    try {
+      const r = await erpApi('/finance/tax-rates');
+      const list = r.taxRates || [];
+      document.getElementById('taxTable').innerHTML = list.length
+        ? `<table class="company-table"><thead><tr><th>Code</th><th>Name</th><th class="company-num">Total %</th><th class="company-num">CGST %</th><th class="company-num">SGST %</th><th class="company-num">IGST %</th><th>Hint</th></tr></thead><tbody>${list.map((t) => `<tr><td><strong>${esc(t.code)}</strong></td><td>${esc(t.name)}</td><td class="company-num">${t.ratePct}%</td><td class="company-num">${t.cgstPct}%</td><td class="company-num">${t.sgstPct}%</td><td class="company-num">${t.igstPct}%</td><td>${esc(t.hsnHint || '—')}</td></tr>`).join('')}</tbody></table>`
+        : '<div style="padding:16px;text-align:center;color:var(--erp-muted)">Click Seed GST CoA to add standard GST slabs.</div>';
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+
+  function openJournalModal() {
+    if (!accountsCache.length) { window.showToast('Seed Chart of Accounts first!', 'warning'); return; }
+    const box = document.getElementById('jeLines');
+    box.innerHTML = '';
+    addJeLine(); addJeLine();
+    openModal('journalModal');
+  }
+  function addJeLine() {
+    const opts = accountsCache.map((a) => `<option value="${a._id}">${esc(a.code)} — ${esc(a.name)}</option>`).join('');
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr 34px;gap:6px;margin-bottom:8px';
+    row.innerHTML = `<select class="form-control" data-f="acc">${opts}</select><input class="form-control" type="number" step="0.01" min="0" data-f="dr" placeholder="Debit ₹"><input class="form-control" type="number" step="0.01" min="0" data-f="cr" placeholder="Credit ₹"><button type="button" class="btn btn-sm btn-secondary">&times;</button>`;
+    row.querySelector('button').addEventListener('click', () => { row.remove(); updateJeBalance(); });
+    row.querySelectorAll('input').forEach((i) => i.addEventListener('input', updateJeBalance));
+    document.getElementById('jeLines').appendChild(row);
+    updateJeBalance();
+  }
+  function updateJeBalance() {
+    let dr = 0, cr = 0;
+    document.querySelectorAll('#jeLines > div').forEach((r) => {
+      dr += Number(r.querySelector('[data-f="dr"]').value) || 0;
+      cr += Number(r.querySelector('[data-f="cr"]').value) || 0;
+    });
+    const ok = dr > 0 && Math.abs(dr - cr) < 0.005;
+    document.getElementById('jeBalancePreview').innerHTML = `Dr ${fmtINR(dr)} | Cr ${fmtINR(cr)} · <span style="color:${ok ? '#059669' : '#E11D48'}">${ok ? 'BALANCED' : 'UNBALANCED'}</span>`;
+  }
+  async function saveJournal() {
+    try {
+      const lines = Array.from(document.querySelectorAll('#jeLines > div')).map((r) => ({
+        accountId: r.querySelector('[data-f="acc"]').value,
+        debit: Number(r.querySelector('[data-f="dr"]').value) || 0,
+        credit: Number(r.querySelector('[data-f="cr"]').value) || 0,
+      }));
+      await erpApi('/finance/journals', { method: 'POST', body: { date: document.getElementById('jeDate').value, memo: document.getElementById('jeMemo').value, lines, postImmediately: document.getElementById('jePostNow').checked } });
+      closeModal('journalModal'); window.showToast('Journal saved!', 'success'); loadAll();
+    } catch (e) { window.showToast(e.message, 'error'); }
+  }
+  async function postJe(id) { try { await erpApi(`/finance/journals/${id}/post`, { method: 'POST' }); window.showToast('Journal posted', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function reverseJe(id) { try { await erpApi(`/finance/journals/${id}/reverse`, { method: 'POST', body: { reason: 'Manual reversal' } }); window.showToast('Reversing entry posted', 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveCoa() { try { await erpApi('/finance/accounts', { method: 'POST', body: { code: coaCode.value, name: coaName.value, type: coaType.value, subType: coaSubType.value } }); closeModal('coaModal'); window.showToast('Account created', 'success'); loadAccounts(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveExpense() { try { await erpApi('/finance/expenses', { method: 'POST', body: { category: expCat.value, paymentMode: expMode.value, description: expDesc.value, amount: Number(expAmount.value), taxAmount: Number(expTax.value || 0), vendorName: expVendor.value, receiptRef: expReceipt.value } }); closeModal('expenseModal'); window.showToast('Expense submitted', 'success'); loadExpenses(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function setExpStatus(id, status) { try { await erpApi(`/finance/expenses/${id}/status`, { method: 'PATCH', body: { status } }); window.showToast(`Expense marked ${status}`, 'success'); loadAll(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveBankAcc() { try { await erpApi('/finance/bank-accounts', { method: 'POST', body: { name: baName.value, bankName: baBank.value, accountType: baType.value, accountLast4: baLast4.value, openingBalance: Number(baOpen.value || 0) } }); closeModal('bankAccModal'); window.showToast('Bank account added', 'success'); loadBanking(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function recordBankTxn() { try { await erpApi('/finance/bank-transactions', { method: 'POST', body: { bankAccountId: txnBankId.value, type: txnType.value, amount: Number(txnAmount.value), description: txnDesc.value, reference: txnRef.value } }); window.showToast('Transaction recorded', 'success'); loadBanking(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function reconcileTxn(id) { try { await erpApi(`/finance/bank-transactions/${id}/reconcile`, { method: 'PATCH' }); window.showToast('Reconciled', 'success'); loadBanking(); } catch (e) { window.showToast(e.message, 'error'); } }
+  async function saveTax() { try { await erpApi('/finance/tax-rates', { method: 'POST', body: { code: txCode.value, name: txName.value, ratePct: Number(txRate.value) } }); closeModal('taxModal'); window.showToast('Tax slab added', 'success'); loadTaxes(); } catch (e) { window.showToast(e.message, 'error'); } }
+</script>
+</body>
+</html>
