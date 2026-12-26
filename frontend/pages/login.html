@@ -183,6 +183,37 @@
     }
     body.light-mode .login-right { background: #FAFBFC; }
 
+    /* ── High-Contrast Dark Mode (default when not body.light-mode) ── */
+    body:not(.light-mode) .login-right { background: #0B1120; color: #F8FAFC; }
+    body:not(.light-mode) .login-right h2 { color: #F8FAFC; }
+    body:not(.light-mode) .login-right .subtitle,
+    body:not(.light-mode) .remember-me span,
+    body:not(.light-mode) .trust-device span,
+    body:not(.light-mode) .otp-timer,
+    body:not(.light-mode) .back-home a { color: #94A3B8; }
+    body:not(.light-mode) .mode-tabs { background: rgba(148, 163, 184, 0.12); }
+    body:not(.light-mode) .mode-tab { color: #94A3B8; }
+    body:not(.light-mode) .mode-tab.active { background: #1E293B; color: #A5B4FC; }
+    body:not(.light-mode) .form-control,
+    body:not(.light-mode) .otp-input {
+      background: #0F172A; border-color: rgba(148, 163, 184, 0.24); color: #F8FAFC;
+    }
+    body:not(.light-mode) .form-control::placeholder { color: #64748B; }
+    body:not(.light-mode) .social-btn {
+      background: #0F172A; border-color: rgba(148, 163, 184, 0.24); color: #E2E8F0;
+    }
+    body:not(.light-mode) .social-btn.github:hover { border-color: #94A3B8; color: #F8FAFC; }
+    body:not(.light-mode) .demo-bar {
+      background: rgba(148, 163, 184, 0.10); border-color: rgba(148, 163, 184, 0.28); color: #CBD5E1;
+    }
+    body:not(.light-mode) .role-btn {
+      background: #0F172A; border-color: rgba(148, 163, 184, 0.24); color: #CBD5E1;
+    }
+    body:not(.light-mode) .divider::before,
+    body:not(.light-mode) .divider::after { background: rgba(148, 163, 184, 0.22); }
+    body:not(.light-mode) .trust-device { background: rgba(99, 102, 241, 0.10); }
+    body:not(.light-mode) .forgot a { color: #A5B4FC; }
+
     .login-right h2 { font-size: 24px; font-weight: 800; color: #0F172A; margin-bottom: 4px; }
     .login-right .subtitle { font-size: 13px; color: #64748B; margin-bottom: 18px; }
 
@@ -365,6 +396,7 @@
       display: none; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
     }
     .error-msg.show { display: flex; animation: shake 0.4s ease; }
+    .success-msg {
       background: #D1FAE5; color: #065F46; font-size: 12px;
       padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;
       display: none; align-items: center; gap: 7px; flex-shrink: 0;
@@ -576,7 +608,7 @@
     <div class="login-panel active-panel" id="passwordPanel">
       
       <!-- Demo Credentials Quick-Fill helper (hidden unless the server enables it) -->
-      <div class="demo-bar" id="demoCredentialsPanel">
+      <div class="demo-bar" id="demoCredentialsPanel" style="display:none">
         <span>⚡ <strong>Quick Demo:</strong> Click any role below to prefill credentials</span>
         <button type="button" onclick="fillCurrentDemoAccount()">Auto-Fill</button>
       </div>
@@ -604,7 +636,7 @@
 
       <form id="loginForm">
         <div class="form-group input-icon-wrap">
-          <input class="form-control" type="email" id="email" placeholder="Enter your email" required autocomplete="email" value="rajesh@techuniversity.edu">
+          <input class="form-control" type="email" id="email" placeholder="Enter your email" required autocomplete="email">
           <i class="fas fa-envelope input-icon"></i>
         </div>
         <div class="form-group">
@@ -662,7 +694,7 @@
     <div class="login-panel" id="otpPanel">
       <form id="otpForm">
         <div class="form-group input-icon-wrap">
-          <input class="form-control" type="email" id="otpEmail" placeholder="Enter your email" required autocomplete="email" value="rajesh@techuniversity.edu">
+          <input class="form-control" type="email" id="otpEmail" placeholder="Enter your email" required autocomplete="email">
           <i class="fas fa-envelope input-icon"></i>
         </div>
         <button type="button" class="btn-primary" id="sendOtpBtn" onclick="sendOTP()" style="margin-bottom:16px">
