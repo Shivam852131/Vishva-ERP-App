@@ -275,12 +275,12 @@ export function CrmTab({ accent, refreshTick }: { accent: string; refreshTick: n
             </View>
             <Text style={ceStyles.itemSub}>{d.docType.replace('_', ' ')} · {d.customerName} · Due {fmtINR(d.balanceDue)}</Text>
             <View style={ceStyles.chipRow}>
-              {d.docType === 'quotation' && (
+              {d.docType === 'quotation' && !['cancelled', 'accepted', 'confirmed'].includes(d.status) && (
                 <Pressable disabled={busy} onPress={() => convertDoc(d._id, 'sales_order')} style={[ceStyles.btn, ceStyles.btnSoft]}>
                   <Text style={ceStyles.btnSoftTxt}>→ SO</Text>
                 </Pressable>
               )}
-              {d.docType !== 'invoice' && (
+              {d.docType !== 'invoice' && !['cancelled', 'accepted', 'confirmed'].includes(d.status) && (
                 <Pressable disabled={busy} onPress={() => convertDoc(d._id, 'invoice')} style={[ceStyles.btn, ceStyles.btnPrimary]}>
                   <Text style={ceStyles.btnTxt}>→ Invoice</Text>
                 </Pressable>
@@ -290,7 +290,7 @@ export function CrmTab({ accent, refreshTick }: { accent: string; refreshTick: n
                   <Text style={ceStyles.btnTxt}>Post GL</Text>
                 </Pressable>
               )}
-              {d.docType === 'invoice' && d.status !== 'draft' && (d.balanceDue || 0) > 0.01 && (
+              {d.docType === 'invoice' && !['draft', 'cancelled', 'paid'].includes(d.status) && (d.balanceDue || 0) > 0.01 && (
                 <Pressable onPress={() => { setPayDoc(d); setPayAmt(String(d.balanceDue)); }} style={[ceStyles.btn, ceStyles.btnSuccess]}>
                   <Text style={ceStyles.btnTxt}>Receive Payment</Text>
                 </Pressable>

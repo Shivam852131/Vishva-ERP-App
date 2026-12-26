@@ -7,12 +7,15 @@ const {
   PurchaseOrder,
   GoodsReceipt,
   VendorBill,
+  Warehouse,
+  InventorySku,
 } = require('../../models/CompanyErp');
 const {
   round2,
   toSafeNum,
   tenantMatch,
   requireTenantForWrite,
+  assertTenantDoc,
   nextDocNumber,
   computeLineTotals,
   recordAutoJournal,
@@ -154,6 +157,13 @@ router.post('/purchase-orders', authorize(...PROC_ROLES), async (req, res) => {
     const vendor = await Vendor.findOne({ _id: vendorId, collegeId }).lean();
     if (!vendor) return res.status(404).json({ success: false, message: 'Vendor not found.' });
 
+    const warehouse = await assertTenantDoc(Warehouse, req.body.warehouseId, collegeId, 'Warehouse');
+    const pr = req.body.prId
+      ? await assertTenantDoc(PurchaseRequisition, req.body.prId, collegeId, 'Purchase requisition')
+      : null;
+    if (pr && !['submitted', 'approved'].includes(pr.status)) {
+      return res.status(409).json({ success: false, message: `Requisition ${pr.prNumber} cannot be converted (status: ${pr.status}).` });
+    }
     const taxMode = req.body.taxMode === 'interstate' ? 'interstate' : 'intrastate';
     const totals = computeLineTotals(req.body.lines || [], taxMode);
     const poNumber = await nextDocNumber(collegeId, 'PO');
@@ -162,8 +172,8 @@ router.post('/purchase-orders', authorize(...PROC_ROLES), async (req, res) => {
       poNumber,
       vendorId: vendor._id,
       vendorName: vendor.name,
-      warehouseId: toObjectId(req.body.warehouseId) || undefined,
-      prId: toObjectId(req.body.prId) || undefined,
+      warehouseId: warehouse ? warehouse._id : undefined,
+      prId: pr ? pr._id : undefined,
       orderDate: req.body.orderDate ? new Date(req.body.orderDate) : new Date(),
       expectedDate: req.body.expectedDate ? new Date(req.body.expectedDate) : undefined,
       taxMode,
@@ -172,8 +182,11 @@ router.post('/purchase-orders', authorize(...PROC_ROLES), async (req, res) => {
       notes: String(req.body.notes || '').trim().slice(0, 500),
       createdBy: req.user._id,
     });
-    if (order.prId) {
-      await PurchaseRequisition.updateOne({ _id: order.prId, collegeId }, { $set: { status: 'converted', poId: order._id } });
+    if (pr) {
+      await PurchaseRequisition.updateOne(
+        { _id: pr._id, collegeId, status: { $in: ['submitted', 'approved'] } },
+        { $set: { status: 'converted', poId: order._id } }
+      );
     }
     await logCompanyAudit(req, 'create', 'company_po', order._id, `Created PO ${poNumber} for ${vendor.name}`);
     res.status(201).json({ success: true, order });
@@ -189,13 +202,24 @@ router.patch('/purchase-orders/:id/status', authorize(...PROC_ROLES), async (req
     if (!id || !['approved', 'sent', 'cancelled'].includes(status)) {
       return res.status(400).json({ success: false, message: 'Valid PO ID and status required.' });
     }
+    const allowedFrom = status === 'approved'
+      ? ['draft']
+      : (status === 'sent' ? ['approved'] : ['draft', 'approved', 'sent']);
     const update = { status };
     if (status === 'approved') {
       update.approvedBy = req.user._id;
       update.approvedAt = new Date();
     }
-    const order = await PurchaseOrder.findOneAndUpdate({ _id: id, ...tenantMatch(req) }, { $set: update }, { new: true });
-    if (!order) return res.status(404).json({ success: false, message: 'Purchase order not found.' });
+    const order = await PurchaseOrder.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), status: { $in: allowedFrom } },
+      { $set: update },
+      { new: true }
+    );
+    if (!order) {
+      const existing = await PurchaseOrder.findOne({ _id: id, ...tenantMatch(req) }).select('status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Purchase order not found.' });
+      return res.status(400).json({ success: false, message: `Cannot transition PO from ${existing.status} to ${status}.` });
+    }
     res.json({ success: true, order });
   } catch (err) {
     return handleErr(res, err, 'Failed to update PO status');
@@ -221,16 +245,29 @@ router.post('/grns', authorize(...PROC_ROLES), async (req, res) => {
     if (!po) return res.status(404).json({ success: false, message: 'Purchase order not found.' });
     if (po.status === 'cancelled') return res.status(400).json({ success: false, message: 'Cannot receive against a cancelled PO.' });
 
-    const warehouseId = toObjectId(req.body.warehouseId) || po.warehouseId || null;
+    const warehouseRef = req.body.warehouseId || po.warehouseId;
+    const warehouseDoc = warehouseRef
+      ? await assertTenantDoc(Warehouse, warehouseRef, collegeId, 'Warehouse')
+      : null;
+    const warehouseId = warehouseDoc ? warehouseDoc._id : null;
     const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
     if (rawItems.length === 0) return res.status(400).json({ success: false, message: 'At least one received item is required.' });
 
+    const validatedMoves = [];
     const grnItems = [];
     for (const item of rawItems) {
       const receivedQty = toSafeNum(item.receivedQty, { min: 0.001, max: 1e7, fallback: 0 });
       if (receivedQty <= 0) continue;
       const poLine = item.poLineId ? po.lines.id(item.poLineId) : null;
-      const skuId = toObjectId(item.skuId) || poLine?.skuId || null;
+      if (poLine && (poLine.receivedQuantity || 0) + receivedQty > poLine.quantity + 0.001) {
+        return res.status(400).json({
+          success: false,
+          message: `Received quantity exceeds remaining PO quantity for "${poLine.description}".`,
+        });
+      }
+      const rawSkuId = item.skuId || poLine?.skuId;
+      const skuDoc = rawSkuId ? await assertTenantDoc(InventorySku, rawSkuId, collegeId, 'SKU') : null;
+      const skuId = skuDoc ? skuDoc._id : null;
       const unitCost = round2(toSafeNum(item.unitCost, { min: 0, max: 1e10, fallback: poLine?.unitPrice || 0 }));
       if (poLine) {
         poLine.receivedQuantity = round2((poLine.receivedQuantity || 0) + receivedQty);
@@ -242,23 +279,24 @@ router.post('/grns', authorize(...PROC_ROLES), async (req, res) => {
         receivedQty,
         unitCost,
       });
-      if (skuId && warehouseId) {
-        await applyStockMovement({
-          collegeId,
-          skuId,
-          warehouseId,
-          type: 'grn',
-          qtyDelta: receivedQty,
-          unitCost,
-          referenceType: 'grn',
-          referenceId: po._id,
-          note: `GRN against ${po.poNumber}`,
-          userId: req.user._id,
-        });
-      }
+      if (skuId && warehouseId) validatedMoves.push({ skuId, receivedQty, unitCost });
     }
 
     if (grnItems.length === 0) return res.status(400).json({ success: false, message: 'No valid positive received quantities provided.' });
+    for (const mv of validatedMoves) {
+      await applyStockMovement({
+        collegeId,
+        skuId: mv.skuId,
+        warehouseId,
+        type: 'grn',
+        qtyDelta: mv.receivedQty,
+        unitCost: mv.unitCost,
+        referenceType: 'grn',
+        referenceId: po._id,
+        note: `GRN against ${po.poNumber}`,
+        userId: req.user._id,
+      });
+    }
     const allReceived = po.lines.every((l) => (l.receivedQuantity || 0) >= l.quantity - 0.001);
     po.status = allReceived ? 'received' : 'partially_received';
     await po.save();
@@ -324,13 +362,14 @@ router.post('/bills', authorize(...PROC_ROLES), async (req, res) => {
     const dueDate = req.body.dueDate
       ? new Date(req.body.dueDate)
       : new Date(billDate.getTime() + ((vendor.paymentTermsDays || 30) * 86400000));
+    const poDoc = await assertTenantDoc(PurchaseOrder, req.body.poId, collegeId, 'Purchase order');
     const bill = await VendorBill.create({
       collegeId,
       billNumber,
       vendorInvoiceNo: String(req.body.vendorInvoiceNo || '').trim().slice(0, 80),
       vendorId: vendor._id,
       vendorName: vendor.name,
-      poId: toObjectId(req.body.poId) || undefined,
+      poId: poDoc ? poDoc._id : undefined,
       billDate,
       dueDate,
       taxMode,
@@ -349,10 +388,17 @@ router.post('/bills', authorize(...PROC_ROLES), async (req, res) => {
 router.post('/bills/:id/approve', authorize(...PROC_ROLES), async (req, res) => {
   try {
     const id = toObjectId(req.params.id);
-    const bill = await VendorBill.findOne({ _id: id, ...tenantMatch(req) });
-    if (!bill) return res.status(404).json({ success: false, message: 'Bill not found.' });
-    if (bill.status !== 'draft') return res.status(400).json({ success: false, message: `Bill is already ${bill.status}.` });
-    bill.status = 'approved';
+    if (!id) return res.status(400).json({ success: false, message: 'Invalid bill ID.' });
+    const bill = await VendorBill.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), status: 'draft' },
+      { $set: { status: 'approved' } },
+      { new: true }
+    );
+    if (!bill) {
+      const existing = await VendorBill.findOne({ _id: id, ...tenantMatch(req) }).select('status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Bill not found.' });
+      return res.status(400).json({ success: false, message: `Bill is already ${existing.status}.` });
+    }
     const baseCost = round2(bill.grandTotal - bill.taxTotal);
     const journalInfo = await recordAutoJournal({
       collegeId: bill.collegeId,
@@ -367,8 +413,10 @@ router.post('/bills/:id/approve', authorize(...PROC_ROLES), async (req, res) => 
       ],
       userId: req.user._id,
     });
-    if (journalInfo?.posted) bill.journalEntryId = journalInfo.entry._id;
-    await bill.save();
+    if (journalInfo?.posted) {
+      bill.journalEntryId = journalInfo.entry._id;
+      await bill.save();
+    }
     res.json({ success: true, bill, journal: journalInfo });
   } catch (err) {
     return handleErr(res, err, 'Failed to approve bill');
@@ -380,17 +428,51 @@ router.post('/bills/:id/payments', authorize(...PROC_ROLES), async (req, res) =>
     const id = toObjectId(req.params.id);
     const amount = round2(toSafeNum(req.body.amount, { min: 0.01, max: 1e11, fallback: 0 }));
     if (!id || amount <= 0) return res.status(400).json({ success: false, message: 'Valid bill ID and positive amount required.' });
-    const bill = await VendorBill.findOne({ _id: id, ...tenantMatch(req) });
-    if (!bill) return res.status(404).json({ success: false, message: 'Bill not found.' });
-    if (bill.status === 'cancelled') return res.status(400).json({ success: false, message: 'Cannot pay a cancelled bill.' });
-    if (amount > round2(bill.balanceDue + 0.01)) {
-      return res.status(400).json({ success: false, message: `Payment exceeds balance due (₹${bill.balanceDue.toFixed(2)}).` });
-    }
     const mode = ['bank', 'upi', 'cash', 'card', 'cheque'].includes(req.body.mode) ? req.body.mode : 'bank';
+    const paymentEntry = {
+      amount,
+      date: req.body.date ? new Date(req.body.date) : new Date(),
+      mode,
+      reference: String(req.body.reference || '').trim().slice(0, 120),
+      recordedBy: req.user._id,
+    };
+    const bill = await VendorBill.findOneAndUpdate(
+      {
+        _id: id,
+        ...tenantMatch(req),
+        status: { $nin: ['draft', 'cancelled', 'paid'] },
+        $expr: { $gte: [{ $add: ['$balanceDue', 0.01] }, amount] },
+      },
+      [
+        {
+          $set: {
+            paidAmount: { $round: [{ $add: ['$paidAmount', amount] }, 2] },
+            balanceDue: { $round: [{ $max: [0, { $subtract: ['$grandTotal', { $add: ['$paidAmount', amount] }] }] }, 2] },
+            status: {
+              $cond: [
+                { $lte: [{ $subtract: ['$grandTotal', { $add: ['$paidAmount', amount] }] }, 0.01] },
+                'paid',
+                'partial',
+              ],
+            },
+            payments: { $concatArrays: [{ $ifNull: ['$payments', []] }, [paymentEntry]] },
+          },
+        },
+      ],
+      { new: true }
+    );
+    if (!bill) {
+      const existing = await VendorBill.findOne({ _id: id, ...tenantMatch(req) }).select('status balanceDue').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Bill not found.' });
+      if (['draft', 'cancelled', 'paid'].includes(existing.status)) {
+        return res.status(400).json({ success: false, message: `Cannot pay a ${existing.status} bill.` });
+      }
+      return res.status(400).json({ success: false, message: `Payment exceeds balance due (₹${Number(existing.balanceDue || 0).toFixed(2)}).` });
+    }
     const creditCode = mode === 'cash' ? '1000' : '1010';
     const journalInfo = await recordAutoJournal({
       collegeId: bill.collegeId,
-      date: req.body.date || new Date(),
+      date: paymentEntry.date,
       referenceType: 'vendor_payment',
       referenceId: bill._id,
       memo: `Bill payment ${bill.billNumber} — ${bill.vendorName}`,
@@ -400,18 +482,10 @@ router.post('/bills/:id/payments', authorize(...PROC_ROLES), async (req, res) =>
       ],
       userId: req.user._id,
     });
-    bill.payments.push({
-      amount,
-      date: req.body.date ? new Date(req.body.date) : new Date(),
-      mode,
-      reference: String(req.body.reference || '').trim().slice(0, 120),
-      recordedBy: req.user._id,
-      journalEntryId: journalInfo?.posted ? journalInfo.entry._id : undefined,
-    });
-    bill.paidAmount = round2(bill.paidAmount + amount);
-    bill.balanceDue = round2(Math.max(0, bill.grandTotal - bill.paidAmount));
-    bill.status = bill.balanceDue <= 0.01 ? 'paid' : 'partial';
-    await bill.save();
+    if (journalInfo?.posted && bill.payments.length > 0) {
+      bill.payments[bill.payments.length - 1].journalEntryId = journalInfo.entry._id;
+      await bill.save();
+    }
     await logCompanyAudit(req, 'payment', 'company_vendor_bill', bill._id, `Paid ₹${amount} on bill ${bill.billNumber}`);
     res.json({ success: true, bill, journal: journalInfo });
   } catch (err) {

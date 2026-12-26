@@ -12,6 +12,7 @@ const {
   toSafeNum,
   tenantMatch,
   requireTenantForWrite,
+  assertTenantDoc,
   nextDocNumber,
   logCompanyAudit,
 } = require('../../services/companyErpService');
@@ -167,11 +168,12 @@ router.post('/timesheets', authorize(...STAFF_ROLES), async (req, res) => {
     if (!projectId || hours <= 0) return res.status(400).json({ success: false, message: 'Project ID and valid hours (0.25–24) required.' });
     const project = await CompanyProject.findOne({ _id: projectId, collegeId }).lean();
     if (!project) return res.status(404).json({ success: false, message: 'Project not found.' });
+    const taskDoc = await assertTenantDoc(ProjectTask, req.body.taskId, collegeId, 'Project task', { projectId });
     const hourlyRate = round2(toSafeNum(req.body.hourlyRate, { min: 0, max: 1e6, fallback: 0 }));
     const ts = await ProjectTimesheet.create({
       collegeId,
       projectId,
-      taskId: toObjectId(req.body.taskId) || undefined,
+      taskId: taskDoc ? taskDoc._id : undefined,
       userId: req.user._id,
       userName: req.user.name || 'User',
       date: req.body.date ? new Date(req.body.date) : new Date(),
@@ -195,13 +197,16 @@ router.patch('/timesheets/:id/status', authorize(...EXEC_ROLES), async (req, res
     if (!id || !['approved', 'rejected'].includes(status)) {
       return res.status(400).json({ success: false, message: 'Valid timesheet ID and status (approved/rejected) required.' });
     }
-    const ts = await ProjectTimesheet.findOne({ _id: id, ...tenantMatch(req) });
-    if (!ts) return res.status(404).json({ success: false, message: 'Timesheet not found.' });
-    if (ts.status === 'approved') return res.status(400).json({ success: false, message: 'Timesheet is already approved.' });
-    ts.status = status;
-    ts.approvedBy = req.user._id;
-    ts.approvedAt = new Date();
-    await ts.save();
+    const ts = await ProjectTimesheet.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), status: 'submitted' },
+      { $set: { status, approvedBy: req.user._id, approvedAt: new Date() } },
+      { new: true }
+    );
+    if (!ts) {
+      const existing = await ProjectTimesheet.findOne({ _id: id, ...tenantMatch(req) }).select('status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Timesheet not found.' });
+      return res.status(400).json({ success: false, message: `Timesheet is already ${existing.status}.` });
+    }
     if (status === 'approved') {
       await CompanyProject.updateOne(
         { _id: ts.projectId, collegeId: ts.collegeId },

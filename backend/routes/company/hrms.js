@@ -10,11 +10,13 @@ const {
   JobOpening,
   JobApplicant,
 } = require('../../models/CompanyErp');
+const User = require('../../models/User');
 const {
   round2,
   toSafeNum,
   tenantMatch,
   requireTenantForWrite,
+  assertTenantDoc,
   nextDocNumber,
   computePayrollLine,
   recordAutoJournal,
@@ -120,20 +122,25 @@ router.post('/employees', authorize('collegeAdmin', 'superadmin'), async (req, r
     const rawBank = String(req.body.bankAccount || req.body.bankLast4 || '').replace(/\D/g, '');
     const rawPan = String(req.body.pan || req.body.panMasked || '').trim().toUpperCase();
     const panMasked = rawPan.length >= 4 ? `XXXXXX${rawPan.slice(-4)}` : '';
+    const [linkedUser, deptDoc, structDoc] = await Promise.all([
+      assertTenantDoc(User, req.body.userId, collegeId, 'User account'),
+      assertTenantDoc(CompanyDepartment, req.body.departmentId, collegeId, 'Department'),
+      assertTenantDoc(SalaryStructure, req.body.salaryStructureId, collegeId, 'Salary structure'),
+    ]);
     const employee = await EmployeeRecord.create({
       collegeId,
       employeeCode,
-      userId: toObjectId(req.body.userId) || undefined,
+      userId: linkedUser ? linkedUser._id : undefined,
       name,
       email: String(req.body.email || '').trim().toLowerCase().slice(0, 160),
       phone: String(req.body.phone || '').trim().slice(0, 32),
-      departmentId: toObjectId(req.body.departmentId) || undefined,
-      departmentName: String(req.body.departmentName || 'General').trim().slice(0, 120),
+      departmentId: deptDoc ? deptDoc._id : undefined,
+      departmentName: String(req.body.departmentName || deptDoc?.name || 'General').trim().slice(0, 120),
       designation: String(req.body.designation || 'Staff').trim().slice(0, 120),
       employmentType: ['full_time', 'part_time', 'contract', 'intern'].includes(req.body.employmentType) ? req.body.employmentType : 'full_time',
       joiningDate: req.body.joiningDate ? new Date(req.body.joiningDate) : new Date(),
       monthlyGross: round2(toSafeNum(req.body.monthlyGross, { min: 0, max: 1e8, fallback: 0 })),
-      salaryStructureId: toObjectId(req.body.salaryStructureId) || undefined,
+      salaryStructureId: structDoc ? structDoc._id : undefined,
       bankName: String(req.body.bankName || '').trim().slice(0, 120),
       bankLast4: rawBank.slice(-4),
       panMasked,
@@ -219,12 +226,18 @@ router.post('/payroll-runs/generate', authorize(...HR_ROLES), async (req, res) =
       });
     }
 
-    await Payslip.insertMany(slips);
-    run.employeeCount = slips.length;
-    run.totalGross = totalGross;
-    run.totalDeductions = totalDeductions;
-    run.totalNet = totalNet;
-    await run.save();
+    try {
+      await Payslip.insertMany(slips);
+      run.employeeCount = slips.length;
+      run.totalGross = totalGross;
+      run.totalDeductions = totalDeductions;
+      run.totalNet = totalNet;
+      await run.save();
+    } catch (insertErr) {
+      await Payslip.deleteMany({ payrollRunId: run._id, collegeId });
+      await PayrollRun.deleteOne({ _id: run._id, collegeId });
+      throw insertErr;
+    }
     await logCompanyAudit(req, 'create', 'company_payroll', run._id, `Generated payroll ${runNumber} for ${slips.length} employees`);
     res.status(201).json({ success: true, run, payslipCount: slips.length });
   } catch (err) {
@@ -239,21 +252,29 @@ router.patch('/payroll-runs/:id/status', authorize('collegeAdmin', 'superadmin')
     if (!id || !['approved', 'paid'].includes(status)) {
       return res.status(400).json({ success: false, message: 'Valid payroll run ID and status (approved/paid) required.' });
     }
-    const run = await PayrollRun.findOne({ _id: id, ...tenantMatch(req) });
-    if (!run) return res.status(404).json({ success: false, message: 'Payroll run not found.' });
-    if (run.status === 'paid') return res.status(400).json({ success: false, message: 'Payroll run is already paid.' });
+    const allowedFrom = status === 'approved' ? ['draft'] : ['draft', 'approved'];
+    const now = new Date();
+    const setFields = {
+      status,
+      ...(status === 'approved' ? { approvedBy: req.user._id, approvedAt: now } : { paidAt: now }),
+    };
+    const run = await PayrollRun.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), status: { $in: allowedFrom } },
+      { $set: setFields },
+      { new: true }
+    );
+    if (!run) {
+      const existing = await PayrollRun.findOne({ _id: id, ...tenantMatch(req) }).select('status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Payroll run not found.' });
+      return res.status(400).json({ success: false, message: `Cannot transition payroll run from ${existing.status} to ${status}.` });
+    }
 
-    run.status = status;
     let journalInfo = null;
-    if (status === 'approved') {
-      run.approvedBy = req.user._id;
-      run.approvedAt = new Date();
-    } else if (status === 'paid') {
+    if (status === 'paid') {
       if (!run.approvedAt) {
         run.approvedBy = req.user._id;
-        run.approvedAt = new Date();
+        run.approvedAt = now;
       }
-      run.paidAt = new Date();
       journalInfo = await recordAutoJournal({
         collegeId: run.collegeId,
         date: run.paidAt,
@@ -268,8 +289,8 @@ router.patch('/payroll-runs/:id/status', authorize('collegeAdmin', 'superadmin')
         userId: req.user._id,
       });
       if (journalInfo?.posted) run.journalEntryId = journalInfo.entry._id;
+      await run.save();
     }
-    await run.save();
     await Payslip.updateMany({ payrollRunId: run._id, collegeId: run.collegeId }, { $set: { status } });
     await logCompanyAudit(req, 'update', 'company_payroll', run._id, `Marked payroll ${run.runNumber} as ${status}`);
     res.json({ success: true, run, journal: journalInfo });

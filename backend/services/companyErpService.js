@@ -41,6 +41,26 @@ const requireTenantForWrite = (req) => {
 };
 
 /**
+ * Verify a referenced document ID belongs strictly to the target tenant workspace.
+ */
+const assertTenantDoc = async (Model, rawId, collegeId, label, extraFilter = {}) => {
+  if (rawId === undefined || rawId === null || rawId === '') return null;
+  const oid = toObjectId(rawId);
+  if (!oid) {
+    const err = new Error(`Invalid ${label} ID.`);
+    err.statusCode = 400;
+    throw err;
+  }
+  const doc = await Model.findOne({ _id: oid, collegeId, ...extraFilter }).lean();
+  if (!doc) {
+    const err = new Error(`${label} not found in this workspace.`);
+    err.statusCode = 404;
+    throw err;
+  }
+  return doc;
+};
+
+/**
  * Atomic per-tenant monthly document sequence number generator.
  * Example: JE-202612-0001
  */
@@ -521,30 +541,50 @@ const applyStockMovement = async ({
     throw err;
   }
 
-  const existing = await StockBalance.findOne({ collegeId, skuId, warehouseId });
-  const prevQty = existing ? existing.quantity : 0;
-  const prevCost = existing ? existing.avgCost : 0;
-  const nextQty = round2(prevQty + delta);
+  let balance;
+  let nextQty;
+  let nextAvgCost;
 
-  if (!allowNegative && nextQty < 0) {
-    const err = new Error(`Insufficient stock in warehouse (available: ${prevQty}, requested deduction: ${Math.abs(delta)}).`);
-    err.statusCode = 400;
-    throw err;
+  if (delta < 0) {
+    const absDelta = Math.abs(delta);
+    const guard = allowNegative
+      ? { collegeId, skuId, warehouseId }
+      : { collegeId, skuId, warehouseId, quantity: { $gte: absDelta } };
+    balance = await StockBalance.findOneAndUpdate(
+      guard,
+      { $inc: { quantity: delta } },
+      { new: true }
+    );
+    if (!balance) {
+      const existing = await StockBalance.findOne({ collegeId, skuId, warehouseId }).lean();
+      if (!existing && allowNegative) {
+        balance = await StockBalance.create({ collegeId, skuId, warehouseId, quantity: delta, avgCost: round2(unitCost || 0) });
+      } else {
+        const avail = existing ? existing.quantity : 0;
+        const err = new Error(`Insufficient stock in warehouse (available: ${avail}, requested deduction: ${absDelta}).`);
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+    nextQty = round2(balance.quantity);
+    nextAvgCost = round2(balance.avgCost || unitCost || 0);
+  } else {
+    const existing = await StockBalance.findOne({ collegeId, skuId, warehouseId });
+    const prevQty = existing ? existing.quantity : 0;
+    const prevCost = existing ? existing.avgCost : 0;
+    nextQty = round2(prevQty + delta);
+    nextAvgCost = prevCost;
+    if (unitCost > 0) {
+      const safePrevQty = Math.max(0, prevQty);
+      nextAvgCost = round2(((safePrevQty * prevCost) + (delta * unitCost)) / Math.max(0.001, safePrevQty + delta));
+    }
+    balance = await StockBalance.findOneAndUpdate(
+      { collegeId, skuId, warehouseId },
+      { $inc: { quantity: delta }, $set: { avgCost: nextAvgCost } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    nextQty = round2(balance.quantity);
   }
-
-  let nextAvgCost = prevCost;
-  if (delta > 0 && unitCost > 0) {
-    const safePrevQty = Math.max(0, prevQty);
-    nextAvgCost = round2(((safePrevQty * prevCost) + (delta * unitCost)) / Math.max(0.001, safePrevQty + delta));
-  } else if (prevCost === 0 && unitCost > 0) {
-    nextAvgCost = round2(unitCost);
-  }
-
-  const balance = await StockBalance.findOneAndUpdate(
-    { collegeId, skuId, warehouseId },
-    { $set: { quantity: nextQty, avgCost: nextAvgCost } },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
-  );
 
   const movement = await StockMovement.create({
     collegeId,
@@ -613,6 +653,7 @@ module.exports = {
   toSafeNum,
   tenantMatch,
   requireTenantForWrite,
+  assertTenantDoc,
   nextDocNumber,
   computeLineTotals,
   validateJournalLines,

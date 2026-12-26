@@ -155,7 +155,7 @@ export function ProcurementTab({ role, accent, refreshTick }: { role?: string; a
                   {b.status === 'draft' && (
                     <Pressable disabled={busy} onPress={() => approveBill(b._id)} style={[ceStyles.btn, ceStyles.btnPrimary]}><Text style={ceStyles.btnTxt}>Approve & GL</Text></Pressable>
                   )}
-                  {b.status !== 'draft' && (b.balanceDue || 0) > 0.01 && (
+                  {!['draft', 'cancelled', 'paid'].includes(b.status) && (b.balanceDue || 0) > 0.01 && (
                     <Pressable onPress={() => { setPayBill(b); setPayAmt(String(b.balanceDue)); }} style={[ceStyles.btn, ceStyles.btnSuccess]}><Text style={ceStyles.btnTxt}>Pay Bill</Text></Pressable>
                   )}
                 </View>

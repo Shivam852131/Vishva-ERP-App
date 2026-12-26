@@ -173,6 +173,27 @@ async function run() {
     });
     assert.strictEqual(String(resolved), ownId);
   });
+  await asyncTest('assertTenantDoc rejects invalid IDs and enforces collegeId query scoping', async () => {
+    const empty = await service.assertTenantDoc({}, '', '507f1f77bcf86cd799439011', 'Project');
+    assert.strictEqual(empty, null);
+    await assert.rejects(
+      () => service.assertTenantDoc({}, 'not-an-object-id', '507f1f77bcf86cd799439011', 'Project'),
+      (err) => err.statusCode === 400
+    );
+    let capturedQuery = null;
+    const mockModel = {
+      findOne(q) {
+        capturedQuery = q;
+        return { lean: async () => null };
+      },
+    };
+    await assert.rejects(
+      () => service.assertTenantDoc(mockModel, '507f1f77bcf86cd799439022', '507f1f77bcf86cd799439011', 'Warehouse'),
+      (err) => err.statusCode === 404
+    );
+    assert.strictEqual(String(capturedQuery._id), '507f1f77bcf86cd799439022');
+    assert.strictEqual(String(capturedQuery.collegeId), '507f1f77bcf86cd799439011');
+  });
 
   const app = express();
   app.use(express.json());

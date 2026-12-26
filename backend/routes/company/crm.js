@@ -1,12 +1,13 @@
 const express = require('express');
 const { authorize, toObjectId } = require('../../middleware/rbac');
 const { regexFilter } = require('../../utils/parseHelpers');
-const { CrmLead, Customer, SalesDocument } = require('../../models/CompanyErp');
+const { CrmLead, Customer, SalesDocument, CompanyProject } = require('../../models/CompanyErp');
 const {
   round2,
   toSafeNum,
   tenantMatch,
   requireTenantForWrite,
+  assertTenantDoc,
   nextDocNumber,
   computeLineTotals,
   recordAutoJournal,
@@ -235,6 +236,7 @@ router.post('/documents', authorize(...CRM_ROLES), async (req, res) => {
       ? new Date(req.body.dueDate)
       : new Date(issueDate.getTime() + ((customer.paymentTermsDays || 30) * 86400000));
 
+    const project = await assertTenantDoc(CompanyProject, req.body.projectId, collegeId, 'Project');
     const doc = await SalesDocument.create({
       collegeId,
       docType,
@@ -248,7 +250,7 @@ router.post('/documents', authorize(...CRM_ROLES), async (req, res) => {
       paidAmount: 0,
       balanceDue: totals.grandTotal,
       status: 'draft',
-      projectId: toObjectId(req.body.projectId) || undefined,
+      projectId: project ? project._id : undefined,
       notes: String(req.body.notes || '').trim().slice(0, 500),
       createdBy: req.user._id,
     });
@@ -268,6 +270,14 @@ router.post('/documents/:id/convert', authorize(...CRM_ROLES), async (req, res) 
     }
     const src = await SalesDocument.findOne({ _id: id, ...tenantMatch(req) });
     if (!src) return res.status(404).json({ success: false, message: 'Source document not found.' });
+    if (src.status === 'cancelled') return res.status(400).json({ success: false, message: 'Cancelled documents cannot be converted.' });
+    if (src.docType === 'invoice') return res.status(400).json({ success: false, message: 'Invoices cannot be converted.' });
+    if (src.docType === 'sales_order' && targetType !== 'invoice') {
+      return res.status(400).json({ success: false, message: 'Sales orders can only be converted to invoices.' });
+    }
+    if (['accepted', 'confirmed'].includes(src.status)) {
+      return res.status(409).json({ success: false, message: `Document ${src.docNumber} has already been converted.` });
+    }
     const prefix = targetType === 'sales_order' ? 'SO' : 'INV';
     const docNumber = await nextDocNumber(src.collegeId, prefix);
     const converted = await SalesDocument.create({
@@ -309,15 +319,17 @@ router.post('/documents/:id/post', authorize(...CRM_ROLES), async (req, res) => 
   try {
     const id = toObjectId(req.params.id);
     if (!id) return res.status(400).json({ success: false, message: 'Invalid document ID.' });
-    const doc = await SalesDocument.findOne({ _id: id, ...tenantMatch(req) });
-    if (!doc) return res.status(404).json({ success: false, message: 'Document not found.' });
-    if (doc.docType !== 'invoice') {
-      return res.status(400).json({ success: false, message: 'Only invoices can be posted to the ledger.' });
+    const doc = await SalesDocument.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), docType: 'invoice', status: 'draft' },
+      { $set: { status: 'posted' } },
+      { new: true }
+    );
+    if (!doc) {
+      const existing = await SalesDocument.findOne({ _id: id, ...tenantMatch(req) }).select('docType status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Document not found.' });
+      if (existing.docType !== 'invoice') return res.status(400).json({ success: false, message: 'Only invoices can be posted to the ledger.' });
+      return res.status(400).json({ success: false, message: `Invoice is already ${existing.status}.` });
     }
-    if (doc.status !== 'draft') {
-      return res.status(400).json({ success: false, message: `Invoice is already ${doc.status}.` });
-    }
-    doc.status = 'posted';
     const revenueAmount = round2(doc.grandTotal - doc.taxTotal);
     const journalInfo = await recordAutoJournal({
       collegeId: doc.collegeId,
@@ -332,8 +344,10 @@ router.post('/documents/:id/post', authorize(...CRM_ROLES), async (req, res) => 
       ],
       userId: req.user._id,
     });
-    if (journalInfo?.posted) doc.journalEntryId = journalInfo.entry._id;
-    await doc.save();
+    if (journalInfo?.posted) {
+      doc.journalEntryId = journalInfo.entry._id;
+      await doc.save();
+    }
     await logCompanyAudit(req, 'update', 'company_invoice', doc._id, `Posted invoice ${doc.docNumber}`);
     res.json({ success: true, document: doc, journal: journalInfo });
   } catch (err) {
@@ -346,17 +360,52 @@ router.post('/documents/:id/payments', authorize(...CRM_ROLES), async (req, res)
     const id = toObjectId(req.params.id);
     const amount = round2(toSafeNum(req.body.amount, { min: 0.01, max: 1e11, fallback: 0 }));
     if (!id || amount <= 0) return res.status(400).json({ success: false, message: 'Valid invoice ID and payment amount required.' });
-    const doc = await SalesDocument.findOne({ _id: id, ...tenantMatch(req) });
-    if (!doc || doc.docType !== 'invoice') return res.status(404).json({ success: false, message: 'Invoice not found.' });
-    if (doc.status === 'cancelled') return res.status(400).json({ success: false, message: 'Cannot record payment on a cancelled invoice.' });
-    if (amount > round2(doc.balanceDue + 0.01)) {
-      return res.status(400).json({ success: false, message: `Payment exceeds balance due (₹${doc.balanceDue.toFixed(2)}).` });
-    }
     const mode = ['bank', 'upi', 'cash', 'card', 'cheque', 'online'].includes(req.body.mode) ? req.body.mode : 'bank';
+    const paymentEntry = {
+      amount,
+      date: req.body.date ? new Date(req.body.date) : new Date(),
+      mode,
+      reference: String(req.body.reference || '').trim().slice(0, 120),
+      recordedBy: req.user._id,
+    };
+    const doc = await SalesDocument.findOneAndUpdate(
+      {
+        _id: id,
+        ...tenantMatch(req),
+        docType: 'invoice',
+        status: { $nin: ['draft', 'cancelled', 'paid'] },
+        $expr: { $gte: [{ $add: ['$balanceDue', 0.01] }, amount] },
+      },
+      [
+        {
+          $set: {
+            paidAmount: { $round: [{ $add: ['$paidAmount', amount] }, 2] },
+            balanceDue: { $round: [{ $max: [0, { $subtract: ['$grandTotal', { $add: ['$paidAmount', amount] }] }] }, 2] },
+            status: {
+              $cond: [
+                { $lte: [{ $subtract: ['$grandTotal', { $add: ['$paidAmount', amount] }] }, 0.01] },
+                'paid',
+                'partial',
+              ],
+            },
+            payments: { $concatArrays: [{ $ifNull: ['$payments', []] }, [paymentEntry]] },
+          },
+        },
+      ],
+      { new: true }
+    );
+    if (!doc) {
+      const existing = await SalesDocument.findOne({ _id: id, ...tenantMatch(req) }).select('docType status balanceDue').lean();
+      if (!existing || existing.docType !== 'invoice') return res.status(404).json({ success: false, message: 'Invoice not found.' });
+      if (['draft', 'cancelled', 'paid'].includes(existing.status)) {
+        return res.status(400).json({ success: false, message: `Cannot record payment on a ${existing.status} invoice.` });
+      }
+      return res.status(400).json({ success: false, message: `Payment exceeds balance due (₹${Number(existing.balanceDue || 0).toFixed(2)}).` });
+    }
     const debitCode = mode === 'cash' ? '1000' : '1010';
     const journalInfo = await recordAutoJournal({
       collegeId: doc.collegeId,
-      date: req.body.date || new Date(),
+      date: paymentEntry.date,
       referenceType: 'sales_payment',
       referenceId: doc._id,
       memo: `Receipt for ${doc.docNumber} — ${doc.customerName}`,
@@ -366,18 +415,10 @@ router.post('/documents/:id/payments', authorize(...CRM_ROLES), async (req, res)
       ],
       userId: req.user._id,
     });
-    doc.payments.push({
-      amount,
-      date: req.body.date ? new Date(req.body.date) : new Date(),
-      mode,
-      reference: String(req.body.reference || '').trim().slice(0, 120),
-      recordedBy: req.user._id,
-      journalEntryId: journalInfo?.posted ? journalInfo.entry._id : undefined,
-    });
-    doc.paidAmount = round2(doc.paidAmount + amount);
-    doc.balanceDue = round2(Math.max(0, doc.grandTotal - doc.paidAmount));
-    doc.status = doc.balanceDue <= 0.01 ? 'paid' : 'partial';
-    await doc.save();
+    if (journalInfo?.posted && doc.payments.length > 0) {
+      doc.payments[doc.payments.length - 1].journalEntryId = journalInfo.entry._id;
+      await doc.save();
+    }
     await logCompanyAudit(req, 'payment', 'company_invoice', doc._id, `Recorded ₹${amount} payment on ${doc.docNumber}`);
     res.json({ success: true, document: doc, journal: journalInfo });
   } catch (err) {

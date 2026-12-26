@@ -213,6 +213,7 @@
         sel.appendChild(opt);
       });
       sel.value = getSelectedTenant();
+      renderGlobalTenantNotice();
     } catch {
       // silent fallback
     }
@@ -220,6 +221,17 @@
       setSelectedTenant(sel.value);
       window.location.reload();
     });
+  };
+
+  const renderGlobalTenantNotice = () => {
+    if (getSelectedTenant() || document.getElementById('companyGlobalTenantNotice')) return;
+    const host = document.querySelector('.page-content') || document.querySelector('main');
+    if (!host) return;
+    const note = document.createElement('div');
+    note.id = 'companyGlobalTenantNotice';
+    note.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:16px;border-radius:10px;background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.35);color:var(--erp-ink);font-size:12.5px;font-weight:600';
+    note.innerHTML = '<i class="fas fa-layer-group" style="color:#D97706"></i><span>Viewing aggregated metrics across <strong>all company workspaces</strong>. Select a specific company in the top-right dropdown before posting entries or reviewing statutory statements.</span>';
+    host.insertBefore(note, host.firstChild);
   };
 
   const initTabs = (barSelector = '.erp-tabs') => {

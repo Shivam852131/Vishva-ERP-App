@@ -12,6 +12,7 @@ const {
   toSafeNum,
   tenantMatch,
   requireTenantForWrite,
+  assertTenantDoc,
   applyStockMovement,
   sendSafeCsv,
   logCompanyAudit,
@@ -110,6 +111,7 @@ router.post('/skus', authorize('collegeAdmin', 'superadmin', 'accountant'), asyn
     const skuCode = String(req.body.skuCode || '').trim().toUpperCase().slice(0, 40);
     const name = String(req.body.name || '').trim().slice(0, 160);
     if (!skuCode || !name) return res.status(400).json({ success: false, message: 'SKU code and item name required.' });
+    const defaultWh = await assertTenantDoc(Warehouse, req.body.defaultWarehouseId, collegeId, 'Default warehouse');
     const sku = await InventorySku.create({
       collegeId,
       skuCode,
@@ -122,7 +124,7 @@ router.post('/skus', authorize('collegeAdmin', 'superadmin', 'accountant'), asyn
       sellingPrice: round2(toSafeNum(req.body.sellingPrice, { min: 0, max: 1e10, fallback: 0 })),
       reorderLevel: toSafeNum(req.body.reorderLevel, { min: 0, max: 1e7, fallback: 5 }),
       taxRatePct: toSafeNum(req.body.taxRatePct, { min: 0, max: 100, fallback: 18 }),
-      defaultWarehouseId: toObjectId(req.body.defaultWarehouseId) || undefined,
+      defaultWarehouseId: defaultWh ? defaultWh._id : undefined,
     });
     res.status(201).json({ success: true, sku });
   } catch (err) {
@@ -212,16 +214,33 @@ router.post('/transfers', authorize('collegeAdmin', 'superadmin', 'accountant'),
       note: `Transfer to ${toWh.code}${req.body.note ? ` — ${req.body.note}` : ''}`,
       userId: req.user._id,
     });
-    const inRes = await applyStockMovement({
-      collegeId,
-      skuId,
-      warehouseId: toWarehouseId,
-      type: 'transfer_in',
-      qtyDelta: qty,
-      unitCost: outRes.balance.avgCost || sku.costPrice,
-      note: `Transfer from ${fromWh.code}${req.body.note ? ` — ${req.body.note}` : ''}`,
-      userId: req.user._id,
-    });
+    let inRes;
+    try {
+      inRes = await applyStockMovement({
+        collegeId,
+        skuId,
+        warehouseId: toWarehouseId,
+        type: 'transfer_in',
+        qtyDelta: qty,
+        unitCost: outRes.balance.avgCost || sku.costPrice,
+        note: `Transfer from ${fromWh.code}${req.body.note ? ` — ${req.body.note}` : ''}`,
+        userId: req.user._id,
+      });
+    } catch (inErr) {
+      // Compensating rollback so deducted stock never vanishes on partial failure.
+      await applyStockMovement({
+        collegeId,
+        skuId,
+        warehouseId: fromWarehouseId,
+        type: 'adjustment',
+        qtyDelta: qty,
+        unitCost: outRes.balance.avgCost || sku.costPrice,
+        note: `Auto-rollback of failed transfer to ${toWh.code}`,
+        userId: req.user._id,
+        allowNegative: true,
+      }).catch(() => {});
+      throw inErr;
+    }
     await logCompanyAudit(req, 'create', 'company_stock_transfer', inRes.movement._id, `Transferred ${qty} ${sku.skuCode} ${fromWh.code} -> ${toWh.code}`);
     res.status(201).json({ success: true, outMovement: outRes.movement, inMovement: inRes.movement });
   } catch (err) {

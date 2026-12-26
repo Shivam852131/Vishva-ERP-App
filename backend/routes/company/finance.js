@@ -14,6 +14,7 @@ const {
   toSafeNum,
   tenantMatch,
   requireTenantForWrite,
+  assertTenantDoc,
   nextDocNumber,
   ensureStandardSetup,
   postJournalEntry,
@@ -153,15 +154,16 @@ router.post('/journals/:id/post', authorize(...FINANCE_ROLES), async (req, res) 
   try {
     const id = toObjectId(req.params.id);
     if (!id) return res.status(400).json({ success: false, message: 'Invalid journal ID.' });
-    const entry = await JournalEntry.findOne({ _id: id, ...tenantMatch(req) });
-    if (!entry) return res.status(404).json({ success: false, message: 'Journal entry not found.' });
-    if (entry.status !== 'draft') {
-      return res.status(400).json({ success: false, message: `Only draft journals can be posted (current: ${entry.status}).` });
+    const entry = await JournalEntry.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), status: 'draft' },
+      { $set: { status: 'posted', postedAt: new Date(), postedBy: req.user._id } },
+      { new: true }
+    );
+    if (!entry) {
+      const existing = await JournalEntry.findOne({ _id: id, ...tenantMatch(req) }).select('status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Journal entry not found.' });
+      return res.status(400).json({ success: false, message: `Only draft journals can be posted (current: ${existing.status}).` });
     }
-    entry.status = 'posted';
-    entry.postedAt = new Date();
-    entry.postedBy = req.user._id;
-    await entry.save();
     await logCompanyAudit(req, 'update', 'company_journal', entry._id, `Posted journal ${entry.entryNumber}`);
     res.json({ success: true, entry });
   } catch (err) {
@@ -173,9 +175,14 @@ router.post('/journals/:id/reverse', authorize(...FINANCE_ROLES), async (req, re
   try {
     const id = toObjectId(req.params.id);
     if (!id) return res.status(400).json({ success: false, message: 'Invalid journal ID.' });
-    const orig = await JournalEntry.findOne({ _id: id, ...tenantMatch(req) });
-    if (!orig) return res.status(404).json({ success: false, message: 'Journal entry not found.' });
-    if (orig.status !== 'posted') {
+    const orig = await JournalEntry.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), status: 'posted' },
+      { $set: { status: 'reversed' } },
+      { new: true }
+    );
+    if (!orig) {
+      const existing = await JournalEntry.findOne({ _id: id, ...tenantMatch(req) }).select('status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Journal entry not found.' });
       return res.status(400).json({ success: false, message: 'Only posted journals can be reversed.' });
     }
     const reversalLines = orig.lines.map((l) => ({
@@ -184,18 +191,23 @@ router.post('/journals/:id/reverse', authorize(...FINANCE_ROLES), async (req, re
       debit: l.credit,
       credit: l.debit,
     }));
-    const rev = await postJournalEntry({
-      collegeId: orig.collegeId,
-      date: req.body.date || new Date(),
-      memo: `Reversal of ${orig.entryNumber} — ${String(req.body.reason || orig.memo).slice(0, 200)}`,
-      referenceType: 'reversal',
-      referenceId: orig._id,
-      lines: reversalLines,
-      userId: req.user._id,
-      autoPost: true,
-      reversalOfId: orig._id,
-    });
-    orig.status = 'reversed';
+    let rev;
+    try {
+      rev = await postJournalEntry({
+        collegeId: orig.collegeId,
+        date: req.body.date || new Date(),
+        memo: `Reversal of ${orig.entryNumber} — ${String(req.body.reason || orig.memo).slice(0, 200)}`,
+        referenceType: 'reversal',
+        referenceId: orig._id,
+        lines: reversalLines,
+        userId: req.user._id,
+        autoPost: true,
+        reversalOfId: orig._id,
+      });
+    } catch (postErr) {
+      await JournalEntry.updateOne({ _id: orig._id }, { $set: { status: 'posted' } });
+      throw postErr;
+    }
     orig.reversedById = rev._id;
     await orig.save();
     await logCompanyAudit(req, 'update', 'company_journal', orig._id, `Reversed ${orig.entryNumber} via ${rev.entryNumber}`);
@@ -323,21 +335,33 @@ router.patch('/expenses/:id/status', authorize(...FINANCE_ROLES), async (req, re
     if (!id || !['approved', 'rejected', 'paid'].includes(target)) {
       return res.status(400).json({ success: false, message: 'Valid expense ID and target status (approved/rejected/paid) required.' });
     }
-    const expense = await CompanyExpense.findOne({ _id: id, ...tenantMatch(req) });
-    if (!expense) return res.status(404).json({ success: false, message: 'Expense not found.' });
+    const allowedFrom = target === 'approved'
+      ? ['submitted']
+      : (target === 'rejected' ? ['submitted', 'approved'] : ['submitted', 'approved']);
+    const now = new Date();
+    const setFields = {
+      status: target,
+      ...(req.body.remarks !== undefined ? { remarks: String(req.body.remarks).trim().slice(0, 300) } : {}),
+      ...(target === 'approved' ? { approvedBy: req.user._id, approvedAt: now } : {}),
+      ...(target === 'paid' ? { paidAt: now } : {}),
+    };
+    const expense = await CompanyExpense.findOneAndUpdate(
+      { _id: id, ...tenantMatch(req), status: { $in: allowedFrom } },
+      { $set: setFields },
+      { new: true }
+    );
+    if (!expense) {
+      const existing = await CompanyExpense.findOne({ _id: id, ...tenantMatch(req) }).select('status').lean();
+      if (!existing) return res.status(404).json({ success: false, message: 'Expense not found.' });
+      return res.status(400).json({ success: false, message: `Cannot transition expense from ${existing.status} to ${target}.` });
+    }
 
-    expense.status = target;
-    expense.remarks = String(req.body.remarks || expense.remarks || '').trim().slice(0, 300);
     let journalInfo = null;
-    if (target === 'approved') {
-      expense.approvedBy = req.user._id;
-      expense.approvedAt = new Date();
-    } else if (target === 'paid') {
+    if (target === 'paid') {
       if (!expense.approvedAt) {
         expense.approvedBy = req.user._id;
-        expense.approvedAt = new Date();
+        expense.approvedAt = now;
       }
-      expense.paidAt = new Date();
       const catCodeMap = {
         Rent: '5200',
         Utilities: '5300',
@@ -361,8 +385,8 @@ router.patch('/expenses/:id/status', authorize(...FINANCE_ROLES), async (req, re
         userId: req.user._id,
       });
       if (journalInfo?.posted) expense.journalEntryId = journalInfo.entry._id;
+      await expense.save();
     }
-    await expense.save();
     await logCompanyAudit(req, 'update', 'company_expense', expense._id, `Marked expense ${expense.expenseNumber} as ${target}`);
     res.json({ success: true, expense, journal: journalInfo });
   } catch (err) {
@@ -388,6 +412,7 @@ router.post('/bank-accounts', authorize(...FINANCE_ROLES), async (req, res) => {
     if (!name || !bankName) return res.status(400).json({ success: false, message: 'Account label and bank name are required.' });
     const opening = round2(Number(req.body.openingBalance) || 0);
     const rawNum = String(req.body.accountNumber || req.body.accountLast4 || '').replace(/\D/g, '');
+    const coaAcc = await assertTenantDoc(CoaAccount, req.body.coaAccountId, collegeId, 'CoA account');
     const account = await CompanyBankAccount.create({
       collegeId,
       name,
@@ -397,7 +422,7 @@ router.post('/bank-accounts', authorize(...FINANCE_ROLES), async (req, res) => {
       accountType: ['current', 'savings', 'cash', 'overdraft'].includes(req.body.accountType) ? req.body.accountType : 'current',
       openingBalance: opening,
       currentBalance: opening,
-      coaAccountId: toObjectId(req.body.coaAccountId) || undefined,
+      coaAccountId: coaAcc ? coaAcc._id : undefined,
     });
     res.status(201).json({ success: true, account });
   } catch (err) {
