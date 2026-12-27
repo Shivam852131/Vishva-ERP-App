@@ -324,6 +324,58 @@ async function main() {
     assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/student/timetable.html'), 'utf8').includes('timetableSlots = MOCK_STUDENT_TIMETABLE'));
   });
 
+  await run('RapidAPI Email OTP provider works cleanly with mocked fetch and no hardcoded secrets', async () => {
+    const emailSvc = require('../backend/services/emailService');
+    const origKey = process.env.RAPIDAPI_EMAIL_OTP_KEY;
+    const origHost = process.env.RAPIDAPI_EMAIL_OTP_HOST;
+    const origFetch = global.fetch;
+
+    try {
+      delete process.env.RAPIDAPI_EMAIL_OTP_KEY;
+      delete process.env.RAPIDAPI_KEY;
+      assert.strictEqual(emailSvc.isRapidApiEmailOtpConfigured(), false);
+      const skipped = await emailSvc.sendRapidApiOtp('user@example.com');
+      assert.strictEqual(skipped.skipped, true);
+
+      process.env.RAPIDAPI_EMAIL_OTP_KEY = 'dummy-test-key-never-real';
+      process.env.RAPIDAPI_EMAIL_OTP_HOST = 'https://evil.invalid/steal';
+      assert.strictEqual(emailSvc.getRapidApiEmailOtpConfig().host, 'email-otp-provider.p.rapidapi.com');
+
+      const calls = [];
+      global.fetch = async (url, init) => {
+        calls.push({ url, init });
+        if (String(url).endsWith('/send_otp')) {
+          return { ok: true, status: 200, json: async () => ({ status: 'success', message: 'OTP sent' }) };
+        }
+        return { ok: true, status: 200, json: async () => ({ verified: true }) };
+      };
+
+      const sent = await emailSvc.sendRapidApiOtp('User@Example.com');
+      assert.strictEqual(sent.success, true);
+      assert.strictEqual(calls[0].url, 'https://email-otp-provider.p.rapidapi.com/send_otp');
+      assert.strictEqual(calls[0].init.headers['x-rapidapi-host'], 'email-otp-provider.p.rapidapi.com');
+
+      const verified = await emailSvc.verifyRapidApiOtp('user@example.com', '123456');
+      assert.strictEqual(verified.success, true);
+      assert.strictEqual(verified.providerError, false);
+
+      global.fetch = async () => ({ ok: false, status: 503, json: async () => ({ message: 'down' }) });
+      const errRes = await emailSvc.verifyRapidApiOtp('user@example.com', '123456');
+      assert.strictEqual(errRes.success, false);
+      assert.strictEqual(errRes.providerError, true);
+
+      const authSrc = fs.readFileSync(path.join(ROOT, 'backend/controllers/authController.js'), 'utf8');
+      assert(authSrc.includes('RAPIDAPI_OTP_MARKER'));
+      assert(!/x-rapidapi-key['"]?\s*:\s*['"][A-Za-z0-9]{16,}/i.test(fs.readFileSync(path.join(ROOT, 'backend/services/emailService.js'), 'utf8')));
+    } finally {
+      global.fetch = origFetch;
+      if (origKey === undefined) delete process.env.RAPIDAPI_EMAIL_OTP_KEY;
+      else process.env.RAPIDAPI_EMAIL_OTP_KEY = origKey;
+      if (origHost === undefined) delete process.env.RAPIDAPI_EMAIL_OTP_HOST;
+      else process.env.RAPIDAPI_EMAIL_OTP_HOST = origHost;
+    }
+  });
+
   console.log(`\nSummary: ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

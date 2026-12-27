@@ -1,6 +1,119 @@
 const nodemailer = require('nodemailer');
 
 let transporter = null;
+const DEFAULT_RAPIDAPI_OTP_HOST = 'email-otp-provider.p.rapidapi.com';
+const DEFAULT_RAPIDAPI_SEND_PATH = '/send_otp';
+const DEFAULT_RAPIDAPI_VERIFY_PATH = '/verify_otp';
+
+function getRapidApiEmailOtpConfig() {
+  const apiKey = String(process.env.RAPIDAPI_EMAIL_OTP_KEY || process.env.RAPIDAPI_KEY || '').trim();
+  const rawHost = String(process.env.RAPIDAPI_EMAIL_OTP_HOST || DEFAULT_RAPIDAPI_OTP_HOST).trim().toLowerCase();
+  const host = /^[a-z0-9.-]+$/.test(rawHost) ? rawHost : DEFAULT_RAPIDAPI_OTP_HOST;
+  const rawSend = String(process.env.RAPIDAPI_EMAIL_OTP_SEND_PATH || DEFAULT_RAPIDAPI_SEND_PATH).trim();
+  const rawVerify = String(process.env.RAPIDAPI_EMAIL_OTP_VERIFY_PATH || DEFAULT_RAPIDAPI_VERIFY_PATH).trim();
+  const sendPath = rawSend.startsWith('/') ? rawSend : `/${rawSend}`;
+  const verifyPath = rawVerify.startsWith('/') ? rawVerify : `/${rawVerify}`;
+  return { apiKey, host, sendPath, verifyPath };
+}
+
+function isRapidApiEmailOtpConfigured() {
+  return Boolean(getRapidApiEmailOtpConfig().apiKey);
+}
+
+async function sendRapidApiOtp(email) {
+  const { apiKey, host, sendPath } = getRapidApiEmailOtpConfig();
+  if (!apiKey) {
+    return {
+      success: false,
+      skipped: true,
+      provider: 'rapidapi',
+      message: 'RapidAPI Email OTP is not configured. Set RAPIDAPI_EMAIL_OTP_KEY (or RAPIDAPI_KEY).',
+    };
+  }
+
+  try {
+    const res = await fetch(`https://${host}${sendPath}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-rapidapi-key': apiKey,
+        'x-rapidapi-host': host,
+      },
+      body: JSON.stringify({ email: String(email || '').trim().toLowerCase() }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data?.status === 'error' || data?.success === false) {
+      return {
+        success: false,
+        skipped: false,
+        provider: 'rapidapi',
+        message: 'RapidAPI Email OTP delivery failed.',
+        error: data?.message || data?.detail || `HTTP ${res.status}`,
+      };
+    }
+    return { success: true, provider: 'rapidapi', message: data?.message || 'OTP sent' };
+  } catch (error) {
+    return {
+      success: false,
+      skipped: false,
+      provider: 'rapidapi',
+      message: 'RapidAPI Email OTP request failed.',
+      error: error.message,
+    };
+  }
+}
+
+async function verifyRapidApiOtp(email, otp) {
+  const { apiKey, host, verifyPath } = getRapidApiEmailOtpConfig();
+  if (!apiKey) {
+    return {
+      success: false,
+      providerError: true,
+      provider: 'rapidapi',
+      message: 'RapidAPI Email OTP is not configured.',
+    };
+  }
+
+  try {
+    const res = await fetch(`https://${host}${verifyPath}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-rapidapi-key': apiKey,
+        'x-rapidapi-host': host,
+      },
+      body: JSON.stringify({
+        email: String(email || '').trim().toLowerCase(),
+        otp: String(otp || '').trim(),
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status >= 500) {
+      return {
+        success: false,
+        providerError: true,
+        provider: 'rapidapi',
+        error: data?.message || data?.detail || `HTTP ${res.status}`,
+      };
+    }
+    const verified = res.ok && (data?.verified === true || data?.valid === true || data?.success === true || data?.status === 'success');
+    return {
+      success: verified,
+      providerError: false,
+      provider: 'rapidapi',
+      message: data?.message || (verified ? 'OTP verified' : 'Invalid OTP'),
+    };
+  } catch (error) {
+    return {
+      success: false,
+      providerError: true,
+      provider: 'rapidapi',
+      error: error.message,
+    };
+  }
+}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -41,6 +154,10 @@ function initTransporter() {
 
 function isEmailConfigured() {
   return Boolean(initTransporter());
+}
+
+function isEmailOtpConfigured() {
+  return isEmailConfigured() || isRapidApiEmailOtpConfigured();
 }
 
 async function sendMail({ to, subject, html, text }) {
@@ -196,6 +313,11 @@ async function sendVerificationOTP(email, otpCode, name) {
 
 module.exports = {
   isEmailConfigured,
+  isEmailOtpConfigured,
+  isRapidApiEmailOtpConfigured,
+  getRapidApiEmailOtpConfig,
+  sendRapidApiOtp,
+  verifyRapidApiOtp,
   sendMail,
   sendPasswordResetEmail,
   sendWelcomeEmail,

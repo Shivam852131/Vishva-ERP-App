@@ -65,6 +65,10 @@ services:
         sync: false
       - key: LOG_LEVEL
         value: info
+      - key: RAPIDAPI_EMAIL_OTP_KEY
+        sync: false
+      - key: RAPIDAPI_EMAIL_OTP_HOST
+        value: email-otp-provider.p.rapidapi.com
     disk:
       name: vishva-uploads
       mountPath: /app/backend/uploads
