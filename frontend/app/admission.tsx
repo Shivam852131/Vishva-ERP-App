@@ -8,6 +8,7 @@ import {
   GraduationCap, UserPlus, Search, CheckCircle2,
   Clock, FileText, BookOpen, Award, Sparkles, Send, ShieldCheck
 } from 'lucide-react-native';
+import { api } from '@/src/api';
 import { useFetch, useMutate } from '@/src/hooks/useFetch';
 import { useUnsavedChangesGuard } from '@/src/hooks/useUnsavedChangesGuard';
 
@@ -49,7 +50,10 @@ export default function AdmissionScreen() {
         previousMarks: previousMarks.trim() || '85%',
       });
 
-      const appNo = res?.applicationNo || 'ADM-883921';
+      const appNo = res?.applicationNo || res?.application?.applicationNo;
+      if (!appNo) {
+        throw new Error('Server did not return an application number. Please try again.');
+      }
       Alert.alert(
         'Application Submitted!',
         `Your application number is ${appNo}. Use this token to track your admission status.`
@@ -67,18 +71,22 @@ export default function AdmissionScreen() {
   };
 
   const handleTrack = async () => {
-    if (!searchAppNo.trim()) return Alert.alert('Error', 'Enter an application number or email.');
+    const query = searchAppNo.trim();
+    if (!query) return Alert.alert('Error', 'Enter an application number or email.');
     try {
-      // Demo fallback tracking response
-      setTrackedApp({
-        applicationNo: searchAppNo.trim(),
-        applicantName: 'Applicant',
-        course,
-        status: 'under_review',
-        createdAt: new Date().toISOString(),
-      });
+      const param = query.includes('@')
+        ? `email=${encodeURIComponent(query)}`
+        : `applicationNo=${encodeURIComponent(query)}`;
+      const res: any = await api(`/admission/status?${param}`);
+      const app = res?.application || res;
+      if (!app || (!app.applicationNo && !app.status)) {
+        setTrackedApp(null);
+        return Alert.alert('Not Found', 'No matching admission application was found.');
+      }
+      setTrackedApp(app);
     } catch (err: any) {
-      Alert.alert('Not Found', 'Application details not found.');
+      setTrackedApp(null);
+      Alert.alert('Not Found', err?.message || 'Application details not found.');
     }
   };
 

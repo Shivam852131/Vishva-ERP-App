@@ -11,7 +11,7 @@ const LEASE_MS = 90 * 1000;
 
 async function acquireJobLeaderLock() {
   if (mongoose.connection?.readyState !== 1 || !mongoose.connection?.db) {
-    return true;
+    return false;
   }
   const now = new Date();
   const holder = `${os.hostname()}:${process.pid}`;
@@ -51,8 +51,12 @@ async function startAllJobs() {
   }
 
   if (leaseRenewTimer) clearInterval(leaseRenewTimer);
-  leaseRenewTimer = setInterval(() => {
-    acquireJobLeaderLock().catch(() => {});
+  leaseRenewTimer = setInterval(async () => {
+    const stillLeader = await acquireJobLeaderLock().catch(() => false);
+    if (!stillLeader) {
+      logger.warn('[Jobs] Lost scheduler leader lock; stopping background schedulers on this instance.');
+      stopAllJobs();
+    }
   }, 45 * 1000);
   if (typeof leaseRenewTimer.unref === 'function') leaseRenewTimer.unref();
 

@@ -150,7 +150,13 @@ const uploadAvatar = asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'No file uploaded' });
   }
 
-  const processed = await createAvatar(req.file.buffer || fs.readFileSync(req.file.path));
+  if (req.file.path && !(await verifyMagicBytes(req.file.path, req.file.mimetype))) {
+    fs.promises.unlink(req.file.path).catch(() => {});
+    return res.status(400).json({ success: false, message: 'File content does not match the declared image type.' });
+  }
+
+  const rawBuf = req.file.buffer || await fs.promises.readFile(req.file.path);
+  const processed = await createAvatar(rawBuf);
   const filename = `${path.parse(req.file.filename).name}.jpg`;
   const { url } = await persistProcessedImage(req, {
     processed,
@@ -187,7 +193,12 @@ const uploadImage = asyncHandler(async (req, res) => {
   }
 
   const subdir = storedSubdir(req, req.file);
-  const processed = await processImage(req.file.buffer || fs.readFileSync(req.file.path));
+  if (req.file.path && !(await verifyMagicBytes(req.file.path, req.file.mimetype))) {
+    fs.promises.unlink(req.file.path).catch(() => {});
+    return res.status(400).json({ success: false, message: 'File content does not match the declared image type.' });
+  }
+  const rawBuf = req.file.buffer || await fs.promises.readFile(req.file.path);
+  const processed = await processImage(rawBuf);
   const filename = `${path.parse(req.file.filename).name}.jpg`;
   const stored = await persistProcessedImage(req, {
     processed,

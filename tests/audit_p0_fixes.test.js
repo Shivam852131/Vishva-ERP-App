@@ -199,6 +199,74 @@ async function main() {
     assert(!pkg.includes('frontend-react'));
   });
 
+  await run('Phase 2 hardening: logging, AI, Google sync, WhatsApp, jobs, email, uploads, legal, mobile', () => {
+    const errMw = fs.readFileSync(path.join(ROOT, 'backend/middleware/errorMiddleware.js'), 'utf8');
+    assert(errMw.includes("logger.error('Unhandled server error'"));
+
+    const logger = require('../backend/config/logger');
+    const redacted = logger.redactObject({ apiKey: 'secret1', otp: '123456', aadhaar: '1234', ok: 'yes' });
+    assert.strictEqual(redacted.apiKey, '[Redacted]');
+    assert.strictEqual(redacted.otp, '[Redacted]');
+    assert.strictEqual(redacted.aadhaar, '[Redacted]');
+    assert.strictEqual(redacted.ok, 'yes');
+
+    const aiSrc = fs.readFileSync(path.join(ROOT, 'backend/services/aiService.js'), 'utf8');
+    assert(aiSrc.includes('AbortSignal.timeout(30000)'));
+    assert(!aiSrc.includes('Conceptual Accuracy (9/10)'));
+    assert(aiSrc.includes('GEMINI_RETRY_PRIMARY_MS'));
+
+    const gsync = fs.readFileSync(path.join(ROOT, 'backend/services/googleSyncService.js'), 'utf8');
+    assert(!gsync.includes("item.status = 'synced';"));
+    assert(gsync.includes('query.collegeId = cid'));
+
+    const wa = fs.readFileSync(path.join(ROOT, 'backend/services/whatsappService.js'), 'utf8');
+    assert(wa.includes('success: recipients.length === 0 || sent > 0'));
+    assert(wa.includes('statuses'));
+
+    const jobs = fs.readFileSync(path.join(ROOT, 'backend/jobs/index.js'), 'utf8');
+    assert(jobs.includes('stopAllJobs();'));
+    const server = fs.readFileSync(path.join(ROOT, 'backend/server.js'), 'utf8');
+    assert(!server.includes('if (!cluster.isWorker)'));
+
+    const email = fs.readFileSync(path.join(ROOT, 'backend/services/emailService.js'), 'utf8');
+    assert(email.includes('process.env.SMTP_HOST'));
+    assert(email.includes('skipped: false'));
+
+    const uploadCtrl = fs.readFileSync(path.join(ROOT, 'backend/controllers/uploadController.js'), 'utf8');
+    assert(!uploadCtrl.includes('fs.readFileSync'));
+    assert(uploadCtrl.includes('verifyMagicBytes(req.file.path, req.file.mimetype)'));
+
+    const uploadMw = fs.readFileSync(path.join(ROOT, 'backend/middleware/upload.js'), 'utf8');
+    assert(uploadMw.includes("mimetype === 'image/webp'"));
+
+    assert(fs.existsSync(path.join(ROOT, 'frontend/pages/legal/terms.html')));
+    assert(fs.existsSync(path.join(ROOT, 'frontend/pages/legal/refund.html')));
+    assert(fs.readFileSync(path.join(ROOT, 'frontend/pages/legal/privacy.html'), 'utf8').includes('Biometric'));
+    assert(fs.readFileSync(path.join(ROOT, 'frontend/pages/register.html'), 'utf8').includes('./legal/terms.html'));
+    assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/login.html'), 'utf8').includes('SuperAdmin@123'));
+    assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/login.html'), 'utf8').includes('window.prompt'));
+
+    const shared = fs.readFileSync(path.join(ROOT, 'frontend/js/shared.js'), 'utf8');
+    assert(shared.includes('getSafeRedirectUrl(item.link'));
+    assert(shared.includes('${escapeHTML(message)}'));
+    assert(shared.includes('${escapeHTML(title)}'));
+
+    const cam = fs.readFileSync(path.join(ROOT, 'frontend/src/native/camera.tsx'), 'utf8');
+    assert(cam.includes('outputs={onBarcodeScanned ? [photoOutput, objectOutput] : [photoOutput]}'));
+    assert(cam.includes('visionPerm.requestPermission()'));
+
+    const selfie = fs.readFileSync(path.join(ROOT, 'frontend/app/selfie.tsx'), 'utf8');
+    assert(!selfie.includes('confidence: 85'));
+    assert(!selfie.includes('Spoof: Clear'));
+
+    const checker = fs.readFileSync(path.join(ROOT, 'frontend/app/assignment-checker.tsx'), 'utf8');
+    assert(!checker.includes("content: '...'"));
+
+    const adm = fs.readFileSync(path.join(ROOT, 'frontend/app/admission.tsx'), 'utf8');
+    assert(!adm.includes("|| 'ADM-883921'"));
+    assert(adm.includes('/admission/status?'));
+  });
+
   console.log(`\nSummary: ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

@@ -289,6 +289,23 @@ const storage = {
 /** Verify that the uploaded bytes match the announced binary type. */
 const verifyMagicBytes = (filePath, mimetype) =>
   new Promise((resolve) => {
+    if (mimetype === 'image/webp') {
+      fs.open(filePath, 'r', (err, fd) => {
+        if (err) return resolve(false);
+        const buffer = Buffer.alloc(12);
+        fs.read(fd, buffer, 0, 12, 0, (readErr, bytesRead) => {
+          fs.close(fd, () => {
+            if (readErr || bytesRead < 12) return resolve(false);
+            return resolve(
+              buffer.slice(0, 4).toString('ascii') === 'RIFF'
+              && buffer.slice(8, 12).toString('ascii') === 'WEBP'
+            );
+          });
+        });
+      });
+      return;
+    }
+
     const expected = MAGIC_BYTES[mimetype];
     if (!expected) return resolve(true);
 

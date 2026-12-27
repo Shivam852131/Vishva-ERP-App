@@ -189,26 +189,11 @@ Review your current bullet points and ensure every bullet ends with a quantifiab
   }
 
   if (isAssignment) {
-    return `### Comprehensive Academic Evaluation & Rubric Feedback
+    return `### AI Evaluation Temporarily Unavailable
 
 **Subject Analysis Focus:** ${text || 'Submitted Academic Assignment'}
 
-#### 1. Qualitative Evaluation & Rubric Breakdown
-- **Conceptual Accuracy (9/10)**: Demonstrates solid mastery of primary definitions and principles. The fundamental mechanisms are correctly stated without conceptual confusion.
-- **Analytical Depth (8/10)**: Successfully explores the "why" behind the phenomenon rather than merely reciting facts. To reach perfection, explore edge cases where the core theorem faces real-world constraints.
-- **Structural Cohesion & Scholarly Tone (8/10)**: Clear progression of thought with articulate transitions between paragraphs.
-- **Evidence & Contextual Application (7/10)**: Good theoretical baseline; would benefit substantially from citing a modern empirical study or production case study.
-
-#### 2. Key Distinctive Strengths
-- Precise vocabulary and lucid conceptual explanations.
-- Well-structured introductory premise and clear conclusion.
-
-#### 3. Concrete Opportunities for Elevation
-- **Anchor with Real-World Data**: In your central argument, ground the theoretical claims in measurable benchmarks or historical precedents.
-- **Synthesize Contrasting Perspectives**: Briefly acknowledge alternative schools of thought or competing architectural designs to demonstrate nuanced intellectual maturity.
-
-#### 4. The Path to Top-Tier Mastery
-Reframe your core thesis to directly address trade-offs: when does this method fail, and what fallback mechanism would an engineer or researcher deploy? This elevates the submission from a standard descriptive essay to a rigorous scholarly analysis.`;
+Automated grading and rubric scoring could not be completed because the AI provider is currently unavailable or not configured. No numeric score has been assigned to avoid presenting inaccurate grades. Please try again shortly or review this submission manually.`;
   }
 
   if (isReport) {
@@ -507,10 +492,15 @@ const GEMINI_MODEL_CHAIN = (() => {
   return [...new Set([primary, ...fallbacks])];
 })();
 
-// Remember the last model that worked so we skip known-exhausted ones.
+// Remember the last model that worked, but periodically retry the primary model.
 let geminiModelIdx = 0;
+let geminiModelResetAt = 0;
+const GEMINI_RETRY_PRIMARY_MS = 15 * 60 * 1000;
 
 function geminiModel() {
+  if (geminiModelIdx > 0 && Date.now() >= geminiModelResetAt) {
+    geminiModelIdx = 0;
+  }
   return GEMINI_MODEL_CHAIN[geminiModelIdx] || GEMINI_MODEL_CHAIN[0];
 }
 
@@ -540,6 +530,9 @@ function geminiRequestBody({ systemPrompt, prompt, history, image, maxTokens, te
 }
 
 async function geminiRequest(pathAndQuery, body) {
+  if (geminiModelIdx > 0 && Date.now() >= geminiModelResetAt) {
+    geminiModelIdx = 0;
+  }
   let lastError = null;
   for (let i = geminiModelIdx; i < GEMINI_MODEL_CHAIN.length; i++) {
     const model = GEMINI_MODEL_CHAIN[i];
@@ -553,7 +546,7 @@ async function geminiRequest(pathAndQuery, body) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       let res;
       try {
-        res = await fetch(url, init);
+        res = await fetch(url, { ...init, signal: AbortSignal.timeout(30000) });
       } catch (e) {
         lastError = new Error(`Gemini network error: ${e.message}`);
         if (attempt < 2) { await delay(700); continue; }
@@ -562,6 +555,7 @@ async function geminiRequest(pathAndQuery, body) {
       }
       if (res.ok) {
         geminiModelIdx = i; // remember the model that works
+        if (i > 0) geminiModelResetAt = Date.now() + GEMINI_RETRY_PRIMARY_MS;
         return res;
       }
       const detail = await res.text().catch(() => '');

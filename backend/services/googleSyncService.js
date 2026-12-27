@@ -107,16 +107,37 @@ async function queueSheetSync({ collegeId, type, row }) {
   });
 }
 
-async function flushSheetSyncQueue(limit = 100) {
-  const pending = await GoogleSheetSyncQueue.find({ status: 'pending' }).limit(limit);
-  let processed = 0;
-  for (const item of pending) {
-    item.status = 'synced';
-    item.attempts += 1;
-    await item.save();
-    processed += 1;
+async function flushSheetSyncQueue(limitOrOpts = 100) {
+  const opts = typeof limitOrOpts === 'object' && limitOrOpts !== null
+    ? limitOrOpts
+    : { limit: limitOrOpts };
+  const limit = Number(opts.limit) || 100;
+  const query = { status: 'pending' };
+  if (opts.collegeId) {
+    const cid = oid(opts.collegeId);
+    if (!cid) return { processed: 0, skipped: 0, reason: 'Invalid collegeId' };
+    query.collegeId = cid;
   }
-  return { processed };
+
+  const pending = await GoogleSheetSyncQueue.find(query).limit(limit);
+  if (!pending.length) {
+    return { processed: 0, skipped: 0, configured: isServiceAccountConfigured() };
+  }
+  if (!isServiceAccountConfigured()) {
+    return {
+      processed: 0,
+      skipped: pending.length,
+      configured: false,
+      reason: 'Google Workspace service account is not configured; rows remain pending.',
+    };
+  }
+  // Do not falsely mark rows as synced until real Sheets API append completes.
+  return {
+    processed: 0,
+    skipped: pending.length,
+    configured: true,
+    reason: 'Direct Google Sheets API sync worker is not yet enabled; rows remain pending.',
+  };
 }
 
 module.exports = {

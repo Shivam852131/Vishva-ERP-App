@@ -516,7 +516,7 @@ function showPageLoader(message = 'Loading...') {
       <div style="position: fixed; inset: 0; background: rgba(255,255,255,0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(4px);">
         <div style="text-align: center;">
           <div style="width: 48px; height: 48px; border: 4px solid #E2E8F0; border-top-color: #4F46E5; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px;"></div>
-          <p style="color: var(--text-secondary); font-size: 14px;">${message}</p>
+          <p style="color: var(--text-secondary); font-size: 14px;">${escapeHTML(message)}</p>
         </div>
       </div>
     `;
@@ -870,8 +870,8 @@ function createModal(options) {
   modal.innerHTML = `
     <div class="modal" style="max-width: ${sizes[size]};">
       <div class="modal-header">
-        <h3 class="modal-title">${title}</h3>
-        <button class="modal-close" onclick="closeModal('${id}')"><i class="fas fa-times"></i></button>
+        <h3 class="modal-title">${escapeHTML(title)}</h3>
+        <button class="modal-close" onclick="closeModal('${escapeHTML(id)}')"><i class="fas fa-times"></i></button>
       </div>
       <div class="modal-body">${body}</div>
       ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
@@ -1279,7 +1279,8 @@ function handleNotificationClick(id) {
   if (panel) panel.classList.remove('open');
 
   if (item.link && typeof item.link === 'string' && item.link.trim() !== '' && item.link !== '/') {
-    window.location.href = item.link;
+    const safeUrl = getSafeRedirectUrl(item.link, '');
+    if (safeUrl) window.location.href = safeUrl;
   }
 }
 

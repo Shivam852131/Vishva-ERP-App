@@ -77,9 +77,11 @@ googleRouter.post('/sheets/enable', authorize(...ADMIN_ROLES), asyncHandler(asyn
 }));
 
 googleRouter.post('/sheets/sync-now', authorize(...ADMIN_ROLES), asyncHandler(async (req, res) => {
-  const result = await flushSheetSyncQueue();
-  const status = await getSyncStatus(oid(req.collegeId || req.user.collegeId));
-  return res.json({ flushed: result.processed, status });
+  const cid = oid(req.collegeId || req.user.collegeId);
+  if (!cid) return sendErr(res, req, 'College context required.', 403);
+  const result = await flushSheetSyncQueue({ collegeId: cid });
+  const status = await getSyncStatus(cid);
+  return res.json({ flushed: result.processed, skipped: result.skipped || 0, reason: result.reason || null, status });
 }));
 
 googleRouter.post('/meet/link', authorize(...STAFF_ROLES), asyncHandler(async (req, res) => {
@@ -516,6 +518,8 @@ whatsappRouter.post('/broadcast', authorize(...ADMIN_ROLES), asyncHandler(async 
     docs = await Notification.insertMany(
       users.map((u) => {
         const targetPhone = normalizeWhatsAppPhone(prefPhoneByUser.get(String(u._id)) || u.phone || '');
+        const outcome = targetPhone && dispatch?.statuses ? dispatch.statuses[targetPhone] : null;
+        const waStatus = outcome ? outcome.status : 'pending';
         return {
           userId: u._id,
           collegeId: u.collegeId || req.collegeId || req.user.collegeId || null,
@@ -525,14 +529,16 @@ whatsappRouter.post('/broadcast', authorize(...ADMIN_ROLES), asyncHandler(async 
           isRead: false,
           delivery: {
             whatsapp: {
-              status: configured && targetPhone ? 'sent' : 'pending',
+              status: waStatus,
               sentAt: new Date(),
+              ...(outcome?.error ? { error: outcome.error } : {}),
             },
           },
           metadata: {
             channel: 'whatsapp',
             direction: 'received',
             to: targetPhone || 'In-App Broadcast',
+            sid: outcome?.sid || null,
             broadcastBy: String(req.user._id),
             targetRole: role,
           },
@@ -550,6 +556,7 @@ whatsappRouter.post('/broadcast', authorize(...ADMIN_ROLES), asyncHandler(async 
     targetCount: users.length,
     queued: true,
     sent: dispatch?.sent || 0,
+    failed: dispatch?.failed || 0,
     inAppDelivered: docs.length,
     providerConfigured: configured,
   });

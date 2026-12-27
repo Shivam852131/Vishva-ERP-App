@@ -1,3 +1,5 @@
+const { logger } = require('../config/logger');
+
 const errorHandler = (err, req, res, next) => {
   let statusCode = err.statusCode || err.status || 500;
   let message = err.publicMessage || err.message || 'Server Error';
@@ -52,6 +54,20 @@ const errorHandler = (err, req, res, next) => {
     statusCode = 401;
     message = 'Token expired';
     code = 'UNAUTHENTICATED';
+  }
+
+  // Always log 5xx errors in production (structured, redacted via logger)
+  if (statusCode >= 500) {
+    logger.error('Unhandled server error', {
+      requestId: req?.requestId || req?.correlationId || null,
+      method: req?.method,
+      path: req?.originalUrl || req?.url,
+      statusCode,
+      code,
+      errorName: err?.name,
+      errorMessage: err?.message,
+      stack: err?.stack,
+    });
   }
 
   // Never leak internal 5xx error text in production

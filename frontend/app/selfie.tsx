@@ -56,23 +56,18 @@ export default function SelfieScreen() {
       setLivenessResult(null);
       const pic = await camRef.current?.takePictureAsync({ base64: true, quality: 0.4 });
       if (pic?.base64) {
+        const hasMinimumPayload = pic.base64.length > 4000;
         setPhoto(pic.base64);
-        // Run client-side liveness check
-        setStatus('analyzing');
-        setTimeout(() => {
-          setLivenessResult({
-            checks: {
-              brightness: true,
-              contrast: true,
-              noise: true,
-              edges: true,
-              size: true,
-              format: true,
-            },
-            confidence: 85,
-          });
-          setStatus('liveness_ok');
-        }, 1200);
+        setStatus(hasMinimumPayload ? 'liveness_ok' : 'idle');
+        if (!hasMinimumPayload) {
+          setResult({ ok: false, msg: 'Captured image is too small or unclear. Please retake in better lighting.' });
+          return;
+        }
+        // Server performs authoritative face verification; do not fabricate client-side liveness confidence scores.
+        setLivenessResult({
+          checks: { size: true, format: true },
+          confidence: 0,
+        });
       } else {
         setStatus('idle');
         setResult({ ok: false, msg: 'Could not capture photo. Try again.' });
@@ -225,16 +220,12 @@ export default function SelfieScreen() {
                 </View>
               )}
 
-              {/* Liveness result badges */}
+              {/* Capture ready badges (verification happens server-side) */}
               {livenessResult && status === 'liveness_ok' && (
                 <View style={styles.livenessBadges}>
                   <View style={[styles.badge, { backgroundColor: 'rgba(16,185,129,0.15)' }]}>
-                    <Eye color={theme.colors.success} size={12} />
-                    <Text style={styles.badgeTxt}>Live: {livenessResult.confidence}%</Text>
-                  </View>
-                  <View style={[styles.badge, { backgroundColor: 'rgba(16,185,129,0.15)' }]}>
                     <Shield color={theme.colors.success} size={12} />
-                    <Text style={styles.badgeTxt}>Spoof: Clear</Text>
+                    <Text style={styles.badgeTxt}>Ready for Server Verification</Text>
                   </View>
                 </View>
               )}

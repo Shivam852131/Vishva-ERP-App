@@ -843,12 +843,13 @@
 
   let googleClientId = '429796170500-daln01cn92kqh72vq46uumd8p7cgfg7l.apps.googleusercontent.com';
 
+  // Never ship seeded privileged passwords in public client JS.
   const DEMO_ACCOUNTS = {
-    faculty: { email: 'rajesh@techuniversity.edu', password: 'Faculty@123', label: 'Faculty' },
-    student: { email: 'student1@techuniversity.edu', password: 'Student@123', label: 'Student' },
-    collegeAdmin: { email: 'admin@techuniversity.edu', password: 'Admin@123', label: 'College Admin' },
-    superadmin: { email: 'superadmin@vishvaerp.com', password: 'SuperAdmin@123', label: 'Super Admin' },
-    parent: { email: 'parent1@example.com', password: 'Parent@123', label: 'Parent' },
+    faculty: { email: 'rajesh@techuniversity.edu', password: '', label: 'Faculty' },
+    student: { email: 'student1@techuniversity.edu', password: '', label: 'Student' },
+    collegeAdmin: { email: 'admin@techuniversity.edu', password: '', label: 'College Admin' },
+    superadmin: { email: 'superadmin@vishvaerp.com', password: '', label: 'Super Admin' },
+    parent: { email: 'parent1@example.com', password: '', label: 'Parent' },
   };
 
   // The demo credential panel publishes seeded passwords that also live in this
@@ -1136,8 +1137,13 @@
 
   // ── Forgot Password ──
   async function showForgotToast() {
-    const email = document.getElementById('email').value.trim() || window.prompt('Enter your account email for password reset:');
-    if (!email) { showError('Please enter your email address first.'); return; }
+    const emailInput = document.getElementById('email');
+    const email = (emailInput?.value || '').trim();
+    if (!email) {
+      showError('Please enter your email address first, then click Forgot Password.');
+      emailInput?.focus();
+      return;
+    }
     showToast('Generating password reset link...', 'info');
     try {
       const res = await fetch(`${API_URL}/auth/forgot-password`, {

@@ -18,7 +18,7 @@ const SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Computer Science', 'En
 export default function AssignmentChecker() {
   const [subject, setSubject] = useState('');
   const [topic, setTopic] = useState('');
-  const [uploaded, setUploaded] = useState(false);
+  const [content, setContent] = useState('');
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<FeedbackResult | null>(null);
   const [showSubjects, setShowSubjects] = useState(false);
@@ -44,22 +44,20 @@ export default function AssignmentChecker() {
 
   const handleCheck = async () => {
     if (!subject) return Alert.alert('Select Subject', 'Please choose a subject');
-    if (!uploaded) return Alert.alert('Upload Required', 'Please upload your assignment');
+    if (content.trim().length < 20) return Alert.alert('Assignment Text Required', 'Please paste at least 20 characters of your assignment to review.');
     setChecking(true);
     try {
-      const result = await api('/ai/check-assignment', {
+      const res = await api('/ai/check-assignment', {
         method: 'POST',
-        body: JSON.stringify({ subject, topic, content: '...' }),
+        body: JSON.stringify({ subject, topic: topic.trim(), content: content.trim() }),
       });
-      setResult(result);
-    } catch {
-      Alert.alert('Error', 'Could not check assignment. Please try again.');
+      setResult(res);
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Could not check assignment. Please try again.');
     } finally {
       setChecking(false);
     }
   };
-
-  const handleUpload = () => setUploaded(true);
 
   return (
     <ErrorBoundary>
@@ -97,22 +95,15 @@ export default function AssignmentChecker() {
                 <TextInput style={styles.input} value={topic} onChangeText={setTopic}
                   placeholder="e.g., Binary Search Trees" placeholderTextColor={theme.colors.muted} />
 
-                <SectionTitle>Upload Assignment</SectionTitle>
-                <Pressable onPress={handleUpload} style={[styles.uploadArea, uploaded && styles.uploadedArea]} accessibilityLabel={`(uploaded) ? 'Assignment Uploaded' : 'Tap to Upload'`} accessibilityRole="button">
-                  {uploaded ? (
-                    <View style={{ alignItems: 'center', gap: 8 }}>
-                      <CheckCircle size={32} color={theme.colors.success} />
-                      <Text style={{ fontWeight: '700', color: theme.colors.text }}>Assignment Uploaded</Text>
-                      <Text style={{ fontSize: 12, color: theme.colors.muted }}>Tap to replace</Text>
-                    </View>
-                  ) : (
-                    <View style={{ alignItems: 'center', gap: 8 }}>
-                      <Upload size={32} color={theme.colors.brand} />
-                      <Text style={{ fontWeight: '700', color: theme.colors.text }}>Tap to Upload</Text>
-                      <Text style={{ fontSize: 12, color: theme.colors.muted }}>PDF, DOCX, or TXT (max 10MB)</Text>
-                    </View>
-                  )}
-                </Pressable>
+                <SectionTitle>Assignment Content</SectionTitle>
+                <TextInput
+                  style={[styles.input, { minHeight: 160, textAlignVertical: 'top' }]}
+                  value={content}
+                  onChangeText={setContent}
+                  multiline
+                  placeholder="Paste your assignment text here for AI review (at least 20 characters)..."
+                  placeholderTextColor={theme.colors.muted}
+                />
 
                 <GradientButton label={checking ? 'Checking Assignment...' : 'Check Assignment'} onPress={handleCheck} loading={checking} />
               </>
@@ -162,7 +153,7 @@ export default function AssignmentChecker() {
                   ))}
                 </Card>
 
-                <GradientButton label="Check Another Assignment" onPress={() => { setResult(null); setUploaded(false); setSubject(''); setTopic(''); }} />
+                <GradientButton label="Check Another Assignment" onPress={() => { setResult(null); setContent(''); setSubject(''); setTopic(''); }} />
               </>
             )}
 

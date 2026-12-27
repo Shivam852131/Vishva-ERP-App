@@ -66,9 +66,21 @@ async function sendBulkWhatsApp(recipients, body, mediaUrl) {
   const results = await Promise.allSettled(
     recipients.map((to) => sendWhatsApp(to, body, mediaUrl))
   );
-  const sent = results.filter((r) => r.status === 'fulfilled' && r.value.success).length;
+  const statuses = {};
+  let sent = 0;
+  results.forEach((r, idx) => {
+    const key = normalizeWhatsAppPhone(recipients[idx]) || String(recipients[idx]);
+    if (r.status === 'fulfilled' && r.value.success) {
+      sent += 1;
+      statuses[key] = { status: 'sent', sid: r.value.sid || null };
+    } else {
+      const errMsg = r.status === 'fulfilled' ? (r.value.error || r.value.message || 'Delivery failed') : (r.reason?.message || 'Delivery failed');
+      const isSkipped = r.status === 'fulfilled' && Boolean(r.value.skipped);
+      statuses[key] = { status: isSkipped ? 'pending' : 'failed', error: errMsg };
+    }
+  });
   const failed = results.length - sent;
-  return { success: true, sent, failed, total: results.length };
+  return { success: recipients.length === 0 || sent > 0, sent, failed, total: results.length, statuses };
 }
 
 function serializeWhatsAppEntry(doc) {

@@ -299,9 +299,7 @@ async function startServer() {
     }
     await connectDB();
     await ensureSuperAdmin();
-    if (!cluster.isWorker) {
-      await startAllJobs();
-    }
+    await startAllJobs();
     server.listen(PORT, () => {
       logger.info(`Worker ${cluster.isWorker ? cluster.worker.id : 'master'} running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
     });

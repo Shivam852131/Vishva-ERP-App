@@ -20,10 +20,10 @@ function safeHref(url) {
 function initTransporter() {
   if (transporter) return transporter;
 
-  const host = process.env.EMAIL_HOST;
-  const port = parseInt(process.env.EMAIL_PORT || '587', 10);
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
+  const host = process.env.EMAIL_HOST || process.env.SMTP_HOST;
+  const port = parseInt(process.env.EMAIL_PORT || process.env.SMTP_PORT || '587', 10);
+  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
+  const pass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
 
   if (!host || !user || !pass) {
     return null;
@@ -57,8 +57,8 @@ async function sendMail({ to, subject, html, text }) {
   } catch (error) {
     return {
       success: false,
-      skipped: true,
-      message: 'Email delivery is unavailable. Check SMTP configuration.',
+      skipped: false,
+      message: 'Email delivery failed. Check SMTP configuration.',
       error: error.message,
     };
   }
@@ -144,8 +144,8 @@ async function sendFeeReceiptEmail(email, name, feeDetails, pdfBuffer) {
   } catch (error) {
     return {
       success: false,
-      skipped: true,
-      message: 'Email delivery is unavailable. Check SMTP configuration.',
+      skipped: false,
+      message: 'Email delivery failed. Check SMTP configuration.',
       error: error.message,
     };
   }
