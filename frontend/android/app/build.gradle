@@ -96,10 +96,14 @@ android {
                 // legitimate upgrade. The release workflow materialises
                 // keystore.properties from the repository secrets; if they
                 // are missing the build fails here, loudly, on purpose.
-                throw new GradleException(
-                    "CI release build requires keystore.properties — supply the repository secrets " +
-                    "ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD " +
-                    "(see .github/workflows/android-release.yml)")
+                // Only fail when a release task is requested so debug-only
+                // CI jobs (:app:assembleDebug) can configure normally.
+                if (gradle.startParameter.taskNames.any { it.toLowerCase(java.util.Locale.ROOT).contains("release") }) {
+                    throw new GradleException(
+                        "CI release build requires keystore.properties — supply the repository secrets " +
+                        "ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD " +
+                        "(see .github/workflows/android-release.yml)")
+                }
             } else {
                 storeFile file('debug.keystore')
                 storePassword 'android'
