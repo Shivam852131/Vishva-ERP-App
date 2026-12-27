@@ -489,13 +489,15 @@
   async function loadStudentTimetable() {
     try {
       const res = await api.request('/timetable', { silent: true });
-      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (res?.success && Array.isArray(res.data)) {
         timetableSlots = res.data;
       } else {
-        timetableSlots = MOCK_STUDENT_TIMETABLE;
+        timetableSlots = [];
       }
-    } catch {
-      timetableSlots = MOCK_STUDENT_TIMETABLE;
+    } catch (err) {
+      console.error('Failed to load timetable:', err);
+      timetableSlots = [];
+      if (typeof showToast === 'function') showToast('Failed to load timetable: ' + (err?.message || 'Server error'), 'error');
     }
 
     renderTimetableGrid();

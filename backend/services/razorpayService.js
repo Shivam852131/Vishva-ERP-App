@@ -158,15 +158,29 @@ async function getSafePlatformGatewayStatus() {
   };
 }
 
+const MAX_RZP_CACHE = 200;
+
+function hashedCacheKey(keyId, keySecret) {
+  return crypto.createHash('sha256').update(`${keyId}:${keySecret}`).digest('hex');
+}
+
+function setBoundedCache(map, key, value) {
+  if (map.size >= MAX_RZP_CACHE) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+  map.set(key, value);
+}
+
 async function getPlatformRazorpayClient() {
   const config = await resolvePlatformRazorpayConfig();
-  const cacheKey = `${config.keyId}:${config.keySecret}`;
+  const cacheKey = hashedCacheKey(config.keyId, config.keySecret);
   if (platformDbClients.has(cacheKey)) {
     return { client: platformDbClients.get(cacheKey), config };
   }
   const Razorpay = require('razorpay');
   const client = new Razorpay({ key_id: config.keyId, key_secret: config.keySecret });
-  platformDbClients.set(cacheKey, client);
+  setBoundedCache(platformDbClients, cacheKey, client);
   return { client, config };
 }
 
@@ -263,15 +277,15 @@ async function getCollegeRazorpayKeyId(collegeId) {
 
 async function getCollegeRazorpay(collegeId) {
   const config = await getCollegeRazorpayConfig(collegeId);
-  const cacheKey = `${config.keyId}:${config.keySecret}`;
-  
+  const cacheKey = hashedCacheKey(config.keyId, config.keySecret);
+
   if (collegeRazorpayClients.has(cacheKey)) {
     return collegeRazorpayClients.get(cacheKey);
   }
 
   const Razorpay = require('razorpay');
   const client = new Razorpay({ key_id: config.keyId, key_secret: config.keySecret });
-  collegeRazorpayClients.set(cacheKey, client);
+  setBoundedCache(collegeRazorpayClients, cacheKey, client);
   return client;
 }
 

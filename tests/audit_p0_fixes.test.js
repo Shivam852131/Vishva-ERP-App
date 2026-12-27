@@ -297,6 +297,33 @@ async function main() {
     assert(!pl.includes('      loadFallbackApplications();'));
   });
 
+  await run('Phase 4 hardening: private /uploads auth, face AND/lockout/subject, auth tokenVersion, sub guard, headers, cache', () => {
+    const server = fs.readFileSync(path.join(ROOT, 'backend/server.js'), 'utf8');
+    assert(server.includes('PRIVATE_UPLOAD_SUBDIRS'));
+    assert(server.includes('cross-tenant upload'));
+
+    const face = fs.readFileSync(path.join(ROOT, 'backend/controllers/faceController.js'), 'utf8');
+    assert(face.includes('bestDistance < VERIFY_THRESHOLD && bestSimilarity > 0.7'));
+    assert(face.includes('isValidDescriptor(descriptor)'));
+    assert(face.includes('Subject.findOne({ _id: subjectId, collegeId })'));
+
+    const auth = fs.readFileSync(path.join(ROOT, 'backend/middleware/auth.js'), 'utf8');
+    assert(auth.includes('if (jwtVersion !== dbVersion)'));
+
+    const sub = fs.readFileSync(path.join(ROOT, 'backend/services/subscriptionService.js'), 'utf8');
+    assert(sub.includes("process.env.NODE_ENV !== 'test' || !plan"));
+
+    const rzp = fs.readFileSync(path.join(ROOT, 'backend/services/razorpayService.js'), 'utf8');
+    assert(rzp.includes('hashedCacheKey'));
+    assert(rzp.includes('MAX_RZP_CACHE'));
+
+    const pc = fs.readFileSync(path.join(ROOT, 'backend/routes/paymentConfig.js'), 'utf8');
+    assert(pc.includes("router.delete('/'"));
+
+    assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/student/assignments.html'), 'utf8').includes('studentAssignments = MOCK_STUDENT_ASSIGNMENTS'));
+    assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/student/timetable.html'), 'utf8').includes('timetableSlots = MOCK_STUDENT_TIMETABLE'));
+  });
+
   console.log(`\nSummary: ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

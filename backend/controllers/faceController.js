@@ -1,6 +1,10 @@
 const asyncHandler = require('../middleware/asyncHandler');
 const FaceData = require('../models/FaceData');
 const Attendance = require('../models/Attendance');
+const Subject = require('../models/Subject');
+
+const isValidDescriptor = (desc) =>
+  Array.isArray(desc) && desc.length === 128 && desc.every((v) => typeof v === 'number' && Number.isFinite(v));
 
 const euclideanDistance = (a, b) => {
   if (!a || !b || a.length !== b.length) return Infinity;
@@ -41,7 +45,7 @@ const registerFace = asyncHandler(async (req, res) => {
   }
 
   for (const desc of descriptors) {
-    if (!Array.isArray(desc) || desc.length !== 128) {
+    if (!isValidDescriptor(desc)) {
       return res.status(400).json({ success: false, message: 'Invalid face descriptor format' });
     }
   }
@@ -82,13 +86,20 @@ const verifyFace = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const collegeId = req.user.collegeId;
 
-  if (!descriptor || !Array.isArray(descriptor) || descriptor.length !== 128) {
+  if (!isValidDescriptor(descriptor)) {
     return res.status(400).json({ success: false, message: 'Invalid face descriptor' });
   }
 
   const faceData = await FaceData.findOne({ collegeId, userId, isActive: true });
   if (!faceData) {
     return res.status(404).json({ success: false, message: 'No face data registered. Please register first.' });
+  }
+
+  if (faceData.spoofAttempts >= SPOOF_THRESHOLD) {
+    return res.status(403).json({
+      success: false,
+      message: 'Too many spoof attempts. Account locked for verification. Contact admin.',
+    });
   }
 
   if (antiSpoofData) {
@@ -109,13 +120,6 @@ const verifyFace = asyncHandler(async (req, res) => {
     }
   }
 
-  if (faceData.spoofAttempts >= SPOOF_THRESHOLD) {
-    return res.status(403).json({
-      success: false,
-      message: 'Too many spoof attempts. Account locked for verification. Contact admin.',
-    });
-  }
-
   if (livenessScore !== undefined && livenessScore < 60) {
     return res.status(400).json({ success: false, message: 'Liveness check failed. Please try again.' });
   }
@@ -129,7 +133,7 @@ const verifyFace = asyncHandler(async (req, res) => {
     if (sim > bestSimilarity) bestSimilarity = sim;
   }
 
-  const isMatch = bestDistance < VERIFY_THRESHOLD || bestSimilarity > 0.7;
+  const isMatch = bestDistance < VERIFY_THRESHOLD && bestSimilarity > 0.7;
 
   if (!isMatch) {
     faceData.spoofAttempts += 1;
@@ -196,9 +200,20 @@ const faceCheckIn = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const collegeId = req.user.collegeId;
 
+  if (!isValidDescriptor(descriptor)) {
+    return res.status(400).json({ success: false, message: 'Invalid face descriptor' });
+  }
+
   const faceData = await FaceData.findOne({ collegeId, userId, isActive: true });
   if (!faceData) {
     return res.status(404).json({ success: false, message: 'No face registered. Please register your face first.' });
+  }
+
+  if (faceData.spoofAttempts >= SPOOF_THRESHOLD) {
+    return res.status(403).json({
+      success: false,
+      message: 'Too many spoof attempts. Account locked for verification. Contact admin.',
+    });
   }
 
   if (antiSpoofData) {
@@ -214,12 +229,15 @@ const faceCheckIn = asyncHandler(async (req, res) => {
   }
 
   let bestDistance = Infinity;
+  let bestSimilarity = 0;
   for (const stored of faceData.descriptors) {
     const dist = euclideanDistance(descriptor, stored);
+    const sim = cosineSimilarity(descriptor, stored);
     if (dist < bestDistance) bestDistance = dist;
+    if (sim > bestSimilarity) bestSimilarity = sim;
   }
 
-  if (bestDistance >= VERIFY_THRESHOLD) {
+  if (bestDistance >= VERIFY_THRESHOLD || bestSimilarity <= 0.7) {
     faceData.spoofAttempts += 1;
     await faceData.save();
     return res.status(401).json({ success: false, message: 'Face not recognized for check-in.' });
@@ -232,6 +250,10 @@ const faceCheckIn = asyncHandler(async (req, res) => {
 
   let attendance = null;
   if (subjectId) {
+    const subject = await Subject.findOne({ _id: subjectId, collegeId }).select('_id').lean();
+    if (!subject) {
+      return res.status(404).json({ success: false, message: 'Subject not found in your college.' });
+    }
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 

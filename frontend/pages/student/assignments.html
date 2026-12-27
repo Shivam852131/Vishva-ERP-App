@@ -511,14 +511,15 @@
 
     try {
       const res = await api.request('/assignments/student', { silent: true });
-      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (res?.success && Array.isArray(res.data)) {
         studentAssignments = res.data;
       } else {
-        studentAssignments = MOCK_STUDENT_ASSIGNMENTS;
+        studentAssignments = [];
       }
     } catch (err) {
-      console.warn('Backend student assignments failed, using fallback:', err);
-      studentAssignments = MOCK_STUDENT_ASSIGNMENTS;
+      console.error('Backend student assignments failed:', err);
+      studentAssignments = [];
+      if (typeof showToast === 'function') showToast('Failed to load assignments: ' + (err?.message || 'Server error'), 'error');
     } finally {
       if (icon) icon.classList.remove('fa-spin');
       populateSubjectDropdown();

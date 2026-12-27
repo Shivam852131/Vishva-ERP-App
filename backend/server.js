@@ -18,6 +18,8 @@ const errorHandler = require('./middleware/errorMiddleware');
 const correlationId = require('./middleware/correlationId');
 const { dialectMiddleware } = require('./middleware/dialect');
 const sanitize = require('./middleware/sanitize');
+const { protect } = require('./middleware/auth');
+const Upload = require('./models/Upload');
 const { hasMasterKey } = require('./utils/encryption');
 const { startAllJobs, stopAllJobs } = require('./jobs');
 
@@ -130,7 +132,38 @@ if (!fs.existsSync(uploadsDir)) {
 // content (HTML / SVG / JS) on our own origin.
 const INLINE_SAFE_UPLOAD_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf']);
 
-app.use('/uploads', express.static(uploadsDir, {
+// Sensitive document sub-directories must require authentication (Bearer JWT or
+// short-lived ?ticket= download ticket) plus tenant ownership check.
+const PRIVATE_UPLOAD_SUBDIRS = new Set(['resumes', 'assignments', 'messages', 'library', 'notes', 'temp']);
+
+app.use('/uploads', async (req, res, next) => {
+  const parts = String(req.path || '').split('/').filter(Boolean);
+  const subdir = (parts[0] || '').toLowerCase();
+  if (!PRIVATE_UPLOAD_SUBDIRS.has(subdir)) return next();
+
+  return protect(req, res, async () => {
+    try {
+      res.setHeader('Cache-Control', 'private, no-store');
+      if (req.isSuperAdmin) return next();
+      const lookupUrl = `/uploads/${parts.join('/')}`;
+      const record = await Upload.findOne({ url: lookupUrl }).select('collegeId uploadedBy').lean();
+      if (!record) {
+        return res.status(403).json({ success: false, message: 'Access denied: unregistered private upload' });
+      }
+      const callerCollege = String(req.userCollegeId || req.user?.collegeId || '');
+      const recordCollege = record.collegeId ? String(record.collegeId) : '';
+      if (!callerCollege || recordCollege !== callerCollege) {
+        return res.status(403).json({ success: false, message: 'Access denied: cross-tenant upload' });
+      }
+      if (subdir === 'resumes' && req.canonicalRole === 'student' && String(record.uploadedBy) !== String(req.user._id)) {
+        return res.status(403).json({ success: false, message: 'Access denied: resume belongs to another user' });
+      }
+      return next();
+    } catch {
+      return res.status(403).json({ success: false, message: 'Access denied' });
+    }
+  });
+}, express.static(uploadsDir, {
   maxAge: isProduction ? '7d' : 0,
   etag: true,
   lastModified: true,

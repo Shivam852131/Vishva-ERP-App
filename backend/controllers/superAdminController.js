@@ -906,7 +906,7 @@ const exportCollection = asyncHandler(async (req, res) => {
     const docs = redactSensitive(collection, rawDocs);
     logAudit(req, 'report_download', collection, { description: `Exported ${docs.length} documents from ${collection}`, metadata: { count: docs.length, collegeId } });
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Content-Disposition', `attachment; filename="${collection}-export-${Date.now()}.json"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${String(collection).replace(/[^a-zA-Z0-9._-]/g, '_')}-export-${Date.now()}.json"`);
     res.json({ success: true, collection, count: docs.length, data: docs });
   });
 
@@ -1700,7 +1700,7 @@ const exportUserData = asyncHandler(async (req, res) => {
 
     logAudit(req, 'report_download', 'user', { description: `Exported all data for user ${user.email}`, metadata: { userId } });
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Content-Disposition', `attachment; filename="user-data-${user.email}-${Date.now()}.json"`);
+    res.setHeader('Content-Disposition', `attachment; filename="user-data-${String(user.email || user._id).replace(/[^a-zA-Z0-9._-]/g, '_')}-${Date.now()}.json"`);
     res.json({ success: true, data: userData });
   });
 

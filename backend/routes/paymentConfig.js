@@ -171,4 +171,24 @@ router.post('/toggle', authorize('collegeAdmin', 'superadmin'), async (req, res)
   }
 });
 
+router.delete('/', authorize('collegeAdmin', 'superadmin'), async (req, res) => {
+  try {
+    const targetCollegeId = resolveCollegeId(req);
+    if (!targetCollegeId) {
+      return res.status(400).json({ success: false, message: 'College ID is required' });
+    }
+    const existing = await PaymentConfig.findOneAndDelete({ collegeId: targetCollegeId });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'No payment configuration found.' });
+    }
+    logAudit(req, 'delete', 'payment_config', {
+      resourceId: existing._id,
+      description: `Deleted Razorpay payment config for college ${targetCollegeId}`,
+    });
+    res.json({ success: true, ok: true, message: 'Payment configuration removed.' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;

@@ -23,7 +23,7 @@ const userFromToken = async (token) => {
 
   const jwtVersion = Number(decoded.tokenVersion) || 0;
   const dbVersion = Number(user.tokenVersion) || 0;
-  if (decoded.tokenVersion !== undefined && jwtVersion !== dbVersion) {
+  if (jwtVersion !== dbVersion) {
     const err = new Error('Session expired or invalidated. Please log in again.');
     err.statusCode = 401;
     throw err;

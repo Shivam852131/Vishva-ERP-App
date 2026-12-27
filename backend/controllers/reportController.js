@@ -42,7 +42,7 @@ const downloadFeeReceipt = asyncHandler(async (req, res) => {
   const pdf = await generateFeeReceipt(fee, user, college);
 
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `attachment; filename=receipt-${fee.receiptNo || fee._id}.pdf`);
+  res.setHeader('Content-Disposition', `attachment; filename="receipt-${String(fee.receiptNo || fee._id).replace(/[^a-zA-Z0-9._-]/g, '_')}.pdf"`);
   res.send(pdf);
 });
 
@@ -94,7 +94,7 @@ const downloadResultSheet = asyncHandler(async (req, res) => {
   const pdf = await generateResultSheet(exam, subject, students, results);
 
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `attachment; filename=results-${exam.name.replace(/\s+/g, '-')}.pdf`);
+  res.setHeader('Content-Disposition', `attachment; filename="results-${String(exam.name || 'exam').replace(/[^a-zA-Z0-9._-]/g, '_')}.pdf"`);
   res.send(pdf);
 });
 
@@ -122,7 +122,7 @@ const downloadIdCard = asyncHandler(async (req, res) => {
   const pdf = await generateIdCard(user, college);
 
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `attachment; filename=idcard-${user.name.replace(/\s+/g, '-')}.pdf`);
+  res.setHeader('Content-Disposition', `attachment; filename="idcard-${String(user.name || 'user').replace(/[^a-zA-Z0-9._-]/g, '_')}.pdf"`);
   res.send(pdf);
 });
 

@@ -561,8 +561,8 @@ async function verifyAndActivateSubscriptionPurchase(req, {
   }
 
   if (!subscription) {
-    // Fallback: create order record only in test when order was created without persistence
-    if (!plan) {
+    // Fallback: create order record ONLY in test when order was created without persistence
+    if (process.env.NODE_ENV !== 'test' || !plan) {
       const err = new Error('Subscription order not found');
       err.statusCode = 404;
       throw err;
