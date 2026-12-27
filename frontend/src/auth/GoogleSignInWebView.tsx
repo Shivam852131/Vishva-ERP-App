@@ -269,7 +269,7 @@ export function GoogleSignInWebView({ onSuccess, onError, children }: GoogleSign
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: theme.colors.white },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -277,32 +277,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    backgroundColor: '#fff',
+    borderBottomColor: theme.colors.slate200,
+    backgroundColor: theme.colors.white,
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A' },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text },
   closeBtn: {
     width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: theme.colors.surfaceTertiary,
   },
-  closeTxt: { fontSize: 14, color: '#475569', fontWeight: '700' },
+  closeTxt: { fontSize: 14, color: theme.colors.slate600, fontWeight: '700' },
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.white,
     gap: 10,
   },
-  loadingTxt: { color: '#64748B', fontSize: 13, fontWeight: '600' },
+  loadingTxt: { color: theme.colors.slate500, fontSize: 13, fontWeight: '600' },
   errorBanner: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: theme.colors.red50,
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#FECACA',
+    borderBottomColor: theme.colors.red200,
     alignItems: 'center',
     gap: 8,
   },
-  errorText: { color: '#DC2626', fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  errorText: { color: theme.colors.red600, fontSize: 13, fontWeight: '600', textAlign: 'center' },
   retryBtn: {
     paddingHorizontal: 14,
     paddingVertical: 6,

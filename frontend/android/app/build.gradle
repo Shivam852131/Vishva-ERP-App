@@ -39,9 +39,11 @@ def enableProguardInReleaseBuilds = false
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 android {
-    externalNativeBuild {
-        cmake {
-            buildStagingDirectory = file("C:/dev/cxx/app_staging")
+    if (System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("windows")) {
+        externalNativeBuild {
+            cmake {
+                buildStagingDirectory = file("C:/dev/cxx/app_staging")
+            }
         }
     }
     ndkVersion rootProject.ext.ndkVersion

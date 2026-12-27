@@ -40,15 +40,18 @@ allprojects {
 }
 
 // Redirect cmake build directory for ALL subprojects to avoid
-// Windows 260-char path limit in node_modules/.cxx
-subprojects { subproject ->
-    subproject.plugins.whenPluginAdded { plugin ->
-        if (plugin.class.name.contains('com.android')) {
-            subproject.afterEvaluate {
-                try {
-                    android.externalNativeBuild.cmake.buildDirectory = new File("C:/dev/cxx/${subproject.name}")
-                } catch (Exception e) {
-                    // Not all android projects have cmake
+// Windows 260-char path limit in node_modules/.cxx (Windows only;
+// Linux CI runners must use the default build directory).
+if (System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("windows")) {
+    subprojects { subproject ->
+        subproject.plugins.whenPluginAdded { plugin ->
+            if (plugin.class.name.contains('com.android')) {
+                subproject.afterEvaluate {
+                    try {
+                        android.externalNativeBuild.cmake.buildDirectory = new File("C:/dev/cxx/${subproject.name}")
+                    } catch (Exception e) {
+                        // Not all android projects have cmake
+                    }
                 }
             }
         }

@@ -455,7 +455,8 @@ async function runSuite() {
       const publicLayer = configRouter.stack.find((l) => l.route && l.route.path === '/public');
       assert.ok(publicLayer, '/config/public route must exist');
       const pubRes = makeMockRes();
-      publicLayer.route.stack[0].handle({}, pubRes);
+      await publicLayer.route.stack[0].handle({}, pubRes, (err) => { if (err) throw err; });
+      assert.ok(pubRes.jsonBody, '/config/public must respond with JSON body');
       assert.strictEqual(pubRes.jsonBody.googleClientId, resolveGoogleOAuthConfig().clientId);
     } finally {
       if (prevSecret !== undefined) process.env.GOOGLE_CLIENT_SECRET = prevSecret; else delete process.env.GOOGLE_CLIENT_SECRET;
