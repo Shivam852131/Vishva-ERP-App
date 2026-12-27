@@ -535,7 +535,7 @@ const sendOTPHandler = asyncHandler(async (req, res) => {
     ? { success: false, skipped: true }
     : await sendOTPEmail(email, otpCode);
   if (!result.success && isRapidApiEmailOtpConfigured()) {
-    const rapidRes = await sendRapidApiOtp(normalizedEmail);
+    const rapidRes = await sendRapidApiOtp(normalizedEmail, otpCode);
     if (!rapidRes.success) {
       await OTP.deleteMany({ email: normalizedEmail, type: 'login', verified: false });
       return res.status(502).json({ success: false, message: 'Could not send OTP email. Please try again shortly.' });
@@ -697,7 +697,7 @@ const sendVerificationOTP = asyncHandler(async (req, res) => {
     ? { success: false, skipped: true }
     : await sendVerificationOTPEmail(email, otpCode, user.name);
   if (!result.success && isRapidApiEmailOtpConfigured()) {
-    const rapidRes = await sendRapidApiOtp(normalizedEmail);
+    const rapidRes = await sendRapidApiOtp(normalizedEmail, otpCode);
     if (!rapidRes.success) {
       await OTP.deleteMany({ email: normalizedEmail, type: 'registration', verified: false });
       return res.status(502).json({ success: false, message: 'Could not send verification email. Please try again shortly.' });

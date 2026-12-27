@@ -364,6 +364,19 @@ async function main() {
       assert.strictEqual(errRes.success, false);
       assert.strictEqual(errRes.providerError, true);
 
+      // Schema fallback test: 422 on { email } retries with { company_name, recipient_email, expire, OTP }
+      const retryBodies = [];
+      global.fetch = async (url, init) => {
+        retryBodies.push(JSON.parse(init.body));
+        if (retryBodies.length === 1) return { ok: false, status: 422, json: async () => ({ detail: 'recipient_email required' }) };
+        return { ok: true, status: 200, json: async () => ({ status: 'success' }) };
+      };
+      const fallbackSent = await emailSvc.sendRapidApiOtp('user@example.com', '654321');
+      assert.strictEqual(fallbackSent.success, true);
+      assert.strictEqual(retryBodies.length, 2);
+      assert.strictEqual(retryBodies[1].recipient_email, 'user@example.com');
+      assert.strictEqual(retryBodies[1].OTP, 654321);
+
       const authSrc = fs.readFileSync(path.join(ROOT, 'backend/controllers/authController.js'), 'utf8');
       assert(authSrc.includes('RAPIDAPI_OTP_MARKER'));
       assert(authSrc.includes('if (!result.success && isRapidApiEmailOtpConfigured())'));

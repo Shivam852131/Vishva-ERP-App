@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { logger } = require('../config/logger');
 
 let transporter = null;
 const DEFAULT_RAPIDAPI_OTP_HOST = 'email-otp-provider.p.rapidapi.com';
@@ -20,7 +21,7 @@ function isRapidApiEmailOtpConfigured() {
   return Boolean(getRapidApiEmailOtpConfig().apiKey);
 }
 
-async function sendRapidApiOtp(email) {
+async function sendRapidApiOtp(email, otpCode) {
   const { apiKey, host, sendPath } = getRapidApiEmailOtpConfig();
   if (!apiKey) {
     return {
@@ -31,37 +32,72 @@ async function sendRapidApiOtp(email) {
     };
   }
 
-  try {
-    const res = await fetch(`https://${host}${sendPath}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-rapidapi-key': apiKey,
-        'x-rapidapi-host': host,
-      },
-      body: JSON.stringify({ email: String(email || '').trim().toLowerCase() }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data?.status === 'error' || data?.success === false) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const numericOtp = /^\d{4,8}$/.test(String(otpCode || '')) ? parseInt(String(otpCode), 10) : 0;
+  const payloads = [
+    { email: normalizedEmail },
+    {
+      company_name: String(process.env.EMAIL_OTP_COMPANY_NAME || 'VishvaERP').trim(),
+      recipient_email: normalizedEmail,
+      expire: 10,
+      OTP: numericOtp,
+    },
+  ];
+
+  let lastStatus = 0;
+  let lastDetail = '';
+  for (let i = 0; i < payloads.length; i++) {
+    try {
+      const res = await fetch(`https://${host}${sendPath}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-rapidapi-key': apiKey,
+          'x-rapidapi-host': host,
+        },
+        body: JSON.stringify(payloads[i]),
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.status !== 'error' && data?.success !== false) {
+        return { success: true, provider: 'rapidapi', message: data?.message || 'OTP sent' };
+      }
+      lastStatus = res.status;
+      lastDetail = String(data?.message || data?.detail || data?.error || '').slice(0, 200);
+      // Retry with alternate { company_name, recipient_email, expire, OTP } schema only on 400/422 validation errors
+      if ((res.status === 400 || res.status === 422) && i === 0) {
+        continue;
+      }
+      logger.warn('RapidAPI Email OTP send failed', { host, path: sendPath, status: res.status, detail: lastDetail });
       return {
         success: false,
         skipped: false,
         provider: 'rapidapi',
         message: 'RapidAPI Email OTP delivery failed.',
-        error: data?.message || data?.detail || `HTTP ${res.status}`,
+        httpStatus: res.status,
+        error: lastDetail || `HTTP ${res.status}`,
+      };
+    } catch (error) {
+      logger.warn('RapidAPI Email OTP send request error', { host, path: sendPath, error: error.message });
+      return {
+        success: false,
+        skipped: false,
+        provider: 'rapidapi',
+        message: 'RapidAPI Email OTP request failed.',
+        error: error.message,
       };
     }
-    return { success: true, provider: 'rapidapi', message: data?.message || 'OTP sent' };
-  } catch (error) {
-    return {
-      success: false,
-      skipped: false,
-      provider: 'rapidapi',
-      message: 'RapidAPI Email OTP request failed.',
-      error: error.message,
-    };
   }
+
+  logger.warn('RapidAPI Email OTP send failed after schema fallback', { host, path: sendPath, status: lastStatus, detail: lastDetail });
+  return {
+    success: false,
+    skipped: false,
+    provider: 'rapidapi',
+    message: 'RapidAPI Email OTP delivery failed.',
+    httpStatus: lastStatus,
+    error: lastDetail || `HTTP ${lastStatus}`,
+  };
 }
 
 async function verifyRapidApiOtp(email, otp) {
@@ -75,44 +111,60 @@ async function verifyRapidApiOtp(email, otp) {
     };
   }
 
-  try {
-    const res = await fetch(`https://${host}${verifyPath}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-rapidapi-key': apiKey,
-        'x-rapidapi-host': host,
-      },
-      body: JSON.stringify({
-        email: String(email || '').trim().toLowerCase(),
-        otp: String(otp || '').trim(),
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status >= 500) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const cleanOtp = String(otp || '').trim();
+  const numericOtp = /^\d{4,8}$/.test(cleanOtp) ? parseInt(cleanOtp, 10) : cleanOtp;
+  const payloads = [
+    { email: normalizedEmail, otp: cleanOtp },
+    { recipient_email: normalizedEmail, OTP: numericOtp },
+  ];
+
+  for (let i = 0; i < payloads.length; i++) {
+    try {
+      const res = await fetch(`https://${host}${verifyPath}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-rapidapi-key': apiKey,
+          'x-rapidapi-host': host,
+        },
+        body: JSON.stringify(payloads[i]),
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if ((res.status === 400 || res.status === 422) && i === 0) {
+        continue;
+      }
+      if (res.status >= 500) {
+        const detail = String(data?.message || data?.detail || data?.error || '').slice(0, 200);
+        logger.warn('RapidAPI Email OTP verify provider error', { host, path: verifyPath, status: res.status, detail });
+        return {
+          success: false,
+          providerError: true,
+          provider: 'rapidapi',
+          httpStatus: res.status,
+          error: detail || `HTTP ${res.status}`,
+        };
+      }
+      const verified = res.ok && (data?.verified === true || data?.valid === true || data?.success === true || data?.status === 'success');
+      return {
+        success: verified,
+        providerError: false,
+        provider: 'rapidapi',
+        message: data?.message || (verified ? 'OTP verified' : 'Invalid OTP'),
+      };
+    } catch (error) {
+      logger.warn('RapidAPI Email OTP verify request error', { host, path: verifyPath, error: error.message });
       return {
         success: false,
         providerError: true,
         provider: 'rapidapi',
-        error: data?.message || data?.detail || `HTTP ${res.status}`,
+        error: error.message,
       };
     }
-    const verified = res.ok && (data?.verified === true || data?.valid === true || data?.success === true || data?.status === 'success');
-    return {
-      success: verified,
-      providerError: false,
-      provider: 'rapidapi',
-      message: data?.message || (verified ? 'OTP verified' : 'Invalid OTP'),
-    };
-  } catch (error) {
-    return {
-      success: false,
-      providerError: true,
-      provider: 'rapidapi',
-      error: error.message,
-    };
   }
+
+  return { success: false, providerError: false, provider: 'rapidapi', message: 'Invalid OTP' };
 }
 
 function escapeHtml(value) {
