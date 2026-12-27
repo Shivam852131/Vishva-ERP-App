@@ -40,14 +40,13 @@ const paymentConfigSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Automatically encrypt secrets before saving
-paymentConfigSchema.pre('save', function (next) {
+paymentConfigSchema.pre('save', function () {
   if (this.isModified('keySecret') && !isEncrypted(this.keySecret)) {
     this.keySecret = encrypt(this.keySecret);
   }
   if (this.webhookSecret && this.isModified('webhookSecret') && !isEncrypted(this.webhookSecret)) {
     this.webhookSecret = encrypt(this.webhookSecret);
   }
-  next();
 });
 
 // Decryption helper method

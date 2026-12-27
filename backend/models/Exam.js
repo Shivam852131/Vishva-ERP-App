@@ -19,14 +19,13 @@ const examSchema = new mongoose.Schema({
   isPublished: { type: Boolean, default: false },
 }, { timestamps: true });
 
-examSchema.pre('validate', function (next) {
+examSchema.pre('validate', function () {
   if (!this.name && this.title) this.name = this.title;
   if (!this.title && this.name) this.title = this.name;
   if (!this.type && this.examType) this.type = this.examType;
   if (this.passingMarks === undefined || this.passingMarks === null) {
     this.passingMarks = Math.round((Number(this.totalMarks) || 100) * 0.4);
   }
-  next();
 });
 
 examSchema.index({ collegeId: 1, courseId: 1, semester: 1 });

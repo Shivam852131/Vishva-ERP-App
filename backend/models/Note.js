@@ -47,7 +47,7 @@ noteSchema.index({ collegeId: 1, courseId: 1, semester: 1 });
 noteSchema.index({ collegeId: 1, voteScore: -1 });
 noteSchema.index({ collegeId: 1, title: 'text', description: 'text', tags: 'text' });
 
-noteSchema.pre('save', function(next) {
+noteSchema.pre('save', function() {
   this.voteScore = (this.upvotes || []).length - (this.downvotes || []).length;
   this.bookmarkCount = (this.bookmarks || []).length;
   this.commentCount = (this.comments || []).filter(c => !c.isDeleted).length;
@@ -55,7 +55,6 @@ noteSchema.pre('save', function(next) {
     this.avgRating = Math.round((this.ratings.reduce((s, r) => s + r.score, 0) / this.ratings.length) * 10) / 10;
     this.ratingCount = this.ratings.length;
   }
-  next();
 });
 
 module.exports = mongoose.model('Note', noteSchema);

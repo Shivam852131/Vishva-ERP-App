@@ -39,7 +39,7 @@ grievanceSchema.index({ collegeId: 1, status: 1 });
 grievanceSchema.index({ collegeId: 1, raisedBy: 1 });
 grievanceSchema.index({ collegeId: 1, escalationTier: 1 });
 
-grievanceSchema.pre('save', function (next) {
+grievanceSchema.pre('save', function () {
   if (!this.trackingId) {
     this.trackingId = `GRV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   }
@@ -47,7 +47,6 @@ grievanceSchema.pre('save', function (next) {
     const hours = this.priority === 'urgent' ? 24 : (this.priority === 'high' ? 48 : (this.priority === 'medium' ? 120 : 168));
     this.slaDeadline = new Date(Date.now() + hours * 3600 * 1000);
   }
-  next();
 });
 
 module.exports = mongoose.model('Grievance', grievanceSchema);

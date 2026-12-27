@@ -35,11 +35,10 @@ visitorSchema.index({ collegeId: 1, status: 1 });
 visitorSchema.index({ collegeId: 1, checkInTime: -1 });
 visitorSchema.index({ collegeId: 1, hostUserId: 1 });
 
-visitorSchema.pre('save', function (next) {
+visitorSchema.pre('save', function () {
   if (!this.gatePass) {
     this.gatePass = `VIS-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('Visitor', visitorSchema);

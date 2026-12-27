@@ -55,19 +55,18 @@ const userSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Hash password before save
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
   if (!this.isModified('password') || !this.password || typeof this.password !== 'string') {
     if (this.password && !this.passwordHash) this.passwordHash = this.password;
-    return next();
+    return;
   }
   // Prevent re-hashing if already a bcrypt hash
   if (this.password.startsWith('$2a$') || this.password.startsWith('$2b$')) {
     this.passwordHash = this.password;
-    return next();
+    return;
   }
   this.password = await bcrypt.hash(this.password, 12);
   this.passwordHash = this.password;
-  next();
 });
 
 // Compare password method with auto-migration fallback & cross-platform passwordHash support

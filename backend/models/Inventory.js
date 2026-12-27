@@ -40,11 +40,10 @@ inventoryItemSchema.index({ collegeId: 1, category: 1 });
 inventoryItemSchema.index({ collegeId: 1, status: 1 });
 inventoryItemSchema.index({ collegeId: 1, itemId: 1 });
 
-inventoryItemSchema.pre('save', function (next) {
+inventoryItemSchema.pre('save', function () {
   if (!this.itemId) {
     this.itemId = `INV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('InventoryItem', inventoryItemSchema);
