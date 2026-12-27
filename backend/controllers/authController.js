@@ -527,10 +527,14 @@ const sendOTPHandler = asyncHandler(async (req, res) => {
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
 
-  // Send OTP via SMTP first, or fall back to RapidAPI Email OTP if configured
+  // Prefer RapidAPI when EMAIL_OTP_PROVIDER=rapidapi, otherwise try SMTP first
+  // and fall back to RapidAPI when SMTP is unconfigured or fails (e.g. Render SMTP timeout).
   const normalizedEmail = email.toLowerCase();
-  const result = await sendOTPEmail(email, otpCode);
-  if (result.skipped && isRapidApiEmailOtpConfigured()) {
+  const preferRapidApi = String(process.env.EMAIL_OTP_PROVIDER || '').trim().toLowerCase() === 'rapidapi';
+  const result = (preferRapidApi && isRapidApiEmailOtpConfigured())
+    ? { success: false, skipped: true }
+    : await sendOTPEmail(email, otpCode);
+  if (!result.success && isRapidApiEmailOtpConfigured()) {
     const rapidRes = await sendRapidApiOtp(normalizedEmail);
     if (!rapidRes.success) {
       await OTP.deleteMany({ email: normalizedEmail, type: 'login', verified: false });
@@ -688,8 +692,11 @@ const sendVerificationOTP = asyncHandler(async (req, res) => {
   });
 
   const normalizedEmail = email.toLowerCase();
-  const result = await sendVerificationOTPEmail(email, otpCode, user.name);
-  if (result.skipped && isRapidApiEmailOtpConfigured()) {
+  const preferRapidApi = String(process.env.EMAIL_OTP_PROVIDER || '').trim().toLowerCase() === 'rapidapi';
+  const result = (preferRapidApi && isRapidApiEmailOtpConfigured())
+    ? { success: false, skipped: true }
+    : await sendVerificationOTPEmail(email, otpCode, user.name);
+  if (!result.success && isRapidApiEmailOtpConfigured()) {
     const rapidRes = await sendRapidApiOtp(normalizedEmail);
     if (!rapidRes.success) {
       await OTP.deleteMany({ email: normalizedEmail, type: 'registration', verified: false });

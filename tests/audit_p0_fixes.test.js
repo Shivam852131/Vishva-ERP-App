@@ -366,6 +366,8 @@ async function main() {
 
       const authSrc = fs.readFileSync(path.join(ROOT, 'backend/controllers/authController.js'), 'utf8');
       assert(authSrc.includes('RAPIDAPI_OTP_MARKER'));
+      assert(authSrc.includes('if (!result.success && isRapidApiEmailOtpConfigured())'));
+      assert(fs.readFileSync(path.join(ROOT, 'backend/services/emailService.js'), 'utf8').includes('connectionTimeout: 10000'));
       assert(!/x-rapidapi-key['"]?\s*:\s*['"][A-Za-z0-9]{16,}/i.test(fs.readFileSync(path.join(ROOT, 'backend/services/emailService.js'), 'utf8')));
     } finally {
       global.fetch = origFetch;
