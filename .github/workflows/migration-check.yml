@@ -1,6 +1,12 @@
 name: Migration Safety Check
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/scripts/migrations/**'
+      - 'backend/models/**'
+      - 'tests/migrations.test.js'
   pull_request:
     paths:
       - 'backend/scripts/migrations/**'
@@ -10,6 +16,8 @@ on:
 jobs:
   migration-verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       mongodb:
         image: mongo:7.0
@@ -17,9 +25,11 @@ jobs:
           - 27017:27017
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 20
           cache: npm
       - run: npm ci
       - run: node tests/migrations.test.js

@@ -267,6 +267,36 @@ async function main() {
     assert(adm.includes('/admission/status?'));
   });
 
+  await run('Phase 3 hardening: workflows, CodeQL, NetInfo banner, location perms, and honest web saves', () => {
+    const codeql = fs.readFileSync(path.join(ROOT, '.github/workflows/codeql.yml'), 'utf8');
+    assert(!codeql.includes('language: java-kotlin'));
+    assert(!codeql.includes('language: swift'));
+
+    for (const wf of ['security.yml', 'backend-ci.yml', 'e2e.yml', 'migration-check.yml', 'secret-scan.yml']) {
+      const yml = fs.readFileSync(path.join(ROOT, '.github/workflows', wf), 'utf8');
+      assert(yml.includes('contents: read'), `${wf} must declare permissions contents: read`);
+      assert(yml.includes('persist-credentials: false'), `${wf} must set persist-credentials: false`);
+      if (wf !== 'secret-scan.yml') {
+        assert(yml.includes('node-version: 20'), `${wf} must pin node-version: 20`);
+      }
+    }
+
+    const nb = fs.readFileSync(path.join(ROOT, 'frontend/src/components/NetworkBanner.tsx'), 'utf8');
+    assert(nb.includes('@react-native-community/netinfo'));
+    assert(!nb.includes('#DC2626'));
+
+    const loc = fs.readFileSync(path.join(ROOT, 'frontend/src/native/location.ts'), 'utf8');
+    assert(loc.includes('ACCESS_BACKGROUND_LOCATION'));
+    assert(loc.includes('const fg = await requestAndroidPermissions(LOCATION_PERMISSIONS)'));
+
+    assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/faculty/assignments.html'), 'utf8').includes('Assignment created and published!'));
+    assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/faculty/timetable.html'), 'utf8').includes('saved (local mode)'));
+    assert(!fs.readFileSync(path.join(ROOT, 'frontend/pages/college-admin/sustainability.html'), 'utf8').includes('/* demo mode */'));
+    const pl = fs.readFileSync(path.join(ROOT, 'frontend/pages/student/placements.html'), 'utf8');
+    assert(!pl.includes('      loadFallbackJobs();'));
+    assert(!pl.includes('      loadFallbackApplications();'));
+  });
+
   console.log(`\nSummary: ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

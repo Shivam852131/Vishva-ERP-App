@@ -880,7 +880,7 @@
     } catch (e) {
       allJobs = [];
       renderJobCards([]);
-      loadFallbackJobs();
+      if (typeof showToast === 'function') showToast('Failed to load placement jobs: ' + (e?.message || 'Server error'), 'error');
     }
 
     document.getElementById('appsLoading').style.display = 'none';
@@ -896,7 +896,7 @@
     } catch (e) {
       allApplications = [];
       renderApplications([]);
-      loadFallbackApplications();
+      if (typeof showToast === 'function') showToast('Failed to load your applications: ' + (e?.message || 'Server error'), 'error');
     }
   }
 

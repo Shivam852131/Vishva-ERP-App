@@ -8,6 +8,8 @@ on:
 jobs:
   e2e-smoke:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       mongodb:
         image: mongo:7.0
@@ -22,9 +24,11 @@ jobs:
       PORT: 5000
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 20
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium

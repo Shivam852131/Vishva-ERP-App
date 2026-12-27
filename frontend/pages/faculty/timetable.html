@@ -1463,33 +1463,7 @@
         banner.style.display = 'block';
         desc.textContent = err.message + '. Please pick an alternate room or time window.';
       } else {
-        // Fallback local operation
-        const sub = availableSubjects.find(s => s._id === subjectId) || { name: 'Computer Science', code: 'CS' };
-        if (editId) {
-          const idx = timetableSlots.findIndex(s => s._id === editId);
-          if (idx !== -1) {
-            timetableSlots[idx] = { ...timetableSlots[idx], ...payload, subjectId: sub };
-          }
-        } else {
-          timetableSlots.push({
-            _id: 'slot-' + Date.now(),
-            subjectId: sub,
-            courseId: { department: 'Computer Science' },
-            semester,
-            dayOfWeek,
-            startTime,
-            endTime,
-            room,
-            type,
-            academicYear
-          });
-        }
-        showToast('Timetable slot saved (local mode)', 'success');
-        closeModal('slotModal');
-        renderCurrentView();
-        renderHeroAndTodayQueue();
-        updateKPIs();
-        auditScheduleConflicts();
+        showToast('Failed to save timetable slot: ' + (err?.message || 'Server error'), 'error');
       }
     } finally {
       saveBtn.disabled = false;

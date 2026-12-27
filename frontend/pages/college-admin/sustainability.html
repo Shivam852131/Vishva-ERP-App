@@ -481,13 +481,15 @@
   async function toggleMilestone(goalId, index) {
     try {
       await window.api.request('/energy/goals/' + goalId + '/milestone/' + index, { method: 'PATCH' });
-    } catch (e) { /* demo mode */ }
-    goals.forEach(g => {
-      if ((g._id || g.id) === goalId && g.milestones && g.milestones[index]) {
-        g.milestones[index].done = !g.milestones[index].done;
-      }
-    });
-    renderGoals();
+      goals.forEach(g => {
+        if ((g._id || g.id) === goalId && g.milestones && g.milestones[index]) {
+          g.milestones[index].done = !g.milestones[index].done;
+        }
+      });
+      renderGoals();
+    } catch (e) {
+      if (window.showToast) window.showToast('Failed to update milestone: ' + (e?.message || 'Server error'), 'error');
+    }
   }
   window.toggleMilestone = toggleMilestone;
 
@@ -514,18 +516,20 @@
       milestones: [],
     };
     try {
-      await window.api.request('/energy/goals', { method: 'POST', body: JSON.stringify(payload) });
-    } catch (e) { /* demo mode */ }
-    goals.push(payload);
-    closeModal('addGoalModal');
-    if (window.showToast) window.showToast('Goal added successfully', 'success');
-    document.getElementById('goalTitle').value = '';
-    document.getElementById('goalDescription').value = '';
-    document.getElementById('goalTarget').value = '';
-    document.getElementById('goalUnit').value = '';
-    document.getElementById('goalStartDate').value = '';
-    document.getElementById('goalEndDate').value = '';
-    renderGoals();
+      const created = await window.api.request('/energy/goals', { method: 'POST', body: JSON.stringify(payload) });
+      goals.push(created?.goal || created?.data || payload);
+      closeModal('addGoalModal');
+      if (window.showToast) window.showToast('Goal added successfully', 'success');
+      document.getElementById('goalTitle').value = '';
+      document.getElementById('goalDescription').value = '';
+      document.getElementById('goalTarget').value = '';
+      document.getElementById('goalUnit').value = '';
+      document.getElementById('goalStartDate').value = '';
+      document.getElementById('goalEndDate').value = '';
+      renderGoals();
+    } catch (e) {
+      if (window.showToast) window.showToast('Failed to add goal: ' + (e?.message || 'Server error'), 'error');
+    }
   }
   window.addGoal = addGoal;
 
@@ -548,13 +552,15 @@
     };
     try {
       await window.api.request('/energy/logs', { method: 'POST', body: JSON.stringify(payload) });
-    } catch (e) { /* demo mode */ }
-    closeModal('energyLogModal');
-    if (window.showToast) window.showToast('Reading logged successfully', 'success');
-    document.getElementById('logReading').value = '';
-    document.getElementById('logCost').value = '';
-    document.getElementById('logUnit').value = '';
-    loadAll();
+      closeModal('energyLogModal');
+      if (window.showToast) window.showToast('Reading logged successfully', 'success');
+      document.getElementById('logReading').value = '';
+      document.getElementById('logCost').value = '';
+      document.getElementById('logUnit').value = '';
+      loadAll();
+    } catch (e) {
+      if (window.showToast) window.showToast('Failed to log reading: ' + (e?.message || 'Server error'), 'error');
+    }
   }
   window.submitLogEntry = submitLogEntry;
 

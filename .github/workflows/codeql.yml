@@ -45,14 +45,12 @@ jobs:
         include:
         - language: actions
           build-mode: none
-        - language: java-kotlin
-          build-mode: autobuild
         - language: javascript-typescript
           build-mode: none
         - language: ruby
           build-mode: none
-        - language: swift
-          build-mode: autobuild
+        # Note: java-kotlin and swift autobuilds fail without full Gradle/Xcode CI setup.
+        # Re-enable with manual build steps once Android SDK / macOS signing CI is configured.
         # CodeQL supports the following values keywords for 'language': 'actions', 'c-cpp', 'csharp', 'go', 'java-kotlin', 'javascript-typescript', 'python', 'ruby', 'rust', 'swift'
         # Use `c-cpp` to analyze code written in C, C++ or both
         # Use 'java-kotlin' to analyze code written in Java, Kotlin or both

@@ -529,15 +529,15 @@
 
     try {
       const res = await api.request('/assignments/faculty', { silent: true });
-      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (res?.success && Array.isArray(res.data)) {
         allAssignments = res.data;
       } else {
-        // Fallback to rich mock data if backend collection is still empty
-        allAssignments = MOCK_ASSIGNMENTS;
+        allAssignments = [];
       }
     } catch (err) {
-      console.warn('Backend assignments request returned error, using fallback:', err);
-      allAssignments = MOCK_ASSIGNMENTS;
+      console.error('Backend assignments request failed:', err);
+      allAssignments = [];
+      showToast('Failed to load assignments: ' + (err?.message || 'Server error'), 'error');
     } finally {
       if (icon) icon.classList.remove('fa-spin');
       updateKPIs();
@@ -818,26 +818,8 @@
       closeModal('assignmentModal');
       await loadAssignments();
     } catch (err) {
-      // If API route failed, fall back gracefully to local state
-      console.error(err);
-      if (!editId) {
-        const subjectObj = availableSubjects.find(s => s._id === subjectId) || { name: 'Computer Science', code: 'CS' };
-        allAssignments.unshift({
-          _id: 'mock-' + Date.now(),
-          title,
-          subjectId: subjectObj,
-          semester,
-          totalMarks,
-          dueDate: new Date(dueDate).toISOString(),
-          description,
-          attachments: attachment ? [attachment] : [],
-          stats: { totalStudents: 64, submittedCount: 0, gradedCount: 0, pendingGradingCount: 0, submissionPercentage: 0 }
-        });
-        showToast('Assignment created and published!', 'success');
-      }
-      closeModal('assignmentModal');
-      updateKPIs();
-      applyFilters();
+      console.error('Failed to save assignment:', err);
+      showToast('Failed to save assignment: ' + (err?.message || 'Server error'), 'error');
     } finally {
       saveBtn.disabled = false;
     }

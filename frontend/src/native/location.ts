@@ -55,10 +55,15 @@ export async function requestForegroundPermissionsAsync(): Promise<PermissionRes
 
 export async function requestBackgroundPermissionsAsync(): Promise<PermissionResponse> {
   if (Platform.OS === 'android') {
-    return requestAndroidPermissions([
-      ...LOCATION_PERMISSIONS,
-      PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
-    ]);
+    // Android 11+ requires foreground location first, then background separately.
+    const fg = await requestAndroidPermissions(LOCATION_PERMISSIONS);
+    if (!fg.granted) return fg;
+    if (typeof Platform.Version === 'number' && Platform.Version >= 29) {
+      return requestAndroidPermissions([
+        PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
+      ]);
+    }
+    return fg;
   }
   return { granted: true, canAskAgain: true };
 }
