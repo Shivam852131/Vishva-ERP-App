@@ -47,9 +47,9 @@ const userSchema = new mongoose.Schema({
   }],
   isEmailVerified: { type: Boolean, default: false },
   twoFactorEnabled: { type: Boolean, default: false },
-  twoFactorSecret: { type: String },
+  twoFactorSecret: { type: String, select: false },
   googleId: { type: String, sparse: true },
-  resetPasswordToken: { type: String },
+  resetPasswordToken: { type: String, select: false },
   resetPasswordExpire: { type: Date },
   tokenVersion: { type: Number, default: 0 },
 }, { timestamps: true });
@@ -102,6 +102,9 @@ userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;
     delete ret.passwordHash;
+    delete ret.twoFactorSecret;
+    delete ret.resetPasswordToken;
+    delete ret.resetPasswordExpire;
     return ret;
   },
 });

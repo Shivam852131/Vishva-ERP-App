@@ -508,13 +508,14 @@ const exportExamCSVTemplate = asyncHandler(async (req, res) => {
     semester: subject.semester,
   }).select('rollNo name').sort({ rollNo: 1 });
 
+  const { safeCsvRow, safeCsvFilename } = require('../utils/csvSafe');
   let csvContent = 'roll_no,student_name,marks,remarks\n';
   students.forEach(s => {
-    csvContent += `"${s.rollNo || ''}","${s.name || ''}","",""\n`;
+    csvContent += `${safeCsvRow([s.rollNo || '', s.name || '', '', ''])}\n`;
   });
 
-  res.setHeader('Content-Type', 'text/csv');
-  res.setHeader('Content-Disposition', `attachment; filename=grade_template_${subject.code || 'subject'}.csv`);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeCsvFilename(`grade_template_${subject.code || 'subject'}.csv`)}"`);
   res.status(200).send(csvContent);
 });
 

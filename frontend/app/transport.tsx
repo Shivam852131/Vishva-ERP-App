@@ -107,7 +107,7 @@ export default function TransportScreen() {
   const { data: stats, refresh: refreshStats } = useFetch<TransportStats>(isAdmin ? '/transport/stats' : null);
   const { data: routes, loading: routesLoading, error: routesError, refresh: refreshRoutes } = useFetch<TransportRoute[]>('/transport/routes');
   const { data: myRoute, loading: myRouteLoading, refresh: refreshMyRoute } = useFetch<TransportEnrollment>('/transport/my-route');
-  const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/parent/dashboard' : null);
+  const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/dashboard/parent' : null);
   const { data: passengers, loading: passLoading, error: passError, refresh: refreshPassengers } = useFetch<TransportStudentPassenger[]>(
     isAdmin && selectedRouteId ? `/transport/routes/${selectedRouteId}/students` : null
   );

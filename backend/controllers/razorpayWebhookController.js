@@ -16,16 +16,23 @@ const {
   verifyPlatformWebhookSignature,
   verifyCollegeWebhookSignature,
 } = require('../services/razorpayService');
-const { claimPayment } = require('../services/payment/claimPayment');
+const { claimPayment, releasePaymentClaim } = require('../services/payment/claimPayment');
 const { oid, bothForms, nowIso } = require('../utils/androidHelpers');
+const { getSubscriptionPlans } = require('../services/subscriptionService');
 
 const CYCLE_MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
 
 function parseWebhookBody(req) {
   const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body || '');
   if (rawBody.length === 0) return { rawBody, payload: null };
-  const payload = JSON.parse(rawBody.toString('utf8'));
-  return { rawBody, payload };
+  try {
+    const payload = JSON.parse(rawBody.toString('utf8'));
+    return { rawBody, payload };
+  } catch (err) {
+    const parseErr = new Error('Malformed JSON webhook payload');
+    parseErr.statusCode = 400;
+    throw parseErr;
+  }
 }
 
 function getPaymentEntity(payload) {
@@ -97,10 +104,17 @@ async function reconcileCapturedFee(req, payment, entity, webhookEvent) {
   const fee = await Fee.findById(payment.referenceId);
   if (!fee) return;
 
-  const amount = Number(payment.amount || Number(entity.amount || 0) / 100);
+  const entityCurrency = String(entity.currency || 'INR').toUpperCase();
+  const paymentCurrency = String(payment.currency || 'INR').toUpperCase();
+  if (entityCurrency !== paymentCurrency) {
+    throw new Error(`Currency mismatch on captured fee payment ${entity.id}`);
+  }
+
+  const capturedInr = Number(entity.amount || 0) / 100;
+  const amount = capturedInr > 0 ? Math.min(capturedInr, Number(payment.amount || capturedInr)) : Number(payment.amount || 0);
   if (payment.status !== 'captured') {
     const pendingAmount = Math.max(Number(fee.amount || 0) - Number(fee.paidAmount || 0), 0);
-    if (pendingAmount > 0) {
+    if (pendingAmount > 0 && amount > 0) {
       fee.paidAmount = Number(fee.paidAmount || 0) + Math.min(amount, pendingAmount);
       fee.paymentMethod = 'online';
       fee.paidDate = new Date();
@@ -222,12 +236,30 @@ async function reconcileFailedPayment(req, payment, entity, webhookEvent) {
 }
 
 async function reconcileRefund(req, payment, refund, webhookEvent) {
-  payment.status = 'refunded';
+  const refundInr = Number(refund.amount || 0) / 100;
+  if (webhookEvent === 'refund.processed') {
+    payment.status = 'refunded';
+    if (payment.type === 'fee' && payment.referenceId) {
+      const fee = await Fee.findById(payment.referenceId);
+      if (fee) {
+        const refundInFeeUnit = fee.amountUnit === 'paise' ? Number(refund.amount || 0) : refundInr;
+        fee.paidAmount = Math.max(0, Number(fee.paidAmount || 0) - refundInFeeUnit);
+        fee.status = fee.paidAmount <= 0 ? 'pending' : (fee.paidAmount >= fee.amount ? 'paid' : 'partial');
+        await fee.save();
+      }
+    } else if (payment.type === 'subscription' && payment.referenceId && refundInr >= Number(payment.amount || 0)) {
+      const sub = await Subscription.findById(payment.referenceId);
+      if (sub && sub.status === 'active') {
+        sub.status = 'cancelled';
+        await sub.save();
+      }
+    }
+  }
   payment.metadata = {
     ...(payment.metadata || {}),
     webhookEvent,
     refundId: refund.id,
-    refundAmount: Number(refund.amount || 0) / 100,
+    refundAmount: refundInr,
     refundStatus: refund.status,
   };
   await payment.save();
@@ -242,22 +274,34 @@ async function reconcileRefund(req, payment, refund, webhookEvent) {
 
 async function reconcileAndroidCaptured(req, paymentEntity, resolvedCollegeId) {
   const notes = paymentEntity?.notes || {};
+  const capturedPaise = Number(paymentEntity?.amount || 0);
+  const currency = String(paymentEntity?.currency || 'INR').toUpperCase();
+
   if (notes.purpose === 'canteen_wallet_topup' && notes.userId) {
-    const order = await WalletTopupOrder.findOneAndUpdate(
-      { razorpayOrderId: paymentEntity.order_id, status: 'created' },
+    if (currency !== 'INR' || capturedPaise <= 0) return false;
+    const order = await WalletTopupOrder.findOne({ razorpayOrderId: paymentEntity.order_id, status: 'created' });
+    if (!order) return false;
+    const expectedPaise = Math.round(Number(order.amount || 0) * 100);
+    if (expectedPaise !== capturedPaise) {
+      order.status = 'failed';
+      await order.save();
+      return false;
+    }
+    const locked = await WalletTopupOrder.findOneAndUpdate(
+      { _id: order._id, status: 'created' },
       { $set: { status: 'paid', razorpayPaymentId: paymentEntity.id } },
       { new: true }
     );
-    if (order) {
-      const creditAmt = Number(paymentEntity.amount || 0) / 100;
+    if (locked) {
+      const creditAmt = capturedPaise / 100;
       const user = await User.findByIdAndUpdate(
-        order.userId,
+        locked.userId,
         { $inc: { walletBalance: creditAmt } },
         { new: true }
       );
       await WalletTransaction.create({
-        collegeId: order.collegeId,
-        userId: order.userId,
+        collegeId: locked.collegeId,
+        userId: locked.userId,
         type: 'credit',
         amount: creditAmt,
         balanceAfter: Number(user?.walletBalance || creditAmt),
@@ -269,33 +313,55 @@ async function reconcileAndroidCaptured(req, paymentEntity, resolvedCollegeId) {
   }
 
   if (notes.purpose === 'erp_subscription' && notes.userId) {
+    if (currency !== 'INR' || capturedPaise <= 0) return false;
     const userId = oid(notes.userId);
     const user = userId ? await User.findById(userId).lean() : null;
     if (user) {
+      const planId = ['basic', 'pro', 'enterprise'].includes(notes.plan) ? notes.plan : 'basic';
+      const existingSub = paymentEntity.order_id
+        ? await Subscription.findOne({ razorpayOrderId: paymentEntity.order_id })
+        : null;
+      if (existingSub) {
+        const expectedPaise = Math.round(Number(existingSub.amount || 0) * 100);
+        if (expectedPaise > 0 && capturedPaise < expectedPaise) return false;
+      } else {
+        const plans = await getSubscriptionPlans({ includeInactive: false }).catch(() => []);
+        const plan = plans.find((p) => p.id === planId);
+        const minExpectedPaise = plan ? Math.round(Number(plan.monthlyPrice || 0) * 100) : 0;
+        if (minExpectedPaise > 0 && capturedPaise < minExpectedPaise) return false;
+      }
       const targetCollegeId = oid(user.collegeId || resolvedCollegeId);
       const now = new Date();
       const end = new Date(now);
       end.setMonth(end.getMonth() + 1);
       if (targetCollegeId) {
         await Subscription.updateMany({ collegeId: targetCollegeId, status: 'active' }, { $set: { status: 'expired' } });
-        await Subscription.create({
-          collegeId: targetCollegeId,
-          plan: ['basic', 'pro', 'enterprise'].includes(notes.plan) ? notes.plan : 'basic',
-          amount: Number(paymentEntity.amount || 0) / 100,
-          status: 'active',
-          startDate: now,
-          endDate: end,
-          billingCycle: 'monthly',
-          razorpayOrderId: paymentEntity.order_id,
-          razorpayPaymentId: paymentEntity.id,
-        });
-        await College.findByIdAndUpdate(targetCollegeId, { plan: notes.plan || 'basic', planExpiry: end });
+        if (existingSub) {
+          existingSub.status = 'active';
+          existingSub.razorpayPaymentId = paymentEntity.id;
+          existingSub.startDate = existingSub.startDate || now;
+          existingSub.endDate = end;
+          await existingSub.save();
+        } else {
+          await Subscription.create({
+            collegeId: targetCollegeId,
+            plan: planId,
+            amount: capturedPaise / 100,
+            status: 'active',
+            startDate: now,
+            endDate: end,
+            billingCycle: 'monthly',
+            razorpayOrderId: paymentEntity.order_id,
+            razorpayPaymentId: paymentEntity.id,
+          });
+        }
+        await College.findByIdAndUpdate(targetCollegeId, { plan: planId, planExpiry: end });
       }
       await Notification.create({
         userId: user._id,
         collegeId: targetCollegeId || undefined,
         title: 'Subscription Activated',
-        body: `Your ${notes.plan || 'basic'} plan is now active.`,
+        body: `Your ${planId} plan is now active.`,
         type: 'subscription',
       }).catch(() => {});
     }
@@ -303,6 +369,7 @@ async function reconcileAndroidCaptured(req, paymentEntity, resolvedCollegeId) {
   }
 
   if (notes.feeId) {
+    if (currency !== 'INR' || capturedPaise <= 0) return false;
     const feeOid = oid(notes.feeId);
     const feeQuery = feeOid ? { _id: feeOid } : null;
     if (resolvedCollegeId && feeQuery) feeQuery.collegeId = { $in: bothForms([resolvedCollegeId]) };
@@ -311,43 +378,53 @@ async function reconcileAndroidCaptured(req, paymentEntity, resolvedCollegeId) {
       const collegeId = resolvedCollegeId || fee.collegeId;
       const studentId = fee.userId || fee.studentId;
       const receiptCode = `fee_${String(fee._id).slice(-8)}_${Date.now()}`;
+      const capturedFeeUnits = fee.amountUnit === 'paise' ? capturedPaise : capturedPaise / 100;
       if (fee.status !== 'paid') {
-        fee.status = 'paid';
-        fee.paidAmount = fee.amount;
-        fee.paymentMethod = 'online';
-        fee.paidDate = new Date();
-        fee.receiptNo = fee.receiptNo || receiptCode;
-        await fee.save();
+        const pendingUnits = Math.max(0, Number(fee.amount || 0) - Number(fee.paidAmount || 0));
+        if (pendingUnits > 0) {
+          fee.paidAmount = Number(fee.paidAmount || 0) + Math.min(capturedFeeUnits, pendingUnits);
+          fee.status = fee.paidAmount >= fee.amount ? 'paid' : 'partial';
+          fee.paymentMethod = 'online';
+          fee.paidDate = new Date();
+          fee.receiptNo = fee.receiptNo || receiptCode;
+          await fee.save();
+        }
       }
-      await FeePayment.create({
-        feePaymentId: paymentEntity.id,
-        collegeId,
-        studentId,
-        feeId: fee._id,
-        amount: Number(paymentEntity.amount || 0),
-        currency: paymentEntity.currency || 'INR',
-        feeType: fee.type || fee.feeType || 'general',
-        razorpayOrderId: paymentEntity.order_id,
-        razorpayPaymentId: paymentEntity.id,
-        status: 'captured',
-        receipt: receiptCode,
-        paidAt: nowIso(),
-      });
-      const rcpt = await PaymentReceipt.create({
-        collegeId,
-        feeId: fee._id,
-        userId: studentId,
-        amount: Number(paymentEntity.amount || 0),
-        razorpayPaymentId: paymentEntity.id,
-        receiptNo: receiptCode,
-      });
-      await Fee.updateOne({ _id: fee._id }, { $set: { receiptId: rcpt._id } });
+      const existingFp = await FeePayment.findOne({ razorpayPaymentId: paymentEntity.id }).lean();
+      if (!existingFp) {
+        await FeePayment.create({
+          feePaymentId: paymentEntity.id,
+          collegeId,
+          studentId,
+          feeId: fee._id,
+          amount: capturedPaise,
+          currency: 'INR',
+          feeType: fee.type || fee.feeType || 'general',
+          razorpayOrderId: paymentEntity.order_id,
+          razorpayPaymentId: paymentEntity.id,
+          status: 'captured',
+          receipt: receiptCode,
+          paidAt: nowIso(),
+        });
+      }
+      let rcpt = await PaymentReceipt.findOne({ razorpayPaymentId: paymentEntity.id });
+      if (!rcpt) {
+        rcpt = await PaymentReceipt.create({
+          collegeId,
+          feeId: fee._id,
+          userId: studentId,
+          amount: capturedPaise,
+          razorpayPaymentId: paymentEntity.id,
+          receiptNo: receiptCode,
+        });
+        await Fee.updateOne({ _id: fee._id }, { $set: { receiptId: rcpt._id } });
+      }
       if (studentId) {
         await Notification.create({
           userId: studentId,
           collegeId,
           title: 'Payment Confirmed',
-          body: `Your payment of Rs ${(Number(paymentEntity.amount || 0) / 100).toFixed(2)} has been confirmed.`,
+          body: `Your payment of Rs ${(capturedPaise / 100).toFixed(2)} has been confirmed.`,
           type: 'fee',
         }).catch(() => {});
       }
@@ -378,8 +455,11 @@ const handleRazorpayWebhook = async (req, res, next) => {
       || eventNotes?.type === 'subscription';
 
     let signatureValid = false;
-    if (isOwnerSubscriptionEvent || !collegeIdNote) {
+    if (isOwnerSubscriptionEvent) {
       signatureValid = await verifyPlatformWebhookSignature(rawBody, signature);
+    } else if (!collegeIdNote) {
+      // Fail-closed: non-owner events without collegeId must not fall back to the platform webhook secret
+      return res.status(403).json({ success: false, ok: false, message: 'Missing college scope on webhook event' });
     } else {
       // Fail-closed: college fee/exam events MUST verify against that specific college's webhook secret
       signatureValid = await verifyCollegeWebhookSignature(rawBody, signature, resolvedCollegeId);
@@ -422,11 +502,16 @@ const handleRazorpayWebhook = async (req, res, next) => {
       if (!claimed) {
         return res.json({ success: true, ok: true, duplicate: true, message: 'Webhook already processed' });
       }
-      if (payment) {
-        if (payment.type === 'fee') await reconcileCapturedFee(req, payment, paymentEntity, event);
-        if (payment.type === 'subscription') await reconcileCapturedSubscription(req, payment, paymentEntity, event);
-      } else {
-        await reconcileAndroidCaptured(req, paymentEntity, resolvedCollegeId);
+      try {
+        if (payment) {
+          if (payment.type === 'fee') await reconcileCapturedFee(req, payment, paymentEntity, event);
+          if (payment.type === 'subscription') await reconcileCapturedSubscription(req, payment, paymentEntity, event);
+        } else {
+          await reconcileAndroidCaptured(req, paymentEntity, resolvedCollegeId);
+        }
+      } catch (reconcileErr) {
+        await releasePaymentClaim(paymentEntity.id);
+        throw reconcileErr;
       }
       return res.json({ success: true, ok: true, message: 'Webhook processed' });
     }
@@ -445,6 +530,17 @@ const handleRazorpayWebhook = async (req, res, next) => {
             fp.refundStatus = 'processed';
             fp.refundId = refundEntity.id || fp.refundId;
             fp.refundedAt = nowIso();
+            if (!payment && fp.feeId) {
+              const feeOid = oid(fp.feeId);
+              const fee = feeOid ? await Fee.findById(feeOid) : null;
+              if (fee) {
+                const refundPaise = Number(refundEntity.amount || fp.amount || 0);
+                const refundInFeeUnit = fee.amountUnit === 'paise' ? refundPaise : refundPaise / 100;
+                fee.paidAmount = Math.max(0, Number(fee.paidAmount || 0) - refundInFeeUnit);
+                fee.status = fee.paidAmount <= 0 ? 'pending' : (fee.paidAmount >= fee.amount ? 'paid' : 'partial');
+                await fee.save();
+              }
+            }
           } else if (event === 'refund.failed') {
             fp.refundStatus = 'failed';
             fp.refundId = refundEntity.id || fp.refundId;

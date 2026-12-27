@@ -506,10 +506,11 @@ const exportAttendees = asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: 'Event not found' });
   }
 
+  const { safeCsvRow } = require('../utils/csvSafe');
   const headers = ['Ticket Number', 'Attendee Name', 'Roll Number', 'Email', 'Department', 'Semester', 'Phone', 'Status', 'Registered At', 'Attended At'];
   const rows = (event.registrations || []).map(r => [
     r.ticketNumber || '',
-    `"${(r.userId?.name || '').replace(/"/g, '""')}"`,
+    r.userId?.name || '',
     r.userId?.rollNo || '',
     r.userId?.email || '',
     r.userId?.department || '',
@@ -520,10 +521,10 @@ const exportAttendees = asyncHandler(async (req, res) => {
     r.attendedAt ? new Date(r.attendedAt).toISOString() : '',
   ]);
 
-  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const csv = [safeCsvRow(headers), ...rows.map(safeCsvRow)].join('\n');
 
-  res.setHeader('Content-Type', 'text/csv');
-  res.setHeader('Content-Disposition', `attachment; filename="event_${event._id}_attendees.csv"`);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="event_${String(event._id).replace(/[^a-zA-Z0-9_-]/g, '_')}_attendees.csv"`);
   res.status(200).send(csv);
 });
 

@@ -88,7 +88,8 @@ async function saveFile(buffer, subdir, filename) {
   const safeName = safeFileName(filename);
   const filePath = path.join(dir, safeName);
   // Defence in depth: the resolved path must still be inside the upload root.
-  if (!path.resolve(filePath).startsWith(path.resolve(UPLOAD_DIR))) {
+  const uploadRoot = path.resolve(UPLOAD_DIR);
+  if (!path.resolve(filePath).startsWith(uploadRoot + path.sep)) {
     throw new Error('Access denied: target path is outside upload directory');
   }
   await fs.promises.writeFile(filePath, buffer);
@@ -106,8 +107,8 @@ async function deleteFile(fileUrl) {
   const relativePath = fileUrl.replace(/^\/?uploads\//, '');
   const filePath = path.resolve(UPLOAD_DIR, relativePath);
 
-  // Strict boundary check: filePath must strictly start with UPLOAD_DIR
-  if (!filePath.startsWith(UPLOAD_DIR) || filePath === UPLOAD_DIR) {
+  // Strict boundary check: filePath must strictly start with UPLOAD_DIR + path.sep
+  if (!filePath.startsWith(UPLOAD_DIR + path.sep)) {
     throw new Error('Access denied: target path is outside upload directory');
   }
 

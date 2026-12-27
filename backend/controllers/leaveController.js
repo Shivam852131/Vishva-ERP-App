@@ -504,11 +504,8 @@ const exportLeaveReport = asyncHandler(async (req, res) => {
     'Applied On',
   ];
 
-  const escapeCSV = (val) => {
-    if (val === null || val === undefined) return '""';
-    const str = String(val).replace(/"/g, '""');
-    return `"${str}"`;
-  };
+  const { safeCsvCell } = require('../utils/csvSafe');
+  const escapeCSV = safeCsvCell;
 
   const rows = leaves.map(l => [
     escapeCSV(l._id),

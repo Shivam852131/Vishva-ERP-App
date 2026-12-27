@@ -11,6 +11,7 @@ router.use('/exams', require('./exam'));
 router.use('/assignments', require('./assignment'));
 router.use('/timetable', require('./timetable'));
 router.use('/fees', require('./fee'));
+router.use('/payment-config', require('./paymentConfig'));
 router.use('/ai', require('./ai'));
 router.use('/leave', require('./leave'));
 router.use('/hr', require('./leave'));

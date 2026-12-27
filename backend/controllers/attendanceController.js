@@ -566,6 +566,7 @@ const exportAttendance = asyncHandler(async (req, res) => {
     : records;
 
   if (format === 'csv') {
+    const { safeCsvRow } = require('../utils/csvSafe');
     const headers = ['Date', 'Roll No', 'Student Name', 'Department', 'Semester', 'Subject', 'Subject Code', 'Status', 'Source', 'Remarks', 'Faculty'];
     const rows = filtered.map(r => [
       r.date.toISOString().slice(0, 10),
@@ -580,8 +581,8 @@ const exportAttendance = asyncHandler(async (req, res) => {
       (r.remarks || '').replace(/,/g, ';'),
       r.facultyId?.name || '',
     ]);
-    const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
-    res.setHeader('Content-Type', 'text/csv');
+    const csv = [headers, ...rows].map(safeCsvRow).join('\n');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="attendance_export_${Date.now()}.csv"`);
     return res.send(csv);
   }

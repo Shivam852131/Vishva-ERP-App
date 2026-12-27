@@ -331,7 +331,7 @@ export default function WhatsAppIntegration() {
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Edit WhatsApp Number', onPress: () => setLinkModalOpen(true) },
-          { text: 'Open QR Scanner', onPress: () => router.push('/qr' as any) },
+          { text: 'Open QR Scanner', onPress: () => router.push('/scan' as any) },
         ],
       );
       return;

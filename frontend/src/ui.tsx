@@ -741,7 +741,7 @@ export function TabSelector({ tabs, activeTab, onSelect, style, options, selecte
       contentContainerStyle={[tabSelectorStyles.container, style]}
     >
       {items.map((t: any) => {
-        const key = typeof t === 'string' ? t : t.key;
+        const key = typeof t === 'string' ? t : (t.key ?? t.id);
         const label = typeof t === 'string' ? t : t.label;
         const Icon = typeof t === 'object' ? t.icon || t.Icon : null;
         const badge = typeof t === 'object' ? t.badge : undefined;
@@ -753,7 +753,7 @@ export function TabSelector({ tabs, activeTab, onSelect, style, options, selecte
             style={[tabSelectorStyles.tab, active && tabSelectorStyles.activeTab]}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-           accessibilityLabel={`label`}>
+            accessibilityLabel={String(label || key || 'Tab')}>
             {Icon && <Icon size={15} color={active ? theme.colors.brandPrimary : theme.colors.muted} />}
             <Text style={[tabSelectorStyles.label, active && tabSelectorStyles.activeLabel]}>
               {label}

@@ -58,6 +58,7 @@ export default function AdvancedAttendance() {
   const [autoArmed, setAutoArmed] = useState(false);
   const [autoStatus, setAutoStatus] = useState('');
   const [bgAutoEnabled, setBgAutoEnabled] = useState(false);
+  const bgAutoEnabledRef = useRef(false);
   const [bgAutoStatus, setBgAutoStatus] = useState('');
   const bgWatcherRef = useRef<{ remove: () => void } | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'calendar' | 'trends'>('overview');
@@ -180,8 +181,9 @@ export default function AdvancedAttendance() {
   };
 
   const toggleBgAutoCheckin = async () => {
-    if (bgAutoEnabled) {
+    if (bgAutoEnabledRef.current) {
       if (bgWatcherRef.current) { bgWatcherRef.current.remove(); bgWatcherRef.current = null; }
+      bgAutoEnabledRef.current = false;
       setBgAutoEnabled(false);
       setBgAutoStatus('');
       return;
@@ -196,6 +198,7 @@ export default function AdvancedAttendance() {
       return;
     }
     const session = sessions[0];
+    bgAutoEnabledRef.current = true;
     setBgAutoEnabled(true);
     setBgAutoStatus('Watching your location in the background…');
     const RADIUS = Number(session.radius_m) || 150;
@@ -206,7 +209,7 @@ export default function AdvancedAttendance() {
     bgWatcherRef.current = Location.watchPositionAsync(
       { distanceFilter: 20, interval: 15000 },
       async (pos) => {
-        if (!bgAutoEnabled) return;
+        if (!bgAutoEnabledRef.current) return;
         const dist = Location.haversineDistance(
           pos.coords.latitude, pos.coords.longitude,
           sessionLat, sessionLng,
@@ -222,12 +225,14 @@ export default function AdvancedAttendance() {
             });
             if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             flash(true, `Auto check-in: ${r?.message || 'Done'}`);
+            bgAutoEnabledRef.current = false;
             setBgAutoEnabled(false);
             setBgAutoStatus('');
             if (bgWatcherRef.current) { bgWatcherRef.current.remove(); bgWatcherRef.current = null; }
             await refresh();
           } catch (e: any) {
             if (e.message?.includes('already checked in') || e.message?.includes('ended')) {
+              bgAutoEnabledRef.current = false;
               setBgAutoEnabled(false);
               setBgAutoStatus('');
               if (bgWatcherRef.current) { bgWatcherRef.current.remove(); bgWatcherRef.current = null; }

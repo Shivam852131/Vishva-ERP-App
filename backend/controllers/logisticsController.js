@@ -893,16 +893,17 @@ const exportLogisticsReport = asyncHandler(async (req, res) => {
     Room.find({ collegeId }).populate('hostelId', 'name type blockCode').populate('occupants', 'name rollNo email'),
   ]);
 
+  const { safeCsvRow } = require('../utils/csvSafe');
   let csv = '';
 
   if (type === 'transport' || type === 'all') {
     csv += '=== TRANSPORT ROUTES & COMMUTERS ===\n';
     csv += 'Route Name,Route Code,Bus Number,Driver Name,Driver Phone,Capacity,Enrolled,Stops,Student Names,Student Roll Numbers\n';
     routes.forEach(r => {
-      const stopsStr = `"${(r.stops || []).map(s => s.stopName).join(' -> ')}"`;
-      const namesStr = `"${(r.enrolledStudents || []).map(s => s.name).join('; ')}"`;
-      const rollStr = `"${(r.enrolledStudents || []).map(s => s.rollNo).join('; ')}"`;
-      csv += `"${r.routeName}","${r.routeCode || ''}","${r.busNumber}","${r.driverName || ''}","${r.driverPhone || ''}",${r.capacity},${(r.enrolledStudents || []).length},${stopsStr},${namesStr},${rollStr}\n`;
+      const stopsStr = (r.stops || []).map(s => s.stopName).join(' -> ');
+      const namesStr = (r.enrolledStudents || []).map(s => s.name).join('; ');
+      const rollStr = (r.enrolledStudents || []).map(s => s.rollNo).join('; ');
+      csv += `${safeCsvRow([r.routeName, r.routeCode || '', r.busNumber, r.driverName || '', r.driverPhone || '', r.capacity, (r.enrolledStudents || []).length, stopsStr, namesStr, rollStr])}\n`;
     });
     csv += '\n';
   }
@@ -914,9 +915,9 @@ const exportLogisticsReport = asyncHandler(async (req, res) => {
       const hName = rm.hostelId?.name || '';
       const hCode = rm.hostelId?.blockCode || '';
       const hType = rm.hostelId?.type || '';
-      const namesStr = `"${(rm.occupants || []).map(o => o.name).join('; ')}"`;
-      const rollStr = `"${(rm.occupants || []).map(o => o.rollNo).join('; ')}"`;
-      csv += `"${hName}","${hCode}","${hType}","${rm.roomNumber}",${rm.floor || 1},"${rm.roomType || 'double'}",${rm.capacity},${(rm.occupants || []).length},"${rm.status || 'available'}",${rm.feePerTerm || 0},${namesStr},${rollStr}\n`;
+      const namesStr = (rm.occupants || []).map(o => o.name).join('; ');
+      const rollStr = (rm.occupants || []).map(o => o.rollNo).join('; ');
+      csv += `${safeCsvRow([hName, hCode, hType, rm.roomNumber, rm.floor || 1, rm.roomType || 'double', rm.capacity, (rm.occupants || []).length, rm.status || 'available', rm.feePerTerm || 0, namesStr, rollStr])}\n`;
     });
   }
 

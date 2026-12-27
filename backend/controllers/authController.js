@@ -145,7 +145,8 @@ const login = asyncHandler(async (req, res) => {
 
   const { email, password } = req.body;
 
-  const attemptKey = email.toLowerCase();
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const attemptKey = normalizedEmail;
   const attempts = failedLoginAttempts.get(attemptKey) || { count: 0, lockedUntil: null };
 
   if (attempts.lockedUntil && attempts.lockedUntil > Date.now()) {
@@ -153,7 +154,7 @@ const login = asyncHandler(async (req, res) => {
     return res.status(429).json({ success: false, message: `Account locked due to too many failed attempts. Try again in ${remainingMinutes} minutes.` });
   }
 
-  const user = await User.findOne({ email }).select('+password +passwordHash');
+  const user = await User.findOne({ email: normalizedEmail }).select('+password +passwordHash');
   if (!user) {
     return res.status(401).json({ success: false, message: 'Invalid credentials' });
   }
@@ -274,7 +275,8 @@ const forgotPassword = asyncHandler(async (req, res) => {
   }
 
   const resetToken = generateResetToken();
-  const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/#/reset-password/${resetToken}`;
+  const rawFrontendUrl = String(process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim().replace(/\/+$/, '');
+  const resetUrl = `${rawFrontendUrl}/pages/reset-password.html?token=${encodeURIComponent(resetToken)}`;
 
   // Store SHA-256 hashed token to prevent database leak of active reset tokens
   user.resetPasswordToken = hashResetToken(resetToken);
@@ -285,7 +287,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
   if (result.skipped) {
     return res.status(200).json({
       success: true,
-      message: 'Password reset link generated (email not sent: email service not configured).',
+      message: 'If an account with that email exists, a password reset link has been sent.',
       resetUrl: process.env.NODE_ENV === 'development' ? resetUrl : undefined,
     });
   }
@@ -560,8 +562,10 @@ const verifyOTPLogin = asyncHandler(async (req, res) => {
     return res.status(429).json({ success: false, message: 'Too many OTP attempts. Please request a new code.' });
   }
 
-  // Verify OTP
-  if (otpRecord.otp !== otp) {
+  // Verify OTP (constant-time)
+  const providedLoginOtp = Buffer.from(String(otp), 'utf8');
+  const storedLoginOtp = Buffer.from(String(otpRecord.otp || ''), 'utf8');
+  if (providedLoginOtp.length !== storedLoginOtp.length || !crypto.timingSafeEqual(providedLoginOtp, storedLoginOtp)) {
     otpRecord.attempts += 1;
     await otpRecord.save();
     return res.status(400).json({ success: false, message: 'Invalid OTP' });
@@ -679,7 +683,13 @@ const verifyEmail = asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Invalid or expired verification code' });
   }
 
-  if (otpRecord.otp !== otp) {
+  if (otpRecord.attempts >= 5) {
+    return res.status(429).json({ success: false, message: 'Too many verification attempts. Please request a new code.' });
+  }
+
+  const providedOtp = Buffer.from(String(otp), 'utf8');
+  const storedOtp = Buffer.from(String(otpRecord.otp || ''), 'utf8');
+  if (providedOtp.length !== storedOtp.length || !crypto.timingSafeEqual(providedOtp, storedOtp)) {
     otpRecord.attempts += 1;
     await otpRecord.save();
     return res.status(400).json({ success: false, message: 'Invalid verification code' });
@@ -1271,7 +1281,9 @@ const verifyPhoneOTP = asyncHandler(async (req, res) => {
     return res.status(429).json({ success: false, message: 'Too many OTP attempts. Please request a new code.' });
   }
 
-  if (otpRecord.otp !== otp) {
+  const providedPhoneOtp = Buffer.from(String(otp), 'utf8');
+  const storedPhoneOtp = Buffer.from(String(otpRecord.otp || ''), 'utf8');
+  if (providedPhoneOtp.length !== storedPhoneOtp.length || !crypto.timingSafeEqual(providedPhoneOtp, storedPhoneOtp)) {
     otpRecord.attempts += 1;
     await otpRecord.save();
     return res.status(400).json({ success: false, message: 'Invalid OTP' });

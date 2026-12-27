@@ -12,13 +12,17 @@ const { Notification } = require('../models/Communication');
 const { canonicalRole, isSuperAdmin } = require('../middleware/rbac');
 const {
   confirmRazorpayPayment,
-  getRazorpay,
-  getRazorpayKeyId,
   getCollegeRazorpay,
+  getCollegeRazorpayConfig,
   getCollegeRazorpayKeyId,
-  verifyRazorpaySignature,
+  hasActiveCollegePaymentConfig,
   verifyCollegeRazorpaySignature,
 } = require('../services/razorpayService');
+const { claimPayment, releasePaymentClaim } = require('../services/payment/claimPayment');
+
+function isSandboxPaymentsAllowed() {
+  return process.env.NODE_ENV !== 'production' && process.env.ALLOW_SANDBOX_PAYMENTS === 'true';
+}
 
 function getPendingAmount(fee) {
   if (fee.installmentEnabled && fee.installments?.length) {
@@ -486,26 +490,31 @@ const createFeeOrder = asyncHandler(async (req, res) => {
   if (pendingAmount <= 0) return res.status(400).json({ success: false, message: 'Fee already paid' });
 
   const amountInPaise = Math.round(pendingAmount * 100);
+  const targetCollegeId = fee.collegeId || req.user.collegeId;
   let order = null;
-  let key = process.env.RAZORPAY_KEY_ID || 'rzp_test_simulated_mode';
-  let isSandbox = !process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET;
+  let key = null;
+  let isSandbox = false;
 
-  if (!isSandbox) {
+  const hasCollegeConfig = await hasActiveCollegePaymentConfig(targetCollegeId);
+  const hasGlobalConfig = Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+
+  if (hasCollegeConfig || hasGlobalConfig) {
+    const config = await getCollegeRazorpayConfig(targetCollegeId);
+    const razorpayInstance = await getCollegeRazorpay(targetCollegeId);
     try {
-      const razorpayInstance = await getCollegeRazorpay(fee.collegeId || req.user.collegeId);
       order = await razorpayInstance.orders.create({
         amount: amountInPaise,
         currency: 'INR',
         receipt: `fee_${Date.now()}_${String(fee._id).slice(-8)}`,
-        notes: { feeId: String(fee._id), collegeId: String(fee.collegeId || req.user.collegeId) },
+        notes: { feeId: String(fee._id), collegeId: String(targetCollegeId) },
       });
-      key = await getCollegeRazorpayKeyId(fee.collegeId || req.user.collegeId);
     } catch (err) {
-      isSandbox = true;
+      return res.status(502).json({ success: false, message: 'Payment gateway failed to create order. Please try again.' });
     }
-  }
-
-  if (isSandbox) {
+    key = config.keyId;
+  } else if (isSandboxPaymentsAllowed()) {
+    isSandbox = true;
+    key = 'rzp_test_simulated_mode';
     order = {
       id: `order_sandbox_${Date.now()}_${String(fee._id).slice(-6)}`,
       amount: amountInPaise,
@@ -513,6 +522,8 @@ const createFeeOrder = asyncHandler(async (req, res) => {
       status: 'created',
       receipt: `fee_${Date.now()}_${String(fee._id).slice(-8)}`,
     };
+  } else {
+    return res.status(503).json({ success: false, message: 'Payment gateway is not configured for this college. Contact your administrator.' });
   }
 
   await Payment.create({
@@ -550,11 +561,15 @@ const verifyFeePayment = asyncHandler(async (req, res) => {
   }
 
   const isSandboxOrder = String(razorpayOrderId).startsWith('order_sandbox_') || String(razorpayOrderId).startsWith('order_test_');
+  if (isSandboxOrder && !isSandboxPaymentsAllowed()) {
+    return res.status(400).json({ success: false, message: 'Sandbox payment orders are disabled in this environment' });
+  }
 
   const fee = await Fee.findOne({ _id: feeId, collegeId: req.collegeId || req.user.collegeId });
   if (!fee) return res.status(404).json({ success: false, message: 'Fee not found' });
   if (!(await canAccessFee(req, fee))) return res.status(403).json({ success: false, message: 'Access denied' });
 
+  const targetCollegeId = fee.collegeId || req.collegeId || req.user.collegeId;
   if (!isSandboxOrder) {
     if (!razorpayPaymentId || !razorpaySignature) {
       return res.status(400).json({ success: false, message: 'Missing payment signature' });
@@ -563,7 +578,7 @@ const verifyFeePayment = asyncHandler(async (req, res) => {
       razorpayOrderId,
       razorpayPaymentId,
       razorpaySignature,
-      fee.collegeId || req.collegeId || req.user.collegeId
+      targetCollegeId
     );
     if (!sigOk) {
       return res.status(400).json({ success: false, message: 'Invalid payment signature' });
@@ -591,29 +606,40 @@ const verifyFeePayment = asyncHandler(async (req, res) => {
   }
 
   const paidAmount = Number(payment.amount || 0);
-
-  // If installment is target, update the specific installment
   const targetInstId = installmentId || payment.metadata?.installmentId;
-  if (fee.installmentEnabled && targetInstId && fee.installments?.id(targetInstId)) {
-    const inst = fee.installments.id(targetInstId);
-    inst.paidAmount = Number(inst.paidAmount || 0) + paidAmount;
-    inst.paidDate = new Date();
-    inst.paymentMethod = 'online';
-    inst.receiptNo = fee.receiptNo || `INS-${Date.now()}`;
-    inst.status = inst.paidAmount >= inst.amount ? 'paid' : 'partial';
-  }
+
+  const applyInstallmentPayment = () => {
+    if (fee.installmentEnabled && targetInstId && fee.installments?.id(targetInstId)) {
+      const inst = fee.installments.id(targetInstId);
+      inst.paidAmount = Number(inst.paidAmount || 0) + paidAmount;
+      inst.paidDate = new Date();
+      inst.paymentMethod = 'online';
+      inst.receiptNo = fee.receiptNo || `INS-${Date.now()}`;
+      inst.status = inst.paidAmount >= inst.amount ? 'paid' : 'partial';
+    }
+  };
 
   if (isSandboxOrder) {
     const mockPaymentId = razorpayPaymentId || `pay_sandbox_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    await captureFeePayment(req, fee, payment, {
-      razorpayPaymentId: mockPaymentId,
-      razorpaySignature: razorpaySignature || 'sandbox_simulated_signature',
-      orderStatus: 'paid',
-      paymentStatus: 'captured',
-      paymentMethod: 'online',
-      email: req.user.email,
-      contact: req.user.phone,
-    });
+    const claimed = await claimPayment(mockPaymentId, { collegeId: targetCollegeId, source: 'fees/verify-payment-sandbox' });
+    if (!claimed) {
+      return res.json({ success: true, message: 'Payment already verified', fee, receiptNo: fee.receiptNo });
+    }
+    try {
+      applyInstallmentPayment();
+      await captureFeePayment(req, fee, payment, {
+        razorpayPaymentId: mockPaymentId,
+        razorpaySignature: razorpaySignature || 'sandbox_simulated_signature',
+        orderStatus: 'paid',
+        paymentStatus: 'captured',
+        paymentMethod: 'online',
+        email: req.user.email,
+        contact: req.user.phone,
+      });
+    } catch (err) {
+      await releasePaymentClaim(mockPaymentId);
+      throw err;
+    }
     return res.json({ success: true, message: 'Payment verified successfully (Sandbox Mode)', fee, receiptNo: fee.receiptNo });
   }
 
@@ -622,23 +648,39 @@ const verifyFeePayment = asyncHandler(async (req, res) => {
     paymentId: razorpayPaymentId,
     expectedAmount: paidAmount,
     currency: payment.currency || 'INR',
-    collegeId: fee.collegeId || req.user.collegeId,
+    collegeId: targetCollegeId,
   });
+
+  if (razorpayPayment.currency && payment.currency && razorpayPayment.currency.toUpperCase() !== String(payment.currency).toUpperCase()) {
+    await markFeePaymentFailed(req, fee, payment, 'Currency mismatch', razorpayPaymentId);
+    return res.status(400).json({ success: false, message: 'Payment currency mismatch' });
+  }
 
   if (razorpayPayment.status !== 'captured') {
     await markFeePaymentFailed(req, fee, payment, 'Not captured', razorpayPaymentId);
     return res.status(400).json({ success: false, message: 'Payment not captured by Razorpay' });
   }
 
-  await captureFeePayment(req, fee, payment, {
-    razorpayPaymentId,
-    razorpaySignature,
-    orderStatus: order?.status,
-    paymentStatus: razorpayPayment.status,
-    paymentMethod: razorpayPayment.method,
-    email: razorpayPayment.email,
-    contact: razorpayPayment.contact,
-  });
+  const claimed = await claimPayment(razorpayPaymentId, { collegeId: targetCollegeId, source: 'fees/verify-payment' });
+  if (!claimed) {
+    return res.json({ success: true, message: 'Payment already verified', fee, receiptNo: fee.receiptNo });
+  }
+
+  try {
+    applyInstallmentPayment();
+    await captureFeePayment(req, fee, payment, {
+      razorpayPaymentId,
+      razorpaySignature,
+      orderStatus: order?.status,
+      paymentStatus: razorpayPayment.status,
+      paymentMethod: razorpayPayment.method,
+      email: razorpayPayment.email,
+      contact: razorpayPayment.contact,
+    });
+  } catch (err) {
+    await releasePaymentClaim(razorpayPaymentId);
+    throw err;
+  }
 
   res.json({ success: true, message: 'Payment verified successfully', fee, receiptNo: fee.receiptNo });
 });
@@ -665,7 +707,16 @@ const getFeePaymentStatus = asyncHandler(async (req, res) => {
       });
       razorpayOrder = confirmation.order; razorpayPayment = confirmation.payment;
       if (confirmation.localStatus === 'captured') {
-        await captureFeePayment(req, fee, payment, { razorpayPaymentId: razorpayPayment.id, razorpaySignature: payment.razorpaySignature, orderStatus: razorpayOrder?.status, paymentStatus: razorpayPayment.status, paymentMethod: razorpayPayment.method, email: razorpayPayment.email, contact: razorpayPayment.contact });
+        const targetCollegeId = fee.collegeId || req.collegeId || req.user.collegeId;
+        const claimed = await claimPayment(razorpayPayment.id, { collegeId: targetCollegeId, source: 'fees/payment-status' });
+        if (claimed) {
+          try {
+            await captureFeePayment(req, fee, payment, { razorpayPaymentId: razorpayPayment.id, razorpaySignature: payment.razorpaySignature, orderStatus: razorpayOrder?.status, paymentStatus: razorpayPayment.status, paymentMethod: razorpayPayment.method, email: razorpayPayment.email, contact: razorpayPayment.contact });
+          } catch (capErr) {
+            await releasePaymentClaim(razorpayPayment.id);
+            throw capErr;
+          }
+        }
       } else if (confirmation.localStatus === 'failed') {
         await markFeePaymentFailed(req, fee, payment, 'Failed at gateway', razorpayPayment.id);
       }
@@ -721,26 +772,31 @@ const createInstallmentOrder = asyncHandler(async (req, res) => {
   if (pending <= 0) return res.status(400).json({ success: false, message: 'Installment already paid' });
 
   const amountInPaise = Math.round(pending * 100);
+  const targetCollegeId = fee.collegeId || req.user.collegeId;
   let order = null;
-  let key = process.env.RAZORPAY_KEY_ID || 'rzp_test_simulated_mode';
-  let isSandbox = !process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET;
+  let key = null;
+  let isSandbox = false;
 
-  if (!isSandbox) {
+  const hasCollegeConfig = await hasActiveCollegePaymentConfig(targetCollegeId);
+  const hasGlobalConfig = Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+
+  if (hasCollegeConfig || hasGlobalConfig) {
+    const config = await getCollegeRazorpayConfig(targetCollegeId);
+    const razorpayInstance = await getCollegeRazorpay(targetCollegeId);
     try {
-      const razorpayInstance = await getCollegeRazorpay(fee.collegeId || req.user.collegeId);
       order = await razorpayInstance.orders.create({
         amount: amountInPaise,
         currency: 'INR',
         receipt: `inst_${Date.now()}_${String(fee._id).slice(-8)}_${installment.installmentNumber}`,
-        notes: { feeId: String(fee._id), installmentId: String(installment._id), installmentNumber: installment.installmentNumber, collegeId: String(fee.collegeId || req.user.collegeId) },
+        notes: { feeId: String(fee._id), installmentId: String(installment._id), installmentNumber: installment.installmentNumber, collegeId: String(targetCollegeId) },
       });
-      key = await getCollegeRazorpayKeyId(fee.collegeId || req.user.collegeId);
     } catch (err) {
-      isSandbox = true;
+      return res.status(502).json({ success: false, message: 'Payment gateway failed to create installment order. Please try again.' });
     }
-  }
-
-  if (isSandbox) {
+    key = config.keyId;
+  } else if (isSandboxPaymentsAllowed()) {
+    isSandbox = true;
+    key = 'rzp_test_simulated_mode';
     order = {
       id: `order_sandbox_${Date.now()}_${String(fee._id).slice(-6)}_${installment.installmentNumber}`,
       amount: amountInPaise,
@@ -748,6 +804,8 @@ const createInstallmentOrder = asyncHandler(async (req, res) => {
       status: 'created',
       receipt: `inst_${Date.now()}_${String(fee._id).slice(-8)}_${installment.installmentNumber}`,
     };
+  } else {
+    return res.status(503).json({ success: false, message: 'Payment gateway is not configured for this college. Contact your administrator.' });
   }
 
   await Payment.create({
@@ -959,6 +1017,7 @@ const exportFeesCSV = asyncHandler(async (req, res) => {
     .populate('feeStructureId', 'name')
     .sort({ dueDate: 1 });
 
+  const { safeCsvRow } = require('../utils/csvSafe');
   let csv = 'Receipt No,Student Name,Roll No,Department,Semester,Email,Fee Type,Structure,Amount,Paid Amount,Pending,Due Date,Status,Payment Method,Payment Date\n';
 
   fees.forEach((f) => {
@@ -973,11 +1032,11 @@ const exportFeesCSV = asyncHandler(async (req, res) => {
     const dueDate = f.dueDate ? new Date(f.dueDate).toISOString().slice(0, 10) : '';
     const paidDate = f.paidDate ? new Date(f.paidDate).toISOString().slice(0, 10) : '';
 
-    csv += `"${f.receiptNo || ''}","${studentName}","${rollNo}","${dept}","${sem}","${email}","${f.feeType || ''}","${structureName}",${f.amount || 0},${f.paidAmount || 0},${pending},"${dueDate}","${f.status || ''}","${f.paymentMethod || ''}","${paidDate}"\n`;
+    csv += `${safeCsvRow([f.receiptNo || '', studentName, rollNo, dept, sem, email, f.feeType || '', structureName, f.amount || 0, f.paidAmount || 0, pending, dueDate, f.status || '', f.paymentMethod || '', paidDate])}\n`;
   });
 
-  res.setHeader('Content-Type', 'text/csv');
-  res.setHeader('Content-Disposition', `attachment; filename=fee-collection-${new Date().toISOString().slice(0, 10)}.csv`);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="fee-collection-${new Date().toISOString().slice(0, 10)}.csv"`);
   res.status(200).send(csv);
 });
 

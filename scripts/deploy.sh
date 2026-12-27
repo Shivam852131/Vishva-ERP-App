@@ -6,7 +6,7 @@ echo "=============================="
 
 # Check if .env exists
 if [ ! -f .env ]; then
-  echo "❌ .env file not found. Copy .env.production.example to .env and configure it."
+  echo "❌ .env file not found. Copy .env.example to .env and configure it."
   exit 1
 fi
 

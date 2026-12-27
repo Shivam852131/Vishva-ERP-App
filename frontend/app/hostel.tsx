@@ -114,7 +114,7 @@ export default function HostelManagementScreen() {
   const { data: allocations, loading: allocsLoading, error: allocsError, refresh: refreshAllocs } = useFetch<HostelAllocation[]>('/hostel/allocations');
   const { data: gatePasses, loading: gateLoading, error: gateError, refresh: refreshGatePasses } = useFetch<GatePass[]>('/gate-passes');
   const { data: grievances, loading: grievLoading, error: grievError, refresh: refreshGrievances } = useFetch<Grievance[]>('/grievances');
-  const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/parent/dashboard' : null);
+  const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/dashboard/parent' : null);
   const { data: hostelStats, refresh: refreshHostelStats } = useFetch<any>(isAdmin ? '/hostel/stats' : null);
   const { data: messMenuResp, refresh: refreshMessMenu } = useFetch<any>('/hostel/mess-menu');
 

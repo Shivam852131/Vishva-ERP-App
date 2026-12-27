@@ -23,10 +23,30 @@ services:
       # without it.
       - key: JWT_REFRESH_SECRET
         generateValue: true
+      - key: MASTER_ENCRYPTION_KEY
+        sync: false
       - key: JWT_EXPIRE
         value: 7d
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: MONGODB_DB
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
       - key: FRONTEND_URL
         value: https://vishvaerp.vercel.app/
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: PLATFORM_RAZORPAY_KEY_ID
+        sync: false
+      - key: PLATFORM_RAZORPAY_KEY_SECRET
+        sync: false
+      - key: PLATFORM_RAZORPAY_WEBHOOK_SECRET
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET

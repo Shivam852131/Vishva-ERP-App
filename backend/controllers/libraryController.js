@@ -631,8 +631,9 @@ const getLibraryBorrowers = asyncHandler(async (req, res) => {
 });
 
 const exportLibraryReport = asyncHandler(async (req, res) => {
+  const { safeCsvCell } = require('../utils/csvSafe');
   const collegeId = req.user.collegeId;
-  const clean = (str) => `"${String(str || '').replace(/"/g, '""')}"`;
+  const clean = safeCsvCell;
 
   if (req.query.type === 'circulation') {
     const issues = await LibraryRecord.find({ collegeId })

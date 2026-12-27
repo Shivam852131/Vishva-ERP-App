@@ -1178,7 +1178,7 @@ function renderNotificationPanel() {
   } else {
     const listItems = erpNotificationState.items.map((item) => {
       const cfg = NOTIF_CONFIG[item.type] || NOTIF_CONFIG.info;
-      const timeStr = formatters.timeAgo(item.createdAt || new Date());
+      const timeStr = dateHelpers.timeAgo(item.createdAt || new Date());
       const isUnread = !item.isRead;
       return `
         <div class="notif-item ${isUnread ? 'unread' : 'read'}" data-id="${item._id}" onclick="window.erpNotifications.handleItemClick('${item._id}')">

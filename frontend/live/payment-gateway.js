@@ -152,12 +152,20 @@
 
     const finalize = () => { if (typeof onFinally === 'function') onFinally(); };
 
-    // If sandbox mode or Razorpay not available, simulate payment confirmation
+    // Only allow explicit local/non-production sandbox simulation; never fake payments on live hosts.
     if (orderRes.isSandbox || String(orderRes.order.id).startsWith('order_sandbox_')) {
-      showStatus(statusContainerId, 'Simulating secure transaction processing...', 'processing');
-      await new Promise((r) => setTimeout(r, 1200));
+      const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      if (!isLocalHost) {
+        const err = new Error('Online payment gateway is not configured for this college. Please contact your administrator.');
+        showStatus(statusContainerId, err.message, 'error');
+        if (typeof onFailure === 'function') await onFailure(err);
+        finalize();
+        throw err;
+      }
+      showStatus(statusContainerId, 'Sandbox mode (local dev): simulating payment...', 'processing');
+      await new Promise((r) => setTimeout(r, 800));
 
-      showStatus(statusContainerId, 'Verifying payment with institution server...', 'processing');
+      showStatus(statusContainerId, 'Verifying sandbox payment with local server...', 'processing');
       try {
         const verifyRes = await window.api.request('/fees/verify-payment', {
           method: 'POST',
@@ -171,7 +179,7 @@
         });
 
         const payload = { order: orderRes.order, verify: verifyRes, feeId: orderRes.feeId };
-        showStatus(statusContainerId, 'Payment verified successfully! Generating receipt...', 'success');
+        showStatus(statusContainerId, 'Sandbox payment verified (no real charge).', 'success');
         if (typeof onSuccess === 'function') await onSuccess(payload);
         finalize();
         return payload;

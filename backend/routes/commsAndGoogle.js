@@ -704,6 +704,25 @@ liveClassesExtRouter.patch('/:id', authorize(...STAFF_ROLES), asyncHandler(async
   return res.json(payload);
 }));
 
+liveClassesExtRouter.delete('/:id', authorize(...STAFF_ROLES), asyncHandler(async (req, res) => {
+  const found = await loadUnifiedLiveSession(req.params.id, req);
+  if (!found) return sendErr(res, req, 'Live class not found.', 404);
+  if (!isLiveHost(found.doc, req.user)) return sendErr(res, req, 'Only the host or admin can delete this class.', 403);
+  if (found.source === 'android') {
+    await Promise.all([
+      LiveSessionAndroid.deleteOne({ _id: found.doc._id, ...collegeFilter(req) }),
+      LiveParticipantAndroid.deleteMany({ sessionId: found.doc._id }),
+      LiveMessageAndroid.deleteMany({ sessionId: found.doc._id }),
+      LiveQuestionAndroid.deleteMany({ sessionId: found.doc._id }),
+      LivePollAndroid.deleteMany({ sessionId: found.doc._id }),
+    ]);
+  } else {
+    await LiveClassSession.deleteOne({ _id: found.doc._id, ...collegeFilter(req) });
+  }
+  emitLiveRoom(req, String(found.doc._id), 'live:deleted', { sessionId: String(found.doc._id) });
+  return res.json({ success: true, ok: true, id: String(found.doc._id) });
+}));
+
 liveClassesExtRouter.post('/:id/end', authorize(...STAFF_ROLES), asyncHandler(async (req, res, next) => {
   const found = await loadUnifiedLiveSession(req.params.id, req);
   if (!found || found.source !== 'android') return next();

@@ -11,7 +11,7 @@ services:
       - mongodb_data:/data/db
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME:-admin}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-password123}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?MONGO_PASSWORD is required}
       MONGO_INITDB_DATABASE: vishvaerp
     healthcheck:
       test: echo 'db.runCommand("ping").ok' | mongosh --quiet
@@ -22,7 +22,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: backend/Dockerfile
+      dockerfile: Dockerfile
     container_name: vishvaerp-backend
     restart: unless-stopped
     expose:
@@ -33,16 +33,18 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5000
-      MONGO_URI: mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-password123}@mongodb:27017/vishvaerp?authSource=admin
-      JWT_SECRET: ${JWT_SECRET}
+      MONGO_URI: mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:?MONGO_PASSWORD is required}@mongodb:27017/vishvaerp?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY:?MASTER_ENCRYPTION_KEY is required}
       JWT_EXPIRE: ${JWT_EXPIRE:-7d}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       FRONTEND_URL: ${FRONTEND_URL:-https://vishvaerp.vercel.app/}
       SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-superadmin@vishvaerp.com}
-      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-SuperAdmin@123}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:?SUPER_ADMIN_PASSWORD is required}
       LOG_LEVEL: info
     volumes:
-      - uploads_data:/app/uploads
+      - uploads_data:/app/backend/uploads
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/api/health"]
       interval: 30s
@@ -74,10 +76,10 @@ services:
       - mongodb
     environment:
       ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_USERNAME:-admin}
-      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_PASSWORD:-password123}
-      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-password123}@mongodb:27017/
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_PASSWORD:?MONGO_PASSWORD is required}
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:?MONGO_PASSWORD is required}@mongodb:27017/
       ME_CONFIG_BASICAUTH_USERNAME: ${ME_USERNAME:-admin}
-      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_PASSWORD:-admin123}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_PASSWORD:?ME_PASSWORD is required}
     profiles:
       - debug
 

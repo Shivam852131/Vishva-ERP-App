@@ -542,7 +542,7 @@
           [/[A-Z]/.test(v), 'One uppercase letter'],
           [/[a-z]/.test(v), 'One lowercase letter'],
           [/\d/.test(v), 'One number'],
-          [v.length > 0 && v === $('fCurPwd').value, 'Different from current password']
+          [v.length > 0 && v !== $('fCurPwd').value, 'Different from current password']
         ];
         checks.innerHTML = items.map(function (it) {
           return '<li class="' + (it[0] ? 'ok' : '') + '"><i class="fas ' + (it[0] ? 'fa-circle-check' : 'fa-circle') + '"></i> ' + esc(it[1]) + '</li>';

@@ -18,6 +18,7 @@ const errorHandler = require('./middleware/errorMiddleware');
 const correlationId = require('./middleware/correlationId');
 const { dialectMiddleware } = require('./middleware/dialect');
 const sanitize = require('./middleware/sanitize');
+const { hasMasterKey } = require('./utils/encryption');
 const { startAllJobs, stopAllJobs } = require('./jobs');
 
 async function ensureSuperAdmin() {
@@ -47,9 +48,7 @@ async function ensureSuperAdmin() {
 const app = express();
 const server = http.createServer(app);
 const isProduction = process.env.NODE_ENV === 'production';
-const reactBuildDir = path.resolve(__dirname, '../frontend-react/dist');
-const legacyFrontendDir = path.resolve(__dirname, '../frontend');
-const frontendDir = fs.existsSync(path.join(reactBuildDir, 'index.html')) ? reactBuildDir : legacyFrontendDir;
+const frontendDir = path.resolve(__dirname, '../frontend');
 const frontendIndex = path.join(frontendDir, 'index.html');
 const corsOptions = buildCorsOptions();
 
@@ -171,7 +170,9 @@ app.get('/robots.txt', (req, res) => {
   res.sendFile(path.join(rootPublic, 'robots.txt'));
 });
 app.get('/sitemap.xml', (req, res) => {
-  res.sendFile(path.join(rootPublic, 'sitemap.xml'));
+  const frontendSitemap = path.join(frontendDir, 'sitemap.xml');
+  const rootSitemap = path.join(rootPublic, 'sitemap.xml');
+  res.sendFile(fs.existsSync(frontendSitemap) ? frontendSitemap : rootSitemap);
 });
 
 // ── Health check root alias ──────────────────────────
@@ -279,7 +280,7 @@ app.get('*', (req, res) => {
   }
 
   if (!fs.existsSync(frontendIndex)) {
-    return res.status(404).send('Frontend build not found. Run npm run frontend:build first.');
+    return res.status(404).send('Frontend assets not found.');
   }
 
   res.sendFile(frontendIndex);
@@ -293,6 +294,9 @@ const PORT = process.env.PORT || 5000;
 async function startServer() {
   try {
     assertProductionCorsConfigured();
+    if (isProduction && !hasMasterKey()) {
+      logger.error('CRITICAL: MASTER_ENCRYPTION_KEY (or PAYMENT_ENCRYPTION_KEY) is not set. Payment config encryption/decryption will fail closed until configured.');
+    }
     await connectDB();
     await ensureSuperAdmin();
     if (!cluster.isWorker) {

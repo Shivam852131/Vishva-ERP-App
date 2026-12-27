@@ -23,4 +23,14 @@ async function claimPayment(paymentId, { collegeId = null, source = 'verify' } =
   }
 }
 
-module.exports = { claimPayment };
+async function releasePaymentClaim(paymentId) {
+  if (!paymentId) return false;
+  try {
+    await ProcessedPayment.deleteOne({ paymentId: String(paymentId) });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+module.exports = { claimPayment, releasePaymentClaim };

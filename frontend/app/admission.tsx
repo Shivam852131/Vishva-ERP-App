@@ -108,9 +108,9 @@ export default function AdmissionScreen() {
           <View style={{ paddingHorizontal: theme.screen.pad(16), paddingBottom: 20 }}>
             <TabSelector
               tabs={[
-                { id: 'apply', label: 'Apply Online' },
-                { id: 'track', label: 'Track Application' },
-                { id: 'courses', label: 'Courses Guide' },
+                { key: 'apply', label: 'Apply Online' },
+                { key: 'track', label: 'Track Application' },
+                { key: 'courses', label: 'Courses Guide' },
               ]}
               activeTab={activeTab}
               onSelect={(tab: any) => setActiveTab(tab)}

@@ -233,14 +233,24 @@ const storage = {
       if (file.mimetype === 'text/csv') {
         const chunks = [];
         let total = 0;
+        let aborted = false;
         file.stream.on('data', (chunk) => {
+          if (aborted) return;
           total += chunk.length;
-          if (total <= MAX_FILE_SIZE) {
-            chunks.push(chunk);
+          if (total > MAX_FILE_SIZE) {
+            aborted = true;
+            const err = new Error('CSV file exceeds maximum allowed size');
+            err.code = 'LIMIT_FILE_SIZE';
+            cb(err);
+            return;
           }
+          chunks.push(chunk);
         });
-        file.stream.on('error', cb);
+        file.stream.on('error', (err) => {
+          if (!aborted) cb(err);
+        });
         file.stream.on('end', () => {
+          if (aborted) return;
           try {
             write(neutralizeCsvFormulas(Buffer.concat(chunks)));
           } catch (err) {

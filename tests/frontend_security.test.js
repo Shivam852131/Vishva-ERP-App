@@ -458,6 +458,7 @@ runTest('Seeded demo credentials are not published by default', () => {
 runTest('Website downloads use short-lived tickets (zero ?token= or bare /api/ window.open)', () => {
   const frontendRoot = path.resolve(__dirname, '../frontend');
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    if (d.name === 'node_modules' || d.name === '.git' || d.name === 'android' || d.name === 'ios') return [];
     const p = path.join(dir, d.name);
     if (d.isDirectory()) return walk(p);
     return /\.(html|js)$/i.test(d.name) ? [p] : [];

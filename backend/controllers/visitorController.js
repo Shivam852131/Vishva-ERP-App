@@ -650,15 +650,16 @@ const exportVisitors = asyncHandler(async (req, res) => {
     .sort({ checkInTime: -1 })
     .limit(1000);
 
+  const { safeCsvRow } = require('../utils/csvSafe');
   const headers = ['Gate Pass', 'Visitor Name', 'Phone', 'Email', 'Category', 'Purpose', 'Host', 'Department', 'Check-In', 'Check-Out', 'Status', 'Vehicle'];
   const rows = visitors.map(v => [
     v.gatePass || '',
-    `"${(v.visitorName || '').replace(/"/g, '""')}"`,
+    v.visitorName || '',
     v.visitorPhone || '',
     v.visitorEmail || '',
     v.category || '',
-    `"${(v.purpose || '').replace(/"/g, '""')}"`,
-    `"${(v.hostName || '').replace(/"/g, '""')}"`,
+    v.purpose || '',
+    v.hostName || '',
     v.department || '',
     v.checkInTime ? new Date(v.checkInTime).toISOString() : '',
     v.checkOutTime ? new Date(v.checkOutTime).toISOString() : '',
@@ -666,9 +667,9 @@ const exportVisitors = asyncHandler(async (req, res) => {
     v.vehicleNumber || '',
   ]);
 
-  const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const csvContent = [safeCsvRow(headers), ...rows.map(safeCsvRow)].join('\n');
 
-  res.setHeader('Content-Type', 'text/csv');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="visitors_export_${Date.now()}.csv"`);
   res.status(200).send(csvContent);
 });

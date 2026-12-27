@@ -147,22 +147,25 @@ async function getVerificationAttempts(to) {
   }
 }
 
-async function createTotpSecret(label) {
+async function createTotpSecret(identity, label) {
   const twilioClient = initTwilio();
   if (!twilioClient || !verifyServiceSid) {
     return { success: false, message: 'Twilio Verify not configured.' };
   }
 
+  const resolvedIdentity = label !== undefined ? identity : undefined;
+  const resolvedLabel = label !== undefined ? label : identity;
+
   try {
     const entity = await twilioClient.verify.v2
       .services(verifyServiceSid)
-      .entities.create({ identity: label || `user-${Date.now()}` });
+      .entities.create({ identity: resolvedIdentity || resolvedLabel || `user-${Date.now()}` });
 
     const totp = await twilioClient.verify.v2
       .services(verifyServiceSid)
       .entities(entity.identity)
       .newFactors.create({
-        friendlyName: label || 'VishvaERP Authenticator',
+        friendlyName: resolvedLabel || 'VishvaERP Authenticator',
         factorType: 'totp',
       });
 

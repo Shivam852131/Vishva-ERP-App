@@ -607,7 +607,8 @@ const exportDriveRoster = asyncHandler(async (req, res) => {
   if (!drive) return res.status(404).json({ success: false, message: 'Drive not found' });
 
   let csv = 'Student ID,Name,Roll Number,Department,Email,Phone,CGPA,Registration Date,Status,Current Round,Notes\n';
-  const clean = (s) => `"${String(s || '').replace(/"/g, '""')}"`;
+  const { safeCsvCell } = require('../utils/csvSafe');
+  const clean = safeCsvCell;
 
   (drive.registeredStudents || []).forEach(r => {
     const s = r.studentId || {};
@@ -683,7 +684,8 @@ const exportPlacementReport = asyncHandler(async (req, res) => {
     const company = job.companyId || {};
     const offer = app.offerDetails || {};
 
-    const clean = (str) => `"${String(str || '').replace(/"/g, '""')}"`;
+    const { safeCsvCell } = require('../utils/csvSafe');
+    const clean = safeCsvCell;
 
     const appliedDate = app.createdAt ? new Date(app.createdAt).toISOString().slice(0, 10) : '';
     const interviewDate = app.interviewDate ? new Date(app.interviewDate).toISOString().slice(0, 10) : '';

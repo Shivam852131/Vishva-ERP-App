@@ -31,7 +31,7 @@ export default function CanteenScreen() {
   const { mutate: verifyTopup } = useMutate('/canteen/wallet/topup/verify');
 
   const menuItems = menuData?.items || [];
-  const balance = walletData?.balance ?? 500;
+  const balance = walletData?.balance ?? 0;
   const transactions = walletData?.transactions || [];
   const orders = ordersData?.orders || [];
 
@@ -166,9 +166,9 @@ export default function CanteenScreen() {
 
             <TabSelector
               tabs={[
-                { id: 'menu', label: 'Menu & Order' },
-                { id: 'orders', label: 'My Orders' },
-                { id: 'wallet', label: 'Wallet Log' },
+                { key: 'menu', label: 'Menu & Order' },
+                { key: 'orders', label: 'My Orders' },
+                { key: 'wallet', label: 'Wallet Log' },
               ]}
               activeTab={activeTab}
               onSelect={(tab: any) => setActiveTab(tab)}
@@ -268,8 +268,8 @@ export default function CanteenScreen() {
                 {orders.map((ord: any) => (
                   <Card key={ord._id || ord.id} style={styles.orderCard}>
                     <View style={styles.orderHeader}>
-                      <Text style={styles.tokenText}>Token #{ord.tokenNumber || '101'}</Text>
-                      <BadgePill label={ord.status.toUpperCase()} color={theme.colors.amber600} />
+                      <Text style={styles.tokenText}>Token #{ord.tokenNumber || String(ord._id || ord.id || '').slice(-6) || '—'}</Text>
+                      <BadgePill label={String(ord.status || 'pending').toUpperCase()} color={theme.colors.amber600} />
                     </View>
                     <Text style={styles.orderDate}>{new Date(ord.createdAt).toLocaleString()}</Text>
                     <View style={styles.orderDivider} />

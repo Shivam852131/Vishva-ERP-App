@@ -97,7 +97,7 @@ export default function LibraryScreen() {
   const { data: books, loading: booksLoading, error: booksError, refresh: refreshBooks } = useFetch<LibraryBook[]>('/library/books');
   const { data: myIssues, loading: myIssuesLoading, error: myIssuesError, refresh: refreshMyIssues } = useFetch<BookIssue[]>('/library/my-issues');
   const { data: allIssues, loading: allIssuesLoading, error: allIssuesError, refresh: refreshAllIssues } = useFetch<BookIssue[]>(isAdmin ? '/library/all-issues' : null);
-  const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/parent/dashboard' : null);
+  const { data: parentData, refresh: refreshParent } = useFetch<ParentDashboardData>(isParent ? '/dashboard/parent' : null);
 
   const { mutate: saveBookApi, loading: savingBook } = useMutate<any>();
   const { mutate: deleteBookApi, loading: deletingBook } = useMutate<any>();

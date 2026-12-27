@@ -898,12 +898,13 @@ attendanceFacadeRouter.get('/history/export', authorize('faculty', 'college_admi
   const filter = { ...cf };
   if (req.query.courseId) filter.courseId = { $in: bothForms([req.query.courseId]) };
   const records = await AttendanceRecord.find(filter).sort({ date: -1 }).limit(5000).lean();
-  const csv = ['Date,StudentId,CourseId,Status,Method'];
+  const { safeCsvRow } = require('../utils/csvSafe');
+  const csv = [safeCsvRow(['Date', 'StudentId', 'CourseId', 'Status', 'Method'])];
   for (const r of records) {
-    csv.push(`${r.date},${r.studentId},${r.courseId},${r.status},${r.method || 'manual'}`);
+    csv.push(safeCsvRow([r.date, r.studentId, r.courseId, r.status, r.method || 'manual']));
   }
-  res.setHeader('Content-Type', 'text/csv');
-  res.setHeader('Content-Disposition', `attachment; filename=attendance-history-${isoDate()}.csv`);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="attendance-history-${isoDate()}.csv"`);
   return res.send(csv.join('\n'));
 }));
 

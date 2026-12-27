@@ -121,7 +121,7 @@ const verifyAndLogin = asyncHandler(async (req, res) => {
 const setupTotp = asyncHandler(async (req, res) => {
   const { label } = req.body;
   const identity = req.user._id.toString();
-  const result = await verifyService.createTotpSecret(label || req.user.name);
+  const result = await verifyService.createTotpSecret(identity, label || req.user.name);
   if (result.success) {
     logAudit(req, 'setup-totp', 'user', { resourceId: req.user._id, description: 'TOTP authenticator setup' });
   }

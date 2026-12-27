@@ -12,12 +12,13 @@ const { Notification } = require('../models/Communication');
 const { FeePayment, PaymentReceipt, WebhookLog } = require('../models/PaymentUnified');
 const { SecurityAuditLog, recordSecurityAudit } = require('../models/SecurityAuditLog');
 const {
+  confirmRazorpayPayment,
   getPlatformRazorpayConfig,
   getCollegeRazorpayConfig,
   getCollegeRazorpay,
   verifyRazorpaySignature,
 } = require('../services/razorpayService');
-const { claimPayment } = require('../services/payment/claimPayment');
+const { claimPayment, releasePaymentClaim } = require('../services/payment/claimPayment');
 const { oid, bothForms, nowIso, paginationParams, sendErr, sendList } = require('../utils/androidHelpers');
 
 const FEE_TYPES_ALLOWED = new Set([
@@ -195,7 +196,7 @@ feesAndroidRouter.post('/verify', asyncHandler(async (req, res) => {
     return sendErr(res, req, 'You are not authorized to verify another student fee.', 403);
   }
 
-  if (fee.razorpayOrderId && String(fee.razorpayOrderId) !== String(razorpayOrderId)) {
+  if (!fee.razorpayOrderId || String(fee.razorpayOrderId) !== String(razorpayOrderId)) {
     return sendErr(res, req, 'Payment order does not match this fee.', 400);
   }
 
@@ -212,6 +213,23 @@ feesAndroidRouter.post('/verify', asyncHandler(async (req, res) => {
     return sendErr(res, req, 'Payment signature verification failed. Payment may be tampered with.', 403);
   }
 
+  const amountPaise = feeAmountInPaise(fee);
+  if (!(process.env.NODE_ENV === 'test' && process.env.ENABLE_LIVE_RAZORPAY_IN_TEST !== 'true')) {
+    const confirmation = await confirmRazorpayPayment({
+      orderId: razorpayOrderId,
+      paymentId: razorpayPaymentId,
+      expectedAmount: amountPaise / 100,
+      currency: 'INR',
+      collegeId: targetCollegeId,
+    });
+    if (confirmation.localStatus !== 'captured') {
+      return sendErr(res, req, 'Payment has not been captured by Razorpay.', 400);
+    }
+    if (confirmation.payment?.currency && confirmation.payment.currency.toUpperCase() !== 'INR') {
+      return sendErr(res, req, 'Payment currency mismatch.', 400);
+    }
+  }
+
   const claimed = await claimPayment(razorpayPaymentId, { collegeId: targetCollegeId, source: 'fees/verify' });
   if (!claimed) {
     const existingReceipt = await PaymentReceipt.findOne({ razorpayPaymentId }).lean();
@@ -219,47 +237,52 @@ feesAndroidRouter.post('/verify', asyncHandler(async (req, res) => {
     return res.json({ ok: true, alreadyProcessed: true });
   }
 
-  const amountPaise = feeAmountInPaise(fee);
   const receiptCode = `fee_${String(fee._id).slice(-8)}_${Date.now()}`;
+  let fp;
+  let receipt;
+  try {
+    fp = await FeePayment.create({
+      feePaymentId: razorpayPaymentId,
+      collegeId: targetCollegeId,
+      studentId: ownerId,
+      feeId: fee._id,
+      amount: amountPaise,
+      currency: 'INR',
+      feeType: fee.type || fee.feeType || 'tuition',
+      academicYear: fee.semester || '',
+      razorpayOrderId,
+      razorpayPaymentId,
+      status: 'captured',
+      receipt: receiptCode,
+      paidAt: nowIso(),
+    });
 
-  const fp = await FeePayment.create({
-    feePaymentId: razorpayPaymentId,
-    collegeId: targetCollegeId,
-    studentId: ownerId,
-    feeId: fee._id,
-    amount: amountPaise,
-    currency: 'INR',
-    feeType: fee.type || fee.feeType || 'tuition',
-    academicYear: fee.semester || '',
-    razorpayOrderId,
-    razorpayPaymentId,
-    status: 'captured',
-    receipt: receiptCode,
-    paidAt: nowIso(),
-  });
+    receipt = await PaymentReceipt.create({
+      collegeId: targetCollegeId,
+      feeId: fee._id,
+      userId: ownerId,
+      amount: amountPaise,
+      razorpayPaymentId,
+      receiptNo: receiptCode,
+    });
 
-  const receipt = await PaymentReceipt.create({
-    collegeId: targetCollegeId,
-    feeId: fee._id,
-    userId: ownerId,
-    amount: amountPaise,
-    razorpayPaymentId,
-    receiptNo: receiptCode,
-  });
-
-  await Fee.updateOne(
-    { _id: fee._id, ...cf },
-    {
-      $set: {
-        status: 'paid',
-        paidAmount: fee.amount,
-        paidDate: new Date(),
-        paymentMethod: 'online',
-        receiptNo: receiptCode,
-        receiptId: receipt._id,
-      },
-    }
-  );
+    await Fee.updateOne(
+      { _id: fee._id, ...cf },
+      {
+        $set: {
+          status: 'paid',
+          paidAmount: fee.amount,
+          paidDate: new Date(),
+          paymentMethod: 'online',
+          receiptNo: receiptCode,
+          receiptId: receipt._id,
+        },
+      }
+    );
+  } catch (err) {
+    await releasePaymentClaim(razorpayPaymentId);
+    throw err;
+  }
 
   if (req.io && ownerId) {
     req.io.to(`user:${ownerId}`).emit('fees:update', { feeId: String(fee._id), status: 'paid' });
@@ -373,50 +396,74 @@ feesAndroidRouter.get('/payments/all', authorize(...FINANCE_ADMIN_ROLES), asyncH
 
 feesAndroidRouter.post('/:id/refund', authorize(...FINANCE_ADMIN_ROLES), asyncHandler(async (req, res) => {
   const pid = oid(req.params.id);
-  const payment = pid ? await FeePayment.findOne({ _id: pid, ...collegeFilter(req) }) : null;
-  if (!payment) return sendErr(res, req, 'Payment not found.', 404);
+  const cf = collegeFilter(req);
+  const existing = pid ? await FeePayment.findOne({ _id: pid, ...cf }) : null;
+  if (!existing) return sendErr(res, req, 'Payment not found.', 404);
 
-  if (payment.refundStatus === 'processed' || payment.refundStatus === 'created') {
+  if (existing.refundStatus === 'processed' || existing.refundStatus === 'created') {
     return res.json({
       ok: true,
       alreadyRefunded: true,
-      refundId: payment.refundId || null,
-      refundStatus: payment.refundStatus,
+      refundId: existing.refundId || null,
+      refundStatus: existing.refundStatus,
     });
   }
-  if (payment.status !== 'captured' && payment.status !== 'completed') {
-    return sendErr(res, req, `Payments with status "${payment.status}" cannot be refunded.`, 400);
+  if (existing.refundStatus === 'pending') {
+    return sendErr(res, req, 'Refund is already in progress for this payment.', 409);
+  }
+  if (existing.status !== 'captured' && existing.status !== 'completed') {
+    return sendErr(res, req, `Payments with status "${existing.status}" cannot be refunded.`, 400);
   }
 
-  const refundAmount = req.body?.amount != null ? Number(req.body.amount) : Number(payment.amount);
+  const refundAmount = req.body?.amount != null ? Number(req.body.amount) : Number(existing.amount);
   if (!Number.isInteger(refundAmount) || refundAmount <= 0) {
     return sendErr(res, req, 'Refund amount must be a positive integer (paise).', 400);
   }
-  if (refundAmount > Number(payment.amount)) {
+  if (refundAmount > Number(existing.amount)) {
     return sendErr(res, req, 'Refund amount exceeds the payment amount.', 400);
   }
   const reason = typeof req.body?.reason === 'string' ? req.body.reason.slice(0, 200) : '';
 
-  const targetCollegeId = oid(payment.collegeId);
+  const targetCollegeId = oid(existing.collegeId);
   try {
     await getCollegeRazorpayConfig(targetCollegeId, { allowPlatformFallback: false });
   } catch (err) {
     return sendErr(res, req, err.message, err.statusCode || 400);
   }
 
+  // Atomically claim the refund lock to prevent concurrent double-refunds.
+  const payment = await FeePayment.findOneAndUpdate(
+    {
+      _id: pid,
+      ...cf,
+      status: { $in: ['captured', 'completed'] },
+      refundStatus: { $nin: ['pending', 'created', 'processed'] },
+    },
+    { $set: { refundStatus: 'pending' } },
+    { new: true }
+  );
+  if (!payment) {
+    return sendErr(res, req, 'Refund already initiated or processed.', 409);
+  }
+
   let refundId;
   let refundStatus;
-  if (process.env.NODE_ENV === 'test' && process.env.ENABLE_LIVE_RAZORPAY_IN_TEST !== 'true') {
-    refundId = `rfnd_test_${Date.now()}`;
-    refundStatus = 'processed';
-  } else {
-    const client = await getCollegeRazorpay(targetCollegeId);
-    const refund = await client.payments.refund(payment.razorpayPaymentId, {
-      amount: refundAmount,
-      notes: { reason, collegeId: String(targetCollegeId), feePaymentId: String(payment._id) },
-    });
-    refundId = refund.id;
-    refundStatus = refund.status === 'processed' ? 'processed' : 'created';
+  try {
+    if (process.env.NODE_ENV === 'test' && process.env.ENABLE_LIVE_RAZORPAY_IN_TEST !== 'true') {
+      refundId = `rfnd_test_${Date.now()}`;
+      refundStatus = 'processed';
+    } else {
+      const client = await getCollegeRazorpay(targetCollegeId);
+      const refund = await client.payments.refund(payment.razorpayPaymentId, {
+        amount: refundAmount,
+        notes: { reason, collegeId: String(targetCollegeId), feePaymentId: String(payment._id) },
+      });
+      refundId = refund.id;
+      refundStatus = refund.status === 'processed' ? 'processed' : 'created';
+    }
+  } catch (err) {
+    await FeePayment.updateOne({ _id: payment._id, refundStatus: 'pending' }, { $set: { refundStatus: null } });
+    throw err;
   }
 
   payment.refundId = refundId;
@@ -425,6 +472,17 @@ feesAndroidRouter.post('/:id/refund', authorize(...FINANCE_ADMIN_ROLES), asyncHa
   payment.refundReason = reason || null;
   payment.refundedAt = refundStatus === 'processed' ? nowIso() : null;
   await payment.save();
+
+  if (refundStatus === 'processed' && payment.feeId) {
+    const feeOid = oid(payment.feeId);
+    const fee = feeOid ? await Fee.findOne({ _id: feeOid, ...cf }) : null;
+    if (fee) {
+      const refundInFeeUnit = fee.amountUnit === 'paise' ? refundAmount : refundAmount / 100;
+      fee.paidAmount = Math.max(0, Number(fee.paidAmount || 0) - refundInFeeUnit);
+      fee.status = fee.paidAmount <= 0 ? 'pending' : (fee.paidAmount >= fee.amount ? 'paid' : 'partial');
+      await fee.save();
+    }
+  }
 
   await recordSecurityAudit(req, {
     action: 'payment_refund.initiate',
@@ -498,6 +556,10 @@ collegePaymentsRouter.post('/create-order', authorize('student', ...FINANCE_ADMI
   }
 
   const { feeId, amount, currency = 'INR', feeType, academicYear, semester } = req.body || {};
+  const isStudent = canonicalRole(req.user.role) === 'student';
+  if (isStudent && !feeId) {
+    return sendErr(res, req, 'Fee ID is required for student payments.', 400);
+  }
   let resolvedAmount = Number(amount);
   let receiptFeeId = feeId || '';
 
@@ -506,8 +568,11 @@ collegePaymentsRouter.post('/create-order', authorize('student', ...FINANCE_ADMI
     const fee = fOid ? await Fee.findOne({ _id: fOid, ...collegeFilter(req) }) : null;
     if (!fee) return sendErr(res, req, 'Fee record not found.', 404);
     const owner = fee.userId || fee.studentId;
-    if (canonicalRole(req.user.role) === 'student' && owner && String(owner) !== String(req.user._id)) {
+    if (isStudent && owner && String(owner) !== String(req.user._id)) {
       return sendErr(res, req, 'Forbidden.', 403);
+    }
+    if (fee.status === 'paid') {
+      return sendErr(res, req, 'Fee is already paid.', 400);
     }
     resolvedAmount = feeAmountInPaise(fee);
     receiptFeeId = String(fee._id);
@@ -539,7 +604,7 @@ collegePaymentsRouter.post('/create-order', authorize('student', ...FINANCE_ADMI
   }
 
   if (feeId && oid(feeId)) {
-    await Fee.updateOne({ _id: oid(feeId) }, { $set: { razorpayOrderId: order.id } });
+    await Fee.updateOne({ _id: oid(feeId), ...collegeFilter(req) }, { $set: { razorpayOrderId: order.id } });
   }
 
   return res.json({
@@ -560,6 +625,26 @@ collegePaymentsRouter.post('/verify', authorize('student', ...FINANCE_ADMIN_ROLE
     return sendErr(res, req, 'Missing payment verification parameters.', 400);
   }
 
+  const isStudent = canonicalRole(req.user.role) === 'student';
+  const fOid = oid(feeId);
+  if (isStudent && !fOid) {
+    return sendErr(res, req, 'Fee ID is required for student payment verification.', 400);
+  }
+
+  const cf = collegeFilter(req);
+  let fee = null;
+  if (fOid) {
+    fee = await Fee.findOne({ _id: fOid, ...cf });
+    if (!fee) return sendErr(res, req, 'Fee record not found.', 404);
+    const owner = fee.userId || fee.studentId;
+    if (isStudent && (!owner || String(owner) !== String(req.user._id))) {
+      return sendErr(res, req, 'You are not authorized to verify another student fee.', 403);
+    }
+    if (!fee.razorpayOrderId || String(fee.razorpayOrderId) !== String(razorpayOrderId)) {
+      return sendErr(res, req, 'Payment order does not match this fee.', 400);
+    }
+  }
+
   let config;
   try {
     config = await getCollegeRazorpayConfig(collegeId, { allowPlatformFallback: false });
@@ -572,54 +657,76 @@ collegePaymentsRouter.post('/verify', authorize('student', ...FINANCE_ADMIN_ROLE
     return sendErr(res, req, 'Payment verification failed. Invalid signature.', 403);
   }
 
+  const resolvedAmount = fee ? feeAmountInPaise(fee) : Number(amount || 0);
+  if (!Number.isFinite(resolvedAmount) || resolvedAmount <= 0) {
+    return sendErr(res, req, 'Valid payment amount could not be determined.', 400);
+  }
+
+  if (!(process.env.NODE_ENV === 'test' && process.env.ENABLE_LIVE_RAZORPAY_IN_TEST !== 'true')) {
+    const confirmation = await confirmRazorpayPayment({
+      orderId: razorpayOrderId,
+      paymentId: razorpayPaymentId,
+      expectedAmount: resolvedAmount / 100,
+      currency: 'INR',
+      collegeId,
+    });
+    if (confirmation.localStatus !== 'captured') {
+      return sendErr(res, req, 'Payment has not been captured by Razorpay.', 400);
+    }
+    if (confirmation.payment?.currency && confirmation.payment.currency.toUpperCase() !== 'INR') {
+      return sendErr(res, req, 'Payment currency mismatch.', 400);
+    }
+  }
+
   const claimed = await claimPayment(razorpayPaymentId, { collegeId, source: 'college-payments/verify' });
   if (!claimed) {
     const existing = await FeePayment.findOne({ razorpayPaymentId }).lean();
     return res.json({ ok: true, alreadyProcessed: true, payment: existing || null });
   }
 
-  let resolvedAmount = Number(amount || 0);
-  const fOid = oid(feeId);
-  if (fOid) {
-    const fee = await Fee.findOne({ _id: fOid, ...collegeFilter(req) });
+  const receiptCode = `rcpt_${String(collegeId).slice(-6)}_${Date.now()}`;
+  let fp;
+  try {
     if (fee) {
-      if (!resolvedAmount) resolvedAmount = feeAmountInPaise(fee);
       fee.status = 'paid';
       fee.paidAmount = fee.amount;
       fee.paidDate = new Date();
       fee.paymentMethod = 'online';
+      fee.receiptNo = fee.receiptNo || receiptCode;
       await fee.save();
     }
-  }
 
-  const receiptCode = `rcpt_${String(collegeId).slice(-6)}_${Date.now()}`;
-  const fp = await FeePayment.create({
-    feePaymentId: razorpayPaymentId,
-    collegeId,
-    studentId: req.user._id,
-    feeId: fOid || null,
-    amount: resolvedAmount,
-    currency: 'INR',
-    feeType: feeType || 'general',
-    academicYear: academicYear || '',
-    semester: semester || '',
-    orderId: razorpayOrderId,
-    razorpayOrderId,
-    razorpayPaymentId,
-    status: 'captured',
-    receipt: receiptCode,
-    paidAt: nowIso(),
-  });
-
-  if (fOid) {
-    await PaymentReceipt.create({
+    fp = await FeePayment.create({
+      feePaymentId: razorpayPaymentId,
       collegeId,
-      feeId: fOid,
-      userId: req.user._id,
+      studentId: fee ? (fee.userId || fee.studentId || req.user._id) : req.user._id,
+      feeId: fOid || null,
       amount: resolvedAmount,
+      currency: 'INR',
+      feeType: fee ? (fee.type || fee.feeType || 'general') : (feeType || 'general'),
+      academicYear: academicYear || '',
+      semester: semester || '',
+      orderId: razorpayOrderId,
+      razorpayOrderId,
       razorpayPaymentId,
-      receiptNo: receiptCode,
+      status: 'captured',
+      receipt: receiptCode,
+      paidAt: nowIso(),
     });
+
+    if (fOid) {
+      await PaymentReceipt.create({
+        collegeId,
+        feeId: fOid,
+        userId: fee ? (fee.userId || fee.studentId || req.user._id) : req.user._id,
+        amount: resolvedAmount,
+        razorpayPaymentId,
+        receiptNo: receiptCode,
+      });
+    }
+  } catch (err) {
+    await releasePaymentClaim(razorpayPaymentId);
+    throw err;
   }
 
   return res.json({ ok: true, verified: true, payment: fp, receipt: receiptCode });

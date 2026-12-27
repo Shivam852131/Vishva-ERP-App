@@ -11,7 +11,6 @@
     "deploy:verify": "node scripts/check-deploy.js",
     "deploy:emulate": "node scripts/vercel-emulator.js",
     "install:all": "npm install",
-    "frontend:build": "npm --prefix frontend-react run build",
     "test": "node tests/security_verification.js && node tests/security_hardening.test.js && node tests/frontend_security.test.js && node tests/phase2_verification.test.js && node tests/college_lifecycle_e2e.test.js",
     "test:college-e2e": "node tests/college_lifecycle_e2e.test.js",
     "test:phase2": "node tests/phase2_verification.test.js",
