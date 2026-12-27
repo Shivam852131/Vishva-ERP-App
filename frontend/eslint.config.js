@@ -18,6 +18,11 @@ module.exports = tseslint.config(
       'dist/**',
       'build.log',
       '.cxx/**',
+      // Static web PWA files merged from VishvaERP-web (not React Native code).
+      'js/**',
+      'live/**',
+      'pages/**',
+      'service-worker.js',
     ],
   },
   js.configs.recommended,

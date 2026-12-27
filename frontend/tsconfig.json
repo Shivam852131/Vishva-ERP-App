@@ -29,6 +29,10 @@
     "node_modules",
     "dist",
     "android",
-    "ios"
+    "ios",
+    "js",
+    "live",
+    "pages",
+    "service-worker.js"
   ]
 }
