@@ -3,7 +3,14 @@ import {
   APP_RAZORPAY_KEY_ID,
 } from '@env';
 
-export const BACKEND_URL = (APP_BACKEND_URL || '').replace(/\/$/, '');
+export const DEFAULT_BACKEND_URL = 'https://vishvaerp.onrender.com';
+
+export function resolveBackendUrl(raw?: string): string {
+  const configured = typeof raw === 'string' ? raw.trim() : '';
+  return (configured || DEFAULT_BACKEND_URL).replace(/\/+$/, '');
+}
+
+export const BACKEND_URL = resolveBackendUrl(APP_BACKEND_URL);
 export const BASE_URL = BACKEND_URL;
 
 export const USE_DEMO_API = false;

@@ -167,11 +167,28 @@ function extractApiErrorMessage(payload: unknown, status: number): string {
     if (raw !== undefined && raw !== null && raw !== '') {
       return typeof raw === 'string' ? raw : JSON.stringify(raw);
     }
+    if (Array.isArray(record.errors) && record.errors.length > 0) {
+      const messages = record.errors
+        .map((item) => {
+          if (typeof item === 'string') return item;
+          if (item && typeof item === 'object') {
+            const obj = item as Record<string, unknown>;
+            if (typeof obj.msg === 'string') return obj.msg;
+            if (typeof obj.message === 'string') return obj.message;
+          }
+          return '';
+        })
+        .filter(Boolean);
+      if (messages.length > 0) return messages.join(', ');
+    }
   }
   return typeof payload === 'string' && payload ? payload : `HTTP ${status}`;
 }
 
 export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
+  if (!BASE_URL) {
+    throw new Error('Backend URL is not configured. Please check APP_BACKEND_URL and rebuild the app.');
+  }
   const normalized = normalizePath(path);
   const { timeoutMs, ...init } = opts;
   // PERF-004: a write drops the cached reads of its feature first (so no
@@ -221,7 +238,7 @@ export async function api<T = any>(path: string, opts: RequestInit & { timeoutMs
     const status = (error as ApiError)?.status;
     // Wrong-password/OTP 401s on credential attempts must surface on the form
     // instead of firing the expired-session handler and clearing/resetting routes.
-    const isAuthAttempt = /^\/auth\/(login|register|phone|otp|google)/.test(normalized);
+    const isAuthAttempt = /^\/auth\/(login|register|phone|otp|send-|verify-|forgot-password|reset-password|google)/.test(normalized);
     if (status === 401 && !isAuthAttempt) {
       onUnauthorized?.();
     }
@@ -235,18 +252,38 @@ export function apiUrl(path: string): string {
 }
 
 /** Same as `api()` but authenticates with an explicit token (Google sign-in flow). */
-export async function apiWithToken<T = any>(path: string, token: string, opts: RequestInit = {}): Promise<T> {
+export async function apiWithToken<T = any>(path: string, token: string, opts: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
+  if (!BASE_URL) {
+    throw new Error('Backend URL is not configured. Please check APP_BACKEND_URL and rebuild the app.');
+  }
   const normalized = normalizePath(path);
-  const headers: any = { 'X-Client-Dialect': 'android', ...(opts.headers as any) };
-  if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  const { timeoutMs, ...init } = opts;
+  const headers: any = { 'X-Client-Dialect': 'android', ...(init.headers as any) };
+  if (init.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${BASE_URL}/api${normalized}`, { ...opts, headers });
-  const payload = await parseResponse(res);
-  if (!res.ok) {
-    const httpError: ApiError = new Error(extractApiErrorMessage(payload, res.status));
-    httpError.status = res.status;
-    throw httpError;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs ?? 30000);
+  try {
+    const res = await fetch(`${BASE_URL}/api${normalized}`, { ...init, headers, signal: controller.signal });
+    clearTimeout(timeoutId);
+    const payload = await parseResponse(res);
+    if (!res.ok) {
+      const httpError: ApiError = new Error(extractApiErrorMessage(payload, res.status));
+      httpError.status = res.status;
+      throw httpError;
+    }
+    return payload as T;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (controller.signal.aborted) {
+      const seconds = Math.round((timeoutMs ?? 30000) / 1000);
+      const timeoutError: ApiError = new Error(
+        `Request timed out after ${seconds}s. Please try again.`,
+      );
+      timeoutError.name = 'TimeoutError';
+      throw timeoutError;
+    }
+    throw error;
   }
-  return payload as T;
 }

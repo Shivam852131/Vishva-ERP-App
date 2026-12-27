@@ -1,51 +1,56 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useContext } from 'react';
 import {
   View, Text, TextInput, Pressable, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView,
+  KeyboardAvoidingView, Platform, ScrollView, Keyboard,
   Animated, StatusBar, useWindowDimensions,
 } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { LinearGradient } from '@/src/components/LinearGradient';
 import { AppImage as Image } from '@/src/components/AppImage';
 import { router } from '@/src/navigation/router';
 import { getDashboardRouteForRole } from '@/src/navigation/roleRoutes';
 import {
   Smartphone, Shield, Check, ChevronRight, ArrowLeft,
-  RefreshCw, Lock, KeyRound, Fingerprint, Eye, EyeOff,
-  Phone, MessageSquare, Clock, AlertCircle,
+  RefreshCw, KeyRound, Fingerprint,
+  MessageSquare, Clock, AlertCircle,
 } from 'lucide-react-native';
 import { theme } from '@/src/theme';
 import { useAuth } from '@/src/providers/AuthContext';
-import { api } from '@/src/api';
+import { api, setAuth } from '@/src/api';
 import { ErrorBoundary } from '@/src/ErrorBoundary';
 import { AnimatedViLogo } from '@/src/components/AnimatedViLogo';
 
-const { width: SCREEN_WIDTH } = theme.screen;
-
-type Step = 'phone' | 'otp' | 'role' | 'success';
+type Step = 'phone' | 'otp' | 'success';
 
 const COUNTRY_CODE = '+91';
+const OTP_LENGTH = 6;
+const RESEND_SECONDS = 30;
 
 export default function PhoneOTPLogin() {
+  const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, bottom: 0, left: 0, right: 0 };
   const { width: screenWidth } = useWindowDimensions();
   const otpBoxWidth = Math.min(44, Math.max(34, Math.floor((screenWidth - 72 - 30) / 6)));
-  const { login, register, user, refresh } = useAuth();
+  const { user, refresh } = useAuth();
   const [step, setStep] = useState<Step>('phone');
   const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [name, setName] = useState('');
-  const [role, setRole] = useState<'student' | 'faculty' | 'parent'>('student');
+  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [resendTimer, setResendTimer] = useState(30);
+  const [resendTimer, setResendTimer] = useState(RESEND_SECONDS);
   const [canResend, setCanResend] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  const otpInputRefs = useRef<Array<TextInput | null>>([]);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(40)).current;
-  const otpAnimRefs = useRef(Array(6).fill(null).map(() => new Animated.Value(0))).current;
+  const otpAnimRefs = useRef(Array(OTP_LENGTH).fill(null).map(() => new Animated.Value(0))).current;
   const successAnim = useRef(new Animated.Value(0)).current;
   const logoScale = useRef(new Animated.Value(0.8)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
+
+  const fullPhone = `${COUNTRY_CODE}${phone}`;
 
   useEffect(() => {
     Animated.parallel([
@@ -61,118 +66,166 @@ export default function PhoneOTPLogin() {
       ]),
     );
     pulse.start();
-    return () => pulse.stop();
+    return () => {
+      pulse.stop();
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const showSub = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardHeight(event.endCoordinates?.height || 0);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (step !== 'otp') return;
     if (resendTimer > 0) {
-      const t = setTimeout(() => setResendTimer(resendTimer - 1), 1000);
+      const t = setTimeout(() => setResendTimer((prev) => prev - 1), 1000);
       return () => clearTimeout(t);
-    } else {
-      setCanResend(true);
     }
-  }, [resendTimer]);
+    setCanResend(true);
+  }, [step, resendTimer]);
 
   useEffect(() => {
     if (!user) return;
-    router.replace(getDashboardRouteForRole(user.role) as any);
+    const target = getDashboardRouteForRole(user.role);
+    if (target === '/login') {
+      setError(`Unsupported account role (${user.role || 'unknown'}). Please contact your administrator.`);
+      return;
+    }
+    router.replace(target as any);
   }, [user]);
 
-  const handleSendOTP = async () => {
-    if (phone.length < 10) {
+  const handleSendOTP = useCallback(async () => {
+    if (loading) return;
+    if (phone.length !== 10) {
       setError('Please enter a valid 10-digit phone number');
       return;
     }
     setLoading(true);
     setError('');
     try {
-      await api('/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone }) });
+      await api('/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone: fullPhone }) });
       setLoading(false);
-      setOtpSent(true);
-      setResendTimer(30);
+      setOtp(Array(OTP_LENGTH).fill(''));
+      setResendTimer(RESEND_SECONDS);
       setCanResend(false);
       setStep('otp');
       otpAnimRefs.forEach((anim, i) => {
+        anim.setValue(0);
         Animated.spring(anim, { toValue: 1, delay: i * 80, tension: 50, friction: 8, useNativeDriver: true }).start();
       });
+      setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
     } catch (err: any) {
       setLoading(false);
       setError(err?.message || 'Failed to send OTP. Please try again.');
     }
-  };
+  }, [loading, phone, fullPhone, otpAnimRefs]);
 
-  const handleVerifyOTP = async () => {
+  const handleVerifyOTP = useCallback(async () => {
+    if (loading) return;
     const otpString = otp.join('');
-    if (otpString.length !== 6) {
+    if (otpString.length !== OTP_LENGTH) {
       setError('Please enter the complete 6-digit OTP');
       return;
     }
     setLoading(true);
     setError('');
     try {
-      const result = await api('/auth/verify-otp', {
+      const result = await api<{ token?: string; user?: any }>('/auth/verify-otp', {
         method: 'POST',
-        body: JSON.stringify({ phone, otp: otpString }),
+        body: JSON.stringify({ phone: fullPhone, otp: otpString }),
       });
+      if (!result?.token || !result?.user) {
+        setLoading(false);
+        setError('Verification succeeded without a session token. Please try again.');
+        return;
+      }
+      await setAuth(result.token, result.user);
       setLoading(false);
       setStep('success');
       Animated.spring(successAnim, { toValue: 1, tension: 40, friction: 7, useNativeDriver: true }).start();
-      setTimeout(async () => {
-        if (result?.token && result?.user) {
-          const { setAuth } = await import('@/src/api');
-          await setAuth(result.token, result.user);
-          await refresh();
-        }
-      }, 1500);
+      redirectTimerRef.current = setTimeout(() => {
+        void refresh();
+      }, 900);
     } catch (err: any) {
       setLoading(false);
       setError(err?.message || 'Verification failed. Please try again.');
     }
-  };
+  }, [loading, otp, fullPhone, successAnim, refresh]);
 
-  const handleResend = async () => {
-    if (!canResend) return;
-    setResendTimer(30);
-    setCanResend(false);
+  const handleResend = useCallback(async () => {
+    if (!canResend || loading) return;
+    setLoading(true);
     setError('');
     try {
-      await api('/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone }) });
-      setOtpSent(true);
+      await api('/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone: fullPhone }) });
+      setOtp(Array(OTP_LENGTH).fill(''));
+      setResendTimer(RESEND_SECONDS);
+      setCanResend(false);
+      otpInputRefs.current[0]?.focus();
     } catch (err: any) {
       setError(err?.message || 'Failed to resend OTP.');
+    } finally {
+      setLoading(false);
     }
-  };
+  }, [canResend, loading, fullPhone]);
 
-  const handleOTPChange = (text: string, index: number) => {
-    if (text.length > 1) text = text.slice(-1);
-    const newOtp = [...otp];
-    newOtp[index] = text;
-    setOtp(newOtp);
+  const handleOTPChange = useCallback((rawText: string, index: number) => {
+    const digits = rawText.replace(/\D/g, '');
     setError('');
-    // Auto-focus next
-    if (text && index < 5) {
-      // Focus next input would go here
-    }
-  };
 
-  const handleKeyPress = (e: any, index: number) => {
-    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
-      // Focus previous
+    if (digits.length > 1) {
+      // Support SMS autofill / pasting a full or partial OTP code
+      setOtp((prev) => {
+        const next = [...prev];
+        for (let offset = 0; offset < digits.length && index + offset < OTP_LENGTH; offset += 1) {
+          next[index + offset] = digits[offset];
+        }
+        return next;
+      });
+      const focusIdx = Math.min(OTP_LENGTH - 1, index + digits.length - 1);
+      otpInputRefs.current[focusIdx]?.focus();
+      return;
     }
-  };
+
+    setOtp((prev) => {
+      const next = [...prev];
+      next[index] = digits;
+      return next;
+    });
+
+    if (digits && index < OTP_LENGTH - 1) {
+      otpInputRefs.current[index + 1]?.focus();
+    }
+  }, []);
+
+  const handleKeyPress = useCallback((e: any, index: number) => {
+    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
+      otpInputRefs.current[index - 1]?.focus();
+    }
+  }, [otp]);
 
   const maskedPhone = phone ? `${COUNTRY_CODE} ${phone.slice(0, 2)}****${phone.slice(-2)}` : '';
 
   if (step === 'success') {
     return (
       <ErrorBoundary>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="light-content" backgroundColor={theme.colors.slate950} />
         <View style={[styles.container, { backgroundColor: theme.colors.darkForest }]}>
-          <View style={styles.hero}>
+          <View style={[styles.hero, { flex: 1 }]}>
             <Image source={{ uri: 'https://images.unsplash.com/photo-1562774053-701939374585?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200' }}
               style={StyleSheet.absoluteFill} contentFit="cover" />
-            <LinearGradient colors={['rgba(16,185,129,0.35)', 'rgba(2,6,23,0.95)']} style={StyleSheet.absoluteFill} />
-            <LinearGradient colors={['transparent', 'rgba(2,6,23,1)']} locations={[0.4, 1]} style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, styles.successTint]} />
 
             <View style={styles.successContent}>
               <Animated.View style={[styles.successCircle, { transform: [{ scale: successAnim }] }]}>
@@ -194,25 +247,35 @@ export default function PhoneOTPLogin() {
 
   return (
     <ErrorBoundary>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" backgroundColor={theme.colors.slate950} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
         <ScrollView
           style={{ flex: 1, backgroundColor: theme.colors.darkForest }}
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardHeight + Math.max(insets.bottom, 16) }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {/* Hero */}
-          <View style={styles.hero}>
+          <View style={[styles.hero, { minHeight: 240 + insets.top }]}>
             <Image source={{ uri: 'https://images.unsplash.com/photo-1562774053-701939374585?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200' }}
               style={StyleSheet.absoluteFill} contentFit="cover" />
-            <LinearGradient colors={['rgba(79,70,229,0.35)', 'rgba(2,6,23,0.95)']} style={StyleSheet.absoluteFill} />
-            <LinearGradient colors={['transparent', 'rgba(2,6,23,1)']} locations={[0.4, 1]} style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, styles.heroTint]} />
+            <View style={[StyleSheet.absoluteFill, styles.heroBottomFade]} />
 
-            <View style={styles.heroContent}>
+            <Pressable
+              onPress={() => router.back()}
+              style={[styles.backBtn, { top: insets.top + 12 }]}
+              accessibilityLabel="Back to sign in"
+              accessibilityRole="button"
+              hitSlop={8}
+            >
+              <ArrowLeft size={20} color={theme.colors.white} />
+            </Pressable>
+
+            <View style={[styles.heroContent, { paddingTop: insets.top + 36 }]}>
               <Animated.View style={[styles.logoContainer, {
                 opacity: fadeAnim,
                 transform: [{ scale: Animated.multiply(logoScale, pulseAnim) }],
@@ -231,14 +294,14 @@ export default function PhoneOTPLogin() {
             <View style={styles.card}>
               {/* Step Indicator */}
               <View style={styles.stepIndicator}>
-                {['phone', 'otp', 'role'].map((s, i) => (
+                {(['phone', 'otp'] as const).map((s, i) => (
                   <View key={s} style={styles.stepRow}>
-                    <View style={[styles.stepDot, (step === 'phone' && i === 0) || (step === 'otp' && i <= 1) || (step === 'role' && i <= 2) ? styles.stepDotActive : styles.stepDotInactive]}>
-                      {((step === 'otp' && i === 0) || (step === 'role' && i <= 1)) ?
+                    <View style={[styles.stepDot, (step === 'phone' && i === 0) || step === 'otp' ? styles.stepDotActive : styles.stepDotInactive]}>
+                      {step === 'otp' && i === 0 ?
                         <Check size={10} color={theme.colors.white} /> :
-                        <Text style={styles.stepNumber}>{i + 1}</Text>}
+                        <Text style={[styles.stepNumber, ((step === 'phone' && i === 0) || step === 'otp') && styles.stepNumberActive]}>{i + 1}</Text>}
                     </View>
-                    {i < 2 && <View style={[styles.stepLine, (step === 'otp' && i === 0) || step === 'role' ? styles.stepLineActive : styles.stepLineInactive]} />}
+                    {i < 1 && <View style={[styles.stepLine, step === 'otp' ? styles.stepLineActive : styles.stepLineInactive]} />}
                   </View>
                 ))}
               </View>
@@ -265,6 +328,10 @@ export default function PhoneOTPLogin() {
                         onChangeText={(t) => { setPhone(t.replace(/[^0-9]/g, '').slice(0, 10)); setError(''); }}
                         placeholder="Enter 10-digit number"
                         keyboardType="phone-pad"
+                        autoComplete="tel"
+                        textContentType="telephoneNumber"
+                        returnKeyType="send"
+                        onSubmitEditing={() => void handleSendOTP()}
                         maxLength={10}
                         style={styles.phoneInput}
                         placeholderTextColor={theme.colors.slate600}
@@ -285,8 +352,13 @@ export default function PhoneOTPLogin() {
                     </View>
                   ) : null}
 
-                  <Pressable onPress={handleSendOTP} disabled={loading || phone.length < 10}
-                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, phone.length < 10 && styles.submitBtnDisabled]} accessibilityLabel="Send OTP" accessibilityRole="button">
+                  <Pressable
+                    onPress={() => void handleSendOTP()}
+                    disabled={loading || phone.length < 10}
+                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, phone.length < 10 && styles.submitBtnDisabled]}
+                    accessibilityLabel="Send OTP"
+                    accessibilityRole="button"
+                  >
                     <LinearGradient
                       colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
@@ -324,16 +396,22 @@ export default function PhoneOTPLogin() {
                     {otp.map((digit, i) => (
                       <Animated.View key={i} style={[styles.otpBoxWrapper, { transform: [{ scale: otpAnimRefs[i] }] }]}>
                         <TextInput
+                          ref={(ref) => { otpInputRefs.current[i] = ref; }}
                           value={digit}
                           onChangeText={(t) => handleOTPChange(t, i)}
                           onKeyPress={(e) => handleKeyPress(e, i)}
                           keyboardType="number-pad"
-                          maxLength={1}
-                          secureTextEntry={false}
+                          autoComplete="sms-otp"
+                          textContentType="oneTimeCode"
+                          selectTextOnFocus
+                          returnKeyType={i === OTP_LENGTH - 1 ? 'done' : 'next'}
+                          onSubmitEditing={() => {
+                            if (i === OTP_LENGTH - 1) void handleVerifyOTP();
+                          }}
                           style={[styles.otpBox, { width: otpBoxWidth, height: Math.round(otpBoxWidth * 1.25) }, digit ? styles.otpBoxFilled : null, error ? styles.otpBoxError : null]}
                           placeholderTextColor={theme.colors.slate600}
+                          testID={`otp-input-${i}`}
                         />
-                        {digit ? <View style={styles.otpDot} /> : null}
                       </Animated.View>
                     ))}
                   </View>
@@ -341,10 +419,10 @@ export default function PhoneOTPLogin() {
                   <View style={styles.otpHint}>
                     <Clock size={14} color={canResend ? theme.colors.success : theme.colors.muted} />
                     <Text style={[styles.otpHintText, canResend && { color: theme.colors.success }]}>
-                      {canResend ? 'Resend OTP' : `Resend in ${resendTimer}s`}
+                      {canResend ? 'Didn’t receive it?' : `Resend in ${resendTimer}s`}
                     </Text>
                     {canResend && (
-                      <Pressable onPress={handleResend} style={styles.resendBtn} accessibilityLabel="Resend" accessibilityRole="button">
+                      <Pressable onPress={() => void handleResend()} disabled={loading} style={styles.resendBtn} accessibilityLabel="Resend" accessibilityRole="button">
                         <RefreshCw size={14} color={theme.colors.brand} />
                         <Text style={styles.resendText}>Resend</Text>
                       </Pressable>
@@ -358,8 +436,13 @@ export default function PhoneOTPLogin() {
                     </View>
                   ) : null}
 
-                  <Pressable onPress={handleVerifyOTP} disabled={loading || otp.join('').length !== 6}
-                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, otp.join('').length !== 6 && styles.submitBtnDisabled]} accessibilityLabel="Verify OTP" accessibilityRole="button">
+                  <Pressable
+                    onPress={() => void handleVerifyOTP()}
+                    disabled={loading || otp.join('').length !== OTP_LENGTH}
+                    style={({ pressed }) => [styles.submitBtn, pressed && styles.submitBtnPressed, otp.join('').length !== OTP_LENGTH && styles.submitBtnDisabled]}
+                    accessibilityLabel="Verify OTP"
+                    accessibilityRole="button"
+                  >
                     <LinearGradient
                       colors={loading ? [theme.colors.slate600, theme.colors.muted] : [theme.colors.blue600, theme.colors.sky500, theme.colors.cyan500]}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
@@ -376,7 +459,7 @@ export default function PhoneOTPLogin() {
                     </LinearGradient>
                   </Pressable>
 
-                  <Pressable onPress={() => { setStep('phone'); setOtp(['', '', '', '', '', '']); setError(''); }} style={styles.changePhoneBtn} accessibilityLabel="Change phone number" accessibilityRole="button">
+                  <Pressable onPress={() => { setStep('phone'); setOtp(Array(OTP_LENGTH).fill('')); setError(''); setResendTimer(RESEND_SECONDS); setCanResend(false); }} style={styles.changePhoneBtn} accessibilityLabel="Change phone number" accessibilityRole="button">
                     <ArrowLeft size={14} color={theme.colors.brand} />
                     <Text style={styles.changePhoneText}>Change phone number</Text>
                   </Pressable>
@@ -397,11 +480,27 @@ export default function PhoneOTPLogin() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  hero: { height: 280, overflow: 'hidden', justifyContent: 'flex-end' },
-  heroContent: { paddingHorizontal: theme.screen.pad(24), paddingBottom: 20, alignItems: 'center' },
+  hero: { minHeight: 240, overflow: 'hidden', justifyContent: 'flex-end' },
+  heroTint: { backgroundColor: 'rgba(15,23,42,0.62)' },
+  heroBottomFade: { top: '55%', backgroundColor: 'rgba(2,6,23,0.45)' },
+  successTint: { backgroundColor: 'rgba(6,78,59,0.72)' },
+  backBtn: {
+    position: 'absolute',
+    left: 16,
+    zIndex: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(15,23,42,0.65)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroContent: { paddingHorizontal: theme.screen.pad(24), paddingBottom: 24, alignItems: 'center' },
   logoContainer: { marginBottom: 16 },
   brandName: { color: theme.colors.white, fontSize: 28, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
-  brandSub: { color: 'rgba(255,255,255,0.7)', fontSize: 13, textAlign: 'center', marginTop: 4 },
+  brandSub: { color: 'rgba(255,255,255,0.75)', fontSize: 13, textAlign: 'center', marginTop: 4 },
 
   cardSection: { flex: 1, marginTop: -20, paddingHorizontal: theme.screen.pad(20) },
   card: {
@@ -416,7 +515,8 @@ const styles = StyleSheet.create({
   stepDotActive: { backgroundColor: theme.colors.brand },
   stepDotInactive: { backgroundColor: theme.colors.slate700 },
   stepNumber: { color: theme.colors.muted, fontSize: 11, fontWeight: '700' },
-  stepLine: { width: 40, height: 2, borderRadius: 1 },
+  stepNumberActive: { color: theme.colors.white },
+  stepLine: { width: 52, height: 2, borderRadius: 1 },
   stepLineActive: { backgroundColor: theme.colors.brand },
   stepLineInactive: { backgroundColor: theme.colors.slate700 },
 
@@ -447,15 +547,14 @@ const styles = StyleSheet.create({
   },
   otpBoxFilled: { borderColor: theme.colors.brand, backgroundColor: theme.colors.brandA10 },
   otpBoxError: { borderColor: theme.colors.error },
-  otpDot: { position: 'absolute', bottom: 12, width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.brand },
 
   otpHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 16 },
   otpHintText: { color: theme.colors.muted, fontSize: 12 },
   resendBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  resendText: { color: theme.colors.brand, fontSize: 12, fontWeight: '700' },
+  resendText: { color: theme.colors.brandSecondary, fontSize: 12, fontWeight: '700' },
 
   changePhoneBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 12 },
-  changePhoneText: { color: theme.colors.brand, fontSize: 13, fontWeight: '600' },
+  changePhoneText: { color: theme.colors.brandSecondary, fontSize: 13, fontWeight: '600' },
 
   // Error
   errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.errorA15, borderRadius: 10, padding: theme.screen.pad(10), marginBottom: 12, borderWidth: 1, borderColor: theme.colors.errorA30 },
@@ -480,7 +579,7 @@ const styles = StyleSheet.create({
   successContent: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: theme.screen.pad(24) },
   successCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: theme.colors.success, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   successTitle: { color: theme.colors.white, fontSize: 28, fontWeight: '900', marginBottom: 8 },
-  successSub: { color: 'rgba(255,255,255,0.7)', fontSize: 14 },
+  successSub: { color: 'rgba(255,255,255,0.75)', fontSize: 14 },
 
   // Footer
   footer: { paddingVertical: 16, alignItems: 'center' },

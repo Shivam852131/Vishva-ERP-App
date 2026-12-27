@@ -78,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await storeAuth(res.token, res.user);
     setToken(res.token);
     setUser(res.user);
-    await reconnectRealtime();
+    await reconnectRealtime().catch(() => {});
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string, role: UserRole, phone?: string) => {
@@ -89,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await storeAuth(res.token, res.user);
     setToken(res.token);
     setUser(res.user);
-    await reconnectRealtime();
+    await reconnectRealtime().catch(() => {});
   }, []);
 
   const loginWithToken = useCallback(async (sessionToken: string) => {
@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await storeAuth(sessionToken, u);
     setToken(sessionToken);
     setUser(u);
-    await reconnectRealtime();
+    await reconnectRealtime().catch(() => {});
   }, []);
 
   const logout = useCallback(async () => {
